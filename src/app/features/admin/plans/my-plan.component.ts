@@ -11,11 +11,21 @@ import { SubscriptionAddon } from '@models';
 import { formatCLP } from '@shared/config/currency.config';
 
 /**
- * i18n key por `failure_code` conocido del proveedor. Solo se mapea lo que el API
- * documentó: el resto cae al copy genérico, nunca a un motivo inventado.
+ * i18n key por `failure_code` del proveedor. El catálogo es el enum
+ * `ProviderErrorCategory` del BE, que es lo que se guarda verbatim en
+ * `payments.failure_code`; no hay otros valores posibles. `reversed`, `voided`
+ * y `not_found` describen pagos ya existentes, no un primer cobro, así que caen
+ * al copy genérico en vez de inventarles un motivo.
  */
 const KEY_BY_FAILURE_CODE: Record<string, string> = {
   rejection: 'plans.pending_reason.rejection',
+  invalid_method: 'plans.pending_reason.invalid_method',
+  invalid_reference: 'plans.pending_reason.invalid_reference',
+  amount_limit: 'plans.pending_reason.amount_limit',
+  daily_count_limit: 'plans.pending_reason.daily_count_limit',
+  technical_error: 'plans.pending_reason.technical_error',
+  timeout: 'plans.pending_reason.timeout',
+  unknown: 'plans.pending_reason.unknown',
 };
 
 /**
@@ -92,6 +102,15 @@ export class MyPlanComponent implements OnInit {
   readonly failureMessageKey = computed(() => {
     const code = this.failureCode();
     return code && KEY_BY_FAILURE_CODE[code] ? KEY_BY_FAILURE_CODE[code] : 'plans.pending_reason.generic';
+  });
+
+  /**
+   * Solo se muestra el código crudo cuando NO tiene copy propio: si está mapeado,
+   * el mensaje ya lo explica y el enum sería ruido (y jerga del proveedor).
+   */
+  readonly showRawFailureCode = computed(() => {
+    const code = this.failureCode();
+    return !!code && !KEY_BY_FAILURE_CODE[code];
   });
 
   ngOnInit(): void {

@@ -175,7 +175,7 @@ describe('MyPlanComponent — Mi plan (read-only)', () => {
     expect(el.textContent).not.toContain(component.lang.t('plans.pending_cta'));
   });
 
-  it('shows the retry CTA and the provider reason when the charge was declined', () => {
+  it('shows the retry CTA and the mapped provider reason when the charge was declined', () => {
     const pending = makeSubscription();
     pending.status = 'pending';
     setup(pending, { payment: makeFailedPayment() });
@@ -183,20 +183,45 @@ describe('MyPlanComponent — Mi plan (read-only)', () => {
     expect(component.chargeFailed()).toBe(true);
     expect(component.failureCode()).toBe('rejection');
     expect(component.failureMessageKey()).toBe('plans.pending_reason.rejection');
+    // Código mapeado: el mensaje ya lo explica, no se muestra el enum crudo.
+    expect(component.showRawFailureCode()).toBe(false);
 
     const el = fixture.nativeElement as HTMLElement;
     expect(el.textContent).toContain(component.lang.t('plans.pending_cta'));
     expect(el.textContent).toContain(component.lang.t('plans.pending_reason.rejection'));
-    expect(el.textContent).toContain('rejection');
+    expect(el.textContent).not.toContain('rejection');
     expect(el.textContent).toContain(component.lang.t('plans.pending_history'));
   });
 
-  it('falls back to generic copy for an unknown provider code (never invents a reason)', () => {
+  // Catálogo completo del enum ProviderErrorCategory del BE.
+  const codeCases = [
+    ['rejection', 'plans.pending_reason.rejection'],
+    ['invalid_method', 'plans.pending_reason.invalid_method'],
+    ['invalid_reference', 'plans.pending_reason.invalid_reference'],
+    ['amount_limit', 'plans.pending_reason.amount_limit'],
+    ['daily_count_limit', 'plans.pending_reason.daily_count_limit'],
+    ['technical_error', 'plans.pending_reason.technical_error'],
+    ['timeout', 'plans.pending_reason.timeout'],
+    ['unknown', 'plans.pending_reason.unknown'],
+  ] as const;
+
+  it.each(codeCases)('maps the documented failure_code %s to its own copy', (code, key) => {
+    const pending = makeSubscription();
+    pending.status = 'pending';
+    setup(pending, { payment: makeFailedPayment({ failure_code: code }) });
+
+    expect(component.failureMessageKey()).toBe(key);
+    expect(component.showRawFailureCode()).toBe(false);
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain(component.lang.t(key));
+  });
+
+  it('falls back to generic copy and shows the raw code for an undocumented one', () => {
     const pending = makeSubscription();
     pending.status = 'pending';
     setup(pending, { payment: makeFailedPayment({ failure_code: 'weird_code' }) });
 
     expect(component.failureMessageKey()).toBe('plans.pending_reason.generic');
+    expect(component.showRawFailureCode()).toBe(true);
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('weird_code');
   });
 
