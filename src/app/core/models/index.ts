@@ -830,6 +830,8 @@ export interface BillingPaymentsQuery {
   status?: string;
   from?: string;
   to?: string;
+}
+
 /**
  * Resultado de la inscripción (GET /v1/payment-methods/enrollment-result?n=, P2).
  * Verdad única desde el redirect: el `?status=` de la query es solo hint de UX.
