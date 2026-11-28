@@ -29,6 +29,9 @@ yarn-error.log
 !.vscode/mcp.json
 .history/*
 
+# Git worktrees kept inside the repo
+.worktrees/
+
 # Miscellaneous
 /.angular/cache
 .sass-cache/
@@ -48,9 +51,15 @@ Thumbs.db
 .claude/
 .qwen/
 skills-lock.json
+.atl/.skill-registry.cache.json
 
 # Environment with secrets
 src/env.ts
 
 # Claude Code instructions
 CLAUDE.md
+# Local AI runtime state
+.atl/
+
+# CodeGraph local index
+.codegraph/

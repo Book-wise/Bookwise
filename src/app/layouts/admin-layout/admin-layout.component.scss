@@ -1,238 +1,99 @@
-// ── Layout ──────────────────────────────────────────────────────────────────
+// ── Layout (dos filas) ───────────────────────────────────────────────────────
+// Fila 1: la cabecera a todo el ancho — nunca se mueve cuando el panel se abre.
+// Fila 2: el cuerpo, con el panel (en flujo) + el contenido.
 
 .layout {
   display: flex;
+  flex-direction: column;
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
   background: var(--surface-ground);
 }
 
-// ── Mobile Toggle ────────────────────────────────────────────────────────────
-
-.sidebar-toggle {
-  position: fixed;
-  top: 0.75rem;
-  left: 0.75rem;
-  z-index: 1001;
-  width: 40px;
-  height: 40px;
-  border: none;
-  border-radius: 8px;
-  background: var(--bw-600);
-  box-shadow: 0 2px 8px rgba(1, 38, 99, 0.4);
-  cursor: pointer;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  transition: background 0.2s;
-
-  &:hover {
-    background: var(--bw-500);
-  }
-
-  i {
-    font-size: 1.1rem;
-    color: #fff;
-  }
-
-  @media (max-width: 991px) {
-    display: flex;
-  }
+.layout__body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  // Color sólido (provisional): rellena las esquinas redondeadas del contenido
+  // con el tono superior del panel, sin gradiente.
+  background: var(--sidebar-bg-from);
 }
 
-// ── Sidebar ──────────────────────────────────────────────────────────────────
+// ── Panel ────────────────────────────────────────────────────────────────────
+// Desktop: en flujo y de 0px a 250px, así al abrirse EMPUJA el contenido (sin
+// scrim ni oscurecimiento). Mobile: drawer fijo con transform + scrim.
 
 .sidebar {
-  width: 220px;
-  flex-shrink: 0;
+  --sidebar-width: 250px;
+
+  flex: 0 0 auto;
+  width: var(--sidebar-width);
+  // Sin `min-width: 0` el mínimo de contenido de los hijos impediría llegar a 0.
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  background: linear-gradient(175deg, var(--sidebar-bg-from) 0%, var(--sidebar-bg-to) 100%);
-  border-right: none;
-  position: relative;
   height: 100%;
-  z-index: 1000;
-  transition: width 0.3s ease;
-  overflow: hidden;
+  background: var(--sidebar-bg-from);
+  position: relative;
+  z-index: var(--z-drawer);
+  // Recorta el contenido (que mantiene su ancho) durante la transición de ancho.
+  overflow-x: hidden;
+  // Válvula de seguridad: con un viewport muy corto el panel scrollea.
+  overflow-y: auto;
+  transition:
+    width var(--bw-transition-slow) ease,
+    transform var(--bw-transition-slow) ease;
 
-  // Decorative glow top-right
-  &::before {
-    content: '';
-    position: absolute;
-    top: -60px;
-    right: -60px;
-    width: 180px;
-    height: 180px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(96, 167, 240, 0.18) 0%, transparent 70%);
-    pointer-events: none;
-  }
+  // Sin glows decorativos (`::before`/`::after`): el `::after` inferior usaba
+  // `bottom: -60px` y, al ser un posicionado absoluto dentro de un contenedor
+  // con `overflow-y: auto`, agrandaba el área scrolleable y dejaba ~60px
+  // muertos debajo del footer. El glow superior circular también se quitó.
+}
 
-  // Decorative circle bottom-left
-  &::after {
-    content: '';
-    position: absolute;
-    bottom: -60px;
-    left: -40px;
-    width: 160px;
-    height: 160px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(4, 106, 244, 0.12) 0%, transparent 70%);
-    pointer-events: none;
-  }
-
-  &.collapsed {
-    width: 64px;
-
-    .nav-label {
-      display: none;
-    }
-
-    .sidebar-header {
-      justify-content: center;
-      padding: 0.875rem 0.5rem;
-    }
-  }
-
-  @media (max-width: 991px) {
-    position: fixed;
-    left: 0;
-    top: 0;
-    transform: translateX(-100%);
-    width: 220px !important;
-    height: 100vh;
-    height: 100dvh;
-    transition: transform 0.3s ease;
-
-    &.mobile-open {
-      transform: translateX(0);
-    }
-    .nav-label {
-      display: inline !important;
-    }
+// Cerrado en desktop: el panel mide 0px y el contenido ocupa todo el ancho.
+@media (min-width: 992px) {
+  .layout:not(.panel-open) .sidebar {
+    width: 0;
+    overflow: hidden;
   }
 }
 
-// ── Sidebar Header ────────────────────────────────────────────────────────────
-
-.sidebar-header {
-  padding: 0.75rem 0.625rem 0.75rem;
-  border-bottom: 1px solid var(--sidebar-divider);
-  background: rgba(255, 255, 255, 0.22);
-  flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.75rem;
+// Los bloques internos van por encima del glow decorativo. Sin `min-width`
+// fijo: los hijos se ajustan al ancho real del panel (la animación de ancho la
+// resuelve `.sidebar` con su propio `overflow`).
+.sidebar-nav,
+.sidebar-widget,
+.sidebar-footer {
   position: relative;
   z-index: 1;
-
-  .mobile-close-btn {
-    display: none;
-    width: 32px;
-    height: 32px;
-    border: none;
-    border-radius: 6px;
-    background: transparent;
-    cursor: pointer;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-
-    i {
-      font-size: 1.1rem;
-      color: rgba(255, 255, 255, 0.7);
-    }
-    &:hover {
-      background: var(--sidebar-hover-bg);
-    }
-
-    @media (max-width: 991px) {
-      display: flex;
-    }
-  }
-
-  .logo-wrapper {
-    background: rgba(255, 255, 255, 0.7);
-    border-radius: 10px;
-    padding: 0.5rem 0.625rem;
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .sidebar-logo {
-    width: 100%;
-    max-width: 200px;
-    height: auto;
-    object-fit: contain;
-    display: block;
-  }
-
-  .sidebar-logo-icon {
-    width: 34px;
-    height: 34px;
-    object-fit: contain;
-    display: block;
-    filter: brightness(0) invert(1) opacity(0.85);
-  }
 }
 
-// ── Navigation ────────────────────────────────────────────────────────────────
+// ── Navegación original del sidebar (S11) ────────────────────────────────────
 
 .sidebar-nav {
-  flex: 1;
-  padding: 0.625rem 0.5rem;
+  flex: 0 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 0.125rem;
-  overflow-y: auto;
-  position: relative;
-  z-index: 1;
+  gap: 0.25rem;
+  padding: 0.625rem 0.5rem 0.75rem;
 }
-
-// ── Footer ────────────────────────────────────────────────────────────────────
-
-.sidebar-footer {
-  padding: 0.5rem;
-  border-top: 1px solid var(--sidebar-divider);
-  flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
-  position: relative;
-  z-index: 1;
-}
-
-.theme-selector {
-  padding: 0 0.25rem;
-}
-
-:host ::ng-deep .theme-select {
-  width: 100%;
-  font-size: 0.875rem;
-}
-
-// ── Nav Items ─────────────────────────────────────────────────────────────────
 
 .nav-item {
   display: flex;
   align-items: center;
-  gap: 0.625rem;
-  padding: 0.625rem 0.75rem;
-  border-radius: 8px;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--bw-radius-lg);
   color: var(--sidebar-text);
   text-decoration: none;
-  transition: all 0.18s ease;
-  cursor: pointer;
-  border: none;
-  background: none;
-  width: 100%;
-  font-size: 0.875rem;
+  font-size: var(--bw-font-table);
   font-family: var(--font-family);
-  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background var(--bw-transition-fast) ease,
+    color var(--bw-transition-fast) ease;
 
   i {
     font-size: 1rem;
@@ -246,39 +107,100 @@
     color: var(--sidebar-text-hover);
   }
 
+  // Activo: fondo tenue + barra interior de 3px (inset, no altera el layout).
   &.active {
     background: var(--sidebar-active-bg);
     color: var(--sidebar-text-active);
-    font-weight: 500;
-    border-left: 3px solid var(--bw-300);
-    padding-left: calc(0.75rem - 3px);
+    font-weight: var(--bw-weight-medium);
+    box-shadow: inset 3px 0 0 var(--bw-300);
+  }
+}
+
+// ── Mes: tarjeta clara fija sobre el gradiente (S5) ──────────────────────────
+
+.sidebar-widget {
+  flex: 0 0 auto;
+  padding: 0 0.5rem 0.5rem;
+}
+
+// ── Pie del panel: cerrar sesión ─────────────────────────────────────────────
+
+.sidebar-footer {
+  margin-top: auto;
+  flex: 0 0 auto;
+  padding: 0.375rem;
+  border-top: 1px solid var(--sidebar-divider);
+}
+
+.sidebar-logout {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--bw-radius-lg);
+  color: rgba(252, 165, 165, 0.85);
+  background: none;
+  border: none;
+  width: 100%;
+  font-size: var(--bw-font-table);
+  font-family: var(--font-family);
+  white-space: nowrap;
+  cursor: pointer;
+  text-align: left;
+  transition:
+    background var(--bw-transition-fast) ease,
+    color var(--bw-transition-fast) ease;
+
+  &:hover {
+    background: rgba(239, 68, 68, 0.12);
+    color: #fca5a5;
   }
 
-  &.logout-btn {
-    color: rgba(252, 165, 165, 0.8);
-    &:hover {
-      background: rgba(239, 68, 68, 0.12);
-      color: #fca5a5;
-    }
+  i {
+    font-size: 1rem;
+    width: 20px;
+    text-align: center;
+    flex-shrink: 0;
   }
 
-  &.dark-mode-btn {
-    color: rgba(253, 230, 138, 0.75);
-    &:hover {
-      background: rgba(245, 158, 11, 0.12);
-      color: #fde68a;
+  span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+// ── Mobile: drawer + scrim ───────────────────────────────────────────────────
+// Sin ancho para empujar: el panel se abre encima del contenido. Empieza DEBAJO
+// de la cabecera para que la misma hamburguesa siga visible y pueda cerrarlo.
+
+@media (max-width: 991px) {
+  .sidebar {
+    // 240px para que la grilla de 7 columnas del mini calendario respire.
+    --sidebar-width: 240px;
+
+    position: fixed;
+    top: var(--bw-app-header-height);
+    bottom: 0;
+    left: 0;
+    width: var(--sidebar-width);
+    height: auto;
+    transform: translateX(-100%);
+    box-shadow: var(--bw-shadow-popover);
+
+    &.mobile-open {
+      transform: translateX(0);
     }
   }
 }
 
-// ── Mobile Overlay ────────────────────────────────────────────────────────────
-
 .mobile-overlay {
   position: fixed;
-  inset: 0;
+  // El scrim no cubre la cabecera: la hamburguesa sigue accesible.
+  inset: var(--bw-app-header-height) 0 0 0;
   background: rgba(0, 0, 0, 0.55);
-  z-index: 999;
-  animation: fadeIn 0.2s ease;
+  z-index: var(--z-backdrop);
+  animation: fadeIn var(--bw-transition-base) ease;
 
   @media (min-width: 992px) {
     display: none !important;
@@ -294,24 +216,33 @@
   }
 }
 
-// ── Main Content ──────────────────────────────────────────────────────────────
+// ── Contenido ────────────────────────────────────────────────────────────────
 
 .main-content {
   flex: 1;
   min-width: 0;
-  overflow-y: auto;
   height: 100%;
-  padding: 1.25rem;
+  overflow-y: auto;
+  // La cabecera ya no vive acá: el padding superior reemplaza su margen.
+  padding: var(--bw-space-lg) 1.25rem 1.25rem;
   background: var(--surface-ground);
-  transition: background 0.2s;
+  transition: background var(--bw-transition-base), border-radius var(--bw-transition-base);
 
   @media (max-width: 991px) {
-    padding: 1rem;
-    padding-top: 3.5rem;
+    padding: var(--bw-space-md) 1rem 1rem;
   }
 }
 
-// ── Dark theme (sidebar is theme-invariant — only surfaces change) ────────────
+// Desktop, panel abierto: el CONTENIDO redondea sus esquinas izquierdas
+// (superior e inferior), así el panel oscuro «abraza» la esquina en forma de C.
+// Cerrado: cuadrado, full-bleed.
+@media (min-width: 992px) {
+  .layout.panel-open .main-content {
+    border-radius: 16px 0 0 16px;
+  }
+}
+
+// ── Dark theme (el chrome del panel es invariante; cambian las superficies) ──
 
 body.dark-theme {
   .layout {
@@ -320,12 +251,5 @@ body.dark-theme {
 
   .main-content {
     background: var(--surface-ground);
-  }
-
-  .sidebar-toggle {
-    background: var(--bw-700);
-    &:hover {
-      background: var(--bw-600);
-    }
   }
 }

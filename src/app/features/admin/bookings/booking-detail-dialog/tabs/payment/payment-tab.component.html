@@ -1,0 +1,312 @@
+@if (vm().loading) {
+
+  <div class="sale-body sale-skeleton">
+
+    <!-- Encabezado -->
+    <div class="sale-heading">
+      <p-skeleton width="150px" height="1rem" />
+      <p-skeleton width="80px" height="0.75rem" />
+    </div>
+
+    <!-- Card 1: header -->
+    <div class="bw-card bw-card--header sale-card sale-card--header bw-sk-card">
+      <div class="sale-header__top">
+        <p-skeleton width="140px" height="0.875rem" />
+        <p-skeleton width="90px" height="1.5rem" borderRadius="4px" />
+      </div>
+      <div class="sale-header__bottom">
+        <p-skeleton width="110px" height="2rem" />
+        <p-skeleton width="90px" height="1.25rem" borderRadius="4px" />
+      </div>
+    </div>
+
+    <!-- Card 2: cliente + total -->
+    <div class="bw-card sale-card bw-sk-card">
+      <div class="sale-row">
+        <p-skeleton width="160px" height="0.875rem" />
+        <p-skeleton width="65px" height="0.875rem" />
+      </div>
+    </div>
+
+    <!-- Card 3: detalle -->
+    <div class="bw-card sale-card sale-card--detail bw-sk-card">
+      <p-skeleton width="55px" height="0.7rem" />
+      <div class="sk-gap"></div>
+      <p-skeleton width="100%" height="2.5rem" borderRadius="4px" />
+    </div>
+
+    <!-- Card 4: transacciones -->
+    <div class="bw-card sale-card sale-card--txn bw-sk-card">
+      <p-skeleton width="95px" height="0.7rem" />
+      <div class="sk-gap"></div>
+      <p-skeleton width="100%" height="2.5rem" borderRadius="4px" />
+    </div>
+
+    <!-- Card 5: nota -->
+    <div class="bw-card sale-card bw-sk-card">
+      <p-skeleton width="40px" height="0.7rem" />
+      <div class="sk-gap"></div>
+      <p-skeleton width="100%" height="3.5rem" borderRadius="4px" />
+    </div>
+
+  </div>
+
+} @else if (vm().sale; as sale) {
+<div class="sale-body">
+
+  <!-- ── Encabezado: identificación de la venta ────────────────────────────── -->
+  <div class="sale-heading">
+    <span class="sale-title">Detalle de venta #{{ sale.id }}</span>
+    @if (sale.wc_order_id) {
+      <span class="sale-id">{{ sale.wc_order_id }}</span>
+    }
+  </div>
+
+  <!-- ── Card 1: resumen de pago ───────────────────────────────────────────── -->
+  <div class="bw-card bw-card--header sale-card sale-card--header">
+
+    <div class="sale-header__top">
+      <div class="sale-header__meta">
+        @if (lastTransactionDate()) {
+          <i class="pi pi-clock sale-row__icon"></i>
+          <span class="sale-header__date">{{ lastTransactionDate() | date:'dd/MM/yyyy - hh:mm a':'':'es' }}</span>
+        } @else {
+          <span class="sale-header__no-txn">Sin transacciones</span>
+        }
+      </div>
+      <div class="sale-header__actions">
+        <span class="bw-chip" [class]="statusChipClass()">{{ statusLabel() }}</span>
+        @if (isOnline()) {
+          <span class="bw-chip bw-chip--online">
+            <i class="pi pi-globe"></i>
+            Online
+          </span>
+        }
+        <p-button
+          #saleMenuBtn
+          icon="pi pi-ellipsis-v"
+          variant="outlined"
+          severity="secondary"
+          size="small"
+          pTooltip="Opciones de venta"
+          tooltipPosition="left"
+          (onClick)="saleMenu.toggle($event)"
+        />
+        <p-menu #saleMenu [model]="saleMenuItems" [popup]="true" [appendTo]="'body'" styleClass="bw-sale-menu" />
+
+        <p-popover #sendReceiptPopover [dismissable]="true">
+          <div class="bw-send-receipt">
+            <span class="bw-send-receipt__label">Enviar comprobante a</span>
+            <input
+              type="email"
+              pInputText
+              [ngModel]="receiptEmail()"
+              (ngModelChange)="receiptEmail.set($event)"
+              placeholder="correo@cliente.com"
+              class="bw-send-receipt__input"
+            />
+            <div class="bw-send-receipt__actions">
+              <p-button
+                icon="pi pi-times"
+                variant="text"
+                severity="secondary"
+                size="small"
+                pTooltip="Cancelar"
+                tooltipPosition="top"
+                [disabled]="receiptSaving()"
+                (onClick)="closeSendReceipt()"
+              />
+              <p-button
+                icon="pi pi-check"
+                size="small"
+                pTooltip="Enviar"
+                tooltipPosition="top"
+                [loading]="receiptSaving()"
+                [disabled]="!receiptEmail().trim()"
+                (onClick)="submitSendReceipt(sale.id)"
+              />
+            </div>
+          </div>
+        </p-popover>
+      </div>
+    </div>
+
+    <div class="sale-header__bottom">
+      <span class="sale-paid-amount">{{ sale.paid_amount | bwCurrency }}</span>
+      @if (sale.remaining_amount > 0) {
+        <span class="bw-chip bw-chip--remaining">Por pagar: {{ sale.remaining_amount | bwCurrency }}</span>
+      }
+    </div>
+
+  </div>
+
+  <!-- ── Card 2: cliente + total de la venta ────────────────────────────── -->
+  <div class="bw-card sale-card">
+    <div class="sale-row">
+      <div class="sale-row__meta">
+        <i class="pi pi-user sale-row__icon"></i>
+        <span>{{ sale.client_name }}</span>
+      </div>
+      <span class="sale-amount sale-amount--secondary">{{ sale.total | bwCurrency }}</span>
+    </div>
+  </div>
+
+  <!-- ── Card 3: detalle de ítems ────────────────────────────────────────── -->
+  <div class="bw-card sale-card sale-card--detail">
+    <span class="sale-card__section-label">Detalle</span>
+    <p-table
+      [value]="sale.items"
+      [stripedRows]="true"
+      [scrollable]="true"
+      size="small"
+      class="bw-detail-table"
+    >
+      <ng-template pTemplate="body" let-item>
+        <tr>
+          <td class="bw-detail__name">
+            {{ item.name }}
+            @if (item.description) {
+              <span class="bw-detail__desc">{{ item.description }}</span>
+            }
+          </td>
+          <td class="bw-detail__price">{{ item.total | bwCurrency }}</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+
+  <!-- ── Card 4: transacciones ───────────────────────────────────────────── -->
+  <div class="bw-card sale-card sale-card--txn">
+    <span class="sale-card__section-label">Transacciones</span>
+    <p-table
+      [value]="sale.transactions"
+      [stripedRows]="true"
+      [scrollable]="true"
+      size="small"
+      class="bw-txn-table"
+    >
+      <ng-template pTemplate="body" let-txn>
+        <tr>
+          <td class="bw-txn__time">{{ txn.paid_at | date:'HH:mm' }}</td>
+          <td class="bw-txn__date">{{ txn.paid_at | date:'dd/MM/yy' }}</td>
+          <td class="bw-txn__id">#{{ txn.id }}</td>
+          <td class="bw-txn__method">{{ txn.payment_method }}</td>
+          <td class="bw-txn__amount">{{ txn.amount | bwCurrency }}</td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="5" class="bw-txn__empty">Sin transacciones registradas.</td>
+        </tr>
+      </ng-template>
+    </p-table>
+
+    @if (sale.remaining_amount > 0) {
+      @if (!showAbonoForm()) {
+        <!-- Trigger -->
+        <div class="bw-abono-trigger">
+          <span class="bw-abono-trigger__label">
+            Pendiente: <strong>{{ sale.remaining_amount | bwCurrency }}</strong>
+          </span>
+          <p-button
+            label="Abonar"
+            icon="pi pi-plus"
+            variant="text"
+            severity="secondary"
+            size="small"
+            (onClick)="openAbonoForm(sale.remaining_amount)"
+          />
+        </div>
+      } @else {
+        <!-- Inline form -->
+        <div class="bw-abono-form">
+          <div class="bw-abono-form__row">
+            <p-inputnumber
+              [ngModel]="abonoAmount()"
+              (ngModelChange)="abonoAmount.set($event)"
+              [prefix]="currencyConfig.symbol"
+              [min]="1"
+              [max]="sale.remaining_amount"
+              placeholder="Monto"
+              class="bw-abono-amount"
+            />
+            <p-select
+              [options]="paymentMethods"
+              [ngModel]="abonoMethod()"
+              (ngModelChange)="abonoMethod.set($event)"
+              optionLabel="label"
+              optionValue="value"
+              placeholder="Método de pago"
+              class="bw-abono-method"
+            />
+          </div>
+          <textarea
+            pTextarea
+            [ngModel]="abonoNotes()"
+            (ngModelChange)="abonoNotes.set($event)"
+            rows="2"
+            placeholder="Notas (opcional)"
+            class="bw-abono-notes"
+            autoResize="true"
+          ></textarea>
+          <div class="bw-abono-form__actions">
+            <p-button
+              label="Cancelar"
+              severity="secondary"
+              variant="text"
+              size="small"
+              [disabled]="abonoSaving()"
+              (onClick)="closeAbonoForm()"
+            />
+            <p-button
+              label="Registrar abono"
+              icon="pi pi-check"
+              size="small"
+              [loading]="abonoSaving()"
+              [disabled]="!abonoAmount() || !abonoMethod()"
+              (onClick)="submitAbono(sale.id)"
+            />
+          </div>
+        </div>
+      }
+    }
+  </div>
+
+  <!-- ── Card 5: nota ────────────────────────────────────────────────────── -->
+  <div class="bw-card sale-card">
+    <span class="sale-card__section-label">Nota</span>
+    <textarea
+      pTextarea
+      [ngModel]="noteText()"
+      (ngModelChange)="noteText.set($event)"
+      rows="2"
+      placeholder="Agregar nota interna sobre este pago..."
+      class="sale-note-input"
+      autoResize="true">
+    </textarea>
+    @if (noteText()) {
+      <div class="sale-note-actions">
+        <p-button label="Guardar nota" icon="pi pi-check" size="small" (onClick)="saveNote()" />
+      </div>
+    }
+  </div>
+
+</div><!-- /sale-body -->
+
+} @else {
+
+  <div class="sale-empty">
+    <i class="pi pi-wallet sale-empty__icon"></i>
+    <p>No hay pagos registrados para esta cita.</p>
+    <p-button
+      label="Registrar cobro"
+      icon="pi pi-plus"
+      size="small"
+      [loading]="cobroLoading()"
+      (onClick)="initCobro()"
+    />
+  </div>
+
+}
+
+<p-confirmDialog styleClass="bw-delete-confirm" />

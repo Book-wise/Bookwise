@@ -1,0 +1,223 @@
+<div class="profile-wrap">
+  <div class="profile-hero">
+    <div class="profile-hero__avatar">
+      <span class="profile-hero__avatar-wrap">
+        <bw-user-avatar [name]="userName() || null" [image]="userAvatar()" size="lg" />
+        <label class="profile-hero__avatar-edit" [class.is-loading]="avatarSaving()">
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            (change)="onAvatarInput($event)"
+            [disabled]="avatarSaving()"
+            aria-label="{{ lang.t('profile.avatar.change') }}" />
+          <i class="pi pi-camera"></i>
+        </label>
+      </span>
+    </div>
+    <div class="profile-hero__content">
+      <div class="profile-hero__identity">
+        <span class="profile-hero__name">{{ me()?.name ?? lang.t('profile.not_available') }}</span>
+        <span class="profile-hero__role">{{ businessRoleLabel() || userRoleLabel() }}</span>
+      </div>
+      <div class="profile-hero__meta">
+        <span><i class="pi pi-envelope"></i> {{ me()?.email }}</span>
+        <span><i class="pi pi-phone"></i> {{ me()?.phone ?? '—' }}</span>
+        <span><i class="pi pi-globe"></i> {{ timezoneLabel() }}</span>
+      </div>
+    </div>
+    <div class="profile-hero__actions">
+      <p-button label="{{ lang.t('settings.profile.edit') }}" icon="pi pi-pencil" size="small" />
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="loading-state">
+      <i class="pi pi-spin pi-spinner"></i>
+      <span>{{ lang.t('onboard.verifying') }}</span>
+    </div>
+  }
+
+  <div class="profile-grid">
+    <p-card [header]="lang.t('profile.section.personal')" class="profile-card">
+      <div class="info-grid">
+        <div class="info-field">
+          <label>{{ lang.t('profile.personal.name') }}</label>
+          <input pInputText [value]="me()?.name" readonly class="w-full" />
+        </div>
+        <div class="info-field">
+          <label>{{ lang.t('profile.personal.email') }}</label>
+          <input pInputText [value]="me()?.email" readonly class="w-full" />
+          <span class="hint">{{ lang.t('profile.personal.email_note') }}</span>
+        </div>
+        <div class="info-field">
+          <label>{{ lang.t('profile.personal.phone') }}</label>
+          <bw-phone-input
+            name="phone"
+            [(ngModel)]="phone"
+            required
+            #phoneField="ngModel" />
+          @if (phoneField.invalid && phoneField.touched) {
+            @if (phoneField.errors?.['required']) {
+              <span class="field-error-text">{{ lang.t('profile.personal.phone_required') }}</span>
+            } @else if (phoneField.errors?.['invalidPhone']) {
+              <span class="field-error-text">{{ lang.t('profile.personal.phone_invalid') }}</span>
+            }
+          }
+          @if (phoneError(); as err) {
+            <span class="field-error-text">{{ err }}</span>
+          }
+          <div class="phone-actions">
+            <p-button
+              [label]="lang.t('profile.personal.phone_save')"
+              icon="pi pi-save"
+              size="small"
+              [loading]="phoneSaving()"
+              [disabled]="phoneField.invalid || !phone() || phoneSaving()"
+              (onClick)="savePhone()" />
+          </div>
+        </div>
+        <div class="info-field">
+          <label>{{ lang.t('settings.appearance.lang') }}</label>
+          <input pInputText [value]="langLabel()" readonly class="w-full" />
+        </div>
+        <div class="info-field">
+          <label>{{ lang.t('biz.timezone') }}</label>
+          <input pInputText [value]="timezoneLabel()" readonly class="w-full" />
+        </div>
+      </div>
+
+      <div class="password-placeholder">
+        <h3>{{ lang.t('profile.section.change_password') }}</h3>
+        <div class="password-fields">
+          <div class="password-field">
+            <label for="pw-current">{{ lang.t('profile.change_password.current') }}</label>
+            <input id="pw-current" pInputText type="password" [(ngModel)]="pwCurrent"
+              [class.field-error]="!!pwFieldErrors().current" class="w-full" />
+            @if (pwFieldErrors().current; as err) {
+              <span class="field-error-text">{{ err }}</span>
+            }
+          </div>
+          <div class="password-field" [class.has-error]="!!pwFieldErrors().password">
+            <label for="pw-new">{{ lang.t('profile.change_password.new') }}</label>
+            <p-password
+              inputId="pw-new"
+              [(ngModel)]="pwNew"
+              [feedback]="true"
+              [promptLabel]="lang.t('profile.change_password.meter_prompt')"
+              [weakLabel]="lang.t('profile.change_password.meter_weak')"
+              [mediumLabel]="lang.t('profile.change_password.meter_medium')"
+              [strongLabel]="lang.t('profile.change_password.meter_strong')" />
+            <ul class="strength-checks">
+              @for (check of pwStrengthChecks(); track check.key) {
+                <li class="strength-check" [class.strength-check--met]="check.met">
+                  <i class="pi" [class.pi-check]="check.met" [class.pi-times]="!check.met"></i>
+                  {{ lang.t('profile.change_password.strength.' + check.key) }}
+                </li>
+              }
+            </ul>
+            @if (pwFieldErrors().password; as err) {
+              <span class="field-error-text">{{ err }}</span>
+            }
+          </div>
+          <div class="password-field">
+            <label for="pw-confirm">{{ lang.t('profile.change_password.confirm') }}</label>
+            <input id="pw-confirm" pInputText type="password" [(ngModel)]="pwConfirm"
+              [class.field-error]="pwMismatch()" class="w-full" />
+            @if (pwConfirm() && pwNew()) {
+              <span class="match-hint" [class.match-hint--ok]="pwMatch()" [class.match-hint--ko]="pwMismatch()">
+                <i class="pi" [class.pi-check]="pwMatch()" [class.pi-times]="pwMismatch()"></i>
+                @if (pwMatch()) {
+                  {{ lang.t('profile.change_password.match_ok') }}
+                } @else {
+                  {{ lang.t('profile.change_password.match_ko') }}
+                }
+              </span>
+            }
+            @if (pwError(); as err) {
+              <span class="field-error-text password-global-error">{{ err }}</span>
+            }
+          </div>
+        </div>
+        <p-button [label]="lang.t('profile.change_password.submit')" icon="pi pi-lock"
+          [loading]="pwSaving()" class="pw-btn" (onClick)="changePassword()" />
+      </div>
+    </p-card>
+
+    @if (showBusiness()) {
+    <p-card class="profile-card">
+      <ng-template pTemplate="header">
+        <div class="profile-card__header">
+          <span class="profile-card__title">{{ lang.t('biz.negocios') }}</span>
+          <div class="profile-card__actions">
+            <p-button label="{{ lang.t('biz.nueva_empresa') }}" icon="pi pi-plus" size="small" severity="secondary" [text]="true" (onClick)="newBusiness()" />
+          </div>
+        </div>
+      </ng-template>
+
+      <div class="biz-list">
+        @for (biz of businesses(); track biz.id) {
+          <div class="biz-card" [class.biz-card--active]="biz.id === activeBusinessId()">
+            <span class="biz-card__avatar">
+              <bw-user-avatar
+                [name]="biz.name"
+                [image]="businessLogo(biz)"
+                size="md"
+                shape="square" />
+            </span>
+            <div class="biz-card__info">
+              <div class="biz-card__head">
+                <span class="biz-card__name">{{ biz.name }}</span>
+                @if (biz.id === activeBusinessId()) {
+                  <span class="biz-card__badge biz-card__badge--active">{{ lang.t('biz.activo') }}</span>
+                }
+              </div>
+              <span class="biz-card__meta">
+                <span>{{ lang.t('biz.rol') }}: {{ businessRoleLabel() || userRoleLabel() }}</span>
+              </span>
+            </div>
+            <div class="biz-card__actions">
+              @if (biz.id !== activeBusinessId() && canSwitch()) {
+                <p-button label="{{ lang.t('biz.cambiar_a') }}" size="small" severity="secondary" [outlined]="true" (onClick)="switchTo(biz)" />
+              }
+              <p-button label="{{ lang.t('biz.administrar') }}" icon="pi pi-building" size="small" severity="secondary" [text]="true" (onClick)="editBusiness(biz)" />
+            </div>
+          </div>
+        }
+      </div>
+
+      @if (me()?.business; as biz) {
+        <div class="biz-detail">
+          <div class="biz-detail__head">
+            <span class="biz-detail__title">{{ lang.t('biz.detalle') }} — {{ biz.name }}</span>
+            <button type="button" class="biz-detail__link" (click)="viewBusinessConfig()">
+              {{ lang.t('biz.view_config') }} <i class="pi pi-arrow-right"></i>
+            </button>
+          </div>
+          <div class="biz-detail__stats">
+            <div class="biz-stat">
+              <div class="biz-stat__value">{{ locationsCount() }}</div>
+              <div class="biz-stat__label">{{ lang.t('biz.sucursales') }}</div>
+            </div>
+            <div class="biz-stat">
+              <div class="biz-stat__value">{{ providersCount() }}</div>
+              <div class="biz-stat__label">{{ lang.t('biz.profesionales') }}</div>
+            </div>
+          </div>
+
+          <div class="biz-members">
+            <div class="biz-members__title">{{ lang.t('biz.members') }}</div>
+            <div class="biz-member">
+              <bw-user-avatar [name]="userName() || null" [image]="userAvatar()" size="md" />
+              <div class="biz-member__info">
+                <span class="biz-member__name">{{ userName() }}</span>
+                <span class="biz-member__email">{{ userEmail() }}</span>
+              </div>
+              <span class="biz-member__role">{{ memberRoleLabel() }}</span>
+            </div>
+          </div>
+        </div>
+      }
+    </p-card>
+    }
+  </div>
+</div>

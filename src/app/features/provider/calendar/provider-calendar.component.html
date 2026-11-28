@@ -1,64 +1,343 @@
-<div class="calendar-container">
+<div class="full-calendar-container">
   <p-card>
     <ng-template pTemplate="header">
-      <div class="calendar-header">
-        <p-button icon="pi pi-chevron-left" styleClass="p-button-text" (onClick)="previousMonth()"></p-button>
-        <h2>{{ monthYear() | date:'MMMM yyyy':'es' | titlecase }}</h2>
-        <p-button icon="pi pi-chevron-right" styleClass="p-button-text" (onClick)="nextMonth()"></p-button>
-        <p-button label="Hoy" styleClass="p-button-outlined ml-3" (onClick)="goToToday()"></p-button>
-      </div>
+      @if (loading()) {
+        <div class="cal-header-skeleton">
+          <div class="cal-sk-filters bw-sk-card">
+            <p-skeleton width="180px" height="2.25rem" borderRadius="6px" />
+          </div>
+          <div class="cal-sk-actions">
+            <p-skeleton width="110px" height="2.25rem" borderRadius="6px" />
+            <p-skeleton width="120px" height="2.25rem" borderRadius="6px" />
+          </div>
+        </div>
+      } @else {
+        <div class="calendar-header">
+          <div class="filters">
+            <p-multiselect
+              [options]="statusFilterOptions()"
+              [(ngModel)]="selectedStatusIds"
+              optionLabel="label"
+              optionValue="value"
+              [placeholder]="lang.t('cal.placeholder.all_statuses')"
+              [showClear]="true"
+              display="chip"
+              (onChange)="onFilterChange()"
+            >
+              <ng-template #item let-opt>
+                <div class="bw-status-filter-option">
+                  <span class="bw-status-filter-dot" [style.background]="opt.color"></span>
+                  <span>{{ opt.label }}</span>
+                </div>
+              </ng-template>
+            </p-multiselect>
+          </div>
+
+          <div class="calendar-actions">
+            <p-button
+              label="Nueva Reserva"
+              icon="pi pi-plus"
+              size="small"
+              (onClick)="openNewBooking()"
+            ></p-button>
+            <p-button
+              label="Bloquear Horario"
+              icon="pi pi-lock"
+              size="small"
+              severity="secondary"
+              (onClick)="openBlockTime()"
+            ></p-button>
+          </div>
+        </div>
+
+        <div class="calendar-tools">
+          <p-button
+            icon="pi pi-question-circle"
+            size="small"
+            severity="secondary"
+            [text]="true"
+            (onClick)="statusLegendPopover.toggle($event)"
+          >
+          </p-button>
+        </div>
+      }
     </ng-template>
-    
-    <div class="calendar-grid">
-      <div class="weekdays">
-        <div *ngFor="let day of weekDays" class="weekday">{{ day }}</div>
-      </div>
-      <div class="days">
-        <div *ngFor="let day of calendarDays()" 
-             class="day" 
-             [class.other-month]="!day.isCurrentMonth"
-             [class.today]="day.isToday"
-             (click)="selectDate(day)">
-          <span class="day-number">{{ day.date | date:'d' }}</span>
-          <div class="day-bookings">
-            <div *ngFor="let booking of day.bookings.slice(0, 2)" class="booking-chip">
-              {{ booking.start_time | date:'HH:mm' }} - {{ booking.service?.name }}
-            </div>
-            <div *ngIf="day.bookings.length > 2" class="more-bookings">
-              +{{ day.bookings.length - 2 }} más
+
+    <div class="calendar-area">
+      <div class="calendar-wrapper" #calendarContainer></div>
+      @if (loading()) {
+        <div class="calendar-loading">
+          <div class="cal-skeleton">
+            <div class="cal-sk-grid bw-sk-card">
+              @for (col of [1,2,3,4,5,6,7]; track col) {
+                <div class="cal-sk-col"></div>
+              }
             </div>
           </div>
         </div>
-      </div>
+      }
     </div>
   </p-card>
-  
-  <!-- Detalle del día seleccionado -->
-  <p-card *ngIf="selectedDay()" header="Citas del {{ selectedDay()?.date | date:'dd MMMM':'es' }}" styleClass="mt-3">
-    <p-table [value]="selectedDay()?.bookings || []" [tableStyle]="{'min-width': '40rem'}">
-      <ng-template pTemplate="header">
-        <tr>
-          <th>Hora</th>
-          <th>Cliente</th>
-          <th>Servicio</th>
-          <th>Estado</th>
-          <th>Precio</th>
-        </tr>
-      </ng-template>
-      <ng-template pTemplate="body" let-booking>
-        <tr>
-          <td>{{ booking.start_time | date:'HH:mm' }} - {{ booking.end_time | date:'HH:mm' }}</td>
-          <td>{{ booking.client?.first_name }} {{ booking.client?.last_name }}</td>
-          <td>{{ booking.service?.name }}</td>
-          <td>{{ booking.status?.name }}</td>
-          <td>${{ booking.price | number:'1.2-2' }}</td>
-        </tr>
-      </ng-template>
-      <ng-template pTemplate="emptymessage">
-        <tr>
-          <td colspan="5" class="text-center">No hay citas para este día</td>
-        </tr>
-      </ng-template>
-    </p-table>
-  </p-card>
 </div>
+
+<!-- Event hover tooltip -->
+<p-popover #eventTooltip styleClass="event-tooltip-panel" [dismissable]="true"
+  (onHide)="hoveredBooking.set(null)">
+  @if (hoveredBooking()) {
+    <div class="ev-tooltip">
+      <div class="ev-tooltip__name">
+        {{ hoveredBooking()!.client?.first_name }} {{ hoveredBooking()!.client?.last_name }}
+      </div>
+      <div class="ev-tooltip__divider"></div>
+      <div class="ev-tooltip__row">
+        <i class="pi pi-tag"></i>
+        <span>{{ hoveredBooking()!.service?.name }}</span>
+      </div>
+      @if (hoveredBooking()!.pack_session) {
+        <div class="ev-tooltip__row">
+          <i class="pi pi-calendar"></i>
+          <span>Sesión {{ hoveredBooking()!.pack_session!.session_number }} de {{ hoveredBooking()!.pack_session!.total_sessions }}</span>
+        </div>
+      }
+      <div class="ev-tooltip__row">
+        <i class="pi pi-clock"></i>
+        <span>{{ formatTooltipTime(hoveredBooking()!.start_time) }} – {{ formatTooltipTime(hoveredBooking()!.end_time) }}</span>
+      </div>
+      @if (hoveredBooking()!.payment_status) {
+        <div class="ev-tooltip__row">
+          <i class="pi pi-dollar"></i>
+          @if (hoveredBooking()!.payment_status === 'paid') {
+            <span>Pago asociado</span>
+          } @else if (hoveredBooking()!.payment_status === 'partial') {
+            <span>Pago parcial</span>
+          } @else {
+            <span>No pagado</span>
+          }
+        </div>
+      }
+      @if (hoveredBooking()!.client?.phone) {
+        <div class="ev-tooltip__divider"></div>
+        <div class="ev-tooltip__row">
+          <i class="pi pi-mobile"></i>
+          <span>{{ hoveredBooking()!.client!.phone }}</span>
+        </div>
+      }
+      @if (hoveredBooking()!.client?.email) {
+        <div class="ev-tooltip__row">
+          <i class="pi pi-envelope"></i>
+          <span>{{ hoveredBooking()!.client!.email }}</span>
+        </div>
+      }
+      @if (hoveredBooking()!.notes) {
+        <div class="ev-tooltip__row">
+          <i class="pi pi-comment"></i>
+          <span>{{ hoveredBooking()!.notes }}</span>
+        </div>
+      }
+    </div>
+  }
+</p-popover>
+
+<!-- Leyenda de estados (reserva + pago + bloqueo) -->
+<p-popover #statusLegendPopover class="status-legend-panel" [dismissable]="true" [showCloseIcon]="false">
+  <div class="status-legend">
+    <div class="status-legend__title">{{ lang.t('cal.legend.title') }}</div>
+
+    <div class="status-legend__group">
+      <div class="status-legend__group-title">{{ lang.t('cal.legend.group_reservation') }}</div>
+      @for (s of reservationStatusLegend(); track s.label) {
+        <div class="status-legend__item">
+          <span class="status-legend__dot" [style.background]="s.cssVar"></span>
+          <span class="status-legend__label">{{ s.label }}</span>
+        </div>
+      }
+    </div>
+
+    <div class="status-legend__group">
+      <div class="status-legend__group-title">{{ lang.t('cal.legend.group_payment') }}</div>
+      @for (p of paymentLegend(); track p.label) {
+        <div class="status-legend__item">
+          @if (p.badge) {
+            <span class="status-legend__badge" [style.background]="p.cssVar">{{ p.badge }}</span>
+          } @else {
+            <span class="status-legend__badge status-legend__badge--none" [style.--chip-color]="p.cssVar">{{ lang.t('cal.legend.payment.unpaid_short') }}</span>
+          }
+          <span class="status-legend__label">{{ p.label }}</span>
+        </div>
+      }
+    </div>
+
+    <div class="status-legend__group">
+      <div class="status-legend__group-title">{{ lang.t('cal.legend.group_other') }}</div>
+      <div class="status-legend__item">
+        <span class="status-legend__blocked"></span>
+        <span class="status-legend__label">{{ lang.t('cal.legend.blocked') }}</span>
+      </div>
+      <div class="status-legend__item">
+        <span class="status-legend__holiday"></span>
+        <span class="status-legend__label">{{ lang.t('cal.legend.holiday') }}</span>
+      </div>
+      <div class="status-legend__item">
+        <span class="status-legend__closed"></span>
+        <span class="status-legend__label">{{ lang.t('cal.legend.non_working_day') }}</span>
+      </div>
+    </div>
+
+    <div class="status-legend__note">{{ lang.t('cal.legend.note') }}</div>
+  </div>
+</p-popover>
+
+<!-- Dialog detalle de reserva -->
+<!-- Mismo shell que el calendario admin: `.bw-sheet`
+     (src/styles/_booking-sheet.scss).
+     Spec: design/detalle-cita/01-identidad-bloques.html (variante profesional) -->
+<p-dialog
+  [visible]="showEventDialog()"
+  (visibleChange)="showEventDialog.set($event)"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: '520px', maxWidth: '96vw' }"
+>
+  <ng-template pTemplate="header">
+    @if (store.selectedBooking(); as booking) {
+      <div class="bw-sheet__head">
+        <span class="bw-sheet__avatar" aria-hidden="true">{{ sheetInitials() }}</span>
+
+        <div class="bw-sheet__who">
+          <div class="bw-sheet__top">
+            <h2 class="bw-sheet__name">
+              {{ booking.client?.first_name }} {{ booking.client?.last_name }}
+            </h2>
+
+            @if (booking.client?.rut; as rut) {
+              <span class="bw-chip bw-chip--secondary">{{ rut }}</span>
+            }
+
+            <span
+              class="bw-chip bw-sheet__head-status"
+              [style.--chip-color]="getStatusChipClass(booking.status?.name, booking.status_id)"
+              [style.--chip-text-color]="
+                getStatusChipTextClass(booking.status?.name, booking.status_id)
+              "
+            >
+              <span class="bw-chip__dot"></span>
+              {{ booking.status?.name || 'Sin estado' }}
+            </span>
+          </div>
+          <div class="bw-sheet__meta">
+          </div>
+        </div>
+
+      </div>
+    }
+  </ng-template>
+
+  @if (store.selectedBooking(); as booking) {
+    <div class="bw-sheet__body">
+      <section class="bw-sheet__block bw-sheet__block--session">
+        <p class="bw-sheet__overline">Esta sesión</p>
+
+        <div class="bw-sheet__session">
+          <div>
+            <p class="bw-sheet__day">{{ sheetLongDate() }}</p>
+            <p class="bw-sheet__time">
+              {{ booking.start_time | date: 'HH:mm' }}
+              <span class="bw-sheet__time-end">
+                – {{ booking.end_time | date: 'HH:mm' }}
+              </span>
+            </p>
+          </div>
+          <div class="bw-sheet__session-side">
+            @if (booking.pack_session; as pack) {
+              <span class="bw-chip bw-chip--primary">
+                Sesión {{ pack.session_number }} de {{ pack.total_sessions }}
+              </span>
+            }
+            @if (booking.effective_duration_minutes) {
+              <p class="bw-sheet__duration">{{ booking.effective_duration_minutes }} min</p>
+            }
+          </div>
+        </div>
+
+        <p class="bw-sheet__service">{{ booking.service?.name }}</p>
+
+        <ul class="bw-sheet__facts">
+          @if (booking.location; as location) {
+            <li class="bw-sheet__fact">
+              <i class="pi pi-map-marker" aria-hidden="true"></i>
+              {{ location.name }}
+            </li>
+          }
+          <li class="bw-sheet__fact">
+            <i class="pi pi-tag" aria-hidden="true"></i>
+            {{ booking.price | bwCurrency }}
+          </li>
+        </ul>
+      </section>
+
+      @if (booking.notes) {
+        <section class="bw-sheet__block bw-sheet__block--notes">
+          <div class="bw-sheet__note">
+            <p class="bw-sheet__overline">Notas para el paciente</p>
+            <p>{{ booking.notes }}</p>
+          </div>
+        </section>
+      }
+    </div>
+  }
+
+  <ng-template pTemplate="footer">
+    <div class="bw-sheet__foot">
+      <p-button label="Cerrar" severity="secondary" [text]="true" (onClick)="closeDialog()" />
+
+      <div class="bw-sheet__foot-actions">
+        <p-button label="Editar" icon="pi pi-pencil" (onClick)="editBooking()" />
+      </div>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<!-- Dialogs de acción -->
+<bw-booking-form-dialog
+  #newBookingDialog
+  [lockedProviderId]="lockedProviderId"
+  (onSaved)="onBookingSaved()"
+  (onCancelled)="onBookingSaved()"
+></bw-booking-form-dialog>
+
+<bw-block-time-dialog
+  #blockTimeDialog
+  [lockedProviderId]="lockedProviderId"
+  [lockedLocationId]="lockedLocationId"
+  (onBlocked)="onBookingSaved()"
+></bw-block-time-dialog>
+
+<!-- Slot Action Menu Overlay -->
+@if (showSlotMenu()) {
+<div class="slot-overlay" (click)="dismissSlotMenu()">
+  <div
+    class="slot-menu"
+    [class.slot-menu--above]="slotMenuAbove()"
+    [style.left.px]="slotMenuPosition.x"
+    [style.top.px]="slotMenuPosition.y"
+    (click)="$event.stopPropagation()"
+  >
+    <button
+      pButton
+      class="slot-menu-item"
+      icon="pi pi-plus"
+      [label]="lang.t('slot.new_booking')"
+      (click)="openNewBooking()"
+    ></button>
+    <button
+      pButton
+      class="slot-menu-item"
+      icon="pi pi-lock"
+      [label]="lang.t('slot.block_time')"
+      severity="secondary"
+      (click)="openBlockTime()"
+    ></button>
+  </div>
+</div>
+}

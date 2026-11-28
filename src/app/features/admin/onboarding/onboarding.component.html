@@ -1,0 +1,186 @@
+<div class="onboard-wrap">
+  <div class="onboard-card">
+    <div class="form-header">
+      <h2>{{ lang.t('onboard.title') }}</h2>
+      <p>{{ lang.t('onboard.subtitle') }}</p>
+    </div>
+
+    <form #onboardForm="ngForm" (ngSubmit)="onSubmit(onboardForm)" class="onboard-form">
+      <!-- name + rut comparten fila en pantallas >= 480px para ganar alto vertical. -->
+      <div class="field-row">
+        <div class="field">
+          <input
+            pInputText
+            id="bizName" name="bizName"
+            type="text"
+            [placeholder]="lang.t('onboard.business_name')"
+            [attr.aria-label]="lang.t('onboard.business_name')"
+            [(ngModel)]="formData.name"
+            required
+            #bizName="ngModel"
+            class="w-full" />
+          @if (bizName.invalid && bizName.touched) {
+            <span class="field-error">{{ lang.t('onboard.error.name_required') }}</span>
+          }
+        </div>
+
+        <div class="field">
+          <input
+            pInputText
+            id="bizRut" name="bizRut"
+            type="text"
+            bwRut
+            [placeholder]="lang.t('onboard.business_rut')"
+            [attr.aria-label]="lang.t('onboard.business_rut')"
+            [(ngModel)]="formData.rut"
+            required
+            #bizRut="ngModel"
+            class="w-full" />
+          @if (bizRut.invalid && bizRut.touched) {
+            <span class="field-error">{{ lang.t('onboard.error.rut_invalid') }}</span>
+          }
+        </div>
+      </div>
+
+      <div class="field">
+        <input
+          pInputText
+          id="bizEmail" name="bizEmail"
+          type="email"
+          [placeholder]="lang.t('onboard.business_email')"
+          [attr.aria-label]="lang.t('onboard.business_email')"
+          [(ngModel)]="formData.email"
+          required
+          email
+          #bizEmail="ngModel"
+          class="w-full" />
+        @if (bizEmail.invalid && bizEmail.touched) {
+          <span class="field-error">
+            @if (bizEmail.errors?.['required']) {
+              {{ lang.t('onboard.error.email_required') }}
+            } @else {
+              {{ lang.t('onboard.error.email_invalid') }}
+            }
+          </span>
+        }
+      </div>
+
+      <div class="field">
+        <input
+          pInputText
+          id="bizAddress" name="bizAddress"
+          type="text"
+          [placeholder]="lang.t('onboard.business_address')"
+          [attr.aria-label]="lang.t('onboard.business_address')"
+          [(ngModel)]="formData.address"
+          required
+          #bizAddress="ngModel"
+          class="w-full" />
+        @if (bizAddress.invalid && bizAddress.touched) {
+          <span class="field-error">{{ lang.t('onboard.error.address_required') }}</span>
+        }
+      </div>
+
+      <div class="field">
+        <bw-phone-input
+          name="phone"
+          [(ngModel)]="formData.phone"
+          required
+          #phone="ngModel"
+          [placeholder]="lang.t('onboard.business_phone')" />
+        @if (phone.invalid && phone.touched) {
+          <span class="field-error">
+            @if (phone.errors?.['required']) {
+              {{ lang.t('onboard.error.phone_required') }}
+            } @else {
+              {{ lang.t('onboard.error.phone_invalid') }}
+            }
+          </span>
+        }
+      </div>
+
+      <div class="field">
+        <p-select
+          id="bizPlan" name="plan"
+          [options]="planOptions"
+          optionLabel="label"
+          optionValue="value"
+          [(ngModel)]="formData.plan"
+          [placeholder]="lang.t('onboard.plan')"
+          [attr.aria-label]="lang.t('onboard.plan')"
+          required
+          #plan="ngModel"
+          class="w-full" />
+      </div>
+
+      <div class="field">
+        <p-select
+          id="bizBusinessType" name="businessType"
+          [options]="businessTypeOptions()"
+          optionLabel="label"
+          optionValue="value"
+          [(ngModel)]="formData.business_type"
+          [placeholder]="lang.t('onboard.business_type.placeholder')"
+          [attr.aria-label]="lang.t('onboard.business_type')"
+          required
+          #businessType="ngModel"
+          class="w-full" />
+        @if (businessType.invalid && businessType.touched) {
+          <span class="field-error">{{ lang.t('onboard.error.business_type_required') }}</span>
+        }
+
+        @if (formData.business_type === 'other') {
+          <input
+            pInputText
+            id="bizBusinessTypeOther" name="businessTypeOther"
+            type="text"
+            [(ngModel)]="formData.business_type_other"
+            [placeholder]="lang.t('onboard.business_type.other_placeholder')"
+            [attr.aria-label]="lang.t('onboard.business_type.other_placeholder')"
+            required
+            #businessTypeOther="ngModel"
+            class="w-full" />
+          @if (businessTypeOther.invalid && businessTypeOther.touched) {
+            <span class="field-error">{{ lang.t('onboard.error.business_type_other_required') }}</span>
+          }
+        }
+      </div>
+
+      <div class="field">
+        <p-inputnumber
+          [inputId]="'bizProfessionals'" name="professionalCount"
+          [(ngModel)]="formData.professional_count"
+          [placeholder]="lang.t('onboard.professionals_short')"
+          [attr.aria-label]="lang.t('onboard.professionals_short')"
+          [min]="1"
+          [minFractionDigits]="0"
+          [maxFractionDigits]="0"
+          required
+          #professionalCount="ngModel"
+          class="w-full" />
+        @if (professionalCount.touched && (professionalCount.invalid || !isProfessionalCountValid())) {
+          <span class="field-error">
+            @if (professionalCount.errors?.['required']) {
+              {{ lang.t('onboard.error.professionals_required') }}
+            } @else {
+              {{ lang.t('onboard.error.professionals_min') }}
+            }
+          </span>
+        }
+      </div>
+
+      <p-button
+        type="submit"
+        [label]="lang.t('onboard.submit')"
+        icon="pi pi-building"
+        class="w-full submit-btn"
+        [loading]="loading()"
+        [disabled]="onboardForm.invalid" />
+    </form>
+
+    <p class="terms-line">
+      {{ lang.t('onboard.terms.prefix') }}
+      <a class="terms-line__link" href="/terms" target="_blank" rel="noopener">{{ lang.t('onboard.terms.link') }}</a>
+    </p>
+  </div>
+</div>

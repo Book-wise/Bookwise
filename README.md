@@ -8,6 +8,8 @@
   ![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white)
   ![PrimeNG](https://img.shields.io/badge/PrimeNG-21+-6366F1)
   ![FullCalendar](https://img.shields.io/badge/FullCalendar-6.x-4A90D9)
+
+  [![Built with Gentle-AI](https://raw.githubusercontent.com/Gentleman-Programming/gentle-ai/main/docs/assets/brand/built-with-gentle-ai.png)](https://github.com/Gentleman-Programming/gentle-ai)
 </div>
 <!-- markdownlint-enable MD033 -->
 
@@ -351,3 +353,13 @@ ng serve
 ```
 
 Requiere la API Laravel corriendo en `http://127.0.0.1:9999`.
+
+## Despliegue de desarrollo
+
+La guía de operación para agentes está en
+[docs/deployment/dev-cicd.md](docs/deployment/dev-cicd.md). El workflow valida
+pull requests a `develop`, construye un artefacto identificado por SHA y sólo
+despliega automáticamente en cada push a `develop` cuando tests y build pasan.
+Los pull requests validan, pero no despliegan. La configuración real del
+Environment y sus secretos debe verificarse en GitHub; `environment:
+development` en YAML no prueba que haya reviewers configurados.

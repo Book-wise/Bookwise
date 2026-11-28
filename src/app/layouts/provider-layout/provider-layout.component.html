@@ -1,15 +1,91 @@
-<div class="layout">
-  <p-menubar [model]="menuItems">
-    <ng-template pTemplate="start">
-      <span class="app-title">Kinesilk - Profesional</span>
-    </ng-template>
-    <ng-template pTemplate="end">
-      <p-button icon="pi pi-sign-out" label="Salir" styleClass="p-button-text" (onClick)="logout()">
-      </p-button>
-    </ng-template>
-  </p-menubar>
+<p-toast key="global" position="top-right" [life]="4500" />
 
-  <div class="content">
+<div class="layout" [class.sidebar-collapsed]="sidebarCollapsed()">
+  <!-- Sidebar -->
+  <aside class="sidebar" [class.mobile-open]="mobileMenuOpen()" [class.collapsed]="effectivelyCollapsed()">
+    <div class="sidebar-header">
+      <a
+        class="logo-wrapper"
+        href="https://www.bookwise.cl"
+        target="_blank"
+        rel="noopener noreferrer"
+        [class.logo-hidden]="effectivelyCollapsed()"
+      >
+        <img src="assets/images/logo_side_transparente.png" alt="Bookwise" class="sidebar-logo" />
+      </a>
+      <a
+        class="logo-icon-wrapper"
+        href="https://www.bookwise.cl"
+        target="_blank"
+        rel="noopener noreferrer"
+        [class.logo-hidden]="!effectivelyCollapsed()"
+      >
+        <img src="assets/images/icono.svg" alt="BW" class="sidebar-icon-img" />
+      </a>
+    </div>
+
+    <!-- Flecha de colapso/cierre, ARRIBA antes del menú, separada por una línea.
+         Desktop: colapsa/expande. Mobile: cierra el drawer. -->
+    <button
+      type="button"
+      class="sidebar-collapse-btn"
+      (click)="toggleSidebar()"
+      [pTooltip]="isMobile()
+        ? langService.t('ui.close_menu')
+        : (sidebarCollapsed() ? langService.t('ui.expand_sidebar') : langService.t('ui.collapse_sidebar'))"
+      tooltipPosition="top"
+    >
+      <span class="sidebar-collapse-btn__label">
+        {{ isMobile() ? langService.t('ui.close_menu') : (sidebarCollapsed() ? langService.t('ui.expand_sidebar') : langService.t('ui.collapse_sidebar')) }}
+      </span>
+      <i class="pi" [class.pi-chevron-left]="!effectivelyCollapsed()" [class.pi-chevron-right]="effectivelyCollapsed()"></i>
+    </button>
+
+    <nav class="sidebar-nav">
+      @for (item of menuItems; track item.routerLink) {
+        <a [routerLink]="item.routerLink"
+           class="nav-item"
+           [class.active]="isActive(item.routerLink!)"
+           [title]="effectivelyCollapsed() ? langService.t(item.label!) : ''">
+          <i class="pi" [ngClass]="item.icon"></i>
+          @if (!effectivelyCollapsed()) {
+            <span class="nav-label">{{ langService.t(item.label!) }}</span>
+          }
+        </a>
+      }
+    </nav>
+
+    @if (!isMobile() && !effectivelyCollapsed()) {
+      <div class="sidebar-widget">
+        <bw-agenda-navigator [route]="['/provider']" />
+      </div>
+    }
+
+    <div class="sidebar-footer">
+      <button
+        type="button"
+        class="sidebar-logout"
+        (click)="logout()"
+        [pTooltip]="langService.t('ui.logout')"
+        tooltipPosition="top"
+      >
+        <i class="pi pi-sign-out"></i>
+        @if (!effectivelyCollapsed()) {
+          <span>{{ langService.t('ui.logout') }}</span>
+        }
+      </button>
+    </div>
+  </aside>
+
+  @if (mobileMenuOpen()) {
+    <div class="mobile-overlay" (click)="closeMenus()"></div>
+  }
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <bw-app-header
+      [mobileMenuOpen]="mobileMenuOpen()"
+      [onToggleMenu]="() => toggleSidebar()" />
     <router-outlet></router-outlet>
-  </div>
+  </main>
 </div>

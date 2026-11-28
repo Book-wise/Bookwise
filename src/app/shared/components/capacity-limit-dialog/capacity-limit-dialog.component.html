@@ -1,0 +1,28 @@
+<bw-dialog
+  [visible]="visible()"
+  [header]="title()"
+  width="420px"
+  [closable]="false"
+  [dismissableMask]="false"
+  [footer]="actions">
+  <div class="capacity-limit">
+    <i class="pi pi-exclamation-triangle capacity-limit__icon"></i>
+    <div class="capacity-limit__body">
+      <p class="capacity-limit__detail">{{ detail() }}</p>
+      @if (usageLabel()) {
+        <p class="capacity-limit__usage">{{ usageLabel() }}</p>
+      }
+    </div>
+  </div>
+
+  <ng-template #actions>
+    <p-button
+      [label]="lang.t('common.close')"
+      severity="secondary"
+      (onClick)="close()" />
+    <p-button
+      [label]="lang.t('biz.upgrade_cta')"
+      icon="pi pi-arrow-right"
+      (onClick)="goToUpgrade()" />
+  </ng-template>
+</bw-dialog>

@@ -1,0 +1,79 @@
+<div class="history">
+  <header class="page-header">
+    <div class="page-header__text">
+      <h1 class="page-title">{{ lang.t('billing.history_title') }}</h1>
+      <p class="page-subtitle">{{ lang.t('billing.history.subtitle') }}</p>
+    </div>
+    <p-button
+      label="{{ lang.t('billing.back') }}"
+      icon="pi pi-arrow-left"
+      severity="secondary"
+      [text]="true"
+      (onClick)="goBack()" />
+  </header>
+
+  @if (loading()) {
+    <p class="history__state">{{ lang.t('billing.history.loading') }}</p>
+  } @else if (failed()) {
+    <div class="history__state history__state--error" role="alert">
+      <p>{{ lang.t('billing.history.error') }}</p>
+      <p-button
+        [label]="lang.t('billing.history.retry')"
+        icon="pi pi-refresh"
+        severity="secondary"
+        (onClick)="load(page())" />
+    </div>
+  } @else if (payments().length === 0) {
+    <p class="history__state">{{ lang.t('billing.history.empty') }}</p>
+  } @else {
+    <div class="table-wrap">
+      <table class="invoice-table">
+        <thead>
+          <tr>
+            <th>{{ lang.t('billing.invoice') }}</th>
+            <th>{{ lang.t('billing.date') }}</th>
+            <th>{{ lang.t('billing.concept') }}</th>
+            <th>{{ lang.t('billing.amount') }}</th>
+            <th>{{ lang.t('billing.status') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (payment of payments(); track payment.id) {
+            <tr>
+              <td class="invoice-table__id">#{{ payment.id }}</td>
+              <td>{{ date(payment.created_at) }}</td>
+              <td>{{ lang.t(kindKey(payment.kind)) }}</td>
+              <td class="invoice-table__amount">{{ price(payment.amount_clp) }}</td>
+              <td>
+                <span class="bw-chip" [class]="statusChipClass(payment.status)">{{ lang.t(statusKey(payment.status)) }}</span>
+                @if (payment.failure_code) {
+                  <span class="invoice-table__failure">{{ payment.failure_code }}</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (paginated()) {
+      <nav class="history__pager" [attr.aria-label]="lang.t('billing.history.pagination')">
+        <p-button
+          icon="pi pi-chevron-left"
+          severity="secondary"
+          [text]="true"
+          [disabled]="page() <= 1 || loading()"
+          [attr.aria-label]="lang.t('billing.history.previous')"
+          (onClick)="previousPage()" />
+        <span class="history__pager-info">{{ lang.t('billing.history.page_of', { page: page().toString(), last: lastPage().toString(), total: total().toString() }) }}</span>
+        <p-button
+          icon="pi pi-chevron-right"
+          severity="secondary"
+          [text]="true"
+          [disabled]="page() >= lastPage() || loading()"
+          [attr.aria-label]="lang.t('billing.history.next')"
+          (onClick)="nextPage()" />
+      </nav>
+    }
+  }
+</div>

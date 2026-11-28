@@ -1,0 +1,1169 @@
+// ============================================
+// Bookwise — Shared FullCalendar Styles
+// ============================================
+//
+// Consumed by full-calendar (admin) and provider-calendar (provider).
+// Extracted verbatim from both components (pure move — zero behavior change)
+// with one deliberate exception per design:
+//   • body.dark-theme .fc : merged from styles.scss + full-calendar, brand tokens
+// It also hosts the shared FullCalendar highlight (slot hover/click preview).
+// The dark block MUST stay last in this file — equal-specificity overrides.
+//
+// Component-scoped rules stay in each component: .cal-* skeletons,
+// .calendar-loading radius/padding, .slot-menu variants, .event-details.
+
+// ── Layout chrome ────────────────────────────────────────────────────────────
+
+.full-calendar-container {
+  // Full-bleed y sin gap arriba: cancela el margen inferior del app-header y el
+  // padding lateral/bottom del `.main-content`.
+  margin: calc(-1 * var(--bw-space-lg)) -1.25rem -1.25rem;
+
+  @media (max-width: 991px) {
+    margin: calc(-1 * var(--bw-space-md)) -1rem -1rem;
+  }
+  // No padding here — the layout's `.main-content` is the only spacer now.
+  padding: 0;
+
+  // El calendario ocupa todo el card: sin padding interno del card.
+  .p-card-body,
+  .p-card-content {
+    padding: 0;
+  }
+
+  // Full-bleed: el card ocupa todo el ancho y no lleva esquinas, sombra ni borde.
+  .p-card {
+    border-radius: 0;
+    box-shadow: none;
+    border: 0;
+  }
+
+  .calendar-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+
+    .calendar-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    @media (max-width: 425px) {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: flex-start;
+      padding: 0.75rem;
+
+      .calendar-actions {
+        flex-direction: column;
+        flex-shrink: 0;
+      }
+    }
+
+    @media (max-width: 374px) {
+      padding: 0.5rem;
+    }
+  }
+
+  .filters {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    justify-content: center;
+
+    .p-select,
+    .p-multiselect {
+      min-width: 200px;
+    }
+
+    @media (max-width: 768px) {
+      width: 100%;
+      flex-direction: column;
+
+      .p-select,
+      .p-multiselect {
+        width: 100%;
+        min-width: unset;
+      }
+    }
+
+    @media (max-width: 425px) {
+      width: auto;
+      flex: 1;
+    }
+  }
+
+  // Herramientas (slots + guía) inline en la fila de filtros — ahorra una fila.
+  .calendar-tools {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+
+    // En mobile (S/M) los dos controles bajan a su propia línea.
+    @media (max-width: 425px) {
+      flex-basis: 100%;
+      justify-content: center;
+    }
+  }
+
+  .calendar-area {
+    position: relative;
+    overflow: hidden;
+  }
+
+  // Common core — each calendar keeps its own radius/padding override
+  .calendar-loading {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-start;
+    justify-content: stretch;
+    // `--p-surface-0` es un token de PrimeNG y el preset está fijado en claro
+    // (`darkModeSelector: false`), así que en oscuro y en Kinesilk quedaba blanco.
+    // `--surface-card` sí lo redefinen los tres temas.
+    background: var(--surface-card);
+    z-index: var(--z-overlay);
+  }
+
+  // FullCalendar CSS variables — tokenized per design (no literal values)
+  .calendar-wrapper {
+    --fc-event-text-color: #000;
+    --fc-border-color: #e5e7eb;
+    --fc-button-bg-color: var(--bw-fc-btn-bg);
+    --fc-button-border-color: var(--bw-fc-btn-border);
+    --fc-button-hover-bg-color: var(--bw-fc-btn-hover-bg);
+    --fc-button-hover-border-color: var(--bw-fc-btn-hover-border);
+    --fc-button-active-bg-color: var(--bw-fc-btn-active-bg);
+    --fc-button-active-border-color: var(--bw-fc-btn-active-border);
+    --fc-today-bg-color: var(--bw-fc-today-bg);
+    --fc-event-border-color: transparent;
+    --fc-page-bg-color: var(--surface-card);
+    --fc-neutral-bg-color: var(--bw-surface-muted);
+    --fc-list-event-hover-bg-color: var(--bw-surface-muted);
+  }
+}
+
+// ── Status filter option — rendered inside PrimeNG overlay (outside component scope) ──
+
+.bw-status-filter-option {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.bw-status-filter-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+// ── FullCalendar base rules ──────────────────────────────────────────────────
+// Previously ::ng-deep in the components — already global, moved as plain rules.
+
+.fc {
+  font-family: 'Roboto', sans-serif !important;
+}
+
+.fc .fc-toolbar-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.fc .fc-button {
+  font-weight: 500;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  text-transform: capitalize;
+  font-size: 0.875rem;
+}
+
+.fc .fc-daygrid-day-number {
+  padding: 0.5rem;
+  font-weight: 500;
+  color: #374151;
+}
+
+.fc .fc-col-header-cell-cushion {
+  color: #6b7280;
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.fc .fc-event {
+  cursor: pointer;
+  color: #000 !important;
+  border-radius: 4px;
+  padding: 0;
+  font-size: 0.85rem;
+  overflow: hidden;
+  // dayGrid events are rendered as <a> — kill the global link underline.
+  text-decoration: none;
+}
+
+// Month/week split: dayGrid (month) events carry their state in the inner pill,
+// so the outer 3px accent bar is timeGrid-only. Without this exclusion the
+// dayGrid `<a>` events fall back to currentColor (#000) → a black left bar.
+// The admin card (`.ev`) now fills that left edge with the full-height payment
+// band, so events containing `.ev` are excluded too (provider keeps its own).
+.fc .fc-event:not(.fc-blocked-slot):not(.bw-slot-preview):not(.fc-event-mirror):not(.fc-daygrid-event):not(:has(.ev)) {
+  border-left-width: 3px !important;
+  border-left-style: solid !important;
+}
+
+// ── Payment indicator inside event ───────────────────────────────────────────
+
+.fc .ev-inner {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  padding: 2px 4px 2px 0;
+}
+
+.fc .ev-pay-badge {
+  width: 10%;
+  min-width: 10px;
+  max-width: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 0.55rem;
+  font-weight: 700;
+  color: white;
+  align-self: stretch;
+  border-radius: 0;
+  margin-right: 3px;
+
+  &--paid {
+    background: #16a34a;
+  }
+  &--partial {
+    background: #65a30d;
+  }
+}
+
+.fc .ev-title {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.85rem;
+  align-self: center;
+}
+
+// ── Month view (dayGrid): status color dot + soft tinted pill ────────────────
+// FullCalendar sets the pastel status fill on the event, but on the month grid
+// the single-line pills are too small to perceive it. A leading dot colored
+// with the status + a soft tint make the state readable at a glance.
+.fc .ev-inner--month {
+  gap: 4px;
+  background: color-mix(in srgb, var(--ev-status-color) 14%, transparent);
+  border-left: 3px solid var(--ev-status-color);
+  border-radius: 4px;
+  padding-left: 4px;
+}
+
+.fc .ev-dot {
+  width: 8px;
+  height: 8px;
+  min-width: 8px;
+  border-radius: 50%;
+  background: var(--ev-status-color);
+  flex-shrink: 0;
+  align-self: center;
+}
+
+// ── Admin event card — nombre + hora + contexto (dos líneas) ─────────────────
+// La card real la genera buildEventContent() como string HTML (clases .ev__*).
+// El relleno por estado viene de booking.status.color vía `--ev-c` (el mismo
+// color que FullCalendar pinta en .fc-event). La banda de pago ocupa el borde
+// izquierdo donde antes iba la barra de acento de 3px.
+.fc .ev {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0 0.4375rem 0 0;
+  overflow: hidden; // eje Y incluido: el contenido que no entra se recorta acá
+  background: var(--ev-c, transparent);
+  // La tinta NO sigue el tema: el relleno es un pastel fijo por estado, así que
+  // en oscuro --text-color (claro) quedaría ilegible sobre el pastel.
+  --ev-ink: var(--bw-900);
+  color: var(--ev-ink);
+}
+
+.fc .ev__pay {
+  align-self: stretch;
+  width: 20px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0;
+  font-size: var(--bw-text-sm);
+  font-weight: var(--bw-weight-bold);
+  color: var(--bw-text-on-brand);
+
+  &--paid {
+    background: var(--bw-payment-paid);
+  }
+  &--partial {
+    background: #65a30d; // valor ya existente en _calendar.scss (no el token --bw-payment-partial)
+  }
+  &--none {
+    // Sin pago no se reserva la banda: la info arranca en el borde de la card.
+    display: none;
+  }
+}
+
+.fc .ev__main {
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  // La fila 1 se ancla arriba y no se comprime: es la que siempre debe verse.
+  justify-content: flex-start;
+  gap: 0;
+  // Sin padding superior y con line-height compacto el bloque sube un poco y la
+  // fila 1 entra entera incluso en slots de 60 min (cards más bajas).
+  padding: 0 0 0 0.4375rem;
+  line-height: 1.2;
+  overflow: hidden;
+}
+
+.fc .ev__row1 {
+  display: flex;
+  align-items: baseline;
+  gap: 0.3125rem;
+  min-width: 0;
+}
+
+.fc .ev__row2 {
+  display: flex;
+  align-items: center;
+  gap: 0.3125rem;
+  min-width: 0;
+}
+
+.fc .ev__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--bw-font-table);
+  font-weight: var(--bw-weight-medium);
+  // Tinta oscura fija: el relleno es un pastel de estado, igual en los tres temas.
+  // El color explícito también evita que gane `.fc .fc-event { color:#000 !important }`.
+  color: var(--ev-ink, var(--bw-900));
+}
+
+.fc .ev__time {
+  flex-shrink: 0;
+  margin-left: 0.25rem;
+  font-size: var(--bw-text-2xs);
+  font-weight: var(--bw-weight-bold);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+  color: var(--ev-ink, var(--bw-900));
+}
+
+.fc .ev__ctx {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--bw-text-2xs);
+  color: color-mix(in srgb, var(--ev-ink, var(--bw-900)) 72%, transparent);
+}
+
+.fc .ev__marks {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.1875rem;
+  flex-shrink: 0;
+}
+
+.fc .ev__sessions {
+  padding: 0 0.1875rem;
+  border-radius: 3px;
+  font-size: var(--bw-text-2xs);
+  font-weight: var(--bw-weight-bold);
+  font-variant-numeric: tabular-nums;
+  background: color-mix(in srgb, var(--ev-ink, var(--bw-900)) 16%, transparent);
+  color: var(--ev-ink, var(--bw-900));
+}
+
+// Bloqueado: el rayado lo pinta `.fc-blocked-slot` (clase que FullCalendar
+// recibe en el evento); acá solo se apaga el relleno por estado y se baja el
+// contraste del texto a secundario.
+.fc .ev--blocked {
+  background: transparent;
+  color: var(--text-color-secondary);
+}
+
+.fc .ev--blocked .ev__name {
+  font-weight: var(--bw-weight-regular);
+  color: var(--text-color-secondary);
+}
+
+.fc .ev--blocked .ev__time {
+  color: var(--text-color-secondary);
+}
+
+.fc .fc-event-title {
+  font-weight: 500;
+}
+
+.fc .fc-day-today {
+  background-color: rgba(59, 130, 246, 0.1) !important;
+}
+
+/* Día no laborable (weekday fuera de working_days): rayas grises. */
+.fc .fc-day-closed {
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(156, 163, 175, 0.12) 0px,
+    rgba(156, 163, 175, 0.12) 6px,
+    transparent 6px,
+    transparent 14px
+  ) !important;
+}
+
+/* Feriado bloqueado: mismo patrón de rayas que el bloqueo, en ámbar. */
+.fc .fc-day-holiday {
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(217, 119, 6, 0.16) 0px,
+    rgba(217, 119, 6, 0.16) 6px,
+    transparent 6px,
+    transparent 14px
+  ) !important;
+}
+
+.fc-holiday-label {
+  display: block;
+  margin-top: 2px;
+  max-width: 100%;
+  font-size: 0.65rem;
+  font-weight: 500;
+  color: #b45309;
+  text-transform: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Mobile (vista semana): indicador compacto con el nombre en el tooltip nativo. */
+.fc-holiday-badge {
+  display: inline-block;
+  margin-left: 2px;
+  font-size: 0.6rem;
+  line-height: 1;
+  color: #b45309;
+  vertical-align: middle;
+}
+
+/* Header de un día feriado: en mobile es tappable para ver el nombre completo. */
+
+.fc .fc-timegrid-slot {
+  height: 1.25rem;
+}
+
+.fc .fc-timegrid-slot-label-cushion {
+  color: #6b7280;
+  font-size: 0.75rem;
+}
+
+// Time labels en formato 24h
+.fc .fc-timegrid-axis-cushion {
+  font-size: 0.75rem;
+  color: #6b7280;
+}
+
+.fc .fc-timegrid-slot-label {
+  font-size: 0.75rem;
+}
+
+.fc .fc-day-max-events {
+  font-weight: 500;
+  color: #6b7280;
+}
+
+// ── Chip "viendo como" — identidad del usuario autenticado (baja prominencia) ──
+
+.full-calendar-container .calendar-tools .viewing-as {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.125rem 0.5rem;
+  border: 1px solid var(--surface-border);
+  border-radius: 9999px;
+  background: var(--surface-50, #fafafa);
+  color: var(--text-color-secondary);
+  font-size: var(--bw-font-table);
+  white-space: nowrap;
+  flex-shrink: 0;
+
+  .viewing-as__label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    opacity: 0.75;
+  }
+
+  .viewing-as__name {
+    font-weight: var(--bw-weight-semibold);
+    color: var(--text-color);
+  }
+
+  .viewing-as__role {
+    opacity: 0.85;
+  }
+}
+
+// ── Custom toolbar buttons — ocultos en desktop, visibles solo en ≤425px ────
+
+.fc-bwNewBooking-button,
+.fc-bwBlockTime-button {
+  display: none !important;
+}
+
+@media (max-width: 425px) {
+  // touch-action: manipulation elimina el delay de doble-tap en iOS/Android
+  .fc-bwNewBooking-button,
+  .fc-bwBlockTime-button {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    touch-action: manipulation;
+    padding: 0.375rem 0.75rem !important;
+    font-size: 0.75rem !important;
+    font-weight: 500 !important;
+    border-radius: 6px !important;
+    line-height: 1.2;
+    white-space: nowrap;
+    cursor: pointer;
+    border: none !important;
+    transition:
+      background 0.2s,
+      box-shadow 0.2s;
+  }
+
+  .fc-bwNewBooking-button {
+    background: var(--p-button-primary-background) !important;
+    border-color: var(--p-button-primary-border-color) !important;
+    color: var(--p-button-primary-color) !important;
+    gap: 0.3rem;
+
+    &::before {
+      font-family: 'primeicons';
+      content: '\e90d';
+      font-size: 0.75rem;
+    }
+    &:hover {
+      background: var(--p-button-primary-hover-background) !important;
+    }
+  }
+
+  .fc-bwBlockTime-button {
+    background: var(--p-button-secondary-background) !important;
+    border-color: var(--p-button-secondary-border-color) !important;
+    color: var(--p-button-secondary-color) !important;
+    gap: 0.3rem;
+
+    &::before {
+      font-family: 'primeicons';
+      content: '\e95f';
+      font-size: 0.75rem;
+    }
+    &:hover {
+      background: var(--p-button-secondary-hover-background) !important;
+    }
+  }
+
+  .full-calendar-container .calendar-header .calendar-actions {
+    display: none;
+  }
+}
+
+@media (max-width: 374px) {
+  .fc-bwNewBooking-button,
+  .fc-bwBlockTime-button {
+    padding: 0.25rem 0.5rem !important;
+    font-size: 0.6875rem !important;
+    margin: 0.125rem 0.25rem !important;
+  }
+
+  .fc {
+    .fc-toolbar-title {
+      font-size: 0.875rem !important;
+    }
+
+    .fc-button {
+      padding: 0.25rem 0.375rem !important;
+      font-size: 0.6875rem !important;
+    }
+
+    .fc-toolbar-chunk {
+      flex-wrap: wrap !important;
+      justify-content: center !important;
+    }
+  }
+}
+
+// Responsive styles (≤768px)
+@media (max-width: 768px) {
+  .fc {
+    // Toolbar
+    .fc-toolbar {
+      flex-direction: column !important;
+      gap: 0.5rem !important;
+      align-items: center !important;
+    }
+
+    .fc-toolbar-title {
+      font-size: 1.1rem !important;
+    }
+
+    .fc-toolbar-chunk {
+      display: flex !important;
+      gap: 0.25rem !important;
+    }
+
+    // Botones
+    .fc-button {
+      padding: 0.375rem 0.625rem !important;
+      font-size: 0.75rem !important;
+    }
+
+    // Días
+    .fc-daygrid-day-number {
+      padding: 0.25rem !important;
+      font-size: 0.75rem !important;
+    }
+
+    // Encabezados
+    .fc-col-header-cell-cushion {
+      font-size: 0.625rem !important;
+      padding: 0.25rem !important;
+    }
+
+    // Eventos
+    .fc-event {
+      font-size: 0.7rem !important;
+      padding: 1px 2px !important;
+    }
+
+    // Timegrid
+    .fc-timegrid-slot {
+      height: 1.5rem !important;
+    }
+
+    .fc-timegrid-slot-label-cushion {
+      font-size: 0.625rem !important;
+    }
+
+    // Max events
+    .fc-day-max-events {
+      font-size: 0.75rem !important;
+    }
+  }
+}
+
+// ── Day popover (month "+N más") — Bookwise signature card ───────────────────
+// FullCalendar paints this card from its theme-dependent rules; we style it
+// explicitly so it is a solid, opaque Bookwise card with the signature left
+// accent (its theme background resolves to transparent in our setup).
+
+.fc .fc-popover {
+  background: var(--surface-card);
+  border: 1px solid var(--surface-border);
+  border-left: 3px solid var(--bw-300);
+  border-radius: 8px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.16);
+  opacity: 1;
+  overflow: hidden;
+  // Above our app overlays AND PrimeNG's dynamic overlay z-index
+  // (starts ~1000 and grows ~1000 per open overlay).
+  z-index: 10000 !important;
+}
+
+.fc .fc-popover-header {
+  background: var(--surface-card);
+  border-bottom: 1px solid var(--surface-border);
+  padding: 0.5rem 0.75rem;
+  font-weight: 600;
+  color: var(--text-color);
+}
+
+.fc .fc-popover-title {
+  font-weight: 600;
+}
+
+.fc .fc-popover-close {
+  color: var(--text-color-secondary);
+  cursor: pointer;
+}
+
+.fc .fc-popover-body {
+  background: var(--surface-card);
+  padding: 0.5rem;
+}
+
+// ── Event hover tooltip ───────────────────────────────────────────────────────
+
+.event-tooltip-panel {
+  // PrimeNG's anchored-overlay motion preset animates with a 300ms scale(.93),
+  // which feels heavy for a hover tooltip. Override it here (scoped to this
+  // tooltip) with a subtler fade + tiny slide on enter and leave.
+  &.p-anchored-overlay-enter-active {
+    animation: bw-tooltip-in 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  &.p-anchored-overlay-leave-active {
+    animation: bw-tooltip-out 150ms cubic-bezier(0.4, 0, 1, 1);
+  }
+
+  .p-popover-content {
+    padding: 0.75rem 1rem;
+  }
+}
+
+@keyframes bw-tooltip-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
+@keyframes bw-tooltip-out {
+  to {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.99);
+  }
+}
+
+.ev-tooltip {
+  min-width: 200px;
+  max-width: 260px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+
+  &__name {
+    font-weight: 600;
+    font-size: 0.9375rem;
+    color: var(--text-color);
+  }
+
+  &__divider {
+    height: 1px;
+    background: var(--surface-border, #e5e7eb);
+    margin: 0.25rem 0;
+  }
+
+  &__row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8125rem;
+    color: var(--text-color);
+
+    i {
+      font-size: 0.75rem;
+      color: var(--text-color-secondary);
+      flex-shrink: 0;
+      width: 14px;
+      text-align: center;
+    }
+
+    span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+}
+
+// ── Blocked slot events ───────────────────────────────────────────────────────
+
+.fc-blocked-slot {
+  background: repeating-linear-gradient(
+    -45deg,
+    #9ca3af 0px,
+    #9ca3af 2px,
+    #ffffff 2px,
+    #ffffff 8px
+  ) !important;
+  border-color: #9ca3af !important;
+  border-left: 3px solid #6b7280 !important;
+  cursor: pointer !important;
+
+  .fc-event-main {
+    padding: 2px 4px;
+  }
+}
+
+.ev-blocked {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  overflow: hidden;
+
+  &__icon {
+    font-size: 0.65rem;
+    color: #000;
+    flex-shrink: 0;
+  }
+
+  &__label {
+    font-size: 0.85rem;
+    color: #000;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+// ── Now indicator ────────────────────────────────────────────────────────────
+
+.fc .fc-timegrid-now-indicator-line {
+  border-color: #ef4444;
+  border-width: 2px;
+}
+
+.fc .fc-timegrid-now-indicator-arrow {
+  border-top-color: #ef4444;
+  border-bottom-color: #ef4444;
+}
+
+.fc .fc-timegrid-now-indicator-arrow[data-now]::after {
+  content: attr(data-now);
+  position: absolute;
+  left: -2px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  color: #ef4444;
+  background: var(--fc-page-bg-color, #ffffff);
+  padding: 1px 2px;
+  border-radius: 3px;
+  white-space: nowrap;
+  line-height: 1.4;
+  pointer-events: none;
+}
+
+// ── Mirror en hover (selectMirror + programmatic select) ──────────────────
+// :host dropped — rendered inside the calendar container, global rules apply.
+// #3788d8 → var(--bw-300) + color-mix (design: QA-flagged color shift).
+
+/* 1. EL BLOQUE FANTASMA GENERAL */
+.fc-event-mirror {
+  background-color: transparent !important;
+  border: none !important;
+  overflow: visible !important;
+  position: relative !important;
+  pointer-events: none !important; /* IMPORTANTE: Hace el bloque invisible a los toques */
+}
+
+// ── Slot preview — FullCalendar highlight fill (hover ghost → pinned card) ───
+// The per-component pointer handler resolves day + time and calls select();
+// FullCalendar paints `.fc-highlight` (inset:0 inside the day column), filling
+// the exact hovered day + slot. While hovering it is a translucent ghost; after
+// a click the wrapper drops `bw-slot-hovering` and it keeps the Bookwise border.
+
+// Persistent selection block (after click) — Bookwise signature card.
+.fc .fc-highlight {
+  background-color: color-mix(in srgb, var(--bw-300) 12%, transparent);
+  border-left: 3px solid var(--bw-300);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bw-300) 30%, transparent);
+  border-radius: 6px;
+}
+
+// Hour label shown at the marked cell (hover + pinned).
+.fc .fc-highlight::after {
+  content: attr(data-bw-time);
+  position: absolute;
+  top: 2px;
+  left: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--bw-300);
+  pointer-events: none;
+}
+
+// Hover preview (not yet clicked) — ghost, without the Bookwise border.
+.calendar-wrapper.bw-slot-hovering .fc .fc-highlight {
+  background-color: color-mix(in srgb, var(--bw-300) 8%, transparent);
+  border-left: none;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bw-300) 40%, transparent);
+  border-radius: 6px;
+}
+
+// The select mirror rides on top of the highlight — keep it outline-free.
+.fc .fc-timegrid-event.fc-event-mirror {
+  box-shadow: none;
+}
+
+// Hover preview in dark mode. The state class lives on `.calendar-wrapper`, an
+// ancestor of `.fc`, so this variant cannot nest inside the dark block below.
+body.dark-theme .calendar-wrapper.bw-slot-hovering .fc .fc-highlight {
+  background-color: color-mix(in srgb, var(--bw-300) 16%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bw-300) 55%, transparent);
+}
+
+// ── Slot preview event (bloque temporal al clickear un slot) ─────────────────
+
+.fc .fc-event.bw-slot-preview {
+  background: rgba(4, 106, 244, 0.1) !important;
+  border: 2px dashed rgba(4, 106, 244, 0.5) !important;
+  border-radius: 4px !important;
+  box-shadow: none !important;
+  cursor: default !important;
+  pointer-events: none;
+}
+
+.fc .fc-event.bw-slot-preview .bw-slot-preview-inner {
+  height: 100%;
+}
+
+.slot-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: var(--z-backdrop);
+}
+
+// ── Dark mode para FullCalendar ──────────────────────────────────────────────
+// Merged from styles.scss + full-calendar component — all brand tokens.
+// MUST stay LAST in this file (equal-specificity overrides).
+// No legacy indigo (#667eea / #16213e) — brand blue via --bw-300.
+
+body.dark-theme .fc {
+  --fc-border-color: #374151;
+  --fc-page-bg-color: var(--surface-card);
+  --fc-neutral-bg-color: var(--surface-ground);
+  --fc-today-bg-color: rgba(4, 106, 244, 0.12);
+
+  .fc-toolbar-title,
+  .fc-daygrid-day-number {
+    color: var(--text-color) !important;
+  }
+
+  .fc-col-header-cell-cushion {
+    color: var(--text-color-secondary) !important;
+  }
+
+  .fc-button,
+  .fc-button-primary {
+    background: #374151 !important;
+    border-color: #374151 !important;
+
+    &:hover {
+      background: #4b5563 !important;
+    }
+  }
+
+  .fc-button-active,
+  .fc-button-active:hover {
+    background: var(--bw-300) !important;
+    border-color: var(--bw-300) !important;
+  }
+
+  // Persistent (pinned) highlight in dark mode. The hovering variant lives just
+  // above this block because its state class is on `.calendar-wrapper` (an
+  // ancestor of `.fc`) and cannot be targeted from inside here.
+  .fc-highlight {
+    background-color: color-mix(in srgb, var(--bw-300) 22%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bw-300) 45%, transparent);
+  }
+
+  .fc-highlight::after {
+    color: var(--bw-200);
+  }
+}
+
+// ── Status legend (calendar help popover) ─────────────────────────────────────
+
+.status-legend-panel {
+  .p-popover-content {
+    padding: 1rem;
+    min-width: 280px;
+    max-width: 340px;
+  }
+}
+
+.status-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+
+  &__title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-heading);
+  }
+
+  &__group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  &__group-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-color-secondary);
+    padding-bottom: 0.2rem;
+    border-bottom: 1px solid var(--surface-border, #e5e7eb);
+  }
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  &__dot {
+    width: 12px;
+    height: 12px;
+    min-width: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  &__badge {
+    min-width: 20px;
+    height: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #fff;
+    border-radius: 3px;
+    flex-shrink: 0;
+
+    &--none {
+      background: color-mix(in srgb, var(--chip-color) 18%, transparent);
+      color: var(--chip-color);
+    }
+  }
+
+  &__blocked {
+    width: 28px;
+    height: 12px;
+    border-radius: 3px;
+    flex-shrink: 0;
+    background: repeating-linear-gradient(
+      -45deg,
+      #9ca3af 0px,
+      #9ca3af 2px,
+      #ffffff 2px,
+      #ffffff 8px
+    );
+  }
+
+  &__holiday {
+    width: 28px;
+    height: 12px;
+    border-radius: 3px;
+    flex-shrink: 0;
+    background: repeating-linear-gradient(
+      -45deg,
+      #d97706 0px,
+      #d97706 2px,
+      #ffffff 2px,
+      #ffffff 8px
+    );
+  }
+
+  &__closed {
+    width: 28px;
+    height: 12px;
+    border-radius: 3px;
+    flex-shrink: 0;
+    background: repeating-linear-gradient(
+      -45deg,
+      #cbd5e1 0px,
+      #cbd5e1 2px,
+      #ffffff 2px,
+      #ffffff 8px
+    );
+  }
+
+  &__label {
+    font-size: 0.85rem;
+    color: var(--text-color);
+  }
+
+  &__note {
+    font-size: 0.72rem;
+    color: var(--text-color-secondary);
+    padding-top: 0.25rem;
+    border-top: 1px solid var(--surface-border, #e5e7eb);
+  }
+}
+
+// ── Slot duration density selector popover ─────────────────────────────────────
+
+.slot-duration-panel {
+  .p-popover-content {
+    padding: 0.5rem;
+    min-width: 200px;
+  }
+}
+
+.slot-duration-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  &__title {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--text-heading);
+    padding: 0.25rem 0.5rem 0.5rem;
+    border-bottom: 1px solid var(--surface-border, #e5e7eb);
+    margin-bottom: 0.25rem;
+  }
+}
+
+.slot-duration-option {
+  justify-content: space-between;
+  width: 100%;
+  text-align: left;
+  padding: 0.35rem 0.5rem !important;
+  font-size: 0.8125rem !important;
+  gap: 0.5rem;
+
+  &--active {
+    color: #1d4ed8;
+    font-weight: 600;
+  }
+}

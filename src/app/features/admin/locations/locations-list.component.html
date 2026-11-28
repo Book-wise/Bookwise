@@ -1,35 +1,220 @@
-<p-card header="Locations">
-  <p-table [value]="locations()" [tableStyle]="{'min-width': '50rem'}" [loading]="loading()">
-    <ng-template pTemplate="header">
-      <tr>
-        <th>ID</th>
-        <th>Nombre</th>
-        <th>Dirección</th>
-        <th>Ciudad</th>
-        <th>Estado</th>
-        <th>Acciones</th>
-      </tr>
-    </ng-template>
-    <ng-template pTemplate="body" let-location>
-      <tr>
-        <td>{{ location.id }}</td>
-        <td>{{ location.name }}</td>
-        <td>{{ location.address }}</td>
-        <td>{{ location.city }}</td>
-        <td>
-          <p-tag [value]="location.active ? 'Activo' : 'Inactivo'" 
-                 [severity]="location.active ? 'success' : 'danger'"></p-tag>
-        </td>
-        <td>
-          <p-button icon="pi pi-pencil" styleClass="p-button-text" pTooltip="Editar"></p-button>
-          <p-button icon="pi pi-eye" styleClass="p-button-text" pTooltip="Ver"></p-button>
-        </td>
-      </tr>
-    </ng-template>
-    <ng-template pTemplate="emptymessage">
-      <tr>
-        <td colspan="6" class="text-center">No se encontraron locations</td>
-      </tr>
-    </ng-template>
-  </p-table>
+<div class="locations-toolbar">
+  <p-button
+    *bwIfAbility="ABILITIES.locationsManage"
+    icon="pi pi-plus"
+    label="Nueva sucursal"
+    (onClick)="openCreate()" />
+</div>
+
+<p-card header="Sucursales">
+
+  @if (loading()) {
+    <!-- ── Desktop skeleton ── -->
+    <div class="locations-table-view">
+      <div class="list-skeleton">
+        @for (row of [1,2,3,4,5]; track row) {
+          <div class="list-sk-row bw-sk-card">
+            <p-skeleton width="40px" height="1rem" borderRadius="4px" />
+            <p-skeleton width="20%" height="1rem" borderRadius="4px" />
+            <p-skeleton width="22%" height="1rem" borderRadius="4px" />
+            <p-skeleton width="14%" height="1rem" borderRadius="4px" />
+            <p-skeleton width="15%" height="1.5rem" borderRadius="12px" />
+            <p-skeleton width="70px" height="1rem" borderRadius="4px" />
+          </div>
+        }
+      </div>
+    </div>
+    <!-- ── Mobile skeleton ── -->
+    <div class="locations-cards-view">
+      @for (row of [1,2,3,4,5]; track row) {
+        <div class="bw-card bw-card--elevated loc-card">
+          <div class="loc-card__header">
+            <p-skeleton width="60%" height="1.1rem" borderRadius="4px" />
+            <p-skeleton width="50px" height="0.9rem" borderRadius="4px" />
+          </div>
+          <div class="loc-card__body">
+            <div class="loc-card__row">
+              <p-skeleton width="30%" height="0.9rem" borderRadius="4px" />
+              <p-skeleton width="55%" height="0.9rem" borderRadius="4px" />
+            </div>
+            <div class="loc-card__row">
+              <p-skeleton width="25%" height="0.9rem" borderRadius="4px" />
+              <p-skeleton width="100px" height="1.5rem" borderRadius="12px" />
+            </div>
+          </div>
+          <div class="loc-card__actions skeleton-actions">
+            <p-skeleton width="70px" height="2rem" borderRadius="6px" />
+            <p-skeleton width="70px" height="2rem" borderRadius="6px" />
+          </div>
+        </div>
+      }
+    </div>
+  } @else {
+    <!-- ── Desktop table ── -->
+    <div class="locations-table-view">
+      <p-table [value]="pagedLocations()">
+        <ng-template pTemplate="header">
+          <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Dirección</th>
+            <th>Ciudad</th>
+            <th>Apertura</th>
+            <th>Cierre</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-location>
+          <tr>
+            <td>{{ location.id }}</td>
+            <td>{{ location.name }}</td>
+            <td>{{ location.address }}</td>
+            <td>{{ location.city }}</td>
+            <td>{{ timeLabel(location.opening_time) }}</td>
+            <td>{{ timeLabel(location.closing_time) }}</td>
+            <td>
+              <div class="status-cell">
+                <span class="bw-chip" [class]="location.active ? 'bw-chip--success' : 'bw-chip--danger'">
+                  {{ location.active ? 'Activo' : 'Inactivo' }}
+                </span>
+                <p-toggleswitch
+                  *bwIfAbility="ABILITIES.locationsManage"
+                  [ngModel]="location.active"
+                  (ngModelChange)="toggleActive(location)" />
+              </div>
+            </td>
+            <td>
+              <p-button icon="pi pi-eye" class="p-button-text" pTooltip="Ver detalle" (onClick)="openView(location)" />
+              <p-button icon="pi pi-pencil" *bwIfAbility="ABILITIES.locationsManage" class="p-button-text" pTooltip="Editar" (onClick)="openEdit(location)" />
+            </td>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+          <tr><td colspan="8" class="text-center">No se encontraron sucursales</td></tr>
+        </ng-template>
+      </p-table>
+      <p-paginator
+        [first]="(page() - 1) * pageSize"
+        [rows]="pageSize"
+        [totalRecords]="totalRecords()"
+        (onPageChange)="onPageChange($event)"
+      />
+    </div>
+
+    <!-- ── Mobile cards ── -->
+    <div class="locations-cards-view">
+      @for (location of pagedLocations(); track location.id) {
+        <div class="bw-card bw-card--elevated loc-card">
+          <div class="loc-card__header">
+            <span class="loc-card__name">{{ location.name }}</span>
+            <span class="loc-card__id">#{{ location.id }}</span>
+          </div>
+
+          <div class="loc-card__body">
+            <div class="loc-card__row">
+              <span class="loc-card__label">Ubicación</span>
+              <span class="loc-card__value">{{ location.address }}{{ location.city ? ', ' + location.city : '' }}</span>
+            </div>
+
+            <div class="loc-card__row">
+              <span class="loc-card__label">Apertura</span>
+              <span class="loc-card__value">{{ timeLabel(location.opening_time) }}</span>
+            </div>
+
+            <div class="loc-card__row">
+              <span class="loc-card__label">Cierre</span>
+              <span class="loc-card__value">{{ timeLabel(location.closing_time) }}</span>
+            </div>
+
+            <div class="loc-card__row">
+              <span class="loc-card__label">Estado</span>
+              <div class="status-cell">
+                <span class="bw-chip" [class]="location.active ? 'bw-chip--success' : 'bw-chip--danger'">
+                  {{ location.active ? 'Activo' : 'Inactivo' }}
+                </span>
+                <p-toggleswitch
+                  *bwIfAbility="ABILITIES.locationsManage"
+                  [ngModel]="location.active"
+                  (ngModelChange)="toggleActive(location)" />
+              </div>
+            </div>
+          </div>
+
+          <div class="loc-card__actions">
+            <p-button icon="pi pi-eye" label="Ver" severity="secondary" [outlined]="true" size="small" (onClick)="openView(location)" />
+            <p-button icon="pi pi-pencil" *bwIfAbility="ABILITIES.locationsManage" label="Editar" size="small" (onClick)="openEdit(location)" />
+          </div>
+        </div>
+      }
+      @empty {
+        <div class="text-center">No se encontraron sucursales</div>
+      }
+      <p-paginator
+        [first]="(page() - 1) * pageSize"
+        [rows]="pageSize"
+        [totalRecords]="totalRecords()"
+        (onPageChange)="onPageChange($event)"
+      />
+    </div>
+  }
 </p-card>
+
+<bw-location-dialog
+  [visible]="dialogVisible()"
+  [mode]="dialogMode()"
+  [location]="selectedLocation()"
+  (closed)="onDialogClosed()"
+  (saved)="onDialogSaved()"
+  (editRequested)="onEditRequested()"
+/>
+
+<p-dialog
+  [(visible)]="conflictDialogVisible"
+  [modal]="true"
+  [style]="{ width: '540px' }"
+  [draggable]="false"
+  [resizable]="false"
+  (onHide)="cancelDeactivate()"
+  [pt]="{ footer: { style: { paddingTop: '1.25rem' } } }"
+>
+  <ng-template pTemplate="header">
+    <div class="location-dialog-header">
+      <span class="location-dialog-title">{{ lang.t('locations.deactivate.title') }}</span>
+    </div>
+  </ng-template>
+
+  @if (conflictData(); as data) {
+    <div class="conflict-content">
+      <div class="conflict-warning">⚠️ {{ data.message }}</div>
+      <p-table [value]="data.affects.bookings">
+        <ng-template pTemplate="header">
+          <tr>
+            <th>{{ lang.t('locations.deactivate.col_id') }}</th>
+            <th>{{ lang.t('locations.deactivate.col_date') }}</th>
+            <th>{{ lang.t('locations.deactivate.col_time') }}</th>
+            <th>{{ lang.t('locations.deactivate.col_provider') }}</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-booking>
+          <tr><td>{{ booking.id }}</td><td>{{ booking.date }}</td><td>{{ booking.time }}</td><td>{{ booking.provider_name }}</td></tr>
+        </ng-template>
+      </p-table>
+      <p class="conflict-question">{{ lang.t('locations.deactivate.question') }}</p>
+    </div>
+  }
+
+  <ng-template pTemplate="footer">
+    <div class="dialog-footer">
+      <p-button label="{{ lang.t('ui.cancel') }}" severity="secondary" [outlined]="true" (onClick)="cancelDeactivate()" />
+      <p-button label="{{ lang.t('locations.deactivate.confirm') }}" icon="pi pi-ban" severity="danger" (onClick)="confirmDeactivate()" />
+    </div>
+  </ng-template>
+</p-dialog>
+
+<bw-capacity-limit-dialog
+  [visible]="capacityDialogVisible()"
+  titleKey="biz.tenant_location_limit_reached"
+  detailKey="biz.tenant_location_limit_reached.detail"
+  [quota]="activeBusinessLocationsQuota()"
+  (closed)="capacityDialogVisible.set(false)" />

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Calendario — selector de vista en la cabecera</title>
+<style>
+  :root {
+    --bw-900:#012663; --bw-700:#0a2862; --bw-600:#083d96; --bw-500:#0b3d95; --bw-300:#046af4; --bw-200:#60a7f0; --bw-100:#dbeafe; --bw-50:#f0f6ff;
+    --surface-ground:#f0f5ff; --surface-card:#ffffff; --surface-border:#e5e7eb; --bw-surface-muted:#f3f4f6;
+    --text-color:#1a2744; --text-secondary:#6b7280; --text-heading:#111827; --text-label:#374151;
+    --r-md:6px; --r-lg:8px; --r-pill:999px; --sh-card:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04); --sh-popover:0 4px 12px rgba(0,0,0,.15);
+    --font:'Roboto', system-ui, sans-serif;
+  }
+  * { box-sizing:border-box; margin:0; }
+  body { font-family:var(--font); background:var(--surface-ground); color:var(--text-color); font-size:16px; }
+  .stage-label { font-size:.6875rem; letter-spacing:.06em; text-transform:uppercase; font-weight:600; color:var(--text-secondary); padding:16px 20px 8px; }
+  .stage-sub { font-size:.8125rem; color:var(--text-secondary); padding:0 20px 14px; max-width:1100px; }
+  /* app chrome */
+  .app { max-width:1360px; margin:0 auto 28px; border:1px solid var(--surface-border); border-radius:var(--r-lg); overflow:hidden; background:var(--surface-card); box-shadow:var(--sh-card); }
+  .topbar { height:67px; background:var(--bw-900); color:#fff; display:flex; align-items:center; gap:20px; padding:0 20px; position:relative; }
+  .brand img { height:26px; display:block; }
+  .biz { display:flex; align-items:center; gap:10px; background:rgba(255,255,255,.08); border-radius:var(--r-md); padding:6px 12px; }
+  .biz .mono { width:30px; height:30px; border-radius:var(--r-md); background:#fff; color:var(--bw-900); display:inline-flex; align-items:center; justify-content:center; font-size:.75rem; font-weight:700; }
+  .biz b { font-size:.875rem; font-weight:600; display:block; line-height:1.2; }
+  .biz small { font-size:.6875rem; color:rgba(255,255,255,.55); display:block; }
+  .biz i { font-style:normal; color:rgba(255,255,255,.55); font-size:.625rem; }
+  .agenda-link { display:inline-flex; align-items:center; gap:7px; color:#fff; font-size:.875rem; font-weight:600; text-decoration:none; background:rgba(255,255,255,.14); padding:8px 14px; border-radius:var(--r-md); box-shadow:inset 0 -2px 0 var(--bw-300); }
+  .agenda-link::before { content:"▦"; font-size:.8125rem; }
+  .top-actions { margin-left:auto; display:flex; align-items:center; gap:10px; }
+  .cal-mini { display:flex; align-items:center; gap:6px; background:rgba(255,255,255,.08); border-radius:var(--r-md); padding:5px 10px; }
+  .cal-mini span { font-size:.75rem; color:rgba(255,255,255,.85); }
+  .theme { background:rgba(255,255,255,.08); border-radius:var(--r-md); padding:6px 10px; font-size:.75rem; color:rgba(255,255,255,.85); display:inline-flex; gap:6px; align-items:center; }
+  .avatar { width:32px; height:32px; border-radius:50%; background:rgba(255,255,255,.18); display:flex; align-items:center; justify-content:center; font-size:.75rem; font-weight:600; }
+  .main { display:flex; min-height:560px; }
+  .rail { width:56px; background:linear-gradient(180deg,var(--bw-900),var(--bw-600)); display:flex; flex-direction:column; align-items:center; gap:8px; padding:16px 0; }
+  .rail i { width:36px; height:36px; border-radius:var(--r-md); display:flex; align-items:center; justify-content:center; font-style:normal; font-size:15px; color:rgba(255,255,255,.68); }
+  .rail i[aria-current] { background:rgba(255,255,255,.14); color:#fff; box-shadow:inset 3px 0 0 var(--bw-300); }
+  .content { flex:1; padding:14px 18px 14px 18px; background:var(--bw-50); }
+  .cal-bar { display:flex; align-items:center; gap:14px; margin-bottom:12px; }
+  .nav { display:flex; align-items:center; gap:8px; }
+  .nav button { width:30px; height:30px; border:1px solid var(--surface-border); background:#fff; border-radius:var(--r-pill); cursor:pointer; color:var(--text-color); }
+  .nav b { border-radius:var(--r-pill); }
+  .nav b { font-size:.875rem; color:var(--text-heading); font-weight:500; min-width:150px; text-align:center; }
+  .today { font-size:.8125rem; color:var(--bw-500); font-weight:600; background:#fff; border:1px solid var(--surface-border); padding:6px 12px; border-radius:var(--r-pill); cursor:pointer; }
+  .action-btn { display:inline-flex; align-items:center; gap:6px; font-size:.8125rem; font-weight:500; padding:6px 14px; border-radius:var(--r-pill); border:1px solid var(--surface-border); background:#fff; color:var(--text-color); cursor:pointer; }
+  .action-btn--primary { background:var(--bw-300); border-color:transparent; color:#fff; }
+  .spacer { flex:1; }
+  /* El selector: pill con dos botones de icono, el activo con fondo blanco y sombra */
+  .seg { display:inline-flex; background:var(--bw-surface-muted); border:1px solid var(--surface-border); border-radius:10px; padding:3px; }
+  .seg button { width:34px; height:30px; border:none; background:transparent; border-radius:8px; cursor:pointer; color:var(--text-secondary); display:inline-flex; align-items:center; justify-content:center; transition:background .15s; }
+  .seg button[aria-pressed="true"] { background:#fff; color:var(--text-color); box-shadow:0 1px 3px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.08); }
+  .seg button:hover { color:var(--text-color); }
+  .seg:focus-within { outline:2px solid var(--bw-300); outline-offset:2px; }
+  .filters { display:flex; gap:8px; }
+  .filters span { font-size:.8125rem; padding:6px 12px; border:1px solid var(--surface-border); border-radius:var(--r-pill); background:#fff; color:var(--text-label); }
+  /* grid del calendario */
+  /* El grid entero es una tarjeta flotante redondeada (ref. Google Calendar):
+     las 4 esquinas redondeadas y aire respecto del rail/panel lateral. */
+  .cal { height:430px; margin-left:6px; border:1px solid var(--surface-border); border-radius:12px; background:repeating-linear-gradient(90deg, var(--surface-card) 0 62px, var(--bw-surface-muted) 62px 63px); position:relative; overflow:hidden; }
+  .cal .ev { position:absolute; border-radius:var(--r-pill); padding:4px 12px; font-size:.75rem; color:var(--text-heading); border-left:3px solid; background:var(--surface-card); box-shadow:var(--sh-card); }
+  .legend { display:flex; align-items:center; gap:14px; margin-top:10px; flex-wrap:wrap; }
+  .legend__title { font-size:.6875rem; letter-spacing:.06em; text-transform:uppercase; font-weight:600; color:var(--text-secondary); }
+  .legend__item { display:inline-flex; align-items:center; gap:6px; font-size:.75rem; color:var(--text-label); }
+  .legend__item i { width:12px; height:12px; border-radius:4px; display:inline-block; }
+  .legend__sep { width:1px; height:16px; background:var(--surface-border); margin:0 4px; }
+  @media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
+</style>
+</head>
+<body>
+<p class="stage-label">Dirección 01 — el selector vive en la cabecera de la agenda, junto a los controles de fecha</p>
+<p class="stage-sub">Píldora segmentada de dos iconos (agenda ‣ lista), igual al patrón del screenshot: activo con fondo blanco + sombra. «Agenda» sube a la barra superior como enlace directo siempre visible; el rail queda para secciones de nivel inferior.</p>
+
+<section class="app" aria-label="App Bookwise con selector de vista">
+  <header class="topbar">
+    <button class="burger" aria-label="Abrir menú" aria-expanded="false">☰</button>
+    <span class="brand"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='86' height='26'%3E%3Crect width='86' height='26' rx='4' fill='%23ffffff' opacity='.92'/%3E%3Ctext x='43' y='18' text-anchor='middle' font-size='13' font-weight='700' fill='%23012663'%3EBookwise%3C/text%3E%3C/svg%3E" alt="Bookwise"/></span>
+    <span class="biz">
+      <span class="mono">K</span>
+      <span class="biz-info"><b>Kinesilk</b><small>RUT: 77.483.192-6</small></span>
+      <i>▼</i>
+    </span>
+    <!-- Lo ÚNICO que sube: «Agenda» como enlace directo siempre visible -->
+    <a href="#" class="agenda-link" aria-current="page">Agenda</a>
+    <div class="top-actions">
+      <span class="cal-mini"><span>Hoy</span><span>‹</span><span>›</span><span>Mes ▾</span></span>
+      <span class="theme">◐ Claro ▾</span>
+      <span class="avatar" aria-hidden="true">CQ</span>
+    </div>
+  </header>
+
+  <div class="main">
+    <nav class="rail" aria-label="Secciones agendadas rápidas">
+      <i aria-current="page" title="Agenda">▦</i>
+      <i title="Nueva reserva">＋</i>
+      <i title="Bloqueos">🔒</i>
+    </nav>
+    <div class="content">
+      <div class="cal-bar">
+        <div class="nav">
+          <button aria-label="Semana anterior">‹</button>
+          <b>18 — 24 nov 2026</b>
+          <button aria-label="Semana siguiente">›</button>
+        </div>
+        <button class="today">Hoy</button>
+        <span style="width:8px"></span>
+        <button class="action-btn action-btn--primary">＋ Nueva reserva</button>
+        <button class="action-btn">🔒 Bloquear horario</button>
+        <span class="spacer"></span>
+        <div class="seg" role="group" aria-label="Tipo de vista de la agenda">
+          <button aria-pressed="true" title="Vista agenda" aria-label="Vista agenda">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          </button>
+          <button aria-pressed="false" title="Vista lista" aria-label="Vista lista">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></svg>
+          </button>
+        </div>
+        <div class="filters"><span>Todas las sedes</span><span>Todos los profesionales</span><span>Todos los estados</span></div>
+      </div>
+      <div class="cal">
+        <div class="ev" style="left:70px;top:30px;width:220px;border-color:#77D0FA">09:30 · Camila Rojas Fuentes</div>
+        <div class="ev" style="left:70px;top:110px;width:220px;border-color:#1FB27C">10:30 · Nicolás Herrera</div>
+        <div class="ev" style="left:70px;top:210px;width:220px;border-color:#ECBE51">11:30 · Valentina Soto</div>
+        <div class="ev" style="left:360px;top:60px;width:220px;border-color:#77D0FA">09:00 · Matías Fuentes</div>
+        <div class="ev" style="left:360px;top:170px;width:220px;border-color:#FD8991">11:00 · José Pérez (pend.)</div>
+        <div class="ev ev--block" style="left:360px;top:260px;width:220px;border-color:#E3E7ED;background:repeating-linear-gradient(135deg,#eef1f5 0 8px,#f8fafd 8px 16px)">Bloqueo · Administrativo</div>
+      </div>
+      <footer class="legend" aria-label="Guía de colores e indicadores">
+        <span class="legend__title">Guía de colores</span>
+        <span class="legend__item"><i style="background:#77D0FA"></i>Reservado</span>
+        <span class="legend__item"><i style="background:#ECBE51"></i>Confirmado</span>
+        <span class="legend__item"><i style="background:#1FB27C"></i>Asiste</span>
+        <span class="legend__item"><i style="background:#FD8991"></i>Pendiente de pago</span>
+        <span class="legend__item"><i style="background:#FCCAC2"></i>No asistió</span>
+        <span class="legend__item"><i style="background:#E3E7ED"></i>Cancelado / Bloqueo</span>
+        <span class="legend__sep"></span>
+        <span class="legend__item"><i class="slot-sample"></i>Clic en un slot vacío = nueva reserva en esa hora · Arrastrar = mover</span>
+      </footer>
+    </div>
+  </div>
+</section>
+</body>
+</html>

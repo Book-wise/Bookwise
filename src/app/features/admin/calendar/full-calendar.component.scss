@@ -1,471 +1,189 @@
-.full-calendar-container {
-  padding: 1rem;
+// ============================================
+// FullCalendar — Admin (component-specific styles)
+// ============================================
+// Shared FullCalendar styles (layout chrome, .fc base, toolbar/media, dark
+// block, tooltips, blocked/now/preview, highlight) live once in
+// `src/styles/_calendar.scss`. This file keeps only rules that differ between
+// the admin and provider calendars:
+//   • .cal-* skeletons (admin layout)
+//   • .calendar-loading radius/padding override (common core is global)
+//   • .slot-menu (admin variant)
 
-  .calendar-header {
+.full-calendar-container {
+  // Only the divergent radius/padding — the common core is global (_calendar.scss)
+  .calendar-loading {
+    border-radius: 2px;
+    padding: 0.75rem 1rem 1rem;
+  }
+
+  .cal-header-skeleton {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 1rem;
     flex-wrap: wrap;
+    width: 100%;
     gap: 1rem;
+    padding: 1rem;
+    pointer-events: none;
+  }
 
-    .calendar-actions {
-      display: flex;
+  .cal-sk-filters {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+  }
+
+  .cal-sk-fw {
+    display: block;
+  }
+  .cal-sk-fw-1 {
+    width: 190px;
+  }
+  .cal-sk-fw-2 {
+    width: 215px;
+  }
+  .cal-sk-fw-3 {
+    width: 200px;
+  }
+
+  .cal-sk-actions {
+    display: flex;
+    gap: 0.5rem;
+    pointer-events: none;
+  }
+
+  .cal-skeleton {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    gap: 0.5rem;
+  }
+
+  .cal-sk-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 2.75rem;
+    padding: 0.25rem 0;
+  }
+
+  .cal-sk-tb-nav,
+  .cal-sk-tb-views {
+    display: flex;
+    gap: 0.375rem;
+    align-items: center;
+  }
+
+  .cal-sk-grid {
+    display: grid;
+    grid-template-columns: 60px repeat(7, 1fr);
+    gap: 4px;
+    flex: 1;
+    min-height: 400px;
+    border-radius: var(--p-skeleton-border-radius, 6px);
+    overflow: hidden;
+  }
+
+  .cal-sk-time-col {
+    background: color-mix(in srgb, var(--p-skeleton-background) 40%, transparent);
+    border-radius: var(--p-skeleton-border-radius, 2px);
+  }
+
+  .cal-sk-col {
+    background: var(--p-skeleton-background);
+    border-radius: var(--p-skeleton-border-radius, 2px);
+  }
+
+  .cal-sk-tb-act {
+    display: none;
+  }
+
+  @media (max-width: 768px) {
+    .cal-sk-filters {
+      flex-direction: column;
+      width: 100%;
+    }
+
+    .cal-sk-fw {
+      width: 100%;
+    }
+
+    .cal-sk-toolbar {
+      flex-direction: column;
+      align-items: center;
+      min-height: unset;
       gap: 0.5rem;
     }
   }
 
-  .filters {
-    display: flex;
-    gap: 1rem;
-    flex-wrap: wrap;
-    justify-content: center;
-
-    :host ::ng-deep .p-select,
-    :host ::ng-deep .p-multiselect {
-      min-width: 200px;
+  @media (max-width: 425px) {
+    .cal-sk-actions {
+      display: none;
     }
 
-    @media (max-width: 768px) {
-      width: 100%;
-      flex-direction: column;
-
-      :host ::ng-deep .p-select,
-      :host ::ng-deep .p-multiselect {
-        width: 100%;
-        min-width: unset;
-      }
-    }
-  }
-
-  .calendar-area {
-    position: relative;
-  }
-
-  .calendar-loading {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: rgba(255, 255, 255, 0.75);
-    z-index: 10;
-    border-radius: 8px;
-  }
-
-  .calendar-wrapper {
-    --fc-event-text-color: #000;
-    --fc-border-color: #e5e7eb;
-    --fc-button-bg-color: #3b82f6;
-    --fc-button-border-color: #3b82f6;
-    --fc-button-hover-bg-color: #2563eb;
-    --fc-button-hover-border-color: #2563eb;
-    --fc-button-active-bg-color: #1d4ed8;
-    --fc-button-active-border-color: #1d4ed8;
-    --fc-today-bg-color: rgba(59, 130, 246, 0.1);
-    --fc-event-border-color: transparent;
-    --fc-page-bg-color: #ffffff;
-    --fc-neutral-bg-color: #f3f4f6;
-    --fc-list-event-hover-bg-color: #f3f4f6;
-  }
-}
-
-// Status filter option — rendered inside PrimeNG overlay (outside component scope)
-::ng-deep .bw-status-filter-option {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-::ng-deep .bw-status-filter-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-
-// FullCalendar global styles - fuera de :host para mejor especificidad
-::ng-deep .fc {
-  font-family: 'Roboto', sans-serif !important;
-}
-
-::ng-deep .fc .fc-toolbar-title {
-  font-size: 1.5rem;
-  font-weight: 600;
-  color: #1f2937;
-}
-
-::ng-deep .fc .fc-button {
-  font-weight: 500;
-  padding: 0.5rem 1rem;
-  border-radius: 6px;
-  text-transform: capitalize;
-  font-size: 0.875rem;
-}
-
-::ng-deep .fc .fc-daygrid-day-number {
-  padding: 0.5rem;
-  font-weight: 500;
-  color: #374151;
-}
-
-::ng-deep .fc .fc-col-header-cell-cushion {
-  color: #6b7280;
-  font-weight: 600;
-  text-transform: uppercase;
-  font-size: 0.75rem;
-  letter-spacing: 0.05em;
-}
-
-::ng-deep .fc .fc-event {
-  cursor: pointer;
-  color: #000 !important;
-  border-radius: 4px;
-  padding: 0;
-  font-size: 0.85rem;
-  overflow: hidden;
-}
-
-// ── Payment indicator inside event ───────────────────────────────────────────
-
-::ng-deep .fc .ev-inner {
-  display: flex;
-  align-items: stretch;
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  overflow: hidden;
-  padding: 2px 4px 2px 0;
-}
-
-::ng-deep .fc .ev-pay-badge {
-  width: 10%;
-  min-width: 10px;
-  max-width: 18px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  font-size: 0.55rem;
-  font-weight: 700;
-  color: white;
-  align-self: stretch;
-  border-radius: 0;
-  margin-right: 3px;
-
-  &--paid    { background: #16a34a; }
-  &--partial { background: #65a30d; }
-}
-
-::ng-deep .fc .ev-title {
-  flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 0.85rem;
-  align-self: center;
-}
-
-::ng-deep .fc .fc-event-title {
-  font-weight: 500;
-}
-
-::ng-deep .fc .fc-day-today {
-  background-color: rgba(59, 130, 246, 0.1) !important;
-}
-
-::ng-deep .fc .fc-timegrid-slot {
-  height: 1.25rem;
-}
-
-::ng-deep .fc .fc-timegrid-slot-label-cushion {
-  color: #6b7280;
-  font-size: 0.75rem;
-}
-
-// Slot hover - muestra fondo rosa suave con bordes interlineados
-::ng-deep .fc .fc-timegrid-slot:hover {
-  background-color: rgba(236, 72, 153, 0.1);
-}
-
-::ng-deep .fc .fc-timegrid-slot:hover::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  bottom: 0;
-  border: 1px dashed rgba(236, 72, 153, 0.3);
-  pointer-events: none;
-}
-
-// Slot seleccionado - highlighted
-::ng-deep .fc .fc-timegrid-slot.fc-slot-selected {
-  background-color: rgba(236, 72, 153, 0.15) !important;
-}
-
-::ng-deep .fc .fc-timegrid-slot.fc-slot-selected::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  bottom: 0;
-  border: 2px solid rgba(236, 72, 153, 0.5);
-  pointer-events: none;
-}
-
-// Time labels en formato 24h
-::ng-deep .fc .fc-timegrid-axis-cushion {
-  font-size: 0.75rem;
-  color: #6b7280;
-}
-
-::ng-deep .fc .fc-timegrid-slot-label {
-  font-size: 0.75rem;
-}
-
-::ng-deep .fc .fc-day-max-events {
-  font-weight: 500;
-  color: #6b7280;
-}
-
-// Responsive styles (≤768px)
-@media (max-width: 768px) {
-  ::ng-deep .fc {
-    // Toolbar
-    .fc-toolbar {
-      flex-direction: column !important;
-      gap: 0.5rem !important;
-      align-items: center !important;
-    }
-
-    .fc-toolbar-title {
-      font-size: 1.1rem !important;
-    }
-
-    .fc-toolbar-chunk {
-      display: flex !important;
-      gap: 0.25rem !important;
-    }
-
-    // Botones
-    .fc-button {
-      padding: 0.375rem 0.625rem !important;
-      font-size: 0.75rem !important;
-    }
-
-    // Días
-    .fc-daygrid-day-number {
-      padding: 0.25rem !important;
-      font-size: 0.75rem !important;
-    }
-
-    // Encabezados
-    .fc-col-header-cell-cushion {
-      font-size: 0.625rem !important;
-      padding: 0.25rem !important;
-    }
-
-    // Eventos
-    .fc-event {
-      font-size: 0.7rem !important;
-      padding: 1px 2px !important;
-    }
-
-    // Timegrid
-    .fc-timegrid-slot {
-      height: 1.5rem !important;
-    }
-
-    .fc-timegrid-slot-label-cushion {
-      font-size: 0.625rem !important;
-    }
-
-    // Max events
-    .fc-day-max-events {
-      font-size: 0.75rem !important;
-    }
-  }
-
-}
-
-// Dark mode para FullCalendar
-body.dark-theme {
-  ::ng-deep .fc {
-    --fc-border-color: #374151;
-    --fc-page-bg-color: #16213e;
-    --fc-neutral-bg-color: #1a1a2e;
-    --fc-today-bg-color: rgba(102, 126, 234, 0.15);
-
-    .fc-toolbar-title {
-      color: #e4e4e7 !important;
-    }
-
-    .fc-col-header-cell-cushion {
-      color: #a1a1aa !important;
-    }
-
-    .fc-daygrid-day-number {
-      color: #e4e4e7 !important;
-    }
-
-    .fc-button {
-      background: #374151 !important;
-      border-color: #374151 !important;
-
-      &:hover {
-        background: #4b5563 !important;
-      }
-    }
-
-    .fc-button-active,
-    .fc-button-active:hover {
-      background: #667eea !important;
-      border-color: #667eea !important;
+    .cal-sk-tb-act {
+      display: block;
     }
   }
 }
 
-.event-details {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-
-  .detail-row {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-
-    .label {
-      font-weight: 600;
-      color: #6b7280;
-      font-size: 0.875rem;
-    }
-
-    .value {
-      color: #1f2937;
-      font-size: 1rem;
-    }
-  }
-}
-
-// ── Event hover tooltip ───────────────────────────────────────────────────────
-
-::ng-deep .event-tooltip-panel {
-  .p-overlaypanel-content {
-    padding: 0.75rem 1rem;
-  }
-}
-
-.ev-tooltip {
-  min-width: 200px;
-  max-width: 260px;
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
-
-  &__name {
-    font-weight: 600;
-    font-size: 0.9375rem;
-    color: #111827;
-  }
-
-  &__divider {
-    height: 1px;
-    background: #e5e7eb;
-    margin: 0.25rem 0;
-  }
-
-  &__row {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-size: 0.8125rem;
-    color: #374151;
-
-    i {
-      font-size: 0.75rem;
-      color: #9ca3af;
-      flex-shrink: 0;
-      width: 14px;
-      text-align: center;
-    }
-
-    span {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-  }
-}
-
-// ── Blocked slot events ───────────────────────────────────────────────────────
-
-::ng-deep .fc-blocked-slot {
-  background: repeating-linear-gradient(
-    -45deg,
-    rgba(107, 114, 128, 0.12) 0px,
-    rgba(107, 114, 128, 0.12) 3px,
-    rgba(243, 244, 246, 0.85) 3px,
-    rgba(243, 244, 246, 0.85) 11px
-  ) !important;
-  border-color: #9ca3af !important;
-  border-left: 3px solid #6b7280 !important;
-  cursor: default !important;
-
-  .fc-event-main {
-    padding: 2px 4px;
-  }
-}
-
-.ev-blocked {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  width: 100%;
-  overflow: hidden;
-
-  &__icon {
-    font-size: 0.65rem;
-    color: #000;
-    flex-shrink: 0;
-  }
-
-  &__label {
-    font-size: 0.75rem;
-    color: #000;
-    font-weight: 500;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-}
-
-.slot-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 999;
-}
+// ── Slot menu (admin variant) ─────────────────────────────────────────────────
 
 .slot-menu {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  padding: 0.5rem;
+  gap: 2px;
+  padding: 0.25rem;
   min-width: 180px;
   position: fixed;
-  z-index: 1000;
+  z-index: var(--z-float);
   background: white;
   border-radius: 8px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  transform: translateX(-50%) translateY(6px);
+
+  &.slot-menu--above {
+    transform: translateX(-50%) translateY(-100%) translateY(-6px);
+  }
+
+  .slot-menu-header {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: #1d4ed8;
+    text-align: center;
+  }
 
   .slot-menu-item {
     justify-content: flex-start;
     width: 100%;
     text-align: left;
+    padding: 0.2rem 0.5rem !important;
+    font-size: 0.75rem !important;
   }
+
+  .slot-menu-sep {
+    display: block;
+    height: 1px;
+    background: #e5e7eb;
+    margin: 1px 0;
+  }
+
+  .slot-menu-close {
+    color: #dc2626 !important;
+
+    &:hover {
+      background: rgba(220, 38, 38, 0.06) !important;
+    }
+  }
+}
+
+// ── Card spacing ─────────────────────────────────────────────────────────────
+// El menú lateral consume ancho útil. Recortamos el padding interno de la card
+// del calendario (Aura: 1.25rem) para que la grilla gane espacio. Scoped a este
+// componente: el calendario del profesional conserva el suyo.
+:host ::ng-deep .p-card .p-card-body {
+  padding: 0.75rem;
 }

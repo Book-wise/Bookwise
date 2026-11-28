@@ -1,0 +1,401 @@
+<section class="bw-card bw-card--signature bw-pc" [class.bw-pc--panel]="panelOpen()">
+  <!-- ── Normal card view ────────────────────────────────────────────────────── -->
+  @if (!panelOpen() || dialogMode()) {
+    <!-- Avatar + Name row -->
+    <div class="bw-pc__row">
+      <div class="bw-pc__left">
+        <div class="bw-pc__avatar">{{ initials() }}</div>
+        <div class="bw-pc__info">
+          <span class="bw-pc__name">{{ client().first_name }} {{ client().last_name }}</span>
+          <div class="bw-pc__meta">
+            @if (client().email) {
+              <span><i class="pi pi-envelope"></i> {{ client().email }}</span>
+            }
+            @if (client().phone) {
+              <span><i class="pi pi-mobile"></i> {{ client().phone }}</span>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="bw-pc__actions">
+        @if (client().phone) {
+          <a [href]="whatsappHref()" target="_blank" rel="noopener noreferrer" class="bw-pc__wa-link">
+            <p-button
+              icon="pi pi-whatsapp"
+              severity="success"
+              variant="text"
+              [rounded]="true"
+              size="small"
+            />
+          </a>
+        }
+        @if (showEdit()) {
+          <button
+            type="button"
+            class="bw-icon-btn"
+            data-testid="pc-edit"
+            (click)="onEditClick()"
+            aria-label="Edit patient"
+          >
+            <i class="pi pi-pencil"></i>
+          </button>
+        }
+      </div>
+    </div>
+
+    <!-- Contact warning -->
+    @if (hasContactWarning()) {
+      <div class="bw-pc__warning" role="alert" data-testid="pc-warning">
+        <i class="pi pi-exclamation-triangle"></i>
+        <span>{{ lang.t('patient_card.warning.contact_missing') }}</span>
+      </div>
+    }
+
+    <!-- Notifications collapsible -->
+    @if (showNotifications()) {
+      <div class="bw-pc__notif">
+        <button
+          type="button"
+          class="bw-pc__notif-header"
+          [class.bw-pc__notif-header--open]="notifOpen()"
+          (click)="toggleNotif()"
+        >
+          <span class="bw-pc__notif-title">{{ lang.t('patient_card.notif.title') }}</span>
+          <i
+            class="pi"
+            [class.pi-chevron-down]="!notifOpen()"
+            [class.pi-chevron-up]="notifOpen()"
+          ></i>
+        </button>
+
+        @if (!notifOpen()) {
+          <p class="bw-pc__notif-subtitle">{{ lang.t('patient_card.notif.subtitle') }}</p>
+        }
+
+        @if (notifOpen()) {
+          <div class="bw-pc__notif-master">
+            <div class="bw-pc__notif-master-text">
+              <span class="bw-pc__notif-master-label" id="notif-master-label">
+                {{ lang.t('patient_card.notif.master.label') }}
+              </span>
+              <p class="bw-pc__notif-master-note">
+                {{ lang.t('patient_card.notif.master.note') }}
+                <strong>{{ lang.t('patient_card.notif.master.note_security') }}</strong>
+              </p>
+            </div>
+            <p-checkbox
+              data-testid="notif-master-checkbox"
+              [ariaLabelledBy]="'notif-master-label'"
+              [ngModel]="masterEnabled()"
+              (ngModelChange)="setMaster($event)"
+              [binary]="true"
+            />
+          </div>
+
+          <div class="bw-pc__notif-groups" [class.bw-pc__notif-groups--off]="!masterEnabled()">
+            <div class="bw-pc__notif-group">
+              <span class="bw-pc__notif-group-title">
+                {{ lang.t('patient_card.notif.group.email') }}
+                <span class="bw-pc__notif-group-count">{{ groupActiveCount(emailNotificationFlags) }}</span>
+              </span>
+              @for (flag of emailNotificationFlags; track flag) {
+                <div class="bw-pc__notif-flag" [attr.data-testid]="'notif-flag-' + flag">
+                  <span class="bw-pc__notif-flag-text">
+                    <span class="bw-pc__notif-flag-label">{{ lang.t('patient_card.notif.label.' + flag) }}</span>
+                    <span class="bw-pc__notif-flag-hint">{{ lang.t('patient_card.notif.tip.' + flag) }}</span>
+                  </span>
+                  <div class="bw-pc__notif-flag-actions">
+                    <button
+                      type="button"
+                      class="bw-pc__notif-info-btn"
+                      [pTooltip]="lang.t('patient_card.notif.tip.' + flag)"
+                      tooltipPosition="top"
+                      [escape]="true"
+                    >
+                      <i class="pi pi-question-circle"></i>
+                    </button>
+                    <p-checkbox
+                      [attr.data-testid]="'notif-checkbox-' + flag"
+                      [ngModel]="notificationValue(flag)"
+                      (ngModelChange)="setNotification(flag, $event)"
+                      [binary]="true"
+                      [disabled]="!masterEnabled()"
+                    />
+                  </div>
+                </div>
+              }
+            </div>
+            <div class="bw-pc__notif-group">
+              <span class="bw-pc__notif-group-title">
+                {{ lang.t('patient_card.notif.group.whatsapp') }}
+                <span class="bw-pc__notif-group-count">{{ groupActiveCount(whatsappNotificationFlags) }}</span>
+              </span>
+              @for (flag of whatsappNotificationFlags; track flag) {
+                <div class="bw-pc__notif-flag" [attr.data-testid]="'notif-flag-' + flag">
+                  <span class="bw-pc__notif-flag-text">
+                    <span class="bw-pc__notif-flag-label">{{ lang.t('patient_card.notif.label.' + flag) }}</span>
+                    <span class="bw-pc__notif-flag-hint">{{ lang.t('patient_card.notif.tip.' + flag) }}</span>
+                  </span>
+                  <div class="bw-pc__notif-flag-actions">
+                    <button
+                      type="button"
+                      class="bw-pc__notif-info-btn"
+                      [pTooltip]="lang.t('patient_card.notif.tip.' + flag)"
+                      tooltipPosition="top"
+                      [escape]="true"
+                    >
+                      <i class="pi pi-question-circle"></i>
+                    </button>
+                    <p-checkbox
+                      [attr.data-testid]="'notif-checkbox-' + flag"
+                      [ngModel]="notificationValue(flag)"
+                      (ngModelChange)="setNotification(flag, $event)"
+                      [binary]="true"
+                      [disabled]="!masterEnabled()"
+                    />
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    <!-- Items trigger -->
+    <nav class="bw-pc__tabs">
+      <button
+        type="button"
+        class="bw-pc__tab"
+        (click)="openPanel('planes')"
+        data-testid="tab-planes"
+        [disabled]="detailStore.packs().loaded && activePacks().length === 0"
+      >
+        {{ lang.t('patient_card.tab.plans') }}
+      </button>
+      <button
+        type="button"
+        class="bw-pc__tab"
+        (click)="openPanel('sesiones')"
+        data-testid="tab-sesiones"
+        [disabled]="detailStore.packs().loaded && activePacks().length === 0"
+      >
+        {{ lang.t('patient_card.tab.sessions') }}
+      </button>
+      <button
+        type="button"
+        class="bw-pc__tab"
+        (click)="openPanel('prepago')"
+        data-testid="tab-prepago"
+        [disabled]="detailStore.sales().loaded && detailStore.sales().data.length === 0"
+      >
+        {{ lang.t('patient_card.tab.prepaid') }}
+      </button>
+      <button
+        type="button"
+        class="bw-pc__tab"
+        (click)="openPanel('recientes')"
+        data-testid="tab-recientes"
+        [disabled]="detailStore.recent().loaded && detailStore.recent().data.length === 0"
+      >
+        {{ lang.t('patient_card.tab.recent') }}
+      </button>
+    </nav>
+
+    <div class="bw-pc__mobile-items">
+      <button type="button" class="bw-pc__mobile-items-btn" (click)="openPanel('planes')" data-testid="tab-mobile-items">
+        <span>Items asociados al paciente</span>
+        @if (totalItemsCount() > 0) {
+          <span class="bw-pc__mobile-badge">{{ totalItemsCount() }}</span>
+        }
+      </button>
+    </div>
+  }
+
+  <!-- ── Panel view (fills entire card) ─────────────────────────────────────── -->
+  @if (panelOpen() && !dialogMode()) {
+    <div class="bw-pc__panel-header">
+      <button type="button" class="bw-pc__back" (click)="closePanel()">
+        <i class="pi pi-arrow-left"></i>
+        Volver a la Reserva
+      </button>
+    </div>
+
+    <nav class="bw-pc__panel-tabs">
+      <button
+        type="button"
+        class="bw-pc__panel-tab"
+        [class.bw-pc__panel-tab--active]="panelTab() === 'planes'"
+        (click)="switchPanelTab('planes')"
+      >
+        {{ lang.t('patient_card.tab.plans') }}
+        @if (plansCount() > 0) {
+          <span class="bw-pc__panel-tab-badge">{{ plansCount() }}</span>
+        }
+      </button>
+      <button
+        type="button"
+        class="bw-pc__panel-tab"
+        [class.bw-pc__panel-tab--active]="panelTab() === 'sesiones'"
+        (click)="switchPanelTab('sesiones')"
+      >
+        {{ lang.t('patient_card.tab.sessions') }}
+        @if (sessionsCount() > 0) {
+          <span class="bw-pc__panel-tab-badge">{{ sessionsCount() }}</span>
+        }
+      </button>
+      <button
+        type="button"
+        class="bw-pc__panel-tab"
+        [class.bw-pc__panel-tab--active]="panelTab() === 'prepago'"
+        (click)="switchPanelTab('prepago')"
+      >
+        {{ lang.t('patient_card.tab.prepaid') }}
+        @if (prepaidCount() !== null && prepaidCount()! > 0) {
+          <span class="bw-pc__panel-tab-badge">{{ prepaidCount() }}</span>
+        }
+      </button>
+      <button
+        type="button"
+        class="bw-pc__panel-tab"
+        [class.bw-pc__panel-tab--active]="panelTab() === 'recientes'"
+        (click)="switchPanelTab('recientes')"
+      >
+        {{ lang.t('patient_card.tab.recent') }}
+        @if (recentCount() !== null && recentCount()! > 0) {
+          <span class="bw-pc__panel-tab-badge">{{ recentCount() }}</span>
+        }
+      </button>
+    </nav>
+
+    <div class="bw-pc__panel-body">
+      @switch (panelTab()) {
+
+        <!-- ── Planes ───────────────────────────────────────────────────────── -->
+        @case ('planes') {
+          @if (detailStore.packs().loading) {
+            <div class="bw-pc__skeleton-list">
+              <p-skeleton height="3.5rem" />
+              <p-skeleton height="3.5rem" />
+              <p-skeleton height="3.5rem" />
+            </div>
+          } @else if (packs().length === 0) {
+            <div class="bw-pc__empty">
+              <i class="pi pi-box bw-pc__empty-icon"></i>
+              <span>Sin planes</span>
+            </div>
+          } @else {
+            <ul class="bw-pc__pack-list">
+              @for (pack of packs(); track pack.id) {
+                @let chip = packStatusChip(pack);
+                <li class="bw-pc__pack-item">
+                  <div class="bw-pc__pack-name">{{ pack.service_pack?.name ?? 'Plan' }}</div>
+                  <div class="bw-pc__pack-progress">
+                    <span>{{ pack.used_sessions }} / {{ pack.total_sessions }} sesiones</span>
+                  </div>
+                  <span [class]="chip.cls">{{ chip.label }}</span>
+                </li>
+              }
+            </ul>
+          }
+        }
+
+        <!-- ── Sesiones ─────────────────────────────────────────────────────── -->
+        @case ('sesiones') {
+          @if (detailStore.packs().loading) {
+            <div class="bw-pc__skeleton-list">
+              <p-skeleton height="3.5rem" />
+              <p-skeleton height="3.5rem" />
+              <p-skeleton height="3.5rem" />
+            </div>
+          } @else if (allPackSessions().length === 0) {
+            <div class="bw-pc__empty">
+              <i class="pi pi-calendar bw-pc__empty-icon"></i>
+              <span>Sin sesiones programadas</span>
+            </div>
+          } @else {
+            <ul class="bw-pc__pack-list">
+              @for (session of allPackSessions(); track session.session_number) {
+                <li class="bw-pc__pack-item">
+                  <div class="bw-pc__pack-name">{{ session.packName }}</div>
+                  <div class="bw-pc__pack-progress">
+                    @if (session.bookingTime) {
+                      <span>{{ session.bookingTime }}</span>
+                    }
+                    <span class="bw-pc__pack-remaining">{{ session.statusLabel }}</span>
+                  </div>
+                </li>
+              }
+            </ul>
+          }
+        }
+
+        <!-- ── Prepago ──────────────────────────────────────────────────────── -->
+        @case ('prepago') {
+          @if (detailStore.sales().loading) {
+            <div class="bw-pc__skeleton-list">
+              <p-skeleton height="3.5rem" />
+              <p-skeleton height="3.5rem" />
+            </div>
+          } @else if (detailStore.sales().data.length === 0) {
+            <div class="bw-pc__empty">
+              <i class="pi pi-wallet bw-pc__empty-icon"></i>
+              <span>Sin pagos prepagados</span>
+            </div>
+          } @else {
+            <ul class="bw-pc__sale-list">
+              @for (sale of detailStore.sales().data; track sale.id) {
+                <li class="bw-pc__sale-item">
+                  <div class="bw-pc__sale-row">
+                    <span class="bw-pc__sale-label">Total</span>
+                    <span class="bw-pc__sale-amount">{{ sale.total | currency: 'CLP': 'symbol': '1.0-0' }}</span>
+                  </div>
+                  <div class="bw-pc__sale-row">
+                    <span class="bw-pc__sale-label">Pagado</span>
+                    <span class="bw-pc__sale-amount">{{ sale.paid_amount | currency: 'CLP': 'symbol': '1.0-0' }}</span>
+                  </div>
+                  @if (sale.payment_status === 'paid') {
+                    <span class="bw-chip bw-chip--success">Pagado</span>
+                  } @else if (sale.payment_status === 'partial') {
+                    <span class="bw-chip bw-chip--warning">Pago parcial</span>
+                  } @else {
+                    <span class="bw-chip bw-chip--danger">Pendiente</span>
+                  }
+                </li>
+              }
+            </ul>
+          }
+        }
+
+        <!-- ── Recientes ────────────────────────────────────────────────────── -->
+        @case ('recientes') {
+          @if (detailStore.recent().loading) {
+            <div class="bw-pc__skeleton-list">
+              <p-skeleton height="3rem" />
+              <p-skeleton height="3rem" />
+              <p-skeleton height="3rem" />
+            </div>
+          } @else if (detailStore.recent().data.length === 0) {
+            <div class="bw-pc__empty">
+              <i class="pi pi-history bw-pc__empty-icon"></i>
+              <span>Sin reservas recientes</span>
+            </div>
+          } @else {
+            <ul class="bw-pc__booking-list">
+              @for (booking of detailStore.recent().data; track booking.id) {
+                <li class="bw-pc__booking-item">
+                  <div class="bw-pc__booking-row">
+                    <span class="bw-pc__booking-service">{{ booking.service?.name ?? 'Servicio' }}</span>
+                  </div>
+                  <span class="bw-pc__booking-time">{{ formatBookingTime(booking.start_time) }}</span>
+                </li>
+              }
+            </ul>
+          }
+        }
+
+      }
+    </div>
+  }
+</section>

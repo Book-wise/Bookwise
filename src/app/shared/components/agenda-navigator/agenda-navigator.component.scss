@@ -1,0 +1,137 @@
+// Widget de navegación por fecha — glass oscuro sobre el gradiente del sidebar
+// (artboard 06: mini-cal del side-menu, días tappables).
+.navigator {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  padding: 0.75rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.navigator__nav {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+  height: 38px;
+}
+
+.navigator__arrow {
+  width: 22px;
+  height: 22px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.7);
+  cursor: pointer;
+  font-size: 0.6875rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+  }
+}
+
+.navigator__label {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  line-height: 1.1;
+  text-transform: capitalize;
+  color: #fff;
+  overflow: hidden;
+}
+
+.navigator__year {
+  font-size: 0.625rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.55);
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.navigator__month {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.navigator__today {
+  border: none;
+  background: transparent;
+  color: #93c5fd;
+  font-family: var(--font-family);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  padding: 0.1875rem 0.3125rem;
+  border-radius: 6px;
+  cursor: pointer;
+  flex-shrink: 0;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.12);
+  }
+}
+
+.navigator__grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.navigator__header {
+  text-align: center;
+  font-size: 0.625rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.55);
+  text-transform: uppercase;
+  padding: 2px 0;
+}
+
+.navigator__day {
+  height: 26px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #fff;
+  font-size: 0.75rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+  }
+
+  &--today {
+    background: #046af4;
+    color: #fff;
+    font-weight: 600;
+  }
+
+  &--selected {
+    background: rgba(96, 167, 240, 0.32);
+    color: #dbeafe;
+    font-weight: 700;
+    box-shadow: inset 0 0 0 2px #60a7f0;
+  }
+
+  &--empty {
+    background: transparent;
+    cursor: default;
+  }
+}

@@ -1,0 +1,81 @@
+<div class="hr-list">
+  <!-- Counter -->
+  <bw-paginated-counter
+    [showing]="bookingsShowingCount()"
+    [total]="bookingsPagination().total"
+    label="reservaciones"
+  />
+
+  @if (loadingBookingsPage() && bookings().length === 0) {
+    <div class="hr-sk-card"><p-skeleton width="100%" height="7rem" borderRadius="6px" /></div>
+    <div class="hr-sk-card"><p-skeleton width="100%" height="7rem" borderRadius="6px" /></div>
+    <div class="hr-sk-card"><p-skeleton width="100%" height="7rem" borderRadius="6px" /></div>
+  } @else if (bookings().length === 0) {
+    <div class="hr-empty">
+      <i class="pi pi-calendar-plus hr-empty__icon"></i>
+      <p class="hr-empty__text">Sin reservas anteriores para este paciente.</p>
+    </div>
+  }
+
+  @for (booking of bookings(); track booking.id) {
+    <div class="hr-card">
+      <div class="hr-card__top">
+        <span class="hr-card__service">{{ booking.service?.name ?? '—' }}</span>
+        <span class="bw-chip" [style.--chip-color]="statusChipClass(booking.status?.name, booking.status_id)">
+          {{ booking.status?.name ?? '' }}
+        </span>
+      </div>
+
+      <div class="hr-card__body">
+        <div class="hr-card__row">
+          <i class="pi pi-calendar"></i>
+          <span>Fecha: {{ formatDateTime(booking.start_time) }}</span>
+        </div>
+        <div class="hr-card__row">
+          <i class="pi pi-clock"></i>
+          <span>Reserva: {{ formatCreatedAt(booking.created_at) }}</span>
+        </div>
+        <div class="hr-card__row">
+          <i class="pi pi-cog"></i>
+          <span>Acción: {{ actionLabel(booking) }}</span>
+        </div>
+        <div class="hr-card__row">
+          <i class="pi pi-user"></i>
+          <span>{{ booking.client?.email ?? '—' }}</span>
+        </div>
+        <div class="hr-card__row">
+          <i class="pi pi-building"></i>
+          <span>
+            {{ booking.provider?.first_name ?? '' }} {{ booking.provider?.last_name ?? '' }}
+            @if (booking.location?.name) {
+              - {{ booking.location?.name }}
+            }
+          </span>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Loading next page skeleton -->
+  @if (loadingBookingsPage() && bookings().length > 0) {
+    <div class="hr-sk-card"><p-skeleton width="100%" height="7rem" borderRadius="6px" /></div>
+    <div class="hr-sk-card"><p-skeleton width="100%" height="7rem" borderRadius="6px" /></div>
+    <div class="hr-sk-card"><p-skeleton width="100%" height="7rem" borderRadius="6px" /></div>
+  }
+
+  <!-- Sentinel for IntersectionObserver -->
+  <div class="hr-sentinel"></div>
+
+  <!-- Load more button -->
+  <bw-load-more-button
+    [hasMore]="bookingsPagination().hasMore"
+    [loading]="loadingBookingsPage()"
+    (loadMore)="onLoadMore()"
+  />
+</div>
+
+<!-- Scroll-to-top -->
+<bw-scroll-top-button
+  [visible]="showScrollTop()"
+  (clicked)="scrollToTop()"
+/>

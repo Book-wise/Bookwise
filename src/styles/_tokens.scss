@@ -22,8 +22,56 @@
   --color-primary-cta:   var(--bw-300);
   --color-accent:        var(--bw-200);
 
+  // Texto e íconos sobre un relleno de marca (`--bw-300`). Blanco en claro y
+  // oscuro; oscuro en el tema Kinesilk, donde `--bw-300` es un salmón pastel.
+  --bw-text-on-brand: #ffffff;
+
+  // ── Status colors (solid, for filled indicators/icons) ─────
+  --bw-success: #22c55e;
+  --bw-warning: #f59e0b;
+
+  // ── Booking status colors (AgendaPro palette) ──────────────
+  --bw-status-reservado:   #77D0FA;
+  --bw-status-confirmado:  #ECBE51;
+  --bw-status-asiste:      #1FB27C;
+  --bw-status-no-asistio:  #FCCAC2;
+  --bw-status-pendiente:   #FD8991;
+  --bw-status-en-espera:   #1FB27C;
+  --bw-status-cancelado:   #E3E7ED;
+
+  // ── Payment status colors (AgendaPro palette) ──────────────
+  --bw-payment-paid:    #1FB27C;
+  --bw-payment-partial: #ECBE51;
+  --bw-payment-unpaid:  #FD8991;
+
+  // ── Chip text colors ────────────────────────────────────────
+  // Status chips render a DARK text variant on the light 18% color-mix tint
+  // (WCAG AA ≥ 4.5:1 in light mode). Overridden in dark-theme with light text
+  // on the dark tint. `--chip-color` (the accent) stays unchanged.
+  --bw-chip-text-online:    #1d4ed8;   // blue-700
+  --bw-chip-text-remaining: #9a3412;   // orange-800
+  --bw-chip-text-success:   #166534;   // green-800
+  --bw-chip-text-warning:   #92400e;   // amber-800
+  --bw-chip-text-danger:    #991b1b;   // red-800
+  --bw-chip-text-secondary: #374151;   // gray-700
+  --bw-chip-text-primary:   #0b3d95;   // bw-500 (primary blue, AA on light tint)
+
+  // ── Tab text colors ─────────────────────────────────────────
+  // Light mode: primary blue (dark enough for WCAG AA on light surfaces)
+  // Dark mode: overridden to lighter blue for contrast
+  --bw-tab-color: var(--bw-500);  // #0b3d95
+
   // ── PrimeNG compat ────────────────────────────
   --primary-color: var(--bw-300);
+
+  // ── FullCalendar button palette ───────────────
+  --bw-fc-btn-bg:           #3b82f6;
+  --bw-fc-btn-border:       #3b82f6;
+  --bw-fc-btn-hover-bg:     #2563eb;
+  --bw-fc-btn-hover-border: #2563eb;
+  --bw-fc-btn-active-bg:    #1d4ed8;
+  --bw-fc-btn-active-border:#1d4ed8;
+  --bw-fc-today-bg:         rgba(59, 130, 246, 0.1);
 
   // ── Sidebar (always dark — theme-invariant) ───
   --sidebar-bg-from:      var(--bw-900);
@@ -35,15 +83,151 @@
   --sidebar-active-bg:    rgba(255, 255, 255, 0.14);
   --sidebar-active-border: var(--bw-300);
   --sidebar-divider:      rgba(255, 255, 255, 0.1);
+  // Control circular del botón de colapsar/cerrar menú (flecha del sidebar).
+  // Vive como token porque en el tema Kinesilk el círculo navy con borde
+  // blanco se leía como si fuera de otro tema.
+  --sidebar-control-bg:            var(--bw-700);
+  --sidebar-control-fg:            rgba(255, 255, 255, 0.85);
+  --sidebar-control-border:        rgba(255, 255, 255, 0.25);
+  --sidebar-control-bg-hover:      var(--bw-300);
+  --sidebar-control-fg-hover:      #ffffff;
+  --sidebar-control-border-hover:  rgba(255, 255, 255, 0.5);
+  --sidebar-control-shadow:        var(--bw-shadow-sidebar-tab);
+  --sidebar-control-shadow-hover:  var(--bw-shadow-sidebar-tab-hover);
 
   // ── Surfaces (light mode) ─────────────────────
   --surface-ground: #f0f5ff;
   --surface-card:   #ffffff;
+  --surface-border: #e5e7eb;   // neutral light border (overridden in dark-theme)
+  --bw-surface-muted: #f3f4f6;   // neutral muted surface (FullCalendar grid, list hover)
+
+  // ── Radius Scale ──────────────────────────────────────────────────────────
+  --bw-radius-sm:   4px;
+  --bw-radius-md:   6px;
+  --bw-radius-lg:   8px;
+  --bw-radius-xl:   12px;   // diálogos: valor actual de PrimeNG, ahora tokenizado
+  --bw-radius-pill: 999px;
+
+  // ── Transition Durations ──────────────────────────────────────────────────
+  --bw-transition-fast: 0.15s;
+  --bw-transition-base: 0.2s;
+  --bw-transition-slow: 0.3s;
+
+  // ── Spacing Scale (rem at 16px base) ──────────────────────────────────────
+  --bw-space-xs: 0.25rem;
+  --bw-space-sm: 0.5rem;
+  --bw-space-md: 1rem;
+  --bw-space-lg: 1.5rem;
+  --bw-space-xl: 2rem;
 
   // ── Text ──────────────────────────────────────
   --text-color:           #1a2744;
   --text-color-secondary: #6b7280;
 
+  // ── Dialog text (light-mode shades, overridden in dark theme) ──
+  --text-heading: #111827;
+  --text-label:   #374151;
+
   // ── Typography ────────────────────────────────
   --font-family: 'Roboto', sans-serif;
+
+  // ── Type Scale (rem / px at 16px base) ───────────────────────────────
+  //
+  //  Step    Token              rem        px    Uso típico
+  // ─────────────────────────────────────────────────────────────────────
+  //  2xs   --bw-text-2xs    0.6875rem    11px   overlines, section labels en caps
+  //  xs    --bw-text-xs     0.75rem      12px   captions, helper text, code labels
+  //  sm    --bw-text-sm     0.875rem     14px   tablas, texto denso en diálogos
+  //  base  --bw-text-base   1rem         16px   body (raíz del sistema)
+  //  lg    --bw-text-lg     1.125rem     18px   títulos de card, cabeceras de dialog
+  //  xl    --bw-text-xl     1.25rem      20px   cifras monetarias inline ($40,000)
+  //  2xl   --bw-text-2xl    1.5rem       24px   subtotales, cifras de sección
+  //  3xl   --bw-text-3xl    1.875rem     30px   KPIs del dashboard
+  //  4xl   --bw-text-4xl    2.25rem      36px   hero / display figures
+  //
+  --bw-text-2xs:  0.6875rem;
+  --bw-text-xs:   0.75rem;
+  --bw-text-sm:   0.875rem;
+  --bw-text-base: 1rem;
+  --bw-text-lg:   1.125rem;
+  --bw-text-xl:   1.25rem;
+  --bw-text-2xl:  1.5rem;
+  --bw-text-3xl:  1.875rem;
+  --bw-text-4xl:  2.25rem;
+
+  // ── Font Weights ──────────────────────────────────────────────────────
+  --bw-weight-regular:  400;
+  --bw-weight-medium:   500;
+  --bw-weight-semibold: 600;
+  --bw-weight-bold:     700;
+
+  // ── Letter Spacing ────────────────────────────────────────────────────
+  --bw-tracking-overline: 0.06em;   // section labels en uppercase
+  --bw-tracking-tight:   -0.01em;   // display / hero numbers
+
+  // ── Semantic Typography Roles ─────────────────────────────────────────
+  // Nombrados por ROL, no por tamaño.
+  // Para ajustar la escala global: modificá --bw-text-* arriba.
+  // Los componentes NUNCA usan valores literales — solo estos tokens.
+  //
+  //  Token                 Escala       Uso
+  // ─────────────────────────────────────────────────────────────────────
+  //  --bw-font-overline    2xs  11px    "DETALLE", "TRANSACCIONES" — all-caps labels
+  //  --bw-font-caption     xs   12px    helper text, descriptions, badge labels
+  //  --bw-font-table       sm   14px    celdas de tabla, texto denso en diálogos
+  //  --bw-font-body        base 16px    texto de lectura estándar
+  //  --bw-font-title       lg   18px    títulos de card, cabeceras de dialog
+  //  --bw-font-amount      xl   20px    cifras monetarias inline ($40,000 en filas)
+  //  --bw-font-subtotal    2xl  24px    subtotales, cifras de sección destacadas
+  //  --bw-font-kpi         3xl  30px    cajas KPI del dashboard
+  //  --bw-font-display     4xl  36px    hero / showcase totals
+  //
+  --bw-font-overline:  var(--bw-text-2xs);
+  --bw-font-caption:   var(--bw-text-xs);
+  --bw-font-table:     var(--bw-text-sm);
+  --bw-font-body:      var(--bw-text-base);
+  --bw-font-title:     var(--bw-text-lg);
+  --bw-font-amount:    var(--bw-text-xl);
+  --bw-font-subtotal:  var(--bw-text-2xl);
+  --bw-font-kpi:       var(--bw-text-3xl);
+  --bw-font-display:   var(--bw-text-4xl);
+
+  // ── Form controls ─────────────────────────────
+  --bw-control-height: 2.5rem;
+
+  // ── App chrome ────────────────────────────────
+  // Altura de la barra superior. La comparten la cabecera (`app-header`) y el
+  // drawer mobile, que arranca justo debajo para no tapar la hamburguesa.
+  --bw-app-header-height: 4.1875rem;
+
+  // ── Z-Index Scale ─────────────────────────────────────────────────────────
+  //
+  //  Layer            Token              Value   Purpose
+  // ─────────────────────────────────────────────────────────────────────────
+  //  base             --z-base              1    Internal component stacking
+  //  content-overlay  --z-overlay          10    Skeleton/loading within sections
+  //  floating         --z-float           150    Slot menus, custom tooltips
+  //  backdrop         --z-backdrop        300    Mobile drawer backdrop
+  //  drawer           --z-drawer          400    Sidebar / drawer navigation
+  //  topbar           --z-topbar          500    Sticky top navigation bar
+  //                                  501–999    Reserved for future use
+  //  (PrimeNG uses 1000+ for its overlays — never go above 500 for app chrome)
+  //
+  --z-base:     1;
+  --z-overlay:  10;
+  --z-float:    150;
+  --z-backdrop: 300;
+  --z-drawer:   400;
+  --z-topbar:   500;
+
+  // ── Shadows ─────────────────────────────────────────────────────────────
+  --bw-shadow-card:           0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --bw-shadow-popover:        0 4px 12px rgba(0, 0, 0, 0.15);
+  --bw-dialog-header-shadow:  0 6px 10px -6px rgba(0, 0, 0, 0.08);
+  --bw-dialog-content-shadow: inset 0 -18px 14px -14px rgba(0, 0, 0, 0.07);
+
+  // ── Sidebar shadows (always-dark chrome) ─────
+  --bw-shadow-sidebar-toggle:     0 2px 8px rgba(1, 38, 99, 0.3);
+  --bw-shadow-sidebar-tab:        0 2px 8px rgba(1, 38, 99, 0.45);
+  --bw-shadow-sidebar-tab-hover:  0 3px 12px rgba(4, 106, 244, 0.5);
 }

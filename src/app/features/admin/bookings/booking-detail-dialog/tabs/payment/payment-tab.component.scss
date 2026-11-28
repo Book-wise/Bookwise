@@ -1,0 +1,378 @@
+// ── Contenedor general ────────────────────────────────────────────────────────
+
+.sale-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  background: var(--surface-ground, #f9fafb);
+  border-radius: 10px;
+  min-height: 480px;
+}
+
+.sale-skeleton {
+  pointer-events: none;
+
+  .sale-card--header.bw-sk-card {
+    background-color: var(--bw-100, #dbeafe) !important;
+    border-left-color: var(--bw-200, #93c5fd) !important;
+  }
+}
+
+.sk-gap {
+  height: 0.375rem;
+}
+
+// ── Cards ─────────────────────────────────────────────────────────────────────
+// Surface recipe (bg/border/radius) lives in global `.bw-card` (styles/_cards.scss).
+// Component classes only layer layout + per-card padding/shadow.
+
+.sale-card {
+  padding: 1rem 1.125rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  box-shadow: var(--bw-shadow-card);
+
+  // Shadow-killer: global `.bw-card--header` (box-shadow: none) is injected
+  // BEFORE `.sale-card` above, so re-assert `none` at component specificity.
+  &--header {
+    box-shadow: none;
+  }
+
+  &__title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  &__actions {
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+
+  &__title-group {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+  }
+
+  &__section-label {
+    font-size: var(--bw-font-overline);
+    font-weight: var(--bw-weight-bold);
+    text-transform: uppercase;
+    letter-spacing: var(--bw-tracking-overline);
+    color: var(--text-color-secondary);
+    margin-bottom: 0.15rem;
+  }
+
+  &__empty {
+    font-size: var(--bw-font-table);
+    color: var(--text-color-secondary);
+  }
+}
+
+.sale-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0 0.25rem;
+}
+
+.sale-title {
+  font-weight: var(--bw-weight-semibold);
+  font-size: var(--bw-font-body);
+  color: var(--text-color);
+}
+
+.sale-id {
+  font-size: var(--bw-font-table);
+  color: var(--text-color-secondary);
+  font-family: monospace;
+}
+
+// ── Resumen ───────────────────────────────────────────────────────────────────
+
+.sale-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+
+  &__meta {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: var(--bw-font-table);
+    color: var(--text-color);
+  }
+
+  &__icon {
+    font-size: var(--bw-font-table);
+    color: var(--bw-300, #046af4);
+  }
+
+  &--client .sale-row__meta {
+    color: var(--text-color-secondary);
+    font-size: var(--bw-font-table);
+  }
+}
+
+// ── Header card layout ────────────────────────────────────────────────────────
+
+.sale-header {
+  &__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  &__bottom {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-top: 0.25rem;
+  }
+
+  &__meta {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  &__date {
+    font-size: var(--bw-font-table);
+    color: var(--text-color-secondary);
+  }
+
+  &__no-txn {
+    font-size: var(--bw-font-table);
+    color: var(--text-color-secondary);
+    font-style: italic;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    flex-shrink: 0;
+  }
+}
+
+.sale-paid-amount {
+  font-size: var(--bw-font-subtotal);
+  font-weight: var(--bw-weight-bold);
+  color: var(--text-color);
+}
+
+.sale-amount {
+  font-size: var(--bw-font-amount);
+  font-weight: var(--bw-weight-bold);
+  color: var(--text-color);
+
+  &--secondary {
+    font-size: var(--bw-font-table);
+    font-weight: var(--bw-weight-medium);
+    color: var(--text-color-secondary);
+  }
+}
+
+// ── Detalle ───────────────────────────────────────────────────────────────────
+
+.sale-card--detail,
+.sale-card--txn {
+  padding-bottom: 0;
+
+  .sale-card__section-label {
+    margin-bottom: 0.5rem;
+  }
+}
+
+// Table recipes (`.bw-detail-table`, `.bw-txn-table`) live globally in
+// `styles/_tables.scss` — removed from here.
+
+.bw-detail {
+  &__name {
+    color: var(--text-color);
+    width: 100%;
+  }
+
+  &__desc {
+    display: block;
+    font-size: var(--bw-font-caption);
+    color: var(--text-color-secondary);
+    margin-top: 0.1rem;
+  }
+
+  &__price {
+    font-weight: var(--bw-weight-semibold);
+    color: var(--text-color);
+    text-align: right;
+    white-space: nowrap;
+  }
+}
+
+// ── Transacciones ─────────────────────────────────────────────────────────────
+
+.bw-txn {
+  &__time {
+    font-weight: var(--bw-weight-semibold);
+    color: var(--text-color);
+  }
+
+  &__date {
+    color: var(--text-color-secondary);
+  }
+
+  &__id {
+    color: var(--bw-300, #046af4);
+    font-family: monospace;
+    background: var(--bw-50, #f0f6ff);
+    padding: 0.1rem 0.45rem;
+    border-radius: var(--bw-radius-sm);
+    font-size: var(--bw-font-caption);
+  }
+
+  &__method {
+    color: var(--text-color-secondary);
+  }
+
+  &__amount {
+    font-weight: var(--bw-weight-semibold);
+    color: var(--text-color);
+    text-align: right;
+  }
+
+  &__empty {
+    font-size: var(--bw-font-table);
+    color: var(--text-color-secondary);
+    text-align: center;
+    padding: 1rem !important;
+  }
+}
+
+// ── Abono ─────────────────────────────────────────────────────────────────────
+
+.bw-abono-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0.75rem 0.75rem;
+
+  &__label {
+    font-size: var(--bw-font-table);
+    color: var(--text-color-secondary);
+
+    strong {
+      color: var(--orange-600);
+      font-weight: var(--bw-weight-semibold);
+    }
+  }
+}
+
+.bw-abono-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  padding: 0.75rem;
+  margin: 0 0 0.75rem;
+  background: var(--surface-ground);
+  border-radius: var(--bw-radius-md);
+
+  &__row {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.375rem;
+  }
+}
+
+.bw-abono-amount  { flex: 1; }
+.bw-abono-method  { flex: 1; }
+.bw-abono-notes   { width: 100%; resize: none; }
+
+// ── Enviar comprobante (popover) ─────────────────────────────────────────────
+
+.bw-send-receipt {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 240px;
+
+  &__label {
+    font-size: var(--bw-font-caption);
+    color: var(--text-color-secondary);
+    font-weight: var(--bw-weight-medium);
+  }
+
+  &__input {
+    width: 100%;
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.375rem;
+  }
+}
+
+// ── Nota ──────────────────────────────────────────────────────────────────────
+
+.sale-note-input {
+  width: 100%;
+  resize: none;
+}
+
+.sale-note-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+// ── Empty ─────────────────────────────────────────────────────────────────────
+
+.sale-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 2.5rem 1rem;
+  color: var(--text-color-secondary);
+
+  &__icon {
+    font-size: 2.5rem;
+    opacity: 0.35;
+  }
+
+  p { margin: 0; font-size: var(--bw-font-table); }
+}
+
+// ── Delete confirmation dialog ──────────────────────────────────────────────
+// ConfirmDialog se renderiza en <body>, necesitamos ::ng-deep para alcance
+
+:host ::ng-deep .bw-delete-confirm {
+  .p-confirmdialog-icon {
+    font-size: 3rem !important;
+    color: var(--red-500, #ef4444) !important;
+    margin-bottom: 0.75rem;
+  }
+
+  .p-confirmdialog-message {
+    text-align: center;
+    color: var(--text-color-secondary);
+    font-size: var(--bw-font-table);
+    line-height: 1.6;
+    padding: 0.5rem 1.5rem 0;
+  }
+
+  .p-button {
+    min-width: 140px;
+    font-weight: var(--bw-weight-semibold);
+  }
+}

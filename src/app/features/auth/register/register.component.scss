@@ -1,35 +1,17 @@
-.auth-container {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 100vh;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  padding: 1rem;
-}
-
-.auth-card {
-  background: white;
-  border-radius: 16px;
-  padding: 2.5rem;
-  width: 100%;
-  max-width: 420px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
-}
-
-.auth-brand {
-  text-align: center;
+.form-header {
   margin-bottom: 2rem;
 
-  .brand-name {
-    font-size: 2rem;
+  h2 {
+    font-size: 1.75rem;
     font-weight: 700;
-    color: #667eea;
-    margin: 0 0 0.25rem;
+    color: var(--bw-900);
+    margin: 0 0 0.375rem;
+    letter-spacing: -0.01em;
   }
 
-  .brand-subtitle {
+  p {
     color: #6b7280;
-    font-size: 0.875rem;
+    font-size: 0.9rem;
     margin: 0;
   }
 }
@@ -52,13 +34,96 @@
   }
 }
 
+.field-error,
+.field-error-text {
+  font-size: 0.75rem;
+  color: #ef4444;
+}
+
+// ── Validación de contraseña: mismo patrón visual que "Cambiar contraseña" ──
+.strength-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.strength-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.72rem;
+  color: var(--text-color-secondary);
+
+  i {
+    font-size: 0.7rem;
+  }
+
+  &--met {
+    color: #16a34a;
+
+    i {
+      color: #16a34a;
+    }
+  }
+}
+
+.match-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+
+  &--ok {
+    color: #16a34a;
+  }
+
+  &--ko {
+    color: #ef4444;
+  }
+}
+
 .w-full {
   width: 100%;
 }
 
-::ng-deep .p-password {
-  width: 100%;
-  input { width: 100%; }
+::ng-deep {
+  .p-password {
+    width: 100%;
+    input {
+      width: 100%;
+    }
+  }
+
+  .submit-btn .p-button {
+    background: linear-gradient(90deg, var(--bw-500), var(--bw-300));
+    border: none;
+
+    &:hover:not(:disabled) {
+      background: linear-gradient(90deg, var(--bw-900), var(--bw-500));
+    }
+  }
+}
+
+.auth-terms {
+  margin: 0.25rem 0 0;
+  text-align: center;
+  font-size: 0.75rem;
+  color: #6b7280;
+
+  &__link {
+    font-weight: 600;
+    color: #046af4;
+    cursor: pointer;
+    text-decoration: underline;
+
+    &:hover {
+      text-decoration: none;
+    }
+  }
 }
 
 .auth-footer {
@@ -66,46 +131,16 @@
   justify-content: center;
   align-items: center;
   gap: 0.5rem;
-  margin-top: 1.5rem;
+  margin-top: 0.75rem;
   font-size: 0.875rem;
   color: #6b7280;
 
   a {
-    color: #667eea;
+    color: #046af4;
     font-weight: 500;
     text-decoration: none;
-    &:hover { text-decoration: underline; }
-  }
-}
-
-.field-error {
-  font-size: 0.75rem;
-  color: #ef4444;
-  margin-top: 0.25rem;
-  display: block;
-}
-
-.phone-group {
-  display: flex;
-  gap: 0.5rem;
-  align-items: center;
-}
-
-::ng-deep .country-select {
-  flex-shrink: 0;
-  min-width: 110px;
-  max-width: 120px;
-}
-
-.country-option {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-
-  em {
-    color: #6b7280;
-    font-style: normal;
-    font-size: 0.8125rem;
-    margin-left: auto;
+    &:hover {
+      text-decoration: underline;
+    }
   }
 }

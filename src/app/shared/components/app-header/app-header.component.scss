@@ -1,0 +1,287 @@
+// La cabecera es la primera fila del layout: ocupa todo el ancho y NO se mueve
+// cuando el panel se abre (no tiene margen negativo ni depende del padding de
+// las páginas).
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: var(--bw-space-sm);
+  // Altura FIJA (border-box → incluye el padding) para que el panel mobile
+  // arranque justo debajo con el mismo token.
+  height: var(--bw-app-header-height);
+  min-height: var(--bw-app-header-height);
+  flex-shrink: 0;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid var(--surface-border);
+  background: var(--surface-card);
+  position: relative;
+  z-index: var(--z-topbar);
+
+  // En mobile el picker de negocio se condensa al monograma (el menú completo
+  // de empresas vive en el account-menu). Convive con la hamburguesa y el avatar.
+  @media (max-width: 768px) {
+    .app-header__business {
+      padding: 0.25rem;
+      border: none;
+      background: transparent;
+    }
+    .app-header__business-info,
+    .app-header__chevron {
+      display: none;
+    }
+    // El monograma NO fuerza su propio tamaño: el `bw-user-avatar` (size="md",
+    // 36px) determina la altura. Así el logo del negocio (cuadrado = md) queda a
+    // la misma altura que el avatar de usuario (círculo = md) en la barra.
+    .app-header__monogram {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+  }
+}
+
+.app-header__left {
+  display: flex;
+  align-items: center;
+  gap: var(--bw-space-md);
+  min-width: 0;
+}
+
+// ── Marca: solo el wordmark (S4) ──────────────────────────────────────────────
+
+.app-header__wordmark {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  text-decoration: none;
+  // S13: `logo_side_transparente.png` es un PNG transparente con la tinta en
+  // navy, así que sobre --surface-card en `body.dark-theme` (#1e293b)
+  // desaparece. Se apoya en una placa clara (blanco al 88%, no sólido, para
+  // que no se lea como un parche duro), igual que el viejo `.logo-wrapper`.
+  background: rgba(255, 255, 255, 0.88);
+  border-radius: var(--bw-radius-lg);
+  padding: 3px 10px;
+  box-shadow: 0 1px 2px rgba(1, 38, 99, 0.08);
+
+  img {
+    display: block;
+    height: 1.6875rem;
+    width: auto;
+    object-fit: contain;
+  }
+
+  @media (max-width: 991px) {
+    padding: 2px 6px;
+
+    img {
+      height: 1.375rem;
+    }
+  }
+
+  // En pantallas muy angostas cede el lugar al selector de negocio.
+  @media (max-width: 480px) {
+    display: none;
+  }
+}
+
+// ── Botón hamburguesa (a cualquier ancho) ────────────────────────────────────
+// Un único control abre y cierra el panel: default sin fondo ni borde, hover
+// con `--bw-surface-muted`, abierto con el navy del control original (S9).
+
+.app-header__menu-btn {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border: none;
+  background: transparent;
+  color: var(--text-color);
+  border-radius: var(--bw-radius-pill);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9375rem;
+  transition:
+    background var(--bw-transition-base) ease,
+    color var(--bw-transition-base) ease;
+
+  &:hover {
+    background: var(--bw-surface-muted);
+    color: var(--text-color);
+  }
+
+  &--open {
+    background: var(--bw-700);
+    color: #fff;
+
+    &:hover {
+      background: var(--bw-600);
+      color: #fff;
+    }
+  }
+}
+
+.app-header__business {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.625rem;
+  border: 1px solid var(--surface-border);
+  border-radius: 8px;
+  background: var(--surface-50);
+  font-family: var(--font-family);
+  color: var(--text-color);
+  cursor: default;
+  text-align: left;
+
+  &--button {
+    cursor: pointer;
+    transition: background var(--bw-transition-base), border-color var(--bw-transition-base);
+
+    &:hover {
+      background: var(--surface-hover);
+      border-color: var(--bw-300);
+    }
+  }
+}
+
+.app-header__monogram {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.app-header__business-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.1;
+}
+
+.app-header__business-name {
+  font-weight: var(--bw-weight-semibold);
+  font-size: 0.875rem;
+  color: var(--text-color);
+  white-space: nowrap;
+}
+
+.app-header__business-rut {
+  font-size: 0.6875rem;
+  color: var(--text-color-secondary);
+}
+
+.app-header__chevron {
+  font-size: 0.6875rem;
+  color: var(--text-color-secondary);
+}
+
+.app-header__right {
+  display: flex;
+  align-items: center;
+  gap: var(--bw-space-sm);
+  // Ocupa el resto de la fila: separa las preferencias del selector de negocio.
+  margin-left: auto;
+}
+
+// ── Selector de negocios (popover) ─────────────────────────────────────────
+
+.biz-selector {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 230px;
+}
+
+.biz-selector__title {
+  font-weight: var(--bw-weight-semibold);
+  color: var(--text-color-secondary);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.25rem 0.5rem 0.375rem;
+  border-bottom: 1px solid var(--surface-border);
+  margin-bottom: 0.25rem;
+}
+
+.biz-selector__item {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  width: 100%;
+  padding: 0.5rem 0.5rem;
+  border: none;
+  background: transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--font-family);
+
+  &:hover {
+    background: var(--surface-hover);
+  }
+
+  &--active {
+    background: color-mix(in srgb, var(--bw-300) 12%, transparent);
+
+    .biz-selector__name {
+      color: var(--color-primary);
+      font-weight: 600;
+    }
+  }
+}
+
+.biz-selector__monogram {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.biz-selector__info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 0.125rem;
+}
+
+.biz-selector__name {
+  font-weight: 500;
+  color: var(--text-color);
+  font-size: 0.875rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.biz-selector__rut {
+  font-size: 0.75rem;
+  color: var(--text-color-secondary);
+}
+
+.app-header__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--bw-space-xs);
+}
+
+// ── Selector de apariencia (claro / oscuro / Kinesilk) ─────────────────────────
+// Reemplaza el antiguo botón luna/sol. Se mantiene compacto para no alterar la
+// altura fija del header (67px).
+.app-header__theme {
+  display: inline-flex;
+  align-items: center;
+
+  // El p-select global mide 40px (--bw-control-height !important); en el header
+  // lo forzamos a 36px para igualar el resto de los controles compactos.
+  ::ng-deep .p-select {
+    height: 36px !important;
+    min-width: 7.25rem;
+    align-items: center;
+  }
+
+  ::ng-deep .p-select-label {
+    padding-block: 0;
+    font-size: 0.8125rem;
+    line-height: 1;
+  }
+}

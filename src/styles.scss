@@ -3,6 +3,14 @@
    ============================================ */
 
 @use 'styles/tokens';
+@use 'styles/primeng-bridge';
+@use 'styles/cards';
+@use 'styles/calendar';
+@use 'styles/tables';
+@use 'styles/badges';
+@use 'styles/buttons';
+@use 'styles/booking-sheet';
+@use 'styles/scrollbars';
 @import 'intl-tel-input/dist/css/intlTelInput.css';
 
 // Importar fuentes desde assets
@@ -76,8 +84,30 @@ a {
 body.dark-theme {
   --surface-ground: #0f172a;
   --surface-card:   #1e293b;
+  --surface-0:      #1e293b;
+  --surface-border: #334155;
+  --bw-50:          rgba(4, 106, 244, 0.1);
+  --bw-100:         rgba(4, 106, 244, 0.22);
+  // Superficie de hover/selección: en oscuro tiene que ser MÁS clara que la card
+  // (#1e293b) para que el hover se note. Sin esto el token queda claro (#f3f4f6)
+  // y produce fondos blancos dentro del tema oscuro.
+  --bw-surface-muted: #263449;
   --text-color:           #e4e4e7;
   --text-color-secondary: #94a3b8;
+  --text-heading:         var(--text-color);
+  --text-label:           #cbd5e1;
+
+  // Tab text: lighter blue for contrast on dark surfaces
+  --bw-tab-color: #60a5fa;  // blue-400
+
+  // Chip text: light variants on the dark 18% tint (WCAG AA on dark surfaces)
+  --bw-chip-text-online:    #93c5fd;   // blue-300
+  --bw-chip-text-remaining: #fdba74;   // orange-300
+  --bw-chip-text-success:   #86efac;   // green-300
+  --bw-chip-text-warning:   #fcd34d;   // amber-300
+  --bw-chip-text-danger:    #fca5a5;   // red-300
+  --bw-chip-text-secondary: #cbd5e1;   // slate-300
+  --bw-chip-text-primary:   #93c5fd;   // blue-300 (light-ish on dark tint)
 
   background: var(--surface-ground);
   color: var(--text-color);
@@ -148,31 +178,152 @@ body.dark-theme {
       color: var(--text-color) !important;
     }
   }
-  
-  // FullCalendar
-  .fc {
-    --fc-border-color: #374151;
-    --fc-page-bg-color: var(--surface-card);
-    --fc-neutral-bg-color: var(--surface-ground);
-    --fc-today-bg-color: rgba(4, 106, 244, 0.12);
-    
-    .fc-toolbar-title,
-    .fc-daygrid-day-number {
-      color: var(--text-color) !important;
+
+  // Popover / tooltip
+  .p-popover {
+    background: var(--surface-card) !important;
+    border-color: var(--surface-border) !important;
+    color: var(--text-color) !important;
+
+    .p-popover-content {
+      background: var(--surface-card) !important;
     }
-    
-    .fc-col-header-cell-cushion {
-      color: var(--text-color-secondary) !important;
+
+    &::before { border-bottom-color: var(--surface-border) !important; }
+    &::after  { border-bottom-color: var(--surface-card)   !important; }
+  }
+}
+
+// ============================================
+// KINESILK — pastel appearance (third skin)
+// Applied via body.theme-kinesilk, mirroring the dark-mode approach.
+// Only surfaces/brand/components are overridden — booking/payment status
+// colors are intentionally left untouched.
+// ============================================
+
+body.theme-kinesilk {
+  --surface-ground: #fcf9ea;      // cream page bg
+  --surface-card:   #fffdf7;      // warm white cards
+  --surface-0:      #fffdf7;
+  --surface-border: #ece4cb;      // warm border
+  --bw-surface-muted: #f5f1de;
+
+  --bw-50:  #eaf5f4;              // soft blue tint
+  --bw-100: #badede;              // powder blue
+  --bw-200: #ffbdbe;              // pink (accent)
+  --bw-300: #fea4a4;              // salmon (CTA)
+  --bw-text-on-brand: #2f2f26;    // texto oscuro sobre el salmon pastel
+  --color-primary:     #e08f8f;
+  --color-primary-cta: #fea4a4;
+  --color-accent:      #87e9ce;
+  --bw-success:        #87e9ce;
+  --primary-color:     #fea4a4;
+
+  --text-color:           #3f3f33;
+  --text-color-secondary: #6f6f5c;
+  --text-heading:         #2f2f26;
+  --text-label:           #4a4a3c;
+
+  --bw-fc-btn-bg:            #fea4a4;
+  --bw-fc-btn-border:        #fea4a4;
+  --bw-fc-btn-hover-bg:      #f79090;
+  --bw-fc-btn-hover-border:  #f79090;
+  --bw-fc-btn-active-bg:     #e97b7b;
+  --bw-fc-btn-active-border: #e97b7b;
+  --bw-fc-today-bg:          rgba(186, 222, 218, 0.35);
+
+  // Sidebar: powder blue with DARK text (it is dark/light-text by default).
+  --sidebar-bg-from: #badede;
+  --sidebar-bg-to:   #a9d3d2;
+  --sidebar-text:        rgba(47, 47, 38, 0.72);
+  --sidebar-text-hover:  #2f2f26;
+  --sidebar-text-active: #2f2f26;
+  --sidebar-hover-bg:    rgba(47, 47, 38, 0.06);
+  --sidebar-active-bg:   rgba(47, 47, 38, 0.12);
+  --sidebar-active-border: #2f5d5a;
+  --sidebar-divider:     rgba(47, 47, 38, 0.12);
+  // El sidebar de este tema es powder blue con texto oscuro: el círculo del
+  // control no puede ser navy con icono blanco ni llevar un borde blanco.
+  --sidebar-control-bg:            rgba(47, 47, 38, 0.08);
+  --sidebar-control-fg:            #2f2f26;
+  --sidebar-control-border:        rgba(47, 47, 38, 0.18);
+  --sidebar-control-bg-hover:      #2f5d5a;
+  --sidebar-control-fg-hover:      #ffffff;
+  --sidebar-control-border-hover:  #2f5d5a;
+  --sidebar-control-shadow:        0 2px 6px rgba(47, 47, 38, 0.16);
+  --sidebar-control-shadow-hover:  0 3px 10px rgba(47, 93, 90, 0.32);
+  // The layout SCSS falls back to `rgba(255,255,255,0.65)` when this is unset
+  // (white-on-light); define it so the sidebar user role reads as dark text.
+  --sidebar-text-secondary: rgba(47, 47, 38, 0.6);
+
+  background: var(--surface-ground);
+  color: var(--text-color);
+
+  .main-content { background: var(--surface-ground) !important; }
+  .p-card { background: var(--surface-card) !important; }
+
+  // CTA buttons use white text on --bw-300 → dark text on the pastel salmon.
+  // Scoped to the primary filled button only: coloured severities (danger/
+  // success/warn/info/help/contrast) keep their white label for contrast.
+  .p-button:not(.p-button-outlined):not(.p-button-text):not(.p-button-secondary):not(.p-button-danger):not(.p-button-success):not(.p-button-warn):not(.p-button-info):not(.p-button-help):not(.p-button-contrast):not(.p-button-plain) { color: #2f2f26; }
+  .bw-day-btn.active { color: #2f2f26; }
+
+  // Patient-card internal tabs (planes/sesiones/prepago/recientes): the active
+  // state resolves to a light/blue fill with white text and a salmon border —
+  // low contrast. Force the intense salmon fill with dark text, and make the
+  // white count badge dark-on-light.
+  .patient-detail-content__tab--active {
+    color: #2f2f26;
+    background: #fea4a4;
+    border-color: #fea4a4;
+  }
+  .patient-detail-content__badge { color: #2f2f26; background: rgba(47, 47, 38, 0.14); }
+  .patient-detail-content__tab--active .patient-detail-content__badge { background: rgba(47, 47, 38, 0.18); }
+  .bw-pc__panel-tab--active .bw-pc__panel-tab-badge { color: #2f2f26; background: rgba(47, 47, 38, 0.14); }
+
+  // Item tabs (planes/sesiones/prepago/recientes) + mobile items button: the
+  // muted olive label over the soft-blue strip reads washed out, and the
+  // disabled state (patient has no packs/sales/recent items) falls back to the
+  // browser default, which is nearly invisible on the pastel background.
+  // Darken the enabled label to --text-color (~9:1 on --bw-50) and keep a
+  // legible muted tone (--text-color-secondary) when disabled instead of the
+  // faint UA `GrayText`.
+  .bw-pc__tab,
+  .bw-pc__panel-tab,
+  .bw-pc__mobile-items-btn {
+    color: var(--text-color);
+  }
+  .bw-pc__tab:disabled,
+  .bw-pc__mobile-items-btn:disabled {
+    color: var(--text-color-secondary);
+    opacity: 1;
+  }
+  .bw-pc__panel-tab--active {
+    color: var(--bw-500);
+  }
+
+  // ── Sidebar hardcoded light/white spots (layout SCSS is always-dark chrome) ──
+  // The powder-blue sidebar is light, so flip the white chip/overlays to warm
+  // cream and darken the danger link for legible contrast.
+  // `!important` is required: Angular scopes the layout selectors with an
+  // attribute (e.g. `.sidebar-header[attr] .logo-wrapper[attr]`), which
+  // out-specifies these global selectors.
+  .sidebar-header {
+    background: rgba(252, 249, 234, 0.4) !important;
+
+    .logo-wrapper,
+    .logo-icon-wrapper {
+      background: rgba(252, 249, 234, 0.85) !important;
     }
-    
-    .fc-button-primary {
-      background: #374151 !important;
-      border-color: #374151 !important;
-    }
-    
-    .fc-button-active {
-      background: var(--primary-color) !important;
-      border-color: var(--primary-color) !important;
+  }
+
+  .sidebar-logout,
+  .nav-item.logout-btn {
+    color: #a14444 !important;
+
+    &:hover {
+      background: rgba(254, 164, 164, 0.28) !important;
+      color: #8f3030 !important;
     }
   }
 }
@@ -208,6 +359,30 @@ body.dark-theme {
 }
 
 // ============================================
+// Dialog
+// ============================================
+
+.p-dialog {
+  overflow: hidden; // clip content to border-radius — prevents background bleeding past corners
+
+  .p-dialog-content {
+    padding-top: 1.25rem !important;
+    background: var(--surface-ground) !important;
+  }
+}
+
+// ============================================
+// Form Control Height Normalization
+// ============================================
+
+.p-button:not(.p-button-icon-only),
+.p-select,
+.p-multiselect,
+input.p-inputtext {
+  height: var(--bw-control-height) !important;
+}
+
+// ============================================
 // Utility Classes
 // ============================================
 
@@ -217,4 +392,92 @@ body.dark-theme {
 
 .mb-3 {
   margin-bottom: 1rem;
+}
+
+// ============================================
+// bw-sale-menu — popup de acciones de venta
+// ============================================
+
+.bw-sale-menu {
+  .p-menu-item {
+    .p-menu-item-content {
+      border-radius: 6px;
+      transition: background 0.15s;
+    }
+
+    &:not(.p-disabled):hover .p-menu-item-content {
+      background: var(--bw-50, #f0f6ff);
+    }
+
+    .p-menu-item-icon {
+      color: var(--bw-300, #046af4);
+    }
+  }
+
+  .bw-menu-danger {
+    .p-menu-item-icon,
+    .p-menu-item-label {
+      color: var(--red-500, #ef4444);
+    }
+
+    &:not(.p-disabled):hover .p-menu-item-content {
+      background: var(--red-50, #fef2f2);
+    }
+  }
+}
+
+// ============================================
+// Toast — Mobile Responsive
+// ============================================
+
+@media (max-width: 640px) {
+  .p-toast {
+    width: calc(100vw - 2rem) !important;
+    max-width: calc(100vw - 2rem) !important;
+    left: 1rem !important;
+    right: 1rem !important;
+    top: 1rem !important;
+  }
+
+  .p-toast-message {
+    width: 100% !important;
+  }
+}
+
+// ── Skeleton global ───────────────────────────────────────────────────────────
+
+@keyframes bw-skeleton-shimmer {
+  0%   { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+
+.bw-sk-card {
+  background-color: var(--p-skeleton-background) !important;
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--p-skeleton-animation-background) 50%,
+    transparent 100%
+  ) !important;
+  background-size: 400% 100% !important;
+  animation: bw-skeleton-shimmer 1.4s ease-in-out infinite !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+// ── Capacity-limit CTA banner (plan limit reached) ───────────────────────────
+
+.bw-capacity-cta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  background: rgba(245, 158, 11, 0.12);
+  color: #b45309;
+  font-size: 0.875rem;
+
+  span {
+    flex: 1;
+  }
 }

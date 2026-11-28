@@ -1,43 +1,210 @@
+// ── Service creation slide panel ─────────────────────────────────────────────
+
+.dialog-panels {
+  display: flex;
+  overflow: hidden;
+  width: 100%;
+}
+
+// Transform-owner: flex sizing + slide transition for the panel system.
+// A second `.dialog-content` block below owns internal layout (column/gap) —
+// intentionally split, do NOT merge (merging would mix transform concerns
+// with layout concerns and risk breaking the slide-panel math).
+.dialog-content {
+  flex: 0 0 100%;
+  width: 100%;
+  transition: transform var(--bw-transition-slow) ease;
+}
+
+.service-creation-panel {
+  flex: 0 0 100%;
+  width: 100%;
+  padding: 0.25rem 0;
+  transition: transform var(--bw-transition-slow) ease;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.show-service-panel {
+  .dialog-content,
+  .service-creation-panel {
+    transform: translateX(-100%);
+  }
+}
+
+.patient-creation-panel {
+  flex: 0 0 100%;
+  width: 100%;
+  padding: 0.25rem 0;
+  transition: transform var(--bw-transition-slow) ease;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.show-patient-panel {
+  // .patient-creation-panel is the 3rd child (slot 2 of 3 in the 300%-wide
+  // .dialog-panels row), so it needs -200% (two panel-widths) to land in the
+  // visible [0%, 100%] viewport - unlike .service-creation-panel (slot 1),
+  // which only needs -100%.
+  .dialog-content,
+  .patient-creation-panel {
+    transform: translateX(-200%);
+  }
+}
+
+.patient-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.validity-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  font-size: 0.75rem;
+  color: #ffffff;
+  background-color: var(--bw-warning);
+  transition: background-color var(--bw-transition-base) ease;
+
+  &.is-valid {
+    background-color: var(--bw-success);
+  }
+}
+
+.service-panel-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-heading);
+  margin: 0;
+}
+
+.service-panel-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 0.5rem;
+}
+
+.service-create-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.625rem 0.875rem;
+  background: #f0f6ff;
+  border: none;
+  border-bottom: 1px solid #e5e7eb;
+  color: var(--bw-300);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background var(--bw-transition-fast);
+
+  &:hover { background: #dbeafe; }
+
+  i { font-size: 0.8rem; }
+}
+
+.required-mark {
+  color: #ef4444;
+  margin-left: 2px;
+}
+
+// ── Similar patients picker ──────────────────────────────────────────────────
+
+.similar-subtitle {
+  margin: 0 0 1rem;
+  color: var(--text-body);
+  font-size: 0.9rem;
+}
+
+.similar-option {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.5rem 0;
+
+  label {
+    cursor: pointer;
+  }
+}
+
+.candidate-row {
+  border-top: 1px solid var(--surface-border, #e5e7eb);
+
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+  }
+}
+
+.cand-name {
+  font-weight: 600;
+  color: var(--text-heading);
+}
+
+.cand-email,
+.cand-phone {
+  font-size: 0.8125rem;
+  color: var(--text-body);
+}
+
 // ── Dialog header ───────────────────────────────────────────────────────────
 
 .dialog-header-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   flex: 1;
-  gap: 1.5rem;
   min-width: 0;
-  padding-right: 0.5rem;
 }
 
 .dialog-title {
+  font-size: var(--bw-font-title);
+  font-weight: 600;
+  color: var(--text-heading);
+}
+
+.mobile-time-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.mobile-time-select {
+  flex: 1;
+}
+
+.time-sep {
   font-size: 1.125rem;
   font-weight: 600;
-  color: #111827;
-  white-space: nowrap;
+  color: var(--text-label);
 }
 
-::ng-deep .header-status-select {
-  min-width: 160px !important;
-  max-width: 210px !important;
+@media (max-width: 768px) {
+  .repeat-label {
+    display: none;
+  }
 }
 
-// ── Header bottom shadow + footer top spacing ────────────────────────────────
-
-::ng-deep .p-dialog-header {
-  box-shadow: 0 6px 10px -6px rgba(0, 0, 0, 0.08) !important;
-}
-
-::ng-deep .p-dialog-content {
-  box-shadow: inset 0 -18px 14px -14px rgba(0, 0, 0, 0.07) !important;
-}
-
-::ng-deep .p-dialog-footer {
-  padding-top: 1.25rem !important;
+@media (max-width: 375px) {
+  .dialog-title {
+    font-size: 1rem;
+  }
 }
 
 // ── Dialog body ──────────────────────────────────────────────────────────────
 
+// Layout-owner: internal stacking for the main form content.
+// See the transform-owner `.dialog-content` block near the top of this file —
+// intentionally split, do NOT merge.
 .dialog-content {
   display: flex;
   flex-direction: column;
@@ -45,10 +212,20 @@
 }
 
 .datetime-section {
-  display: grid;
-  grid-template-columns: 1fr 1fr auto;
-  gap: 1rem;
-  align-items: end;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+@media (min-width: 769px) {
+  .datetime-section {
+    flex-direction: row;
+    align-items: flex-end;
+    gap: 1rem;
+  }
+
+  .dt-date { flex: 1; }
+  .repeat-col { flex: 0 0 auto; }
 }
 
 .repeat-col {
@@ -66,7 +243,7 @@
   display: block;
   font-size: 0.875rem;
   font-weight: 500;
-  color: #374151;
+  color: var(--text-label);
 }
 
 .field-with-action {
@@ -80,24 +257,6 @@
   }
 }
 
-.time-input {
-  width: 100%;
-  height: 2.5rem;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid #d1d5db;
-  border-radius: 6px;
-  font-size: 1rem;
-  color: #374151;
-  background: white;
-  font-family: inherit;
-  outline: none;
-  box-sizing: border-box;
-
-  &:focus {
-    border-color: #3b82f6;
-    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
-  }
-}
 
 .w-full {
   width: 100%;
@@ -165,41 +324,13 @@
 .section-label {
   font-weight: 600;
   font-size: 0.875rem;
-  color: #374151;
+  color: var(--text-label);
 }
 
 .days-buttons {
   display: flex;
   gap: 0.4rem;
   flex-wrap: wrap;
-}
-
-.day-btn {
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: 50%;
-  border: 1px solid #d1d5db;
-  background: white;
-  color: #374151;
-  font-size: 0.75rem;
-  font-weight: 500;
-  cursor: pointer;
-  font-family: inherit;
-  transition: background 0.15s, color 0.15s, border-color 0.15s;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  &:hover {
-    border-color: #9333ea;
-    color: #9333ea;
-  }
-
-  &.active {
-    background: #9333ea;
-    border-color: #9333ea;
-    color: white;
-  }
 }
 
 .repeat-freq-row {
@@ -221,9 +352,6 @@
   gap: 0.5rem;
 }
 
-.interval-input {
-  width: 70px !important;
-}
 
 .interval-label {
   font-size: 0.875rem;
@@ -244,12 +372,53 @@
   white-space: nowrap;
 }
 
-.count-input {
-  width: 70px;
-}
-
 .until-input {
   width: 140px;
+}
+
+.end-count-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+@media (max-width: 768px) {
+  .repeat-freq-row {
+    grid-template-columns: 1fr;
+  }
+
+  .freq-interval {
+    width: 100%;
+  }
+
+  .interval-row {
+    width: 100%;
+  }
+
+  .interval-label {
+    white-space: normal;
+    flex: 1;
+  }
+
+  .end-option {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .end-count-row {
+    flex-basis: 100%;
+  }
+
+  .end-sublabel {
+    white-space: normal;
+    flex-basis: 100%;
+    margin-top: -0.25rem;
+  }
+
+  .until-input {
+    flex-basis: 100%;
+    width: 100%;
+  }
 }
 
 // Add client form
@@ -272,12 +441,6 @@
   align-items: center;
 }
 
-::ng-deep .country-select {
-  flex-shrink: 0;
-  min-width: 110px;
-  max-width: 120px;
-}
-
 .country-option {
   display: flex;
   align-items: center;
@@ -291,6 +454,74 @@
   }
 }
 
-::ng-deep .p-accordion {
-  margin-top: 0;
+// ── Skeleton ─────────────────────────────────────────────────────────────────
+
+.bfd-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 0.25rem 0;
+}
+
+.bfd-sk-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.bfd-sk-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+@media (min-width: 769px) {
+  .bfd-sk-row {
+    flex-direction: row;
+    align-items: flex-end;
+    gap: 1rem;
+  }
+}
+
+.bfd-sk-btn {
+  display: flex;
+  align-items: flex-end;
+}
+
+// ── Variación + resumen de pack del paciente ─────────────────────────────────
+
+.variation-option {
+  display: flex;
+  align-items: center;
+  gap: var(--bw-space-sm);
+  min-width: 0;
+}
+
+.variation-name {
+  font-weight: var(--bw-weight-medium);
+  font-size: var(--bw-font-table);
+  white-space: nowrap;
+}
+
+.variation-per-session {
+  margin-left: auto;
+  font-size: var(--bw-font-caption);
+  color: var(--text-color-secondary);
+  white-space: nowrap;
+}
+
+.variation-discount {
+  flex-shrink: 0;
+}
+
+.paid-summary {
+  display: flex;
+  align-items: center;
+  gap: var(--bw-space-sm);
+  padding: var(--bw-space-sm) var(--bw-space-md);
+  border-radius: var(--bw-radius-md);
+  background: var(--bw-surface-muted);
+  border: 1px solid var(--surface-border);
+  font-size: var(--bw-font-table);
+  color: var(--text-color);
 }

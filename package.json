@@ -6,7 +6,9 @@
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "check:boundary": "node scripts/check-design-boundary.mjs",
+    "check:boundary:strict": "node scripts/check-design-boundary.mjs --strict"
   },
   "prettier": {
     "printWidth": 100,
@@ -34,10 +36,16 @@
     "@fullcalendar/daygrid": "^6.1.20",
     "@fullcalendar/interaction": "^6.1.20",
     "@fullcalendar/list": "^6.1.20",
+    "@fullcalendar/luxon": "^6.1.20",
     "@fullcalendar/timegrid": "^6.1.20",
+    "@ngrx/signals": "^21.1.1",
     "@primeng/themes": "^21.0.4",
     "chart.js": "^4.5.1",
+    "chartjs-plugin-datalabels": "^2.2.0",
     "intl-tel-input": "^28.0.4",
+    "lucide-angular": "^1.0.0",
+    "luxon": "^1.28.1",
+    "ngx-image-cropper": "^9.1.7",
     "primeicons": "^7.0.0",
     "primeng": "^21.1.6",
     "rxjs": "~7.8.0",
@@ -47,6 +55,7 @@
     "@angular/build": "^21.1.4",
     "@angular/cli": "^21.1.4",
     "@angular/compiler-cli": "^21.1.0",
+    "@types/luxon": "^3.7.2",
     "jsdom": "^27.1.0",
     "typescript": "~5.9.2",
     "vitest": "^4.0.8"

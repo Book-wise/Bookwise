@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "chosen": "01-split-brand.html",
+  "handoffs": {
+    "01-split-brand.html": {
+      "status": "in_progress",
+      "queued": true,
+      "sentAt": "2026-11-14T00:51:57.917Z",
+      "startedAt": "2026-11-14T00:57:34.604Z",
+      "implementedAt": null,
+      "note": "Implementando el artboard en el stack real: fila «Mantener sesión» + «Olvidé mi contraseña», comportamiento real del remember (localStorage vs sessionStorage), línea de acceso sin contraseña y pie legal, sobre los tokens del design system. La estructura de accesos y el formulario que toma el panel ya están en PR #57."
+    }
+  }
+}

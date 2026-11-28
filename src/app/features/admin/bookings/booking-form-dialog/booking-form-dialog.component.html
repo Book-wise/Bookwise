@@ -6,7 +6,12 @@
   [contentStyle]="{'overflow-y': 'auto', 'max-height': '65vh'}"
   [draggable]="false"
   [resizable]="false"
-  (onHide)="onClose()">
+  (onHide)="onClose()"
+  [pt]="{
+    header: { style: { boxShadow: '0 6px 10px -6px rgba(0,0,0,0.08)' } },
+    content: { style: { boxShadow: 'inset 0 -18px 14px -14px rgba(0,0,0,0.07)' } },
+    footer: { style: { paddingTop: '1.25rem' } }
+  }">
 
   <ng-template pTemplate="header">
     <div class="dialog-header-row">
@@ -17,7 +22,8 @@
         optionLabel="label"
         optionValue="value"
         [appendTo]="'body'"
-        styleClass="header-status-select">
+        class="header-status-select"
+        [style]="{ marginLeft: 'auto', minWidth: '160px', maxWidth: '210px' }">
         <ng-template pTemplate="item" let-status>
           <div class="status-option">
             <span class="status-dot" [style.backgroundColor]="status.color"></span>
@@ -34,30 +40,79 @@
     </div>
   </ng-template>
 
+  @if (loadingData()) {
+    <div class="bfd-skeleton bw-sk-card">
+      <div class="bfd-sk-row">
+        <div class="bfd-sk-field">
+          <p-skeleton width="50px" height="0.75rem" />
+          <p-skeleton width="100%" height="2.5rem" borderRadius="6px" />
+        </div>
+        <div class="bfd-sk-field">
+          <p-skeleton width="50px" height="0.75rem" />
+          <p-skeleton width="100%" height="2.5rem" borderRadius="6px" />
+        </div>
+        <div class="bfd-sk-btn">
+          <p-skeleton width="90px" height="2.5rem" borderRadius="6px" />
+        </div>
+      </div>
+      <div class="bfd-sk-field">
+        <p-skeleton width="70px" height="0.75rem" />
+        <p-skeleton width="100%" height="2.5rem" borderRadius="6px" />
+      </div>
+      <div class="bfd-sk-field">
+        <p-skeleton width="70px" height="0.75rem" />
+        <p-skeleton width="100%" height="2.5rem" borderRadius="6px" />
+      </div>
+      <div class="bfd-sk-field">
+        <p-skeleton width="70px" height="0.75rem" />
+        <p-skeleton width="100%" height="2.5rem" borderRadius="6px" />
+      </div>
+      <div class="bfd-sk-field">
+        <p-skeleton width="70px" height="0.75rem" />
+        <p-skeleton width="100%" height="2.5rem" borderRadius="6px" />
+      </div>
+    </div>
+  } @else {
+  <div class="dialog-panels" [class.show-service-panel]="showServicePanel" [class.show-patient-panel]="showPatientPanel">
   <div class="dialog-content">
 
     <!-- Fecha y hora -->
     <div class="datetime-section">
-      <div class="field">
-        <label class="field-label">Fecha</label>
+      <!-- Date (long format, full row on mobile) -->
+      <div class="field dt-date">
+        <label class="field-label">{{ lang.t('common.date') }}</label>
         <p-datepicker
           [(ngModel)]="formData.start_time"
-          dateFormat="dd/mm/yy"
+          dateFormat="DD d 'de' MM 'de' yy"
           [appendTo]="'body'"
-          styleClass="w-full" />
+          class="w-full" />
       </div>
+      <!-- Time: HH + MM selects -->
       <div class="field">
-        <label class="field-label">Hora</label>
-        <input
-          type="time"
-          class="time-input"
-          [value]="getTimeString()"
-          (change)="onTimeInputChange($event)" />
+        <label class="field-label">{{ lang.t('common.time') }}</label>
+        <div class="mobile-time-row">
+          <p-select
+            [options]="hours"
+            [(ngModel)]="mobileHour"
+            optionLabel="label"
+            optionValue="value"
+            [appendTo]="'body'"
+            class="mobile-time-select" />
+          <span class="time-sep">:</span>
+          <p-select
+            [options]="minutes"
+            [(ngModel)]="mobileMinute"
+            optionLabel="label"
+            optionValue="value"
+            [appendTo]="'body'"
+            class="mobile-time-select" />
+        </div>
       </div>
+      <!-- Repeat button -->
       <div class="field repeat-col">
-        <label class="field-label">&nbsp;</label>
+        <label class="field-label repeat-label">&nbsp;</label>
         <p-button
-          [label]="formData.repeat_enabled ? 'Repetición activa' : 'Repetir'"
+          [label]="formData.repeat_enabled ? lang.t('booking_form.repeat_active') : lang.t('booking_form.repeat_btn')"
           [icon]="formData.repeat_enabled ? 'pi pi-check' : 'pi pi-refresh'"
           [outlined]="!formData.repeat_enabled"
           size="small"
@@ -68,17 +123,19 @@
 
     <!-- Paciente -->
     <div class="field">
-      <label class="field-label">Paciente</label>
+      <label class="field-label">{{ lang.t('booking_form.patient') }}</label>
       <div class="field-with-action">
         <p-select
           [options]="clientOptions()"
           [(ngModel)]="formData.client_id"
-          placeholder="Buscar por nombre, apellido, email..."
+          [placeholder]="lang.t('booking_form.patient_placeholder')"
           [filter]="true"
-          filterPlaceholder="Buscar..."
+          [filterPlaceholder]="lang.t('common.search')"
           showClear="true"
-          styleClass="w-full"
-          (onFilter)="onClientFilter($event)">
+          class="w-full"
+          [appendTo]="'body'"
+          (onFilter)="onClientFilter()"
+          (onChange)="onClientChange()">
           <ng-template pTemplate="item" let-client>
             <div class="client-option">
               <span class="client-name">{{ client.first_name }} {{ client.last_name }}</span>
@@ -87,39 +144,71 @@
           </ng-template>
         </p-select>
         <p-button
-          label="Agregar paciente"
+          [label]="lang.t('booking_form.add_patient')"
           icon="pi pi-user-plus"
           severity="secondary"
           [outlined]="true"
           size="small"
-          (onClick)="showAddClient = true">
+          (onClick)="openPatientPanel()">
         </p-button>
       </div>
     </div>
 
-    <!-- Profesional -->
+    @if (selectedClient()) {
+      <bw-patient-card
+        [client]="selectedClient()!"
+        [showNotifications]="false"
+        [showEdit]="false" />
+    }
+
+    <!-- Sede -->
     <div class="field">
-      <label class="field-label">Profesional</label>
+      <label class="field-label">{{ lang.t('booking_form.location') }}</label>
       <p-select
-        [options]="providerOptions()"
-        [(ngModel)]="formData.provider_id"
-        placeholder="Seleccionar profesional"
-        [showClear]="true"
-        styleClass="w-full">
+        [options]="locationOptions()"
+        [(ngModel)]="formData.location_id"
+        [placeholder]="lang.t('booking_form.location_placeholder')"
+        optionLabel="label"
+        optionValue="value"
+        class="w-full"
+        [appendTo]="'body'"
+        (onChange)="onLocationChange()">
       </p-select>
     </div>
 
+    <!-- Profesional -->
+    @if (!lockedProviderId) {
+      <div class="field">
+        <label class="field-label">{{ lang.t('booking_form.provider') }}</label>
+        <p-select
+          [options]="providerOptions()"
+          [(ngModel)]="formData.provider_id"
+          [placeholder]="lang.t('booking_form.provider_placeholder')"
+          [showClear]="true"
+          [loading]="providersLoading()"
+          class="w-full"
+          [appendTo]="'body'">
+        </p-select>
+      </div>
+    }
+
     <!-- Servicio -->
     <div class="field">
-      <label class="field-label">Servicio</label>
+      <label class="field-label">{{ lang.t('booking_form.service') }}</label>
       <p-select
         [options]="serviceOptions()"
-        [(ngModel)]="formData.service_id"
-        placeholder="Seleccionar servicio o pack"
+        [(ngModel)]="selectedServiceKey"
+        [placeholder]="lang.t('booking_form.service_placeholder')"
         [filter]="true"
-        filterPlaceholder="Buscar..."
-        styleClass="w-full"
+        [filterPlaceholder]="lang.t('common.search')"
+        class="w-full"
+        [appendTo]="'body'"
         (onChange)="onServiceChange()">
+        <ng-template pTemplate="header">
+          <button class="service-create-btn" type="button" (click)="openServicePanel()">
+            <i class="pi pi-plus"></i> {{ lang.t('booking_form.create_service_btn') }}
+          </button>
+        </ng-template>
         <ng-template pTemplate="item" let-service>
           <div class="service-option">
             <span class="service-name">{{ service.name }}</span>
@@ -129,51 +218,78 @@
       </p-select>
     </div>
 
-    <!-- Sede -->
+    <!-- Variación -->
     <div class="field">
-      <label class="field-label">Sede / Ubicación</label>
+      <label class="field-label">{{ lang.t('booking_form.variation') }}</label>
       <p-select
-        [options]="locationOptions()"
-        [(ngModel)]="formData.location_id"
-        placeholder="Seleccionar sede"
+        [options]="variationOptions()"
+        [(ngModel)]="selectedVariationKey"
+        [placeholder]="variationOptions().length ? lang.t('booking_form.variation.placeholder') : lang.t('booking_form.variation.none')"
+        [disabled]="variationOptions().length === 0"
         optionLabel="label"
         optionValue="value"
-        styleClass="w-full">
+        class="w-full"
+        [appendTo]="'body'"
+        (onChange)="onVariationChange()">
+        <ng-template pTemplate="item" let-variation>
+          <div class="variation-option">
+            <span class="variation-name">{{ variation.label }}</span>
+            <span class="variation-per-session">{{ variation.perSession | bwCurrency }} {{ lang.t('booking_form.variation.per_session') }}</span>
+            @if (variation.discountPercent > 0) {
+              <span class="bw-chip bw-chip--success variation-discount" [title]="lang.t('booking_form.variation.discount_title')">−{{ variation.discountPercent }}%</span>
+            }
+          </div>
+        </ng-template>
+        <ng-template pTemplate="selectedItem" let-variation>
+          <div class="variation-option">
+            <span class="variation-name">{{ variation.label }}</span>
+            @if (variation.discountPercent > 0) {
+              <span class="bw-chip bw-chip--success variation-discount" [title]="lang.t('booking_form.variation.discount_title')">−{{ variation.discountPercent }}%</span>
+            }
+          </div>
+        </ng-template>
       </p-select>
     </div>
 
+    @if (activeClientPack(); as pack) {
+      <div class="paid-summary">
+        <span>{{ paidPackSummary(pack) }}</span>
+        <span class="bw-chip bw-chip--success">{{ lang.t('booking_form.variation.paid_chip') }}</span>
+      </div>
+    }
+
     <!-- Información adicional -->
-    <p-accordion>
+    <p-accordion [pt]="{ root: { style: { marginTop: '0' } } }">
       <p-accordion-panel value="0">
-        <p-accordion-header>Información adicional</p-accordion-header>
+        <p-accordion-header>{{ lang.t('booking_form.additional_info') }}</p-accordion-header>
         <p-accordion-content>
           <div class="additional-fields">
             <div class="field">
-              <label class="field-label">Precio</label>
+              <label class="field-label">{{ lang.t('common.price') }}</label>
               <p-inputnumber
                 [(ngModel)]="formData.price"
                 mode="currency"
-                currency="USD"
-                locale="es-CO"
-                styleClass="w-full" />
+                [currency]="currencyConfig.code"
+                [locale]="currencyConfig.locale"
+                class="w-full" />
             </div>
             <div class="field">
-              <label class="field-label">Notas para el paciente</label>
+              <label class="field-label">{{ lang.t('booking_form.notes_patient') }}</label>
               <textarea
                 pTextarea
                 [(ngModel)]="formData.notes"
                 rows="2"
-                placeholder="Visibles para el paciente"
+                [placeholder]="lang.t('booking_form.notes_patient_placeholder')"
                 class="w-full">
               </textarea>
             </div>
             <div class="field">
-              <label class="field-label">Nota interna</label>
+              <label class="field-label">{{ lang.t('booking_form.notes_internal') }}</label>
               <textarea
                 pTextarea
                 [(ngModel)]="formData.internal_notes"
                 rows="2"
-                placeholder="Solo visible para el equipo"
+                [placeholder]="lang.t('booking_form.notes_internal_placeholder')"
                 class="w-full">
               </textarea>
             </div>
@@ -182,18 +298,162 @@
       </p-accordion-panel>
     </p-accordion>
 
+  </div><!-- end dialog-content -->
+
+  <!-- Panel de creación de servicio -->
+  <div class="service-creation-panel">
+    <h3 class="service-panel-title">{{ lang.t('booking_form.new_service.title') }}</h3>
+
+    <div class="field">
+      <label class="field-label">{{ lang.t('booking_form.new_service.name') }} <span class="required-mark">*</span></label>
+      <input pInputText [(ngModel)]="newService.name" [placeholder]="lang.t('booking_form.new_service.name_placeholder')" class="w-full" />
+    </div>
+
+    <div class="field">
+      <label class="field-label">{{ lang.t('common.price') }} <span class="required-mark">*</span></label>
+      <p-inputnumber [(ngModel)]="newService.price" mode="currency" [currency]="currencyConfig.code" [locale]="currencyConfig.locale" class="w-full" />
+    </div>
+
+    <div class="field">
+      <label class="field-label">{{ lang.t('booking_form.new_service.duration') }} <span class="required-mark">*</span></label>
+      <input pInputText type="number" [(ngModel)]="newService.duration_minutes" [placeholder]="lang.t('booking_form.new_service.duration_placeholder')" class="w-full" />
+    </div>
+
+    <div class="service-panel-actions">
+      <p-button [label]="lang.t('common.back')" icon="pi pi-arrow-left" severity="secondary" [text]="true" (onClick)="closeServicePanel()" />
+      <p-button [label]="lang.t('booking_form.btn.save_service')" icon="pi pi-check" [loading]="savingService()" (onClick)="saveNewService()" />
+    </div>
   </div>
+
+  <!-- Panel de creación de paciente -->
+  <div class="patient-creation-panel">
+    <div class="patient-panel-head">
+      <h3 class="service-panel-title">{{ lang.t('patient.dialog_title') }}</h3>
+      <i
+        class="pi validity-indicator"
+        [class.is-valid]="patientForm.valid"
+        [class.pi-check]="patientForm.valid"
+        [class.pi-exclamation-triangle]="!patientForm.valid"></i>
+    </div>
+
+    <form class="add-client-form" #patientForm="ngForm" (ngSubmit)="saveClient(patientForm)">
+
+      <div class="field">
+        <label class="field-label">{{ lang.t('patient.first_name') }} <span class="required-mark">*</span></label>
+        <input
+          pInputText
+          name="firstName"
+          [(ngModel)]="newClient.first_name"
+          required
+          #firstName="ngModel"
+          class="w-full"
+          [placeholder]="lang.t('patient.first_name_placeholder')" />
+        @if (firstName.invalid && firstName.touched) {
+          <span class="field-error">{{ lang.t('patient.error.first_name_required') }}</span>
+        }
+      </div>
+
+      <div class="field">
+        <label class="field-label">{{ lang.t('patient.last_name') }} <span class="required-mark">*</span></label>
+        <input
+          pInputText
+          name="lastName"
+          [(ngModel)]="newClient.last_name"
+          required
+          #lastName="ngModel"
+          class="w-full"
+          [placeholder]="lang.t('patient.last_name_placeholder')" />
+        @if (lastName.invalid && lastName.touched) {
+          <span class="field-error">{{ lang.t('patient.error.last_name_required') }}</span>
+        }
+      </div>
+
+      <p-accordion [pt]="{ root: { style: { marginTop: '0' } } }" value="0">
+        <p-accordion-panel value="0">
+          <p-accordion-header>{{ lang.t('booking_form.additional_info') }}</p-accordion-header>
+          <p-accordion-content>
+            <div class="additional-fields">
+
+              <div class="field">
+                <label class="field-label">{{ lang.t('patient.rut') }}</label>
+                <input
+                  pInputText
+                  name="rut"
+                  bwRut
+                  [(ngModel)]="newClient.rut"
+                  #rut="ngModel"
+                  class="w-full"
+                  [placeholder]="lang.t('patient.rut_placeholder')" />
+                @if (rut.invalid && rut.touched && rut.errors?.['rut']) {
+                  <span class="field-error">{{ lang.t('patient.error.rut_invalid') }}</span>
+                }
+              </div>
+
+              <div class="field">
+                <label class="field-label">{{ lang.t('patient.email') }} <span class="required-mark">*</span></label>
+                <input
+                  pInputText
+                  name="clientEmail"
+                  type="email"
+                  [(ngModel)]="newClient.email"
+                  required
+                  email
+                  #clientEmail="ngModel"
+                  class="w-full"
+                  (blur)="onContactBlur(newClient.email, 'email')"
+                  [placeholder]="lang.t('patient.email_placeholder')" />
+                @if (clientEmail.invalid && clientEmail.touched) {
+                  @if (clientEmail.errors?.['required']) {
+                    <span class="field-error">{{ lang.t('patient.error.email_required') }}</span>
+                  } @else if (clientEmail.errors?.['email']) {
+                    <span class="field-error">{{ lang.t('patient.error.email_invalid') }}</span>
+                  }
+                }
+              </div>
+
+              <div class="field">
+                <label class="field-label">{{ lang.t('patient.phone') }} <span class="required-mark">*</span></label>
+                <bw-phone-input
+                  name="clientPhone"
+                  [(ngModel)]="newClient.phone"
+                  required
+                  #clientPhone="ngModel"
+                  (ngModelChange)="onPhoneChanged($event)"
+                  [placeholder]="lang.t('patient.phone_placeholder')" />
+                @if (clientPhone.invalid && clientPhone.touched) {
+                  @if (clientPhone.errors?.['required']) {
+                    <span class="field-error">{{ lang.t('patient.error.phone_required') }}</span>
+                  } @else if (clientPhone.errors?.['invalidPhone']) {
+                    <span class="field-error">{{ lang.t('patient.error.phone_invalid') }}</span>
+                  }
+                }
+              </div>
+
+            </div>
+          </p-accordion-content>
+        </p-accordion-panel>
+      </p-accordion>
+    </form>
+
+    <div class="service-panel-actions">
+      <p-button [label]="lang.t('common.back')" icon="pi pi-arrow-left" severity="secondary" [text]="true" (onClick)="closePatientPanel()" />
+      <p-button [label]="lang.t('patient.btn.save')" icon="pi pi-check" [loading]="precheckPending()" [disabled]="precheckPending()" (onClick)="saveClient(patientForm)" />
+    </div>
+  </div>
+
+  </div><!-- end dialog-panels -->
+  }
 
   <ng-template pTemplate="footer">
     <div class="dialog-footer">
       <p-button
-        label="Cancelar"
+        [label]="lang.t('common.cancel')"
         severity="secondary"
         [outlined]="true"
         (onClick)="onClose()">
       </p-button>
       <p-button
-        [label]="hasRepeatData() ? 'Guardar repetición' : 'Guardar reserva'"
+        [label]="hasRepeatData() ? lang.t('booking_form.btn.save_repeat') : lang.t('booking_form.btn.save')"
         icon="pi pi-check"
         [loading]="saving()"
         [disabled]="!isFormValid()"
@@ -203,43 +463,96 @@
   </ng-template>
 </p-dialog>
 
+<!-- Pacientes similares Dialog -->
+<p-dialog
+  [visible]="showSimilarDialog()"
+  (visibleChange)="showSimilarDialog.set($event)"
+  [modal]="true"
+  [header]="lang.t('similar_patients.title')"
+  [style]="{width: '480px'}"
+  [draggable]="false"
+  [resizable]="false"
+  [pt]="{ footer: { style: { paddingTop: '1.25rem' } } }">
+
+  <p class="similar-subtitle">{{ lang.t('similar_patients.subtitle') }}</p>
+
+  <div class="similar-option">
+    <p-radioButton
+      name="similarOpt"
+      [value]="'new'"
+      [(ngModel)]="selectedClientOptionValue"
+      inputId="opt-new" />
+    <label for="opt-new">{{ lang.t('similar_patients.new_profile_option') }}</label>
+  </div>
+
+  @for (c of similarClients(); track c.id) {
+    <div class="similar-option candidate-row">
+      <p-radioButton
+        name="similarOpt"
+        [value]="c.id"
+        [(ngModel)]="selectedClientOptionValue"
+        [inputId]="'opt-' + c.id" />
+      <label [for]="'opt-' + c.id">
+        <span class="cand-name">{{ c.first_name }} {{ c.last_name }}</span>
+        <span class="cand-email">{{ c.email }}</span>
+        <span class="cand-phone">{{ c.phone }}</span>
+      </label>
+    </div>
+  }
+
+  <ng-template pTemplate="footer">
+    <div class="dialog-footer">
+      <p-button
+        [label]="lang.t('similar_patients.cancel')"
+        severity="secondary"
+        [text]="true"
+        (onClick)="onSimilarCancel()">
+      </p-button>
+      <p-button
+        [label]="lang.t('similar_patients.accept')"
+        icon="pi pi-check"
+        (onClick)="onSimilarAccept()">
+      </p-button>
+    </div>
+  </ng-template>
+</p-dialog>
+
 <!-- Repeticiones de Reserva Dialog -->
 <p-dialog
-  header="Repeticiones de reserva"
+  [header]="lang.t('booking_form.repeat.title')"
   [(visible)]="showRepeatDialog"
   [modal]="true"
   [style]="{width: '480px'}"
   [contentStyle]="{'overflow': 'visible'}"
   [draggable]="false"
-  [resizable]="false">
+  [resizable]="false"
+  [pt]="{ footer: { style: { paddingTop: '1.25rem' } } }">
 
   <div class="repeat-content">
 
     <div class="repeat-section">
       <div class="repeat-freq-row">
         <div class="freq-select">
-          <label class="section-label">Repetir</label>
+          <label class="section-label">{{ lang.t('common.repeat') }}</label>
           <p-select
-            [options]="repeatTypeOptions"
+            [options]="repeatTypeOptions()"
             [(ngModel)]="formData.repeat_type"
             optionLabel="label"
             optionValue="value"
             [appendTo]="'body'"
-            styleClass="w-full" />
+            class="w-full" />
         </div>
 
         @if (formData.repeat_type === 'weekly' || formData.repeat_type === 'monthly') {
           <div class="freq-interval">
-            <label class="section-label">Cada</label>
+            <label class="section-label">{{ lang.t('common.every') }}</label>
             <div class="interval-row">
               <p-inputnumber
                 [(ngModel)]="formData.repeat_interval"
                 [min]="1"
                 [max]="99"
-                styleClass="interval-input" />
-              <span class="interval-label">
-                {{ formData.repeat_type === 'weekly' ? 'semanas' : 'meses' }}
-              </span>
+                [inputStyle]="{width: '5rem'}" />
+              <span class="interval-label">{{ intervalLabel() }}</span>
             </div>
           </div>
         }
@@ -247,12 +560,12 @@
 
       @if (formData.repeat_type === 'daily') {
         <div>
-          <label class="section-label">Se repite el</label>
+          <label class="section-label">{{ lang.t('booking_form.repeat.on') }}</label>
           <div class="days-buttons">
             <button
-              *ngFor="let day of daysOfWeek"
+              *ngFor="let day of daysOfWeek()"
               type="button"
-              class="day-btn"
+              class="bw-day-btn"
               [class.active]="isDaySelected(day.value)"
               (click)="toggleDay(day.value)">
               {{ day.label }}
@@ -263,20 +576,22 @@
     </div>
 
     <div class="repeat-section">
-      <label class="section-label">Finaliza</label>
+      <label class="section-label">{{ lang.t('common.ends') }}</label>
       <div class="end-option">
         <p-radiobutton
           [(ngModel)]="formData.repeat_end_type"
           name="repeatEndType"
           value="after"
           inputId="endAfter" />
-        <label for="endAfter">Después de</label>
+        <label for="endAfter">{{ lang.t('booking_form.repeat.after') }}</label>
         @if (formData.repeat_end_type === 'after') {
-          <p-inputnumber
-            [(ngModel)]="formData.repeat_count"
-            [min]="1"
-            styleClass="count-input" />
-          <span>repeticiones</span>
+          <div class="end-count-row">
+            <p-inputnumber
+              [(ngModel)]="formData.repeat_count"
+              [min]="1"
+              [inputStyle]="{width: '5rem'}" />
+            <span>{{ occurrencesLabel() }}</span>
+          </div>
         }
       </div>
       <div class="end-option">
@@ -285,14 +600,14 @@
           name="repeatEndType"
           value="until"
           inputId="endUntil" />
-        <label for="endUntil">Fecha específica</label>
+        <label for="endUntil">{{ lang.t('booking_form.repeat.specific_date') }}</label>
         @if (formData.repeat_end_type === 'until') {
-          <span class="end-sublabel">Fecha de finalización</span>
+          <span class="end-sublabel">{{ lang.t('booking_form.repeat.end_sublabel') }}</span>
           <p-datepicker
             [(ngModel)]="formData.repeat_until"
             dateFormat="dd/mm/yy"
             [appendTo]="'body'"
-            styleClass="until-input" />
+            class="until-input" />
         }
       </div>
     </div>
@@ -302,105 +617,12 @@
   <ng-template pTemplate="footer">
     <div class="dialog-footer">
       <p-button
-        label="Cancelar"
+        [label]="lang.t('common.cancel')"
         severity="secondary"
         [outlined]="true"
         (onClick)="showRepeatDialog = false">
       </p-button>
-      <p-button label="Aplicar" icon="pi pi-check" (onClick)="applyRepeat()"></p-button>
-    </div>
-  </ng-template>
-</p-dialog>
-
-<!-- Nuevo Paciente Dialog -->
-<p-dialog
-  header="Nuevo Paciente"
-  [(visible)]="showAddClient"
-  [modal]="true"
-  [style]="{width: '460px'}"
-  [draggable]="false"
-  [resizable]="false">
-
-  <form class="add-client-form" #addClientForm="ngForm" (ngSubmit)="saveClient(addClientForm)">
-
-    <div class="field">
-      <label class="field-label">Nombre</label>
-      <input
-        pInputText
-        name="firstName"
-        [(ngModel)]="newClient.first_name"
-        required
-        #firstName="ngModel"
-        class="w-full"
-        placeholder="Juan" />
-      @if (firstName.invalid && firstName.touched) {
-        <span class="field-error">El nombre es obligatorio</span>
-      }
-    </div>
-
-    <div class="field">
-      <label class="field-label">Apellido</label>
-      <input
-        pInputText
-        name="lastName"
-        [(ngModel)]="newClient.last_name"
-        required
-        #lastName="ngModel"
-        class="w-full"
-        placeholder="Pérez" />
-      @if (lastName.invalid && lastName.touched) {
-        <span class="field-error">El apellido es obligatorio</span>
-      }
-    </div>
-
-    <div class="field">
-      <label class="field-label">Email</label>
-      <input
-        pInputText
-        name="clientEmail"
-        type="email"
-        [(ngModel)]="newClient.email"
-        required
-        email
-        #clientEmail="ngModel"
-        class="w-full"
-        placeholder="juan@email.com" />
-      @if (clientEmail.invalid && clientEmail.touched) {
-        @if (clientEmail.errors?.['required']) {
-          <span class="field-error">El email es obligatorio</span>
-        } @else if (clientEmail.errors?.['email']) {
-          <span class="field-error">El email no es válido</span>
-        }
-      }
-    </div>
-
-    <div class="field">
-      <label class="field-label">Teléfono</label>
-      <app-phone-input
-        name="clientPhone"
-        [(ngModel)]="newClient.phone"
-        #clientPhone="ngModel"
-        placeholder="Teléfono" />
-      @if (clientPhone.invalid && clientPhone.touched && clientPhone.errors?.['invalidPhone']) {
-        <span class="field-error">El número de teléfono no es válido para este país</span>
-      }
-    </div>
-
-  </form>
-
-  <ng-template pTemplate="footer">
-    <div class="dialog-footer">
-      <p-button
-        label="Cancelar"
-        severity="secondary"
-        [outlined]="true"
-        (onClick)="showAddClient = false">
-      </p-button>
-      <p-button
-        label="Guardar paciente"
-        icon="pi pi-check"
-        (onClick)="saveClient(addClientForm)">
-      </p-button>
+      <p-button [label]="lang.t('common.apply')" icon="pi pi-check" (onClick)="applyRepeat()"></p-button>
     </div>
   </ng-template>
 </p-dialog>
