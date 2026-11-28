@@ -1,0 +1,110 @@
+name: Frontend production
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    env:
+      TZ: UTC
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm test -- --no-watch
+
+      # Etapa 5 del design system: cuenta la deuda de `primeng/*` fuera del
+      # kit. Modo reporte (exit 0); pasa a --strict cuando el conteo sea 0.
+      - name: Design-system boundary (report only)
+        run: npm run check:boundary
+
+  package-release:
+    name: Build frontend release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run build -- --configuration production
+
+      - name: Validate and package release
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s dist/bookwise/browser/index.html
+          if grep -R -q '127.0.0.1:9999' dist/bookwise/browser; then
+            echo 'Production bundle contains the local API URL' >&2
+            exit 1
+          fi
+          archive="bookwise-frontend-${GITHUB_SHA}.tar.gz"
+          tar -C dist/bookwise/browser -czf "$archive" .
+          sha256sum "$archive" > "$archive.sha256"
+          sha256sum --check "$archive.sha256"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bookwise-frontend-${{ github.sha }}
+          path: |
+            bookwise-frontend-${{ github.sha }}.tar.gz
+            bookwise-frontend-${{ github.sha }}.tar.gz.sha256
+          if-no-files-found: error
+          retention-days: 14
+
+  deploy-production:
+    name: Deploy frontend to bookwise.cl
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master'
+    needs: [tests, package-release]
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://bookwise.cl
+    concurrency:
+      group: bookwise-frontend-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: bookwise-frontend-${{ github.sha }}
+      - name: Confirm this commit is still the tip of master
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin master
+          current_tip=$(git rev-parse FETCH_HEAD)
+          if [[ "$current_tip" != "$GITHUB_SHA" ]]; then
+            echo "Refusing to deploy stale commit $GITHUB_SHA; master is at $current_tip" >&2
+            exit 1
+          fi
+      - name: Configure production SSH
+        shell: bash
+        env:
+          PROD_SSH_PRIVATE_KEY: ${{ secrets.PROD_SSH_PRIVATE_KEY }}
+          PROD_SSH_HOST_KEY: ${{ secrets.PROD_SSH_HOST_KEY }}
+        run: |
+          set -euo pipefail
+          : "${PROD_SSH_PRIVATE_KEY:?Missing production SSH key}"
+          : "${PROD_SSH_HOST_KEY:?Missing pinned production host key}"
+          umask 077
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$PROD_SSH_PRIVATE_KEY" | sed 's/\r$//' > ~/.ssh/id_ed25519
+          ssh-keygen -y -P '' -f ~/.ssh/id_ed25519 >/dev/null
+          printf '%s\n' "$PROD_SSH_HOST_KEY" | sed 's/\r$//' > ~/.ssh/known_hosts
+
+      - name: Publish immutable production release
+        env:
+          PROD_SSH_HOST: ${{ secrets.PROD_SSH_HOST }}
+          PROD_SSH_USER: ${{ secrets.PROD_SSH_USER }}
+        run: bash scripts/deploy-prod.sh "bookwise-frontend-${GITHUB_SHA}.tar.gz"
