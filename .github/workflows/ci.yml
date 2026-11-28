@@ -92,10 +92,23 @@ jobs:
           DEV_SSH_PRIVATE_KEY: ${{ secrets.DEV_SSH_PRIVATE_KEY }}
           DEV_SSH_HOST_KEY: ${{ secrets.DEV_SSH_HOST_KEY }}
         run: |
+          set -euo pipefail
+          : "${DEV_SSH_PRIVATE_KEY:?the development environment has no DEV_SSH_PRIVATE_KEY secret}"
+          : "${DEV_SSH_HOST_KEY:?the development environment has no DEV_SSH_HOST_KEY secret}"
           install -m 700 -d ~/.ssh
-          printf '%s\n' "$DEV_SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+          umask 077
+          # The secret must be the raw, unencrypted OpenSSH key. Strip CR so a
+          # value pasted from Windows still parses.
+          printf '%s\n' "$DEV_SSH_PRIVATE_KEY" | sed 's/\r$//' > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
-          printf '%s\n' "$DEV_SSH_HOST_KEY" > ~/.ssh/known_hosts
+          # Fail here with a readable message instead of letting scp/ssh die with
+          # "Load key ...: error in libcrypto" hours later inside the deploy step.
+          if ! ssh-keygen -y -P '' -f ~/.ssh/id_ed25519 >/dev/null 2>&1; then
+            echo "::error::DEV_SSH_PRIVATE_KEY is not an unencrypted private key OpenSSH can read."
+            exit 1
+          fi
+          echo "Deploy identity: $(ssh-keygen -lf ~/.ssh/id_ed25519)"
+          printf '%s\n' "$DEV_SSH_HOST_KEY" | sed 's/\r$//' > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
       - name: Deploy immutable frontend release
         env:
