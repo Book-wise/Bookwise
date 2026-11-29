@@ -22,7 +22,7 @@ está acá, no está pendiente. Cada ítem apunta al doc donde vive el detalle.
 | 1.3 | **Clamp de página** en las dos listas: si el total baja, la página actual queda vacía | hallazgos `R3-PAGE-CLAMP` y `R3-PAGE-NO-UPPER-BOUND` | ✅ cerrado (clamp vía `effect` en ambas listas) |
 | 1.4 | **Timeout/cancelación** del agregador `collect-paginated.ts` | hallazgo `R3-COLLECT-TIMEOUT` | ✅ cerrado (`timeout` por página) |
 | 1.5 | **#18 Borrador + barra flotante** "Tienes cambios en tu plan" (Cancelar / Confirmar, sin prorrateo) | `billing-plans-addons.md` §3 | ✅ implementado (solo add-ons diferidos; el plan sigue como estaba) |
-| 1.6 | **#20 Reacción post pre-check** | `billing-plans-addons.md` §3 | **DESBLOQUEADA**: la imagen `confirmacion de cambio luego del pre-checkeo.png` ya está en `D:\documentos\trabajo\bookwise\` |
+| 1.6 | **#20 Reacción post pre-check** | `billing-plans-addons.md` §3 | ✅ **cerrado (2026-11-29, verificado)**: `my-plan.component.html` ya tiene la caja azul `next-billing` con `total_price_clp` + `next_billing_at` + aviso de cobro (comentada como #19 en el código). Único delta vs la imagen: la copy no dice explícitamente que se cobra **el total** (no prorrateo) |
 
 ## 2. Bloqueadas por el backend
 
@@ -37,7 +37,7 @@ está acá, no está pendiente. Cada ítem apunta al doc donde vive el detalle.
 | 2.7 | **Atomicidad del guardado de edición** de profesional (datos + roles son dos PATCH) | `providers-locations-maintainers.md`; hoy se avisa la escritura parcial |
 | 2.8 | **Reasignación masiva de profesionales** (no existe endpoint) | `providers-locations-maintainers.md` |
 | 2.9 | **Servicios, packs y variaciones por atributo** (CRUD + `attribute_name`/términos + imagen + badge de descuento) | `openspec/changes/2026-11-03-services-packs-variations/proposal.md` · diseño en `odd/tasks/services-packs-variations.md` | Pedido FE→BE **escrito**. Bloquea la pantalla completa: el backend sólo expone `GET /services` y `GET /packs`. Nota: el **alta rápida de servicio** del formulario de reserva llama a `POST /services` (ruta inexistente ⇒ 405) y **se mantiene**, no se borra |
-| 2.10 | **Sesiones de pack en la agenda** (`client_pack_id` en `POST /bookings` + `sessions[]` en el GET de packs del cliente) | mismo proposal §2.6 | El modelo (`pack_sessions` con `session_number`/estados) y el consumo (`PackSessionConsumptionService`) **ya existen**; falta que el alta de reserva linkee la sesión y que el diálogo muestre “sesión N de M”. Hoy el form manda el pack del **catálogo** en vez del pack del **cliente** |
+| 2.10 | **Sesiones de pack en la agenda** (`client_pack_id` en `POST /bookings` + `sessions[]` en el GET de packs del cliente) | `odd/tasks/pack-sessions-agenda.md` | 🟡 **T1–T3 entregados (2026-11-29)**: modelos aditivos (`ClientPackSession`, `client_pack_id`/`pack_session_number` en `CreateBooking`), «Sesión N de M · consumidas · quedan» en el form (2 specs) y copy de los 6 errores de pack (3 ya existían). **T4 gateado**: el payload sigue mandando `service_pack_id` hasta que el BE despliegue `feat/booking-pack-sessions` |
 
 ## 3. Requiere decisión del usuario (no es código)
 

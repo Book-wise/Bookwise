@@ -27,6 +27,15 @@ export interface CreateBooking {
   // Backend returns 422 { error: "invalid_input" } if both or neither are sent.
   service_id?: number;
   service_pack_id?: number;
+  /**
+   * Pack DEL CLIENTE (no el del catálogo). Excluyente con `service_id` y
+   * `service_pack_id`: el backend linkea la sesión en la misma transacción.
+   * Opcional porque el alta todavía NO lo manda: ver
+   * `odd/tasks/pack-sessions-agenda.md`, T4 gateado por el deploy del BE.
+   */
+  client_pack_id?: number;
+  /** Opcional: el backend agenda la próxima sesión `pending` si se omite. */
+  pack_session_number?: number;
   provider_id?: number;
   client_id: number;
   location_id: number;

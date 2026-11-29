@@ -254,6 +254,9 @@
     @if (activeClientPack(); as pack) {
       <div class="paid-summary">
         <span>{{ paidPackSummary(pack) }}</span>
+        @if (packSessionSummary(pack); as sessionHint) {
+          <span class="paid-summary__session">{{ sessionHint }}</span>
+        }
         <span class="bw-chip bw-chip--success">{{ lang.t('booking_form.variation.paid_chip') }}</span>
       </div>
     }

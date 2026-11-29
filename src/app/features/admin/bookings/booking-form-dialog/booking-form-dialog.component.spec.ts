@@ -1009,6 +1009,68 @@ describe('BookingFormDialogComponent', () => {
       expect((summary.nativeElement as HTMLElement).textContent).toContain('1 de 3');
     });
 
+    it('con sessions[] muestra «Sesión N de M · consumidas · quedan», sin elegir sesión', async () => {
+      const clientsApi = TestBed.inject(ClientsApiService) as unknown as { getClientPacks: ReturnType<typeof vi.fn> };
+      clientsApi.getClientPacks.mockReturnValue(
+        of([
+          clientPack({
+            total_sessions: 6,
+            used_sessions: 2,
+            remaining_sessions: 4,
+            sessions: [
+              { id: 1, session_number: 1, status: 'attended', booking_id: 900, attended_at: '2026-11-01T10:00:00Z' },
+              { id: 2, session_number: 2, status: 'attended', booking_id: 901, attended_at: '2026-11-05T10:00:00Z' },
+              { id: 3, session_number: 3, status: 'pending', booking_id: null, attended_at: null },
+            ],
+          }),
+        ]),
+      );
+
+      refStoreMock.services.set([activeService] as never);
+      refStoreMock.packs.set([pack3] as never);
+      component['lang'].setLang('es');
+
+      component.visible = true;
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      component.formData.client_id = 42;
+      component.selectedServiceId.set(1);
+      component.onClientChange();
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      const summary = fixture.debugElement.query(By.css('.paid-summary'));
+      expect(summary).not.toBeNull();
+      const text = (summary.nativeElement as HTMLElement).textContent ?? '';
+      // La próxima `pending` es la que el backend va a agendar: el FE no manda número (S1).
+      expect(text).toContain('Sesión 3 de 6');
+      expect(text).toContain('quedan 4');
+    });
+
+    it('sin sessions[] no inventa el número de sesión (contrato viejo del pack)', async () => {
+      const clientsApi = TestBed.inject(ClientsApiService) as unknown as { getClientPacks: ReturnType<typeof vi.fn> };
+      clientsApi.getClientPacks.mockReturnValue(of([clientPack()]));
+
+      refStoreMock.services.set([activeService] as never);
+      refStoreMock.packs.set([pack3] as never);
+      component['lang'].setLang('es');
+
+      component.visible = true;
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      component.formData.client_id = 42;
+      component.selectedServiceId.set(1);
+      component.onClientChange();
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      const summary = fixture.debugElement.query(By.css('.paid-summary'));
+      expect(summary).not.toBeNull();
+      expect((summary.nativeElement as HTMLElement).textContent).not.toContain('Sesión');
+    });
+
     it('sin pack ⇒ no se muestra el resumen', async () => {
       const clientsApi = TestBed.inject(ClientsApiService) as unknown as { getClientPacks: ReturnType<typeof vi.fn> };
       clientsApi.getClientPacks.mockReturnValue(of([]));
