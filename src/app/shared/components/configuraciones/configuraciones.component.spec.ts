@@ -25,7 +25,15 @@ if (!globalThis.ResizeObserver) {
   } as typeof ResizeObserver;
 }
 
-describe('ConfiguracionesComponent — holidays setting', () => {
+/**
+ * Renderiza el componente standalone completo (tabs, datepicker y resto de p-*
+ * de PrimeNG), así que el primer test paga el montaje. Bajo carga concurrente
+ * local supera el presupuesto global de 15 s de `vitest.config.ts` —que existe
+ * para que un hang real falle rápido—, sin que haya nada colgado: en aislación
+ * tarda ~1,2 s. Este archivo declara su propio presupuesto para no reportar
+ * carga de la máquina como regresión.
+ */
+describe('ConfiguracionesComponent — holidays setting', { timeout: 30_000 }, () => {
   let fixture: ReturnType<typeof TestBed.createComponent<ConfiguracionesComponent>>;
   let component: ConfiguracionesComponent;
   let settingsApi: {
