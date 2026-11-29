@@ -232,28 +232,42 @@
         [appendTo]="'body'"
         (onChange)="onVariationChange()">
         <ng-template pTemplate="item" let-variation>
-          <div class="variation-option">
+          <div class="variation-option" [class.variation-option--pack]="variation.isPatientPack">
             <span class="variation-name">{{ variation.label }}</span>
-            <span class="variation-per-session">{{ variation.perSession | bwCurrency }} {{ lang.t('booking_form.variation.per_session') }}</span>
-            @if (variation.discountPercent > 0) {
-              <span class="bw-chip bw-chip--success variation-discount" [title]="lang.t('booking_form.variation.discount_title')">−{{ variation.discountPercent }}%</span>
+            @if (variation.isPatientPack) {
+              <span class="bw-chip bw-chip--success variation-pack-chip">{{ lang.t('booking_form.variation.patient_pack_chip') }}</span>
+            } @else {
+              <span class="variation-per-session">{{ variation.perSession | bwCurrency }} {{ lang.t('booking_form.variation.per_session') }}</span>
+              @if (variation.discountPercent > 0) {
+                <span class="bw-chip bw-chip--success variation-discount" [title]="lang.t('booking_form.variation.discount_title')">−{{ variation.discountPercent }}%</span>
+              }
             }
           </div>
         </ng-template>
         <ng-template pTemplate="selectedItem" let-variation>
-          <div class="variation-option">
+          <div class="variation-option" [class.variation-option--pack]="variation.isPatientPack">
             <span class="variation-name">{{ variation.label }}</span>
-            @if (variation.discountPercent > 0) {
+            @if (variation.isPatientPack) {
+              <span class="bw-chip bw-chip--success variation-pack-chip">{{ lang.t('booking_form.variation.patient_pack_chip') }}</span>
+            } @else if (variation.discountPercent > 0) {
               <span class="bw-chip bw-chip--success variation-discount" [title]="lang.t('booking_form.variation.discount_title')">−{{ variation.discountPercent }}%</span>
             }
           </div>
         </ng-template>
       </p-select>
+      @if (usesPatientPack()) {
+        <small class="variation-pack-hint">
+          {{ lang.t('booking_form.variation.patient_pack_hint', { remaining: (consumableClientPack()?.remaining_sessions ?? 0).toString() }) }}
+        </small>
+      }
     </div>
 
     @if (activeClientPack(); as pack) {
       <div class="paid-summary">
         <span>{{ paidPackSummary(pack) }}</span>
+        @if (packSessionSummary(pack); as sessionHint) {
+          <span class="paid-summary__session">{{ sessionHint }}</span>
+        }
         <span class="bw-chip bw-chip--success">{{ lang.t('booking_form.variation.paid_chip') }}</span>
       </div>
     }

@@ -79,6 +79,11 @@ export const EN: Record<string, string> = {
   'biz.already_cancelled':          'Already cancelled',
   'biz.slot_collision':             'Scheduling conflict',
   'biz.client_not_found':           'Client not found',
+  // 2.10 — pack errors when creating a booking that had no copy yet
+  // (`pack_not_active` and `pack_not_paid` were already defined below).
+    'biz.pack_session_unavailable':   'Session already taken',
+  'biz.pack_session_out_of_order':  'Session out of order',
+  'biz.pack_client_mismatch':       'Pack belongs to another patient',
   'biz.already_inactive':           'Already inactive',
   'biz.pack_not_active':            'Pack not active',
   'biz.past_booking':               'Past date/time',
@@ -124,6 +129,9 @@ export const EN: Record<string, string> = {
   'biz.already_cancelled.detail':          'This booking has already been cancelled.',
   'biz.slot_collision.detail':             'That slot is already blocked or booked.',
   'biz.client_not_found.detail':           'Client profile not found.',
+  'biz.pack_session_unavailable.detail':   'That pack session is already scheduled or attended. Pick another one or let the next session be assigned.',
+  'biz.pack_session_out_of_order.detail':  'Sessions are scheduled in order: the next pending session is the following one in the pack.',
+  'biz.pack_client_mismatch.detail':       'The selected pack belongs to another patient. Pick the pack of the patient on this booking.',
   'biz.already_inactive.detail':           'This record is already inactive.',
   'biz.pack_not_active.detail':            'The pack is not currently active.',
   'biz.past_booking.detail':               'Cannot move a booking to the past.',
@@ -1066,6 +1074,10 @@ export const EN: Record<string, string> = {
   'booking_form.variation.per_session': '/session',
   'booking_form.variation.discount_title': 'Discount vs. 1-session price',
   'booking_form.variation.paid_summary': 'Has used {{used}} of {{total}} sessions',
+  'booking_form.variation.pack_session': 'Session {{current}} of {{total}} · {{used}} used · {{remaining}} left',
+  'booking_form.variation.patient_pack_option': 'PATIENT PACK — {{remaining}} of {{total}} left',
+  'booking_form.variation.patient_pack_chip': 'Already paid · no charge',
+  'booking_form.variation.patient_pack_hint': 'This booking uses 1 session from the patient pack: {{remaining}} left. Nothing is charged.',
   'booking_form.variation.paid_chip': 'Active',
 
   // Booking form dialog — service creation panel
@@ -1385,7 +1397,6 @@ export const EN: Record<string, string> = {
   'roles.permissions.catalog_error': 'Could not load the permission catalog.',
   'roles.permissions.catalog_empty': 'The permission catalog is empty.',
   'roles.permissions.retry': 'Retry',
-
 
   // Providers
   'providers.filter_roles': 'Roles',

@@ -22,7 +22,7 @@ está acá, no está pendiente. Cada ítem apunta al doc donde vive el detalle.
 | 1.3 | **Clamp de página** en las dos listas: si el total baja, la página actual queda vacía | hallazgos `R3-PAGE-CLAMP` y `R3-PAGE-NO-UPPER-BOUND` | ✅ cerrado (clamp vía `effect` en ambas listas) |
 | 1.4 | **Timeout/cancelación** del agregador `collect-paginated.ts` | hallazgo `R3-COLLECT-TIMEOUT` | ✅ cerrado (`timeout` por página) |
 | 1.5 | **#18 Borrador + barra flotante** "Tienes cambios en tu plan" (Cancelar / Confirmar, sin prorrateo) | `billing-plans-addons.md` §3 | ✅ implementado (solo add-ons diferidos; el plan sigue como estaba) |
-| 1.6 | **#20 Reacción post pre-check** | `billing-plans-addons.md` §3 | **DESBLOQUEADA**: la imagen `confirmacion de cambio luego del pre-checkeo.png` ya está en `D:\documentos\trabajo\bookwise\` |
+| 1.6 | **#20 Reacción post pre-check** | `billing-plans-addons.md` §3 | ✅ **cerrado (2026-11-29, verificado)**: `my-plan.component.html` ya tiene la caja azul `next-billing` con `total_price_clp` + `next_billing_at` + aviso de cobro (comentada como #19 en el código). Único delta vs la imagen: la copy no dice explícitamente que se cobra **el total** (no prorrateo) |
 
 ## 2. Bloqueadas por el backend
 
@@ -30,14 +30,14 @@ está acá, no está pendiente. Cada ítem apunta al doc donde vive el detalle.
 |---|---|---|
 | 2.1 | **Contrato de clientes** (10 puntos: forma del listado + totales, `birth_date`, query params de filtros, semántica de desactivar) | Pedido **enviado**; prioridad pedida sobre 1, 2, 3 y 6. Doc: `openspec/changes/2026-10-27-clients-management/proposal.md` |
 | 2.2 | **Envelope `{data, links, meta}`** en `providers`/`locations` | Elevado al mantenedor del backend (no lo mergea por pedido de otro agente). El cliente ya lo consume sin cambios |
-| 2.3 | **#16 Impuestos** (neto + IVA en `PlanResource` / `SubscriptionResource`) | **DESBLOQUEADA**: el backend ya expone `net_clp`/`tax_clp` por ítem y `addons_total_net_clp`/`total_net_clp`/`total_tax_clp` (BE `fc7f2e0`). Falta cablear el desglose en el front |
+| 2.3 | **#16 Impuestos** (neto + IVA en `PlanResource` / `SubscriptionResource`) | **LISTO PARA IMPLEMENTAR** — decisión del usuario (2026-11-29): el desglose va **en ambos** lugares, el popover de desglose y el recibo de «Mi plan». El backend ya expone `net_clp`/`tax_clp` por ítem y `addons_total_net_clp`/`total_net_clp`/`total_tax_clp`; hoy el front no usa ninguno (`grep net_clp src/` = 0)otal_tax_clp` (BE `fc7f2e0`). Falta cablear el desglose en el front |
 | 2.4 | **#23 Serie histórica de consumo mensual** + seed de `confirmation_usage` | Pedido escrito: `openspec/changes/2026-10-21-confirmation-usage-series/proposal.md`. El gráfico sigue mock |
 | 2.5 | **#21 Datos de facturación** (`billing_profiles`) | **Reconciliar**: `billing-plans-addons.md` dice "requiere backend" pero `billing-datos-facturacion.md` dice backend listo y frontend en curso |
 | 2.6 | **T6 RBAC**: exponer `business_roles[]` en `/auth/me` para fidelidad total del rol | `rbac-frontend.md` T6 |
 | 2.7 | **Atomicidad del guardado de edición** de profesional (datos + roles son dos PATCH) | `providers-locations-maintainers.md`; hoy se avisa la escritura parcial |
 | 2.8 | **Reasignación masiva de profesionales** (no existe endpoint) | `providers-locations-maintainers.md` |
 | 2.9 | **Servicios, packs y variaciones por atributo** (CRUD + `attribute_name`/términos + imagen + badge de descuento) | `openspec/changes/2026-11-03-services-packs-variations/proposal.md` · diseño en `odd/tasks/services-packs-variations.md` | Pedido FE→BE **escrito**. Bloquea la pantalla completa: el backend sólo expone `GET /services` y `GET /packs`. Nota: el **alta rápida de servicio** del formulario de reserva llama a `POST /services` (ruta inexistente ⇒ 405) y **se mantiene**, no se borra |
-| 2.10 | **Sesiones de pack en la agenda** (`client_pack_id` en `POST /bookings` + `sessions[]` en el GET de packs del cliente) | mismo proposal §2.6 | El modelo (`pack_sessions` con `session_number`/estados) y el consumo (`PackSessionConsumptionService`) **ya existen**; falta que el alta de reserva linkee la sesión y que el diálogo muestre “sesión N de M”. Hoy el form manda el pack del **catálogo** en vez del pack del **cliente** |
+| 2.10 | **Sesiones de pack en la agenda** (`client_pack_id` en `POST /bookings` + `sessions[]` en el GET de packs del cliente) | `odd/tasks/pack-sessions-agenda.md` | ✅ **T1–T4 entregados (2026-11-29)**: modelos aditivos, «Sesión N de M · consumidas · quedan» en el form, copy de los 6 errores de pack, y el alta consume el pack del paciente vía opción explícita en el select de Variación (preseleccionada, con chip «Ya pagado · no se cobra»); elegir una variación del catálogo sigue vendiendo un pack. Hallazgo abierto: **vender una variación no crea el pack del cliente** (el BE solo resuelve el servicio) → camino aparte |
 
 ## 3. Requiere decisión del usuario (no es código)
 
@@ -142,3 +142,18 @@ implementó).
   sombreado degrada a solo-feriados.
 - **Follow-ups del review** (informativos, sin corrección): R3-001/002/004 (sombreado/carga de feriados
   + render), R3-003 (effect de settings), R3-005 (snapshot de horas), R3-006/007 (util/service).
+
+## Estado al 2026-11-29 (cierre de sesión)
+
+**Cerrado y en `develop`**
+- **2.10 sesiones de pack**: T1–T4. Modelos aditivos (`ClientPackSession`, `client_pack_id`/`pack_session_number`), «Sesión N de M · consumidas · quedan» en el alta, copy de los 6 errores de pack, y el alta consume el pack del paciente vía **opción explícita** en Variación (preseleccionada, chip «Ya pagado · no se cobra»); elegir una variación sigue vendiendo un pack. Doc: `pack-sessions-agenda.md`.
+- **#20 reacción post pre-check**: ya estaba implementado (caja `next-billing` de «Mi plan»); cerrado con evidencia, sin código.
+- **Nits de #76**: `statusLabel`/`kindLabel` dejan de afirmar un estado que el dato no dice ni de filtrar claves i18n (PR #82).
+- **Suite local**: `hookTimeout` a 30 s + presupuesto propio de los dos specs más pesados; 1222/1222 incluso con un build en paralelo.
+
+**Abierto**
+- **#16 Impuestos**: decidido que el desglose neto/IVA va en el popover **y** en el recibo de «Mi plan». Falta implementarlo.
+- **2.10 L5 (backend)**: vender una variación **no crea el pack del cliente** (en `BookingController@store` con `service_pack_id` solo se resuelve el servicio; sin `ClientPack::create`), y el front no tiene caller de `POST /client-packs`. Pedido al equipo del API: definir de qué lado se crea el pack.
+- **Backend de producción**: `bookwise.cl/up` y `/api/v1/plans` dan **502** porque el host no tiene la app Laravel ni el pool `php8.5-fpm-bookwise-prod`. **En pausa hasta la reunión con DevOps**; el plan está esbozado (pool espejo de `bookwise-dev` + árbol `/srv/bookwise/production/api` + archivo de entorno del API + migraciones).
+- **Deploy de desarrollo**: verde y en orden (secretos `DEV_SSH_*` repuestos, host y usuario confirmados, identidad validada en el workflow).
+

@@ -58,7 +58,15 @@ const completeBooking = {
   status: { id: 1, name: 'Confirmada', color: '#0a0' },
 } as Booking;
 
-describe('BookingDetailDialogComponent', () => {
+/**
+ * Monta el diálogo completo con todas sus tabs montadas de verdad (Reserva queda
+ * vivo al cambiar de pestaña), así que el primer test paga ese render. Bajo carga
+ * concurrente local supera el presupuesto global de 15 s de `vitest.config.ts`
+ * —que existe para que un hang real falle rápido—, sin nada colgado: en aislación
+ * el test más caro tarda ~1,4 s. Este archivo declara su propio presupuesto para
+ * no reportar carga de la máquina como regresión.
+ */
+describe('BookingDetailDialogComponent', { timeout: 30_000 }, () => {
   let fixture: ComponentFixture<BookingDetailDialogComponent>;
   let component: BookingDetailDialogComponent;
   let bookingStore: InstanceType<typeof BookingStore>;

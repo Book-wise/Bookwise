@@ -60,6 +60,23 @@ import { SkeletonModule } from 'primeng/skeleton';
 import { matchSimilarClients, dedupeById, stripDigits } from '@shared/utils/client-similarity.util';
 import { PatientCardComponent } from '@shared/components/patient-card';
 
+/**
+ * Opción del select de Variación: el pack YA pagado del paciente o un pack del
+ * catálogo (los "términos" de cantidad de sesiones que se venden).
+ */
+type VariationSelectOption = {
+  value: string;
+  label: string;
+  sessions: number;
+  price: number;
+  perSession: number;
+  discountPercent: number;
+  duration_minutes?: number;
+  _id?: number;
+  /** true = consumir el pack del paciente; false/undefined = vender un pack. */
+  isPatientPack?: boolean;
+};
+
 
 
 @Component({
@@ -277,14 +294,14 @@ export class BookingFormDialogComponent implements OnInit, OnDestroy {
    * ese servicio (más el pack de la reserva que se edita), ordenados por
    * total_sessions ascendente. El badge se mide contra el precio de 1 sesión.
    */
-  readonly variationOptions = computed(() => {
+  readonly variationOptions = computed<VariationSelectOption[]>(() => {
     const serviceId = this.selectedServiceId();
     if (!serviceId) return [];
 
     const keepPackId = this.keepPackId();
     const reference = this.referencePerSession(serviceId);
 
-    return this.servicesStore
+    const catalog = this.servicesStore
       .packs()
       .filter((p) => p.service_id === serviceId)
       .filter((p) => p.active || (keepPackId !== null && p.id === keepPackId))
@@ -304,6 +321,27 @@ export class BookingFormDialogComponent implements OnInit, OnDestroy {
           _id: p.id,
         };
       });
+
+    const pack = this.consumableClientPack();
+    if (!pack) return catalog;
+
+    // El pack YA pagado va primero: nadie debería vender otro pack sin ver que al
+    // paciente le quedan sesiones. Es una opción explícita, no un bloqueo.
+    return [
+      {
+        value: `client_pack_${pack.id}`,
+        label: this.lang.t('booking_form.variation.patient_pack_option', {
+          remaining: String(pack.remaining_sessions),
+          total: String(pack.total_sessions),
+        }),
+        sessions: pack.remaining_sessions,
+        price: 0,
+        perSession: 0,
+        discountPercent: 0,
+        isPatientPack: true,
+      },
+      ...catalog,
+    ];
   });
 
   /** Resumen read-only del pack ACTIVO del paciente para el servicio elegido. */
@@ -321,6 +359,18 @@ export class BookingFormDialogComponent implements OnInit, OnDestroy {
         return viaNested || viaCatalog;
       }) ?? null
     );
+  });
+
+  /**
+   * Pack del paciente que esta reserva va a consumir: `active` y con sesiones.
+   *
+   * Decide el payload del alta y bloquea el select de variación: consumir el pack
+   * ya pagado gana sobre vender otro, y el bloqueo se muestra con su motivo para
+   * que nadie vea la variación deshabilitada sin explicación.
+   */
+  readonly consumableClientPack = computed<ClientPack | null>(() => {
+    const pack = this.activeClientPack();
+    return pack && pack.remaining_sessions > 0 ? pack : null;
   });
 
   /** Precio de referencia por sesión: el pack de 1 sesión, o el precio base. */
@@ -347,6 +397,24 @@ export class BookingFormDialogComponent implements OnInit, OnDestroy {
     return this.lang.t('booking_form.variation.paid_summary', {
       used: String(pack.used_sessions),
       total: String(pack.total_sessions),
+    });
+  }
+
+  /**
+   * Qué sesión va a agendar el backend, en palabras.
+   *
+   * El FE **no** elige el número (`pack_session_number` se omite: el backend toma
+   * la próxima `pending`, S1), así que esto solo informa. Sin `sessions[]` —el
+   * contrato anterior del pack— devuelve `null` y la UI cae al resumen de siempre.
+   */
+  packSessionSummary(pack: ClientPack): string | null {
+    const next = (pack.sessions ?? []).find((session) => session.status === 'pending');
+    if (!next) return null;
+    return this.lang.t('booking_form.variation.pack_session', {
+      current: String(next.session_number),
+      total: String(pack.total_sessions),
+      used: String(pack.used_sessions),
+      remaining: String(pack.remaining_sessions),
     });
   }
 
@@ -579,14 +647,41 @@ export class BookingFormDialogComponent implements OnInit, OnDestroy {
     this.formData.service_pack_id = null;
     this.selectedVariationKey = '';
     this.loadClientPacksIfNeeded();
+    this.preselectPatientPack();
   }
 
   onVariationChange() {
     const option = this.variationOptions().find((o) => o.value === this.selectedVariationKey);
     if (!option) return;
-    this.formData.service_pack_id = option._id;
-    this.formData.duration_minutes = option.duration_minutes;
+    if (option.isPatientPack) {
+      // Consume el pack YA pagado: no hay pack del catálogo que mandar y el
+      // precio lo pone el servidor (las reservas con `client_pack_id` no lo llevan).
+      this.formData.service_pack_id = null;
+      this.formData.price = 0;
+      return;
+    }
+    this.formData.service_pack_id = option._id ?? null;
+    this.formData.duration_minutes = option.duration_minutes ?? this.formData.duration_minutes;
     this.formData.price = option.price;
+  }
+
+  /** true cuando el select apunta al pack del paciente y no a un pack del catálogo. */
+  usesPatientPack(): boolean {
+    const pack = this.consumableClientPack();
+    return !!pack && this.selectedVariationKey === `client_pack_${pack.id}`;
+  }
+
+  /**
+   * Preselecciona el pack del paciente cuando aparece y todavía no hay variación
+   * elegida. La opción existe para poder vender otro pack a propósito, así que
+   * nunca se pisa una elección explícita del usuario.
+   */
+  private preselectPatientPack(): void {
+    if (this.selectedVariationKey) return;
+    const pack = this.consumableClientPack();
+    if (!pack) return;
+    this.selectedVariationKey = `client_pack_${pack.id}`;
+    this.onVariationChange();
   }
 
   onLocationChange(): void {
@@ -623,7 +718,10 @@ export class BookingFormDialogComponent implements OnInit, OnDestroy {
     this.clientsApi
       .getClientPacks(clientId)
       .pipe(takeUntil(this.destroy$), catchError(() => of([] as ClientPack[])))
-      .subscribe((packs) => this.clientPacks.set(packs));
+      .subscribe((packs) => {
+        this.clientPacks.set(packs);
+        this.preselectPatientPack();
+      });
   }
 
   // â”€â”€ Save â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -654,7 +752,14 @@ export class BookingFormDialogComponent implements OnInit, OnDestroy {
       notes: this.formData.notes || undefined,
     };
 
-    if (this.formData.service_pack_id) {
+    const pack = this.consumableClientPack();
+    const usesPatientPack = !!pack && this.selectedVariationKey === `client_pack_${pack.id}`;
+    if (usesPatientPack) {
+      // La reserva consume una sesión del pack YA pagado del paciente. El BE
+      // rechaza con 422 si viajan dos de los tres campos, así que no se manda
+      // `service_id` ni `service_pack_id`, y el precio lo pone el servidor.
+      bookingData.client_pack_id = pack!.id;
+    } else if (this.formData.service_pack_id) {
       bookingData.service_pack_id = this.formData.service_pack_id;
     } else {
       bookingData.service_id = this.formData.service_id;

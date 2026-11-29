@@ -143,8 +143,11 @@ Verificación: `npx ng build` verde + **20/20 tests** (billing, negocios, planes
 - **#16 Impuestos (neto + IVA)**: pedido enviado para exponer `net_clp` / `tax_clp` / `tax_rate`
   en `PlanResource` y `addons_total_net_clp` / `addons_total_tax_clp` / `total_net_clp` /
   `total_tax_clp` en `SubscriptionResource`. **No se omiten del desglose.**
-- **#20 Reacción post pre-check**: falta la imagen `confirmacion de cambio luego del
-  pre-checkeo` (no estaba en la carpeta al cerrar la sesión).
+- **#20 Reacción post pre-check**: ✅ **CERRADO (2026-11-29)**. La imagen `confirmacion de cambio
+  luego del pre-checkeo` resultó ser el mismo contenido que la caja azul `#19` que ya vive en
+  `my-plan.component.html`: total (`total_price_clp`) + próxima fecha (`next_billing_at`) + aviso de
+  cobro (`plans.billing_notice`). Único delta: la copy no dice «se te cobrará **el total**» (no
+  prorrateo) como en la referencia; es un cambio de i18n de dos líneas, sin lógica.
 - **#23 Consumo mensual real**: pedir al backend (a) **seed** de `confirmation_usage` de
   mensajes/recordatorios en varios meses y (b) **endpoint de serie histórica mensual**
   (hoy `/subscription/usage` devuelve solo el período actual). Con solo el seed el gráfico

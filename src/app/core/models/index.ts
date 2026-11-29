@@ -182,8 +182,28 @@ export interface ClientPack {
   used_sessions: number;
   remaining_sessions: number;
   status: 'active' | 'used' | 'expired' | 'completed' | 'abandoned';
+  /**
+   * Sesiones del pack (`sessions[]`, bloque 2 del contrato confirmado), ordenadas
+   * por `session_number`. Aditivo: el contrato anterior no las trae.
+   */
+  sessions?: ClientPackSession[];
   created_at?: string;
   updated_at?: string;
+}
+
+/** Una sesión del pack del cliente, tal como llega en `GET /clients/{id}/packs`. */
+export interface ClientPackSession {
+  id: number;
+  session_number: number;
+  status: 'pending' | 'scheduled' | 'attended';
+  booking_id: number | null;
+  attended_at: string | null;
+  /**
+   * Reserva de la sesión cuando ya está agendada. La API **no** expone
+   * `scheduled_at`: la fecha se lee de `booking.start_time` (confirmado por el
+   * backend el 2026-11-29; ver `odd/tasks/pack-sessions-agenda.md`, L4).
+   */
+  booking?: { start_time: string; end_time?: string } | null;
 }
 
 export interface BookingStatus {

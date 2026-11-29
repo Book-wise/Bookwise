@@ -14,8 +14,8 @@ jobs:
       TZ: UTC
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
           cache: npm
@@ -31,8 +31,8 @@ jobs:
     name: Build frontend release
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
           cache: npm
@@ -53,7 +53,7 @@ jobs:
           sha256sum "$archive" > "$archive.sha256"
           sha256sum --check "$archive.sha256"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: bookwise-frontend-${{ github.sha }}
           path: |
@@ -74,8 +74,8 @@ jobs:
       group: bookwise-frontend-production
       cancel-in-progress: false
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v7
         with:
           name: bookwise-frontend-${{ github.sha }}
       - name: Confirm this commit is still the tip of master
