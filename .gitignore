@@ -63,3 +63,7 @@ CLAUDE.md
 
 # CodeGraph local index
 .codegraph/
+
+# Local scratch files kept out of the repo
+/image.png
+/ficha_de_eliminacion_de_tatuajes_con_laser_1794274088.pdf
