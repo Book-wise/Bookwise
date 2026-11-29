@@ -25,6 +25,14 @@ const CHIP_BY_STATUS: Record<string, string> = {
   refunded: '',
 };
 
+/** Copy del concepto del cargo (enum `kind` del API). */
+const KIND_BY_KIND: Record<string, string> = {
+  recurring: 'billing.payment.kind.recurring',
+  manual: 'billing.payment.kind.manual',
+  refund: 'billing.payment.kind.refund',
+  adjustment: 'billing.payment.kind.adjustment',
+};
+
 /**
  * Historial de facturación (/admin/facturacion/historial).
  *
@@ -87,17 +95,27 @@ export class BillingHistoryComponent implements OnInit {
     return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(iso));
   }
 
-  statusKey(status: string): string {
-    return KEY_BY_STATUS[status] ?? 'billing.payment.pending';
+  /**
+   * Copy del estado cuando el API manda uno documentado; el enum crudo cuando no.
+   * Un estado desconocido NO puede mostrarse como `pending`: el chip afirmaría
+   * un estado que el dato no dice.
+   */
+  statusLabel(status: string): string {
+    const key = KEY_BY_STATUS[status];
+    return key ? this.lang.t(key) : status;
   }
 
   statusChipClass(status: string): string {
     return CHIP_BY_STATUS[status] ?? '';
   }
 
-  /** Concepto del cargo (`recurring` | `manual` | `refund` | `adjustment`). */
-  kindKey(kind: string): string {
-    return `billing.payment.kind.${kind}`;
+  /**
+   * Concepto del cargo (`recurring` | `manual` | `refund` | `adjustment`). Un
+   * `kind` no documentado se muestra crudo: la clave i18n nunca llega a pantalla.
+   */
+  kindLabel(kind: string): string {
+    const key = KIND_BY_KIND[kind];
+    return key ? this.lang.t(key) : kind;
   }
 
   /** Formatea montos CLP de los cargos (mismo formatter del repo). */

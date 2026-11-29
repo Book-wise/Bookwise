@@ -42,10 +42,10 @@
             <tr>
               <td class="invoice-table__id">#{{ payment.id }}</td>
               <td>{{ date(payment.created_at) }}</td>
-              <td>{{ lang.t(kindKey(payment.kind)) }}</td>
+              <td>{{ kindLabel(payment.kind) }}</td>
               <td class="invoice-table__amount">{{ price(payment.amount_clp) }}</td>
               <td>
-                <span class="bw-chip" [class]="statusChipClass(payment.status)">{{ lang.t(statusKey(payment.status)) }}</span>
+                <span class="bw-chip" [class]="statusChipClass(payment.status)">{{ statusLabel(payment.status) }}</span>
                 @if (payment.failure_code) {
                   <span class="invoice-table__failure">{{ payment.failure_code }}</span>
                 }
