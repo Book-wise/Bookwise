@@ -111,19 +111,41 @@ describe('BillingHistoryComponent — cargo history (GET /v1/payments)', () => {
     const el = fixture.nativeElement as HTMLElement;
 
     expect(el.textContent).toContain('INVALID_CARD');
-    expect(component.statusKey('failed')).toBe('billing.payment.failed');
+    expect(component.statusLabel('failed')).toBe(component.lang.t('billing.payment.failed'));
     expect(component.statusChipClass('failed')).toBe('bw-chip--danger');
   });
 
-  it('maps every payment status to its own chip and label', () => {
-    expect(component.statusKey('succeeded')).toBe('billing.payment.succeeded');
-    expect(component.statusKey('pending')).toBe('billing.payment.pending');
-    expect(component.statusKey('requires_action')).toBe('billing.payment.requires_action');
-    expect(component.statusKey('refunded')).toBe('billing.payment.refunded');
+  it('labels every documented payment status and kind with its own copy', () => {
+    expect(component.statusLabel('succeeded')).toBe(component.lang.t('billing.payment.succeeded'));
+    expect(component.statusLabel('pending')).toBe(component.lang.t('billing.payment.pending'));
+    expect(component.statusLabel('requires_action')).toBe(component.lang.t('billing.payment.requires_action'));
+    expect(component.statusLabel('refunded')).toBe(component.lang.t('billing.payment.refunded'));
+
+    expect(component.kindLabel('recurring')).toBe(component.lang.t('billing.payment.kind.recurring'));
+    expect(component.kindLabel('manual')).toBe(component.lang.t('billing.payment.kind.manual'));
+    expect(component.kindLabel('refund')).toBe(component.lang.t('billing.payment.kind.refund'));
+    expect(component.kindLabel('adjustment')).toBe(component.lang.t('billing.payment.kind.adjustment'));
 
     expect(component.statusChipClass('succeeded')).toBe('bw-chip--success');
     expect(component.statusChipClass('pending')).toBe('bw-chip--warning');
     expect(component.statusChipClass('failed')).toBe('bw-chip--danger');
+  });
+
+  it('shows the raw status instead of claiming "pending" for an undocumented one', () => {
+    setup({ response: page([{ ...payment, status: 'disputed' }]) });
+    const el = fixture.nativeElement as HTMLElement;
+
+    // El chip no puede afirmar un estado que el dato no dice.
+    expect(el.textContent).not.toContain(component.lang.t('billing.payment.pending'));
+    expect(el.textContent).toContain('disputed');
+  });
+
+  it('shows the raw kind instead of leaking an i18n key for an undocumented one', () => {
+    setup({ response: page([{ ...payment, kind: 'bonus' }]) });
+    const el = fixture.nativeElement as HTMLElement;
+
+    expect(el.textContent).not.toContain('billing.payment.kind.bonus');
+    expect(el.textContent).toContain('bonus');
   });
 
   it('pages forward and back with the server-side paginator', () => {
