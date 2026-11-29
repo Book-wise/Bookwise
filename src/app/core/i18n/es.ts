@@ -1128,6 +1128,9 @@ export const ES: Record<string, string> = {
   'booking_form.variation.discount_title': 'Descuento respecto al precio de 1 sesión',
   'booking_form.variation.paid_summary': 'Tiene {{used}} de {{total}} sesiones usadas',
   'booking_form.variation.pack_session': 'Sesión {{current}} de {{total}} · {{used}} consumidas · quedan {{remaining}}',
+  'booking_form.variation.patient_pack_option': 'PACK DEL PACIENTE — quedan {{remaining}} de {{total}}',
+  'booking_form.variation.patient_pack_chip': 'Ya pagado · no se cobra',
+  'booking_form.variation.patient_pack_hint': 'Esta reserva consume 1 sesión del pack del paciente: quedan {{remaining}}. No se cobra nada.',
   'booking_form.variation.paid_chip': 'Activo',
 
   // Booking form dialog — service creation panel

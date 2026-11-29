@@ -1091,6 +1091,162 @@ describe('BookingFormDialogComponent', () => {
       expect(fixture.debugElement.query(By.css('.paid-summary'))).toBeNull();
     });
 
+    it('con pack del cliente con sesiones, el alta manda client_pack_id y NO service_pack_id ni service_id', async () => {
+      const clientsApi = TestBed.inject(ClientsApiService) as unknown as { getClientPacks: ReturnType<typeof vi.fn> };
+      clientsApi.getClientPacks.mockReturnValue(of([clientPack({ id: 500, remaining_sessions: 2 })]));
+      const bookingsApi = TestBed.inject(BookingsApiService) as unknown as { createBooking: ReturnType<typeof vi.fn> };
+      bookingsApi.createBooking.mockReturnValue(of({ data: { id: 9 } }) as never);
+
+      refStoreMock.services.set([activeService] as never);
+      refStoreMock.packs.set([pack3] as never);
+
+      component.visible = true;
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      component.formData.client_id = 42;
+      component.selectedServiceId.set(1);
+      component.selectedServiceKey = 'service-1';
+      component.formData.start_time = new Date('2026-11-30T10:00:00');
+      component.onClientChange();
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      // La preselección apunta al pack del paciente: vender otro es una elección explícita.
+      expect(component.selectedVariationKey).toBe('client_pack_500');
+      expect(component.usesPatientPack()).toBe(true);
+      expect(component.variationOptions()[0].isPatientPack).toBe(true);
+
+      component.onSave();
+
+      expect(bookingsApi.createBooking).toHaveBeenCalledTimes(1);
+      const payload = bookingsApi.createBooking.mock.calls[0][0] as Record<string, unknown>;
+      // El BE rechaza con 422 si viaja más de uno de los tres (BookingController).
+      expect(payload['client_pack_id']).toBe(500);
+      expect(payload['service_pack_id']).toBeUndefined();
+      expect(payload['service_id']).toBeUndefined();
+      expect(payload['price']).toBeUndefined();
+    });
+
+    it('sin pack del cliente el alta sigue mandando el pack del catálogo', async () => {
+      const clientsApi = TestBed.inject(ClientsApiService) as unknown as { getClientPacks: ReturnType<typeof vi.fn> };
+      clientsApi.getClientPacks.mockReturnValue(of([]));
+      const bookingsApi = TestBed.inject(BookingsApiService) as unknown as { createBooking: ReturnType<typeof vi.fn> };
+      bookingsApi.createBooking.mockReturnValue(of({ data: { id: 9 } }) as never);
+
+      refStoreMock.services.set([activeService] as never);
+      refStoreMock.packs.set([pack3] as never);
+
+      component.visible = true;
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      component.formData.client_id = 42;
+      component.selectedServiceId.set(1);
+      component.selectedServiceKey = 'service-1';
+      component.formData.start_time = new Date('2026-11-30T10:00:00');
+      component.formData.service_pack_id = 103;
+      component.onClientChange();
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      component.onSave();
+
+      const payload = bookingsApi.createBooking.mock.calls[0][0] as Record<string, unknown>;
+      expect(payload['service_pack_id']).toBe(103);
+      expect(payload['client_pack_id']).toBeUndefined();
+    });
+
+    it('un pack del cliente sin sesiones restantes no se usa para el alta (evita el 422 no_sessions_remaining)', async () => {
+      const clientsApi = TestBed.inject(ClientsApiService) as unknown as { getClientPacks: ReturnType<typeof vi.fn> };
+      clientsApi.getClientPacks.mockReturnValue(of([clientPack({ id: 500, remaining_sessions: 0 })]));
+      const bookingsApi = TestBed.inject(BookingsApiService) as unknown as { createBooking: ReturnType<typeof vi.fn> };
+      bookingsApi.createBooking.mockReturnValue(of({ data: { id: 9 } }) as never);
+
+      refStoreMock.services.set([activeService] as never);
+      refStoreMock.packs.set([pack3] as never);
+
+      component.visible = true;
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      component.formData.client_id = 42;
+      component.selectedServiceId.set(1);
+      component.selectedServiceKey = 'service-1';
+      component.formData.start_time = new Date('2026-11-30T10:00:00');
+      component.formData.service_pack_id = 103;
+      component.onClientChange();
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      component.onSave();
+
+      const payload = bookingsApi.createBooking.mock.calls[0][0] as Record<string, unknown>;
+      expect(payload['client_pack_id']).toBeUndefined();
+      expect(payload['service_pack_id']).toBe(103);
+    });
+
+    it('elegir una variación del catálogo con pack disponible manda service_pack_id: la opción del pack no pisa la elección', async () => {
+      const clientsApi = TestBed.inject(ClientsApiService) as unknown as { getClientPacks: ReturnType<typeof vi.fn> };
+      clientsApi.getClientPacks.mockReturnValue(of([clientPack({ id: 500, remaining_sessions: 2 })]));
+      const bookingsApi = TestBed.inject(BookingsApiService) as unknown as { createBooking: ReturnType<typeof vi.fn> };
+      bookingsApi.createBooking.mockReturnValue(of({ data: { id: 9 } }) as never);
+
+      refStoreMock.services.set([activeService] as never);
+      refStoreMock.packs.set([pack3] as never);
+
+      component.visible = true;
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      component.formData.client_id = 42;
+      component.selectedServiceId.set(1);
+      component.selectedServiceKey = 'service-1';
+      component.formData.start_time = new Date('2026-11-30T10:00:00');
+      component.onClientChange();
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      // Quien atiende decide vender el pack de 3 sesiones aunque queden del anterior.
+      component.selectedVariationKey = 'term_103';
+      component.onVariationChange();
+      component.onSave();
+
+      const payload = bookingsApi.createBooking.mock.calls[0][0] as Record<string, unknown>;
+      expect(payload['service_pack_id']).toBe(103);
+      expect(payload['client_pack_id']).toBeUndefined();
+    });
+
+    it('la opción del pack se muestra primero y el aviso de no cobro queda visible', async () => {
+      const clientsApi = TestBed.inject(ClientsApiService) as unknown as { getClientPacks: ReturnType<typeof vi.fn> };
+      clientsApi.getClientPacks.mockReturnValue(
+        of([clientPack({ id: 500, total_sessions: 6, used_sessions: 2, remaining_sessions: 4 })]),
+      );
+
+      refStoreMock.services.set([activeService] as never);
+      refStoreMock.packs.set([pack3] as never);
+      component['lang'].setLang('es');
+
+      component.visible = true;
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      component.formData.client_id = 42;
+      component.selectedServiceId.set(1);
+      component.selectedServiceKey = 'service-1';
+      component.onClientChange();
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      const options = component.variationOptions();
+      expect(options[0].label).toContain('PACK DEL PACIENTE');
+      expect(options[0].label).toContain('quedan 4 de 6');
+
+      const hint = fixture.debugElement.query(By.css('.variation-pack-hint'));
+      expect(hint).not.toBeNull();
+      expect((hint.nativeElement as HTMLElement).textContent).toContain('No se cobra nada');
+    });
+
     it('no re-consulta getClientPacks si el cliente no cambió', () => {
       const clientsApi = TestBed.inject(ClientsApiService) as unknown as { getClientPacks: ReturnType<typeof vi.fn> };
       clientsApi.getClientPacks.mockClear();

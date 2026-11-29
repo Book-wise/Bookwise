@@ -198,8 +198,12 @@ export interface ClientPackSession {
   status: 'pending' | 'scheduled' | 'attended';
   booking_id: number | null;
   attended_at: string | null;
-  /** Fecha de la reserva ya resuelta por el backend (`booking.start_time`). */
-  scheduled_at?: string | null;
+  /**
+   * Reserva de la sesión cuando ya está agendada. La API **no** expone
+   * `scheduled_at`: la fecha se lee de `booking.start_time` (confirmado por el
+   * backend el 2026-11-29; ver `odd/tasks/pack-sessions-agenda.md`, L4).
+   */
+  booking?: { start_time: string; end_time?: string } | null;
 }
 
 export interface BookingStatus {
