@@ -15,6 +15,11 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   test: {
     testTimeout: 15000,
+    // Misma razón que `testTimeout`, aplicada a los `beforeEach` que montan los
+    // componentes pesados: con la suite en paralelo y un build al mismo tiempo,
+    // un hook pasaba los 10 s por defecto y reportaba carga como regresión
+    // (`Hook timed out in 10000ms`, nunca una aserción).
+    hookTimeout: 30000,
     setupFiles: ['./src/test-setup.ts'],
   },
 });
