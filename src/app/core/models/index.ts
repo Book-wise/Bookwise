@@ -182,8 +182,24 @@ export interface ClientPack {
   used_sessions: number;
   remaining_sessions: number;
   status: 'active' | 'used' | 'expired' | 'completed' | 'abandoned';
+  /**
+   * Sesiones del pack (`sessions[]`, bloque 2 del contrato confirmado), ordenadas
+   * por `session_number`. Aditivo: el contrato anterior no las trae.
+   */
+  sessions?: ClientPackSession[];
   created_at?: string;
   updated_at?: string;
+}
+
+/** Una sesión del pack del cliente, tal como llega en `GET /clients/{id}/packs`. */
+export interface ClientPackSession {
+  id: number;
+  session_number: number;
+  status: 'pending' | 'scheduled' | 'attended';
+  booking_id: number | null;
+  attended_at: string | null;
+  /** Fecha de la reserva ya resuelta por el backend (`booking.start_time`). */
+  scheduled_at?: string | null;
 }
 
 export interface BookingStatus {

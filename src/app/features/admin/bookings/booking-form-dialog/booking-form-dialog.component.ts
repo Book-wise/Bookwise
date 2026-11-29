@@ -350,6 +350,24 @@ export class BookingFormDialogComponent implements OnInit, OnDestroy {
     });
   }
 
+  /**
+   * Qué sesión va a agendar el backend, en palabras.
+   *
+   * El FE **no** elige el número (`pack_session_number` se omite: el backend toma
+   * la próxima `pending`, S1), así que esto solo informa. Sin `sessions[]` —el
+   * contrato anterior del pack— devuelve `null` y la UI cae al resumen de siempre.
+   */
+  packSessionSummary(pack: ClientPack): string | null {
+    const next = (pack.sessions ?? []).find((session) => session.status === 'pending');
+    if (!next) return null;
+    return this.lang.t('booking_form.variation.pack_session', {
+      current: String(next.session_number),
+      total: String(pack.total_sessions),
+      used: String(pack.used_sessions),
+      remaining: String(pack.remaining_sessions),
+    });
+  }
+
   locationOptions = computed(() => this.locations().map((l) => ({ label: l.name, value: l.id })));
 
   statusOptions = computed(() =>

@@ -79,6 +79,11 @@ export const ES: Record<string, string> = {
   'biz.already_cancelled':          'Reserva ya cancelada',
   'biz.slot_collision':             'Conflicto de horario',
   'biz.client_not_found':           'Cliente no encontrado',
+  // 2.10 — errores de pack al crear la reserva que aún no tenían copy
+  // (`pack_not_active` y `pack_not_paid` ya estaban definidos más abajo).
+    'biz.pack_session_unavailable':   'Sesión ya tomada',
+  'biz.pack_session_out_of_order':  'Sesión fuera de orden',
+  'biz.pack_client_mismatch':       'Pack de otro paciente',
   'biz.already_inactive':           'Ya inactivo',
   'biz.pack_not_active':            'Pack inactivo',
   'biz.past_booking':               'Fecha en el pasado',
@@ -124,6 +129,9 @@ export const ES: Record<string, string> = {
   'biz.already_cancelled.detail':          'Esta reserva ya fue cancelada.',
   'biz.slot_collision.detail':             'Ese horario ya está bloqueado o reservado.',
   'biz.client_not_found.detail':           'No se encontró el perfil del cliente.',
+  'biz.pack_session_unavailable.detail':   'Esa sesión del pack ya está agendada o atendida. Elegí otra o dejá que se asigne la próxima.',
+  'biz.pack_session_out_of_order.detail':  'Las sesiones se agendan en orden: la próxima pendiente es la que sigue del pack.',
+  'biz.pack_client_mismatch.detail':       'El pack seleccionado pertenece a otro paciente. Elegí el pack del paciente de la reserva.',
   'biz.already_inactive.detail':           'Este registro ya está inactivo.',
   'biz.pack_not_active.detail':            'El pack no está activo.',
   'biz.past_booking.detail':               'No se puede mover una reserva a una fecha u horario pasado.',
@@ -931,8 +939,6 @@ export const ES: Record<string, string> = {
   'dashboard.pending.tip': 'Abre el calendario con el filtro Pendientes activo en el periodo indicado.',
   'dashboard.period.tip': 'Periodo de citas que se muestra en las tarjetas y gráficos de arriba.',
 
-
-
   // Repeat options
   'repeat.daily': 'Diariamente',
   'repeat.weekly': 'Semanalmente',
@@ -1121,6 +1127,7 @@ export const ES: Record<string, string> = {
   'booking_form.variation.per_session': '/sesión',
   'booking_form.variation.discount_title': 'Descuento respecto al precio de 1 sesión',
   'booking_form.variation.paid_summary': 'Tiene {{used}} de {{total}} sesiones usadas',
+  'booking_form.variation.pack_session': 'Sesión {{current}} de {{total}} · {{used}} consumidas · quedan {{remaining}}',
   'booking_form.variation.paid_chip': 'Activo',
 
   // Booking form dialog — service creation panel
@@ -1440,7 +1447,6 @@ export const ES: Record<string, string> = {
   'roles.permissions.catalog_error': 'No se pudo cargar el catálogo de permisos.',
   'roles.permissions.catalog_empty': 'El catálogo de permisos está vacío.',
   'roles.permissions.retry': 'Reintentar',
-
 
   // Profesionales
   'providers.filter_roles': 'Roles',
