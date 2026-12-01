@@ -626,6 +626,8 @@ export const ES: Record<string, string> = {
   'plans.deactivation.remaining': 'Te faltan {{n}} por desactivar.',
   'plans.deactivation.covered': 'Cupo cubierto.',
   'plans.deactivation.roles': 'Roles: {{roles}}',
+  'plans.deactivation.impossible': 'No se puede cambiar de plan: los cupos que sobran son administradores y no se pueden desactivar. Cambia el rol de un administrador o elige un plan con más cupos.',
+  'plans.deactivation.admin_locked': 'No se puede desactivar a un administrador',
   'plans.deactivation.future_bookings': '{{n}} reservas futuras se mantienen',
   'plans.deactivation.confirm': 'Confirmar cambio',
   'plans.deactivation.cancel': 'Cancelar',

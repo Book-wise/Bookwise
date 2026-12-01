@@ -623,6 +623,8 @@ export const EN: Record<string, string> = {
   'plans.deactivation.remaining': '{{n}} still to deactivate.',
   'plans.deactivation.covered': 'Slot covered.',
   'plans.deactivation.roles': 'Roles: {{roles}}',
+  'plans.deactivation.impossible': 'This plan change is not possible: the extra seats are administrators and cannot be deactivated. Change an administrator role or pick a plan with more seats.',
+  'plans.deactivation.admin_locked': 'An administrator cannot be deactivated',
   'plans.deactivation.future_bookings': '{{n}} future bookings are kept',
   'plans.deactivation.confirm': 'Confirm change',
   'plans.deactivation.cancel': 'Cancel',

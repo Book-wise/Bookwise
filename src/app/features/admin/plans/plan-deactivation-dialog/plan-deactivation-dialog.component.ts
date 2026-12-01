@@ -93,12 +93,58 @@ export class PlanDeactivationDialogComponent {
     return this.selectedUserIds().includes(userId);
   }
 
+  /**
+   * Profesionales agrupados por negocio. El API manda el nombre de cada uno, pero
+   * agrupar deja claro de qué sucursal es cada cupo cuando hay varias.
+   */
+  readonly professionalGroups = computed(() => {
+    const axis = this.professionals();
+    if (!axis) return [];
+    const groups: { tenant_id: number; tenant_name: string; candidates: typeof axis.candidates }[] = [];
+    for (const candidate of axis.candidates) {
+      const group = groups.find((entry) => entry.tenant_id === candidate.tenant_id);
+      if (group) group.candidates.push(candidate);
+      else groups.push({ tenant_id: candidate.tenant_id, tenant_name: candidate.tenant_name, candidates: [candidate] });
+    }
+    return groups;
+  });
+
+  /**
+   * Un `admin_general` no se puede desactivar: el API responde 422 si la
+   * selección lo incluye. Se muestra (el cliente necesita verlo) pero bloqueado.
+   */
+  isLocked(candidate: { roles?: string[] }): boolean {
+    return candidate.roles?.includes('admin_general') ?? false;
+  }
+
   isProfessionalSelected(professionalId: number): boolean {
     return this.selectedProfessionalIds().includes(professionalId);
   }
 
   toggleUser(userId: number, event: Event): void {
+    // Bloqueado por rol: el API responde 422 si un admin entra en la selección.
+    const candidate = this.users()?.candidates.find((entry) => entry.user_id === userId);
+    if (candidate && this.isLocked(candidate)) return;
     this.selectedUserIds.set(this.toggle(this.selectedUserIds(), userId, event));
+  }
+
+  /**
+   * Candidatos desactivables por eje (los que no están bloqueados por rol).
+   * Si no alcanzan para cubrir el exceso, el cambio es IMPOSIBLE: el API rechazaría
+   * cualquier selección, así que el diálogo lo dice en vez de dejar el botón muerto.
+   */
+  private readonly usersSelectable = computed(
+    () => (this.users()?.candidates ?? []).filter((candidate) => !this.isLocked(candidate)).length,
+  );
+
+  readonly usersImpossible = computed(() => {
+    const axis = this.users();
+    return !!axis && this.usersSelectable() < axis.excess;
+  });
+
+  /** Etiqueta del bloqueo, o vacío si el candidato se puede desactivar. */
+  lockedLabel(candidate: { roles?: string[] }): string {
+    return this.isLocked(candidate) ? this.lang.t('plans.deactivation.admin_locked') : '';
   }
 
   toggleProfessional(professionalId: number, event: Event): void {
