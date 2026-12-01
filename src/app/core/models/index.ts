@@ -835,6 +835,98 @@ export interface SubscriptionResponse {
   last_payment?: LastPayment | null;
 }
 
+// ── Cambio de plan con desactivación (POST /v1/subscription/plan) ───────────
+/**
+ * Destino de un cambio de plan: el slug del catálogo y la modalidad de pago.
+ * `POST /v1/subscription/plan` (owner|billing) recibe esto solo en el paso 1.
+ */
+export interface PlanChangeTarget {
+  slug: string;
+  billing_interval: 'month' | 'year';
+}
+
+/**
+ * Usuario de gestión que el plan nuevo NO admite si se cambia sin desactivar a
+ * nadie (`candidates` del eje `users` en el 409).
+ */
+export interface PlanDeactivationCandidateUser {
+  user_id: number;
+  name: string;
+  email: string;
+  roles: string[];
+  /** El API nunca lo manda como candidato; el diálogo lo filtra igual. */
+  is_owner: boolean;
+  active: boolean;
+  /** Hoy siempre `null`: no se muestra como fecha. */
+  last_activity: string | null;
+}
+
+/**
+ * Profesional que excede el cupo del plan nuevo. `tenant_name` es obligatorio en
+ * la UI: el mismo nombre puede existir en dos negocios de la cuenta.
+ */
+export interface PlanDeactivationCandidateProfessional {
+  professional_id: number;
+  tenant_id: number;
+  tenant_name: string;
+  name: string;
+  active: boolean;
+  /** Reservas futuras que se MANTIENEN (la desactivación es blanda). */
+  upcoming_bookings: number;
+}
+
+/** Un eje de cupo que excede el plan nuevo: límite, uso actual y candidatos. */
+export interface PlanAxisRequirement<TCandidate> {
+  limit: number;
+  current: number;
+  /** Cuántos hay que desactivar como mínimo: `current - limit`. */
+  excess: number;
+  candidates: TCandidate[];
+}
+
+/** Selección del paso 2: a quién se mantiene inactivo tras el cambio. */
+export interface PlanDeactivationSelection {
+  user_ids: number[];
+  professional_ids: number[];
+}
+
+/** Cuerpo de `POST /v1/subscription/plan`: paso 1 sin `deactivate`, paso 2 con él. */
+export interface PlanChangeBody extends PlanChangeTarget {
+  deactivate?: PlanDeactivationSelection;
+}
+
+/**
+ * Cuerpo del `409 plan_change_requires_deactivation`: el cambio NO se aplicó
+ * (no escribe nada) y describe qué ejes exceden el plan destino y a los
+ * candidatos desactivables.
+ */
+export interface PlanChangeRequiresDeactivation {
+  error: 'plan_change_requires_deactivation';
+  detail: string;
+  target: PlanChangeTarget;
+  requires: {
+    users: PlanAxisRequirement<PlanDeactivationCandidateUser>;
+    professionals: PlanAxisRequirement<PlanDeactivationCandidateProfessional>;
+  };
+}
+
+/** Resultado de las desactivaciones aplicadas por el cambio de plan (200). */
+export interface PlanDeactivationResult {
+  users: PlanDeactivationCandidateUser[];
+  professionals: PlanDeactivationCandidateProfessional[];
+}
+
+/** Suscripción devuelta por `POST /v1/subscription/plan`, con lo desactivado. */
+export interface PlanChangeSubscription extends Subscription {
+  deactivated?: PlanDeactivationResult;
+}
+
+/** Respuesta de `POST /v1/subscription/plan` (envoltorio `data`, como addons). */
+export interface PlanChangeResponse {
+  message?: string;
+  data: PlanChangeSubscription;
+}
+
 // ── Payment methods (P1 Transbank Oneclick Mall) ─────────────────────────────
 /**
  * Medio de pago inscripto de la cuenta (GET /v1/payment-methods).
