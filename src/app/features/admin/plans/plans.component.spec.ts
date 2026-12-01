@@ -21,7 +21,24 @@ import type {
   PlanChangeRequiresDeactivation,
   PlanChangeResponse,
   Subscription,
+  UsageData,
 } from '@models';
+
+/** Un negocio: único caso en que la desactivación de profesionales es segura. */
+const usageFixture: UsageData = {
+  account_id: 5,
+  account_reference: 'BW-ZA86KC',
+  plan: { slug: 'premium', billing_interval: 'month' },
+  tenants: { limit: 5, current: 1 },
+  users: { limit: 12, current: 7 },
+  businesses: [
+    { tenant_id: 2, professionals: { limit: 3, current: 5 }, locations: { limit: 3, current: 1 } },
+  ],
+  confirmations: {
+    email: { limit: 2500, consumed: 0, remaining: 2500, period_start: null, period_end: null, pack_credit: 0, by_tenant: [] },
+    whatsapp: { limit: 800, consumed: 0, remaining: 800, period_start: null, period_end: null, pack_credit: 0, by_tenant: [] },
+  },
+} as unknown as UsageData;
 
 /** Catálogo mínimo: dos slugs, cada uno con su fila mensual y anual. */
 const catalog: PlanCatalogGroup[] = [
@@ -255,7 +272,9 @@ function mountPlans(
   onInvalidateSubscription: () => void = () => {},
   onChangePlan: (body: PlanChangeBody) => Observable<PlanChangeResponse> = () =>
     of({ data: sub as Subscription }),
+  usage: UsageData | null = usageFixture,
 ): {
+  usageSignal: ReturnType<typeof signal<UsageData | null>>;
   component: PlansComponent;
   setAddon: ReturnType<typeof vi.fn>;
   changePlan: ReturnType<typeof vi.fn>;
@@ -271,6 +290,7 @@ function mountPlans(
   const invalidateSubscription = vi.fn(onInvalidateSubscription);
   const invalidateUsage = vi.fn();
   const router = { navigate: vi.fn() };
+  const usageSignal = signal<UsageData | null>(usage);
 
   TestBed.configureTestingModule({
     imports: [PlansComponent],
@@ -283,6 +303,7 @@ function mountPlans(
           loading: signal({ plans: false, subscription: false, usage: false }),
           subscription: signal<Subscription | null>(sub),
           error: signal({ plans: null, subscription: null, usage: null }),
+          usage: usageSignal,
           loadPlans: vi.fn(),
           loadSubscription: vi.fn(),
           setAddon,
@@ -308,6 +329,7 @@ function mountPlans(
     invalidateSubscription,
     invalidateUsage,
     router,
+    usageSignal,
   };
 }
 
@@ -579,6 +601,90 @@ describe('PlansComponent — cambio de plan con desactivación', { timeout: 30_0
     // …y la pantalla NO se va a facturación ni invalida nada todavía.
     expect(router.navigate).not.toHaveBeenCalled();
     expect(invalidateSubscription).not.toHaveBeenCalled();
+  });
+
+  it('blocks the professionals axis when the account has more than one business', () => {
+    // Dos negocios: los provider.id son secuencias por base, así que un id plano
+    // apagaría al homónimo de la otra sucursal (hallazgo SEVERE A1 del API).
+    const twoBusinesses = {
+      ...usageFixture,
+      businesses: [
+        usageFixture.businesses[0],
+        { tenant_id: 3, professionals: { limit: 3, current: 2 }, locations: { limit: 3, current: 1 } },
+      ],
+    } as UsageData;
+    const { component, fixture } = mountPlans(
+      makeSubscription('month'),
+      undefined,
+      undefined,
+      () => throwError(() => requiresDeactivation()),
+      twoBusinesses,
+    );
+
+    expect(component.singleBusiness()).toBe(false);
+
+    component.selectPlan(pro());
+    component.startPlanChange();
+    fixture.detectChanges();
+
+    const dialog = fixture.nativeElement.querySelector('bw-plan-deactivation-dialog') as HTMLElement;
+    expect(dialog.textContent).toContain(component.lang.t('plans.deactivation.blocked_multi_business'));
+    // Ni un checkbox de profesionales disponible.
+    expect(dialog.querySelectorAll('.deactivation__axis--professionals .deactivation__checkbox')).toHaveLength(0);
+  });
+
+  it('assumes the professionals axis is unsafe when the usage payload has not arrived', () => {
+    const { component } = mountPlans(
+      makeSubscription('month'),
+      undefined,
+      undefined,
+      () => throwError(() => requiresDeactivation()),
+      null,
+    );
+
+    // 0 negocios conocidos ≠ 1: se falla del lado seguro.
+    expect(component.singleBusiness()).toBe(false);
+  });
+
+  it('stops instead of looping when the API repeats the same 409 after a selection', () => {
+    const { component } = mountPlans(
+      makeSubscription('month'),
+      undefined,
+      undefined,
+      () => throwError(() => requiresDeactivation()),
+    );
+
+    component.selectPlan(pro());
+    component.startPlanChange();
+    expect(component.deactivation()).not.toBeNull();
+
+    // El usuario elige todo lo que el diálogo le ofreció y el API vuelve con el
+    // MISMO 409: reabrir sería un loop sin salida.
+    component.onDeactivationConfirmed({ user_ids: [12, 14], professional_ids: [9] });
+
+    expect(component.deactivation()).toBeNull();
+    expect(component.changeBlocked()).toBe(component.lang.t('plans.deactivation.blocked_loop'));
+  });
+
+  it('shows a generic retry message for a technical plan_change_failed', () => {
+    const technical = new HttpErrorResponse({
+      status: 409,
+      error: { error: 'plan_change_failed', detail: 'SQLSTATE[08006] connection to tenant 3 failed' },
+    });
+    const { component, httpError } = mountPlans(
+      makeSubscription('month'),
+      undefined,
+      undefined,
+      () => throwError(() => technical),
+    );
+
+    component.selectPlan(pro());
+    component.startPlanChange();
+
+    // Nunca el detalle técnico crudo.
+    expect(component.changeBlocked()).toBe(component.lang.t('plans.deactivation.change_failed'));
+    expect(component.changeBlocked()).not.toContain('SQLSTATE');
+    expect(httpError.handle).not.toHaveBeenCalled();
   });
 
   it('renders the deactivation dialog (not a navigation) once the API answers 409', () => {

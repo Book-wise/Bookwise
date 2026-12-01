@@ -53,6 +53,14 @@ export class PlanDeactivationDialogComponent {
   /** Mensaje del API que se muestra sin cerrar (p. ej. el 422 del owner). */
   readonly errorMessage = input<string | null>(null);
 
+  /**
+   * `true` sólo cuando la cuenta tiene UN negocio confirmado. Con más de uno (o
+   * sin saberlo) la desactivación de profesionales es INSEGURA: los
+   * `provider.id` son secuencias por base de negocio y un id plano apagaría al
+   * homónimo de otra sucursal.
+   */
+  readonly singleBusiness = input(false);
+
   readonly confirmed = output<PlanDeactivationSelection>();
   readonly closed = output<void>();
 
@@ -84,9 +92,12 @@ export class PlanDeactivationDialogComponent {
     this.remaining(this.professionals()?.excess ?? 0, this.selectedProfessionalIds().length),
   );
 
+  /** El eje de profesionales existe pero no se puede operar con varias sucursales. */
+  readonly professionalsBlocked = computed(() => !this.singleBusiness() && !!this.professionals());
+
   /** Confirmar solo cuando AMBOS ejes cubren su exceso. */
   readonly canConfirm = computed(
-    () => this.usersRemaining() === 0 && this.professionalsRemaining() === 0,
+    () => this.usersRemaining() === 0 && this.professionalsRemaining() === 0 && !this.professionalsBlocked(),
   );
 
   isUserSelected(userId: number): boolean {

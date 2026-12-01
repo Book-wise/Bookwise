@@ -15,6 +15,11 @@ import {
 
 /** Código del 409 con el que el API pide elegir a quién desactivar. */
 export const PLAN_CHANGE_REQUIRES_DEACTIVATION = 'plan_change_requires_deactivation';
+/**
+ * Error de infraestructura de un negocio durante el cambio de plan. Trae texto
+ * técnico: la UI muestra un mensaje de reintento genérico, nunca el detalle.
+ */
+export const PLAN_CHANGE_FAILED = 'plan_change_failed';
 /** Código del 422 con el que el API rechaza desactivar al owner. */
 export const DEACTIVATE_OWNER_NOT_ALLOWED = 'deactivate_owner_not_allowed';
 
@@ -50,6 +55,11 @@ export function isDeactivateOwnerNotAllowed(err: unknown): err is HttpErrorRespo
  * Payload tipado del 409 de desactivación (`null` si el error no es ese).
  * El componente nunca lee `err.error` a mano: pide el cuerpo por acá.
  */
+/** Error técnico del cambio de plan: mostrar reintento genérico, no el detail crudo. */
+export function isPlanChangeFailed(err: unknown): boolean {
+  return apiErrorCode(err) === PLAN_CHANGE_FAILED;
+}
+
 export function planDeactivationPayload(err: unknown): PlanChangeRequiresDeactivation | null {
   if (!isPlanChangeRequiresDeactivation(err)) return null;
   const body = err.error as PlanChangeRequiresDeactivation | null;

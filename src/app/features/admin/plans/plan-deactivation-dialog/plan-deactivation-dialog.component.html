@@ -67,6 +67,11 @@
           {{ lang.t('plans.deactivation.excess', { n: '' + axis.excess }) }}
         </p>
 
+        @if (professionalsBlocked()) {
+          <p class="deactivation__blocked" role="alert">
+            {{ lang.t('plans.deactivation.blocked_multi_business') }}
+          </p>
+        } @else {
         @for (group of professionalGroups(); track group.tenant_id) {
           <div class="deactivation__group">
             <h4 class="deactivation__group-title">{{ group.tenant_name }}</h4>
@@ -91,8 +96,11 @@
             </ul>
           </div>
         }
+        }
 
-        <p class="deactivation__counter">{{ counterLabel(professionalsRemaining()) }}</p>
+        @if (!professionalsBlocked()) {
+          <p class="deactivation__counter">{{ counterLabel(professionalsRemaining()) }}</p>
+        }
       </section>
     }
   </div>

@@ -55,8 +55,10 @@ describe('PlanDeactivationDialogComponent', { timeout: 30_000 }, () => {
 
   function mount(
     requires: PlanChangeRequiresDeactivation['requires'] = makeRequires(),
-    options: { errorMessage?: string | null } = {},
+    options: { errorMessage?: string | null; singleBusiness?: boolean } = {},
   ): void {
+    // Un solo negocio es el único caso donde el eje de profesionales es operable.
+    fixture.componentRef.setInput('singleBusiness', options.singleBusiness ?? true);
     fixture.componentRef.setInput('requires', requires);
     fixture.componentRef.setInput('target', target);
     fixture.componentRef.setInput('visible', true);
@@ -293,6 +295,18 @@ describe('PlanDeactivationDialogComponent', { timeout: 30_000 }, () => {
       component.lang.t('plans.deactivation.impossible'),
     );
     expect(component.canConfirm()).toBe(false);
+  });
+
+  it('refuses to deactivate professionals when the account is not a single business', () => {
+    mount(undefined, { singleBusiness: false });
+    const component2 = component;
+    const axis = el().querySelector('.deactivation__axis--professionals') as HTMLElement;
+
+    // El eje existe (el cliente ve cuántos sobran) pero no se puede operar.
+    expect(component2.professionalsBlocked()).toBe(true);
+    expect(axis.querySelectorAll('.deactivation__checkbox')).toHaveLength(0);
+    expect(axis.textContent).toContain(component2.lang.t('plans.deactivation.blocked_multi_business'));
+    expect(component2.canConfirm()).toBe(false);
   });
 
   it('shows the owner-not-allowed message without dropping the selection', () => {

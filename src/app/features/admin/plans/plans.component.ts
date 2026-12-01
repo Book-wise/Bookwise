@@ -11,6 +11,7 @@ import { HttpErrorService } from '@services/http-error.service';
 import {
   SubscriptionApiService,
   isDeactivateOwnerNotAllowed,
+  isPlanChangeFailed,
   isPlanChangeRequiresDeactivation,
   planDeactivationPayload,
 } from '@services/api/subscription-api.service';
@@ -133,6 +134,33 @@ export class PlansComponent implements OnInit {
   readonly deactivateError = signal<string | null>(null);
   /** True mientras el POST de cambio de plan está en vuelo (evita doble envío). */
   readonly deactivating = signal(false);
+
+  /**
+   * Motivo por el que el cambio NO se puede completar (se muestra en vez del
+   * diálogo). Cubre dos casos que el usuario no puede resolver solo: selección
+   * que el API vuelve a rechazar igual, y cuentas con varias sucursales (ver
+   * abajo).
+   */
+  readonly changeBlocked = signal<string | null>(null);
+
+  /** Firma de los candidatos del último 409, para detectar un loop que no destraba. */
+  private lastRequiresSignature: string | null = null;
+
+  /**
+   * Con más de un negocio la desactivación de profesionales es INSEGURA: los
+   * `provider.id` son secuencias por base de negocio, así que el id 5 existe en
+   * varias y una lista plana de ids apagaría al homónimo de otra sucursal
+   * (hallazgo SEVERE A1 del judgment day del API). Hasta que el contrato sea por
+   * (tenant_id, professional_id), no se ofrece ese eje.
+   */
+  readonly businessCount = computed(() => this.store.usage()?.businesses.length ?? 0);
+
+  /**
+   * Sólo con UN negocio confirmado se puede desactivar profesionales. Sin el
+   * payload de uso (0) se asume inseguro: es preferible no ofrecer el eje a
+   * apagar al homónimo de otra sucursal.
+   */
+  readonly singleBusiness = computed(() => this.businessCount() === 1);
 
   /** Canales con los que trabaja la pantalla (catálogo primero, luego persistidos). */
   private readonly channelTypes = computed<string[]>(() => {
@@ -405,6 +433,15 @@ export class PlansComponent implements OnInit {
         if (isPlanChangeRequiresDeactivation(err)) {
           const payload = planDeactivationPayload(err);
           if (payload) {
+            const signature = this.requiresSignature(payload);
+            if (this.lastRequiresSignature === signature) {
+              // El API devuelve el MISMO 409 después de una selección completa:
+              // reabrir el diálogo dejaría al usuario en un loop sin salida.
+              this.closeDeactivation();
+              this.changeBlocked.set(this.lang.t('plans.deactivation.blocked_loop'));
+              return;
+            }
+            this.lastRequiresSignature = signature;
             this.deactivation.set(payload);
             return;
           }
@@ -414,9 +451,29 @@ export class PlansComponent implements OnInit {
           this.deactivateError.set(this.lang.t('plans.deactivation.owner_not_allowed'));
           return;
         }
+        if (isPlanChangeFailed(err)) {
+          // Texto técnico del proveedor/negocio: nunca se muestra crudo.
+          this.changeBlocked.set(this.lang.t('plans.deactivation.change_failed'));
+          return;
+        }
         this.httpError.handle(err, this.lang.t('plans.change_title'));
       },
     });
+  }
+
+  /** Firma estable de los candidatos de un 409, para detectar repetición. */
+  private requiresSignature(payload: PlanChangeRequiresDeactivation): string {
+    const users = payload.requires.users.candidates.map((candidate) => candidate.user_id).sort();
+    const professionals = payload.requires.professionals.candidates
+      .map((candidate) => candidate.professional_id)
+      .sort();
+    return JSON.stringify({ users, professionals });
+  }
+
+  /** Reintento limpio después de un bloqueo. */
+  clearChangeBlocked(): void {
+    this.changeBlocked.set(null);
+    this.lastRequiresSignature = null;
   }
 
   /** «Ver más detalles» del desglose: el totalizador con el recibo vive en «Mi plan». */
