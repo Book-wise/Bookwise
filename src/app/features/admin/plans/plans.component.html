@@ -114,7 +114,9 @@
           [label]="lang.t('plans.continue')"
           icon="pi pi-arrow-right"
           iconPos="right"
-          (onClick)="goToBilling()" />
+          [loading]="deactivating()"
+          [disabled]="deactivating()"
+          (onClick)="startPlanChange()" />
       </div>
     }
 
@@ -226,3 +228,14 @@
     </button>
   </div>
 </p-popover>
+
+<!-- Paso 2 del cambio de plan: el API pidió elegir a quién desactivar (409). -->
+@if (deactivation(); as payload) {
+  <bw-plan-deactivation-dialog
+    [visible]="true"
+    [requires]="payload.requires"
+    [target]="payload.target"
+    [errorMessage]="deactivateError()"
+    (confirmed)="onDeactivationConfirmed($event)"
+    (closed)="closeDeactivation()" />
+}
