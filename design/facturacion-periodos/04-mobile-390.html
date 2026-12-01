@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Facturación mobile 390 — período en la cabecera</title>
+<style>
+  :root{
+    --bw-900:#012663; --bw-600:#083d96; --bw-500:#0b3d95; --bw-300:#046af4; --bw-100:#dbeafe; --bw-50:#f0f6ff;
+    --surface-ground:#f0f5ff; --surface-card:var(--bw-text-on-brand); --surface-border:#e5e7eb; --bw-surface-muted:#f3f4f6;
+    --text-color:#1a2744; --text-color-secondary:#6b7280; --text-heading:#111827;
+    --bw-payment-paid:#1FB27C; --bw-payment-partial:#ECBE51; --bw-payment-unpaid:#FD8991;
+    --bw-radius-md:6px; --bw-radius-lg:8px; --bw-radius-xl:12px; --bw-radius-pill:999px;
+    --bw-text-2xs:.6875rem; --bw-text-xs:.75rem; --bw-text-sm:.875rem; --bw-text-base:1rem;
+    --bw-text-lg:1.125rem; --bw-text-2xl:1.5rem;
+    --bw-shadow-card:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+    --bw-transition-fast:.15s; --bw-transition-slow:.3s;
+  }
+  /* Tokens semánticos usados por estas direcciones (valores del design system). */
+  :root{
+    --bw-chip-text-success:var(--bw-chip-text-success); --bw-chip-text-warning:var(--bw-chip-text-warning); --bw-chip-text-danger:var(--bw-chip-text-danger);
+    --bw-danger:var(--bw-danger); --bw-danger-hover:var(--bw-chip-text-danger); --bw-danger-tint:#feeedf;
+    --bw-cta-hover:var(--bw-cta-hover); --bw-toolbar:var(--bw-toolbar);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:var(--bw-text-base);line-height:1.5;color:var(--text-color);background:var(--surface-ground);width:390px}
+  :focus-visible{outline:2px solid var(--bw-300);outline-offset:2px}
+  button{font:inherit;color:inherit}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:.75rem;background:var(--surface-card);border-bottom:1px solid var(--surface-border);padding:.625rem 1rem;font-size:var(--bw-text-sm)}
+  .tenant{display:flex;align-items:center;gap:.5rem;min-width:0}
+  .tenant small{color:var(--text-color-secondary);display:block;font-size:var(--bw-text-2xs)}
+  .avatar{width:28px;height:28px;border-radius:var(--bw-radius-pill);background:var(--bw-100);display:grid;place-items:center;color:var(--bw-500);font-weight:600;font-size:var(--bw-text-xs);flex:none}
+  .wrap{padding:1rem;display:flex;flex-direction:column;gap:.875rem}
+
+  .period{display:flex;align-items:center;gap:.5rem}
+  .arrow{width:44px;height:44px;border-radius:var(--bw-radius-pill);border:1px solid var(--surface-border);background:var(--surface-card);box-shadow:var(--bw-shadow-card);cursor:pointer;display:grid;place-items:center;flex:none;font-size:1.125rem}
+  .arrow:disabled{opacity:.35}
+  .period__label{flex:1;min-width:0;text-align:center}
+  .period__label .year{font-size:var(--bw-text-2xs);text-transform:uppercase;letter-spacing:.06em;color:var(--text-color-secondary)}
+  .period__label h1{margin:0;font-size:var(--bw-text-2xl);font-weight:500;color:var(--text-heading);line-height:1.15}
+
+  .status{display:flex;gap:.5rem;align-items:flex-start;padding:.75rem;border-radius:var(--bw-radius-lg);border:1px solid;font-size:var(--bw-text-sm)}
+  .status .dot{width:.5rem;height:.5rem;border-radius:50%;margin-top:.4rem;flex:none}
+  .status[data-state="ok"]{background:color-mix(in srgb,var(--bw-payment-paid) 10%,var(--surface-card));border-color:color-mix(in srgb,var(--bw-payment-paid) 32%,var(--surface-border));color:var(--bw-chip-text-success)}
+  .status[data-state="ok"] .dot{background:var(--bw-payment-paid)}
+  .status[data-state="due"]{background:color-mix(in srgb,var(--bw-payment-partial) 12%,var(--surface-card));border-color:color-mix(in srgb,var(--bw-payment-partial) 40%,var(--surface-border));color:var(--bw-chip-text-warning)}
+  .status[data-state="due"] .dot{background:var(--bw-payment-partial)}
+  .status[data-state="failed"]{background:color-mix(in srgb,var(--bw-payment-unpaid) 12%,var(--surface-card));border-color:color-mix(in srgb,var(--bw-payment-unpaid) 45%,var(--surface-border));color:var(--bw-chip-text-danger)}
+  .status__cta{margin-top:.5rem;display:inline-block;border:1px solid currentColor;background:transparent;border-radius:var(--bw-radius-md);padding:.375rem .625rem;font-size:var(--bw-text-xs);font-weight:500;cursor:pointer}
+
+  .card{background:var(--surface-card);border:1px solid var(--surface-border);border-radius:var(--bw-radius-xl);box-shadow:var(--bw-shadow-card);padding:1rem}
+  .card__head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.375rem}
+  .card__head h2{margin:0;font-size:var(--bw-text-base);font-weight:600;color:var(--text-heading)}
+  .muted{color:var(--text-color-secondary);font-size:var(--bw-text-xs);margin:0}
+  .amount{font-size:1.75rem;font-weight:500;color:var(--text-heading);margin:.5rem 0 .75rem}
+  .amount span{font-size:var(--bw-text-xs);color:var(--text-color-secondary);font-weight:400}
+  .btn{width:100%;border:none;border-radius:var(--bw-radius-md);padding:.75rem 1rem;font-size:var(--bw-text-sm);font-weight:500;cursor:pointer;background:var(--bw-300);color:var(--bw-text-on-brand)}
+  .btn--outline{background:transparent;border:1px solid var(--surface-border);color:var(--text-color)}
+  .chip{display:inline-flex;align-items:center;gap:.25rem;padding:.125rem .5rem;border-radius:var(--bw-radius-pill);font-size:var(--bw-text-2xs);font-weight:500;background:color-mix(in srgb,var(--bw-payment-paid) 16%,transparent);color:var(--bw-chip-text-success)}
+  .divider{height:1px;background:var(--surface-border);margin:.75rem 0}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:.5rem;font-size:var(--bw-text-xs);color:var(--text-color-secondary);margin-bottom:.375rem}
+  .bar{height:6px;border-radius:var(--bw-radius-pill);background:var(--bw-surface-muted);overflow:hidden}
+  .bar > span{display:block;height:100%;background:var(--bw-300);border-radius:inherit}
+  .consume{display:flex;flex-direction:column;gap:.5rem;font-size:var(--bw-text-xs)}
+  .consume__row{display:grid;grid-template-columns:4rem 1fr auto;gap:.5rem;align-items:center}
+  .pm{display:flex;align-items:center;gap:.5rem;font-size:var(--bw-text-sm);border:1px solid var(--surface-border);border-radius:var(--bw-radius-md);padding:.5rem .625rem}
+  .pm__brand{width:32px;height:20px;border-radius:3px;background:var(--bw-900);color:var(--bw-text-on-brand);display:grid;place-items:center;font-size:.5rem;letter-spacing:.04em}
+  .annot{font-size:var(--bw-text-2xs);color:var(--text-color-secondary);border-left:2px solid var(--surface-border);padding-left:.5rem;margin:.5rem 0 0}
+  .switch{display:flex;gap:.25rem;background:var(--bw-toolbar);border-radius:var(--bw-radius-pill);padding:.25rem;margin:.25rem auto 0}
+  .switch button{background:transparent;border:none;color:rgba(255,255,255,.7);font-size:var(--bw-text-2xs);padding:.375rem .625rem;border-radius:var(--bw-radius-pill);cursor:pointer}
+  .switch button[aria-pressed="true"]{background:var(--bw-300);color:var(--bw-text-on-brand)}
+  @media (prefers-reduced-motion:no-preference){
+    .stack{transition:opacity var(--bw-transition-slow),transform var(--bw-transition-slow)}
+    .stack.is-shifting{opacity:.4;transform:translateY(6px)}
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="tenant"><span class="avatar" aria-hidden="true">KS</span><div><strong>Bookwise SPA</strong><small>RUT 76.123.456-K</small></div></div>
+    <span class="avatar" aria-hidden="true">A</span>
+  </header>
+
+  <main class="wrap">
+    <div class="period">
+      <button class="arrow" id="prev" aria-label="Período anterior">‹</button>
+      <div class="period__label">
+        <div class="year" id="year">2026</div>
+        <h1 id="month">Noviembre</h1>
+      </div>
+      <button class="arrow" id="next" aria-label="Período siguiente" disabled>›</button>
+    </div>
+
+    <div class="status" id="status" data-state="ok" role="status">
+      <span class="dot" aria-hidden="true"></span>
+      <div>
+        <div id="statusText"><strong>Cuenta al día.</strong> Próximo cobro automático: 17 de diciembre.</div>
+        <button class="status__cta" id="statusCta" hidden>Actualizar tarjeta</button>
+      </div>
+    </div>
+
+    <div class="stack" id="stack" style="display:flex;flex-direction:column;gap:.875rem">
+      <article class="card">
+        <div class="card__head"><h2>Plan actual</h2><span class="chip">Activo</span></div>
+        <p class="muted">Premium · #BW-ZA86KC · renueva el 17 nov 2026</p>
+        <div class="amount">$51.990 <span>/mes</span></div>
+        <button class="btn">Mejorar tu plan</button>
+        <div class="divider"></div>
+        <div class="row"><span>Período 17 oct – 17 nov</span><span>0 días restantes</span></div>
+        <div class="bar" role="img" aria-label="Período completado"><span style="width:100%"></span></div>
+      </article>
+
+      <article class="card">
+        <div class="card__head"><h2>Consumo del período</h2></div>
+        <div class="consume">
+          <div class="consume__row"><span>Email</span><div class="bar"><span style="width:47%"></span></div><span>1.180/2.500</span></div>
+          <div class="consume__row"><span>WhatsApp</span><div class="bar"><span style="width:67%"></span></div><span>540/800</span></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card__head"><h2>Medio de pago</h2></div>
+        <div class="pm" id="pmEnrolled"><span class="pm__brand">VISA</span><span>•••• 4242</span><span class="chip" style="margin-left:auto">Débito</span></div>
+        <div class="pm" id="pmMissing" hidden style="border-style:dashed;color:var(--text-color-secondary)">Sin tarjeta inscripta</div>
+        <button class="btn btn--outline" style="margin-top:.5rem" id="pmAction">Cambiar tarjeta</button>
+        <p class="annot">Webpay OneClick: la tarjeta se inscribe una vez y el día de cobro sale de esa inscripción.</p>
+      </article>
+    </div>
+
+    <div class="switch" role="group" aria-label="Previsualizar estado de cuenta">
+      <button data-state="ok" aria-pressed="true">Al día</button>
+      <button data-state="due" aria-pressed="false">Programado</button>
+      <button data-state="failed" aria-pressed="false">Fallido</button>
+    </div>
+  </main>
+
+<script>
+  const MONTHS = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  const now = { year:2026, month:10 }, shown = { ...now };
+  const elMonth = document.getElementById('month'), elYear = document.getElementById('year');
+  const prev = document.getElementById('prev'), next = document.getElementById('next');
+  const stack = document.getElementById('stack');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const isCurrent = () => shown.year === now.year && shown.month === now.month;
+  function render(){ elMonth.textContent = MONTHS[shown.month]; elYear.textContent = shown.year; next.disabled = isCurrent(); }
+  function step(delta){
+    shown.month += delta;
+    if (shown.month > 11){ shown.month = 0; shown.year++; }
+    if (shown.month < 0){ shown.month = 11; shown.year--; }
+    render();
+    if (reduce.matches) return;
+    stack.classList.add('is-shifting');
+    setTimeout(() => stack.classList.remove('is-shifting'), 170);
+  }
+  prev.addEventListener('click', () => step(-1));
+  next.addEventListener('click', () => step(1));
+  render();
+
+  const status = document.getElementById('status');
+  const statusText = document.getElementById('statusText');
+  const statusCta = document.getElementById('statusCta');
+  const pmEnrolled = document.getElementById('pmEnrolled');
+  const pmMissing = document.getElementById('pmMissing');
+  const pmAction = document.getElementById('pmAction');
+  const STATES = {
+    ok:{ html:'<strong>Cuenta al día.</strong> Próximo cobro automático: 17 de diciembre.', cta:null, enrolled:true },
+    due:{ html:'<strong>Cobro programado.</strong> Se cobrará el 17 de noviembre en la tarjeta 4242.', cta:null, enrolled:true },
+    failed:{ html:'<strong>No pudimos cobrar el 17 de noviembre.</strong> Reintentos 19 y 21 · gracia hasta el 24.', cta:'Actualizar tarjeta', enrolled:false }
+  };
+  document.querySelectorAll('.switch button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.switch button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      const cfg = STATES[btn.dataset.state];
+      status.dataset.state = btn.dataset.state;
+      statusText.innerHTML = cfg.html;
+      statusCta.hidden = !cfg.cta;
+      if (cfg.cta){ statusCta.textContent = cfg.cta; pmAction.textContent = 'Actualizar tarjeta'; }
+      else { pmAction.textContent = 'Cambiar tarjeta'; }
+      pmEnrolled.hidden = !cfg.enrolled;
+      pmMissing.hidden = cfg.enrolled;
+    });
+  });
+</script>
+</body>
+</html>

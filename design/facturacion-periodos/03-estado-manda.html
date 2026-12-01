@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Facturación — el estado manda</title>
+<style>
+  :root{
+    --bw-900:#012663; --bw-600:#083d96; --bw-500:#0b3d95; --bw-300:#046af4; --bw-100:#dbeafe; --bw-50:#f0f6ff;
+    --surface-ground:#f0f5ff; --surface-card:var(--bw-text-on-brand); --surface-border:#e5e7eb; --bw-surface-muted:#f3f4f6;
+    --text-color:#1a2744; --text-color-secondary:#6b7280; --text-heading:#111827;
+    --bw-payment-paid:#1FB27C; --bw-payment-partial:#ECBE51; --bw-payment-unpaid:#FD8991;
+    --bw-radius-md:6px; --bw-radius-lg:8px; --bw-radius-xl:12px; --bw-radius-pill:999px;
+    --bw-text-2xs:.6875rem; --bw-text-xs:.75rem; --bw-text-sm:.875rem; --bw-text-base:1rem;
+    --bw-text-lg:1.125rem; --bw-text-2xl:1.5rem; --bw-text-3xl:1.875rem;
+    --bw-shadow-card:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+    --bw-shadow-popover:0 4px 12px rgba(0,0,0,.15);
+    --bw-transition-fast:.15s; --bw-transition-slow:.3s;
+  }
+  /* Tokens semánticos usados por estas direcciones (valores del design system). */
+  :root{
+    --bw-chip-text-success:var(--bw-chip-text-success); --bw-chip-text-warning:var(--bw-chip-text-warning); --bw-chip-text-danger:var(--bw-chip-text-danger);
+    --bw-danger:var(--bw-danger); --bw-danger-hover:var(--bw-chip-text-danger); --bw-danger-tint:#feeedf;
+    --bw-cta-hover:var(--bw-cta-hover); --bw-toolbar:var(--bw-toolbar);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:var(--bw-text-base);line-height:1.5;color:var(--text-color);background:var(--surface-ground)}
+  :focus-visible{outline:2px solid var(--bw-300);outline-offset:2px}
+  button{font:inherit;color:inherit}
+
+  .app{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+  .sidebar{background:linear-gradient(180deg,var(--bw-900),var(--bw-600));color:rgba(255,255,255,.68);padding:1.25rem .75rem;display:flex;flex-direction:column;gap:1.25rem}
+  .sidebar__brand{display:flex;align-items:center;gap:.5rem;color:var(--bw-text-on-brand);font-weight:600;padding:0 .5rem}
+  .sidebar__brand span{width:26px;height:26px;border-radius:var(--bw-radius-md);background:var(--bw-300);display:grid;place-items:center;font-size:.75rem}
+  .sidebar__group{display:flex;flex-direction:column;gap:.25rem}
+  .sidebar__group h2{margin:0;padding:0 .5rem;font-size:var(--bw-text-2xs);letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.45);font-weight:500}
+  .sidebar__item{display:flex;align-items:center;gap:.5rem;padding:.5rem .625rem;border-radius:var(--bw-radius-md);border-left:2px solid transparent;font-size:var(--bw-text-sm);text-decoration:none;color:inherit}
+  .sidebar__item[aria-current]{background:rgba(255,255,255,.14);color:var(--bw-text-on-brand);border-left-color:var(--bw-300)}
+
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:1rem;background:var(--surface-card);border-bottom:1px solid var(--surface-border);padding:.75rem 1.5rem;font-size:var(--bw-text-sm)}
+  .tenant{display:flex;align-items:center;gap:.625rem}
+  .tenant small{color:var(--text-color-secondary);display:block}
+  .tenant .avatar{width:30px;height:30px;border-radius:var(--bw-radius-pill);background:var(--bw-100);display:grid;place-items:center;color:var(--bw-500);font-weight:600}
+
+  .content{padding:1.5rem 2rem 4rem;display:grid;grid-template-columns:200px minmax(0,1fr);gap:1.5rem;align-items:start}
+  .subnav{background:var(--surface-card);border:1px solid var(--surface-border);border-radius:var(--bw-radius-lg);padding:1rem .75rem;display:flex;flex-direction:column;gap:1.25rem;box-shadow:var(--bw-shadow-card)}
+  .subnav h3{margin:0 0 .5rem;padding:0 .5rem;font-size:var(--bw-text-2xs);letter-spacing:.06em;text-transform:uppercase;color:var(--text-color-secondary)}
+  .subnav a{display:flex;align-items:center;gap:.5rem;padding:.5rem;border-radius:var(--bw-radius-md);text-decoration:none;color:var(--text-color);font-size:var(--bw-text-sm)}
+  .subnav a[aria-current]{background:var(--bw-danger-tint);color:var(--bw-danger);font-weight:500}
+
+  /* ── DIRECCIÓN 03: banda de estado con período compacto ─── */
+  .band{border-radius:var(--bw-radius-xl);padding:1.25rem 1.5rem;margin-bottom:1.25rem;border:1px solid;display:flex;flex-direction:column;gap:.75rem;transition:background var(--bw-transition-slow),border-color var(--bw-transition-slow)}
+  .band[data-state="ok"]{background:linear-gradient(135deg,color-mix(in srgb,var(--bw-payment-paid) 14%,var(--surface-card)),var(--surface-card) 60%);border-color:color-mix(in srgb,var(--bw-payment-paid) 28%,var(--surface-border))}
+  .band[data-state="due"]{background:linear-gradient(135deg,color-mix(in srgb,var(--bw-payment-partial) 16%,var(--surface-card)),var(--surface-card) 60%);border-color:color-mix(in srgb,var(--bw-payment-partial) 34%,var(--surface-border))}
+  .band[data-state="failed"]{background:linear-gradient(135deg,color-mix(in srgb,var(--bw-payment-unpaid) 16%,var(--surface-card)),var(--surface-card) 60%);border-color:color-mix(in srgb,var(--bw-payment-unpaid) 38%,var(--surface-border))}
+  .band__top{display:flex;align-items:flex-start;justify-content:space-between;gap:1.5rem;flex-wrap:wrap}
+  .band__state{display:flex;gap:.875rem;align-items:flex-start;min-width:0}
+  .band__icon{width:2.5rem;height:2.5rem;border-radius:var(--bw-radius-pill);display:grid;place-items:center;font-size:1.125rem;flex:none}
+  .band[data-state="ok"] .band__icon{background:color-mix(in srgb,var(--bw-payment-paid) 22%,transparent);color:var(--bw-chip-text-success)}
+  .band[data-state="due"] .band__icon{background:color-mix(in srgb,var(--bw-payment-partial) 26%,transparent);color:var(--bw-chip-text-warning)}
+  .band[data-state="failed"] .band__icon{background:color-mix(in srgb,var(--bw-payment-unpaid) 26%,transparent);color:var(--bw-chip-text-danger)}
+  .band__title{margin:0;font-size:var(--bw-text-lg);font-weight:600;color:var(--text-heading)}
+  .band__desc{margin:.125rem 0 0;font-size:var(--bw-text-sm);color:var(--text-color-secondary);max-width:38rem}
+  .band__desc strong{color:var(--text-color);font-weight:500}
+
+  /* selector de período compacto, dentro de la banda */
+  .pager{display:flex;align-items:center;gap:.375rem;background:var(--surface-card);border:1px solid var(--surface-border);border-radius:var(--bw-radius-pill);padding:.25rem;box-shadow:var(--bw-shadow-card)}
+  .pager button{width:1.75rem;height:1.75rem;border:none;border-radius:var(--bw-radius-pill);background:transparent;cursor:pointer;display:grid;place-items:center;transition:background var(--bw-transition-fast),color var(--bw-transition-fast)}
+  .pager button:hover:not(:disabled){background:var(--bw-50);color:var(--bw-300)}
+  .pager button:disabled{opacity:.35;cursor:not-allowed}
+  .pager__label{min-width:8.5rem;text-align:center;font-size:var(--bw-text-sm);font-weight:500;color:var(--text-heading)}
+  .pager__label small{display:block;font-size:var(--bw-text-2xs);font-weight:400;color:var(--text-color-secondary);text-transform:uppercase;letter-spacing:.06em}
+
+  .facts{display:flex;gap:1.5rem;flex-wrap:wrap;border-top:1px solid var(--surface-border);padding-top:.75rem}
+  .fact{font-size:var(--bw-text-xs);color:var(--text-color-secondary)}
+  .fact strong{display:block;font-size:var(--bw-text-sm);color:var(--text-color);font-weight:500}
+  .timeline{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin-top:.25rem}
+  .step{display:flex;align-items:center;gap:.375rem;font-size:var(--bw-text-xs);padding:.25rem .5rem;border-radius:var(--bw-radius-pill);background:var(--surface-card);border:1px solid var(--surface-border)}
+  .step--fail{border-color:color-mix(in srgb,var(--bw-payment-unpaid) 45%,var(--surface-border));color:var(--bw-chip-text-danger)}
+  .step--retry{border-color:color-mix(in srgb,var(--bw-payment-partial) 45%,var(--surface-border));color:var(--bw-chip-text-warning)}
+  .step--grace{border-color:var(--surface-border);color:var(--text-color-secondary)}
+  .band__actions{display:flex;gap:.5rem;flex-wrap:wrap}
+
+  .grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:1.25rem;align-items:start}
+  .card{background:var(--surface-card);border:1px solid var(--surface-border);border-radius:var(--bw-radius-xl);box-shadow:var(--bw-shadow-card);padding:1.25rem;transition:opacity var(--bw-transition-slow),transform var(--bw-transition-slow)}
+  .card + .card{margin-top:1.25rem}
+  .grid.is-shifting .card{opacity:.4;transform:translateY(6px)}
+  @media (prefers-reduced-motion:reduce){.card{transition:none}}
+  .card__head{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-bottom:.5rem}
+  .card__head h2{margin:0;font-size:var(--bw-text-lg);font-weight:600;color:var(--text-heading)}
+  .muted{color:var(--text-color-secondary);font-size:var(--bw-text-sm);margin:0}
+  .plan__price{display:flex;align-items:baseline;gap:.375rem;margin:.75rem 0 1rem}
+  .plan__amount{font-size:var(--bw-text-3xl);font-weight:500;color:var(--text-heading)}
+  .btn{border:none;border-radius:var(--bw-radius-md);padding:.625rem 1rem;font-size:var(--bw-text-sm);font-weight:500;cursor:pointer;transition:background var(--bw-transition-fast)}
+  .btn--primary{background:var(--bw-300);color:var(--bw-text-on-brand)}.btn--primary:hover{background:var(--bw-cta-hover)}
+  .btn--danger{background:var(--bw-danger);color:var(--bw-text-on-brand)}.btn--danger:hover{background:var(--bw-chip-text-danger)}
+  .btn--outline{background:transparent;border:1px solid var(--surface-border);color:var(--text-color)}
+  .btn--outline:hover{border-color:var(--bw-300);color:var(--bw-300)}
+  .chip{display:inline-flex;align-items:center;gap:.375rem;padding:.1875rem .5rem;border-radius:var(--bw-radius-pill);font-size:var(--bw-text-xs);font-weight:500;background:color-mix(in srgb,var(--bw-payment-paid) 16%,transparent);color:var(--bw-chip-text-success)}
+  .divider{height:1px;background:var(--surface-border);margin:1rem 0}
+  .period-line{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin:.25rem 0 .5rem;font-size:var(--bw-text-sm);color:var(--text-color-secondary)}
+  .bar{height:8px;border-radius:var(--bw-radius-pill);background:var(--bw-surface-muted);overflow:hidden}
+  .bar > span{display:block;height:100%;background:var(--bw-300);border-radius:inherit}
+  .checklist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.5rem;font-size:var(--bw-text-sm)}
+  .checklist li{display:flex;align-items:center;gap:.5rem}
+  .checklist i{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--bw-payment-paid) 16%,transparent);color:var(--bw-chip-text-success);font-style:normal;font-size:.625rem;flex:none}
+  .pm{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
+  .pm__card{display:flex;align-items:center;gap:.625rem;border:1px solid var(--surface-border);border-radius:var(--bw-radius-md);padding:.5rem .75rem;font-size:var(--bw-text-sm)}
+  .pm__brand{width:34px;height:22px;border-radius:3px;background:var(--bw-900);color:var(--bw-text-on-brand);display:grid;place-items:center;font-size:.5625rem;letter-spacing:.04em}
+  .consumption{display:flex;flex-direction:column;gap:.75rem}
+  .consumption__row{display:grid;grid-template-columns:5rem 1fr auto;align-items:center;gap:.75rem;font-size:var(--bw-text-sm)}
+  .consumption__row .bar{height:6px}
+  .legend{font-size:var(--bw-text-xs);color:var(--text-color-secondary)}
+  .state-switch{position:fixed;left:50%;transform:translateX(-50%);bottom:1rem;display:flex;gap:.25rem;background:var(--bw-toolbar);border-radius:var(--bw-radius-pill);padding:.25rem;box-shadow:var(--bw-shadow-popover);z-index:10}
+  .state-switch button{background:transparent;border:none;color:rgba(255,255,255,.7);font-size:var(--bw-text-xs);padding:.375rem .75rem;border-radius:var(--bw-radius-pill);cursor:pointer}
+  .state-switch button[aria-pressed="true"]{background:var(--bw-300);color:var(--bw-text-on-brand)}
+  .annot{font-size:var(--bw-text-xs);color:var(--text-color-secondary);border-left:2px solid var(--surface-border);padding-left:.5rem;margin-top:.75rem}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="sidebar__brand"><span>BW</span> Bookwise</div>
+    <nav class="sidebar__group" aria-label="Pago">
+      <h2>Pago</h2>
+      <a class="sidebar__item" aria-current="page" href="#">Estado de cuenta</a>
+      <a class="sidebar__item" href="#">Historial de pagos</a>
+      <a class="sidebar__item" href="#">Datos de facturación</a>
+    </nav>
+    <nav class="sidebar__group" aria-label="Plan">
+      <h2>Plan</h2>
+      <a class="sidebar__item" href="#">Mi plan</a>
+      <a class="sidebar__item" href="#">Administrar mi plan</a>
+    </nav>
+  </aside>
+
+  <main>
+    <header class="topbar">
+      <div class="tenant"><span class="avatar" aria-hidden="true">KS</span><div><strong>Bookwise SPA</strong><small>RUT 76.123.456-K</small></div></div>
+      <div class="tenant"><div style="text-align:right"><strong>Admin</strong><small>admin@kinesilk.cl</small></div><span class="avatar" aria-hidden="true">A</span></div>
+    </header>
+
+    <div class="content">
+      <nav class="subnav" aria-label="Secciones de facturación">
+        <div><h3>Pago</h3><a href="#" aria-current="page">Estado de cuenta</a><a href="#">Historial de pagos</a><a href="#">Datos de facturación</a></div>
+        <div><h3>Plan</h3><a href="#">Mi plan</a><a href="#">Administrar mi plan</a></div>
+      </nav>
+
+      <section>
+        <!-- La banda de estado es el héroe; el período es un control secundario -->
+        <div class="band" id="band" data-state="ok" role="status">
+          <div class="band__top">
+            <div class="band__state">
+              <span class="band__icon" aria-hidden="true" id="bandIcon">✓</span>
+              <div>
+                <h1 class="band__title" id="bandTitle">Cuenta al día</h1>
+                <p class="band__desc" id="bandDesc">Cobramos <strong>$51.990</strong> el <strong>17 de noviembre</strong>. El próximo cobro automático es el <strong>17 de diciembre</strong>.</p>
+              </div>
+            </div>
+            <div class="pager" role="group" aria-label="Período">
+              <button id="prev" aria-label="Período anterior">‹</button>
+              <div class="pager__label">
+                <span id="pagerMonth">Noviembre</span>
+                <small id="pagerYear">2026 · actual</small>
+              </div>
+              <button id="next" aria-label="Período siguiente" disabled>›</button>
+            </div>
+          </div>
+
+          <div class="facts">
+            <div class="fact">Medio de pago<strong id="factCard">Visa •••• 4242</strong></div>
+            <div class="fact">Día de cobro<strong id="factDay">17 de cada mes</strong></div>
+            <div class="fact" id="factGraceWrap" hidden>Período de gracia<strong>3 días (hasta el 24 nov)</strong></div>
+            <div class="fact">Período<strong id="factPeriod">17 oct – 17 nov</strong></div>
+          </div>
+
+          <div class="timeline" id="timeline" hidden>
+            <span class="step step--fail">17 nov · rechazada</span>
+            <span class="step step--retry">19 nov · reintento</span>
+            <span class="step step--retry">21 nov · reintento</span>
+            <span class="step step--grace">24 nov · fin de gracia</span>
+          </div>
+
+          <div class="band__actions" id="bandActions" hidden>
+            <button class="btn btn--danger">Actualizar tarjeta</button>
+            <button class="btn btn--outline">Ver historial de intentos</button>
+          </div>
+        </div>
+
+        <div class="grid" id="grid">
+          <div>
+            <article class="card">
+              <div class="card__head"><h2>Plan actual</h2><span class="chip">Activo</span></div>
+              <p class="muted">Premium · Cuenta #BW-ZA86KC · Renovación automática el 17 nov 2026</p>
+              <div class="plan__price"><span class="plan__amount">$51.990</span><span class="muted">/mes</span></div>
+              <button class="btn btn--primary">Mejorar tu plan</button>
+              <div class="divider"></div>
+              <div class="period-line"><span>Período <span id="periodRange">17 oct – 17 nov</span></span><span id="daysLeft">0 días restantes</span></div>
+              <div class="bar" role="img" aria-label="Período completado"><span id="periodBar" style="width:100%"></span></div>
+            </article>
+
+            <article class="card">
+              <div class="card__head"><h2>Medio de pago</h2></div>
+              <div class="pm" id="pmEnrolled">
+                <div class="pm__card"><span class="pm__brand">VISA</span><span>•••• 4242</span><span class="chip" style="background:var(--bw-surface-muted);color:var(--text-color-secondary)">Débito automático</span></div>
+                <button class="btn btn--outline">Cambiar tarjeta</button>
+              </div>
+              <div class="pm" id="pmMissing" hidden>
+                <div class="pm__card" style="border-style:dashed;color:var(--text-color-secondary)">Sin tarjeta inscripta</div>
+                <button class="btn btn--primary">Agregar tarjeta</button>
+              </div>
+              <p class="annot">El día de cobro sale de la inscripción de Webpay OneClick y es configurable por plan; la gracia y los reintentos se definen en la estructura del cobro, no en la pantalla.</p>
+            </article>
+          </div>
+
+          <aside>
+            <article class="card">
+              <div class="card__head"><h2>Consumo del período</h2><span class="legend">cobrados</span></div>
+              <div class="consumption">
+                <div class="consumption__row"><span>Email</span><div class="bar"><span style="width:47%"></span></div><span>1.180/2.500</span></div>
+                <div class="consumption__row"><span>WhatsApp</span><div class="bar"><span style="width:67%"></span></div><span>540/800</span></div>
+              </div>
+            </article>
+            <article class="card">
+              <div class="card__head"><h2>Detalles del plan</h2></div>
+              <ul class="checklist">
+                <li><i>✓</i> 5 negocios</li>
+                <li><i>✓</i> 3 profesionales</li>
+                <li><i>✓</i> 3 sucursales</li>
+                <li><i>✓</i> 12 usuarios</li>
+                <li><i>✓</i> 2.500 confirmaciones por email/mes</li>
+                <li><i>✓</i> 800 mensajes de WhatsApp/mes</li>
+                <li><i>✓</i> +150 créditos WhatsApp adicionales</li>
+              </ul>
+              <div class="divider"></div>
+              <button class="btn btn--outline">Mejorar tu plan</button>
+            </article>
+          </aside>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div class="state-switch" role="group" aria-label="Previsualizar estado de cuenta">
+  <button data-state="ok" aria-pressed="true">Al día</button>
+  <button data-state="due" aria-pressed="false">Cobro programado</button>
+  <button data-state="failed" aria-pressed="false">Cobro fallido</button>
+</div>
+
+<script>
+  const MONTHS = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  const now = { year: 2026, month: 10 };
+  const shown = { ...now };
+  const pagerMonth = document.getElementById('pagerMonth');
+  const pagerYear = document.getElementById('pagerYear');
+  const prevBtn = document.getElementById('prev');
+  const nextBtn = document.getElementById('next');
+  const grid = document.getElementById('grid');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+  function isCurrent(){ return shown.year === now.year && shown.month === now.month; }
+  function renderPager(){
+    pagerMonth.textContent = MONTHS[shown.month];
+    pagerYear.textContent = shown.year + (isCurrent() ? ' · actual' : '');
+    nextBtn.disabled = isCurrent();
+  }
+  function step(delta){
+    shown.month += delta;
+    if (shown.month > 11){ shown.month = 0; shown.year++; }
+    if (shown.month < 0){ shown.month = 11; shown.year--; }
+    renderPager();
+    if (reduce.matches) return;
+    grid.classList.add('is-shifting');
+    setTimeout(() => grid.classList.remove('is-shifting'), 170);
+  }
+  prevBtn.addEventListener('click', () => step(-1));
+  nextBtn.addEventListener('click', () => step(1));
+  renderPager();
+
+  // ── Estado de cuenta: tres estados, con gracia e intentos ─────────────────
+  const band = document.getElementById('band');
+  const bandIcon = document.getElementById('bandIcon');
+  const bandTitle = document.getElementById('bandTitle');
+  const bandDesc = document.getElementById('bandDesc');
+  const factCard = document.getElementById('factCard');
+  const factGraceWrap = document.getElementById('factGraceWrap');
+  const timeline = document.getElementById('timeline');
+  const bandActions = document.getElementById('bandActions');
+  const pmEnrolled = document.getElementById('pmEnrolled');
+  const pmMissing = document.getElementById('pmMissing');
+
+  const STATES = {
+    ok: {
+      icon:'✓', title:'Cuenta al día', card:'Visa •••• 4242', grace:false, steps:false, actions:false, enrolled:true,
+      desc:'Cobramos <strong>$51.990</strong> el <strong>17 de noviembre</strong>. El próximo cobro automático es el <strong>17 de diciembre</strong>.'
+    },
+    due: {
+      icon:'◔', title:'Cobro programado', card:'Visa •••• 4242', grace:false, steps:false, actions:false, enrolled:true,
+      desc:'Se cobrará automáticamente el <strong>17 de noviembre</strong> en la tarjeta terminada en <strong>4242</strong>. Si preferís adelantarlo, podés pagar ahora.'
+    },
+    failed: {
+      icon:'!', title:'No pudimos cobrar el período', card:'Visa •••• 4242 · rechazada', grace:true, steps:true, actions:true, enrolled:false,
+      desc:'El intento del <strong>17 de noviembre</strong> fue rechazado por el banco. Reintentamos el <strong>19</strong> y el <strong>21</strong>; el servicio sigue activo hasta el <strong>24 de noviembre</strong>.'
+    }
+  };
+  document.querySelectorAll('.state-switch button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.state-switch button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      const cfg = STATES[btn.dataset.state];
+      band.dataset.state = btn.dataset.state;
+      bandIcon.textContent = cfg.icon;
+      bandTitle.textContent = cfg.title;
+      bandDesc.innerHTML = cfg.desc;
+      factCard.textContent = cfg.card;
+      factGraceWrap.hidden = !cfg.grace;
+      timeline.hidden = !cfg.steps;
+      bandActions.hidden = !cfg.actions;
+      pmEnrolled.hidden = !cfg.enrolled;
+      pmMissing.hidden = cfg.enrolled;
+    });
+  });
+</script>
+</body>
+</html>
