@@ -28,31 +28,52 @@ está acá, no está pendiente. Cada ítem apunta al doc donde vive el detalle.
 
 | # | Ítem | Estado |
 |---|---|---|
-| 2.1 | **Contrato de clientes** (10 puntos: forma del listado + totales, `birth_date`, query params de filtros, semántica de desactivar) | Pedido **enviado**; prioridad pedida sobre 1, 2, 3 y 6. Doc: `openspec/changes/2026-10-27-clients-management/proposal.md` |
+| 2.1 | **Contrato de clientes** (10 puntos: forma del listado + totales, `birth_date`, query params de filtros, semántica de desactivar) | ✅ **Sin bloqueo activo** — contradicción resuelta el 2026-11-30: 1.1 ya lo daba por mergeado en BE `79ed586` y el front lo implementó completo (listado server-side con `meta.total/from/to/last_page`, filtros, `409 deactivation_conflict` + force, RUT + `birth_date`). Confirmado contra el código del API y **ratificado por el agente del API** el 2026-11-30 (ver «Saneamiento»). Doc: `openspec/changes/2026-10-27-clients-management/proposal.md` |
 | 2.2 | **Envelope `{data, links, meta}`** en `providers`/`locations` | Elevado al mantenedor del backend (no lo mergea por pedido de otro agente). El cliente ya lo consume sin cambios |
-| 2.3 | **#16 Impuestos** (neto + IVA en `PlanResource` / `SubscriptionResource`) | **LISTO PARA IMPLEMENTAR** — decisión del usuario (2026-11-29): el desglose va **en ambos** lugares, el popover de desglose y el recibo de «Mi plan». El backend ya expone `net_clp`/`tax_clp` por ítem y `addons_total_net_clp`/`total_net_clp`/`total_tax_clp`; hoy el front no usa ninguno (`grep net_clp src/` = 0)otal_tax_clp` (BE `fc7f2e0`). Falta cablear el desglose en el front |
-| 2.4 | **#23 Serie histórica de consumo mensual** + seed de `confirmation_usage` | Pedido escrito: `openspec/changes/2026-10-21-confirmation-usage-series/proposal.md`. El gráfico sigue mock |
-| 2.5 | **#21 Datos de facturación** (`billing_profiles`) | **Reconciliar**: `billing-plans-addons.md` dice "requiere backend" pero `billing-datos-facturacion.md` dice backend listo y frontend en curso |
+| 2.3 | ~~**#16 Impuestos** (neto + IVA)~~ | ✅ **IMPLEMENTADO (2026-11-30)**: el front consume el desglose aditivo del BE. «Mi plan» = totalizador (bruto plan+add-ons, «CLP + IVA») + recibo «Detalle del plan» con filas **en neto** (plan y **un add-on por fila**) e **IVA real**; el popover de desglose pasó a ser el «?» junto al plan actual en «Administrar mi plan», con «Total a pagar» y «Ver más detalles» → `/admin/planes`. Follow-ups: (a) los bullets de límites del recibo de la referencia (`1 Local`, `1 Profesional`) no se implementaron; (b) el breakpoint de 900px no tiene verificación visual en navegador |
+| 2.4 | **#23 Serie histórica de consumo mensual** | Pedido escrito: `openspec/changes/2026-10-21-confirmation-usage-series/proposal.md`. **Sigue mock y NO es cableable hoy** (verificado 2026-11-30 en el API): `GET /v1/subscription/usage` (`UsageController::show`) sólo devuelve el período actual y no existe ningún endpoint de serie. **Pero el dato ya se escribe**: `confirmation_usage_ledger` guarda una fila por envío con `period_start` (idempotente, write-only: no se lee para calcular cupo). ⇒ el endpoint de serie es una consulta agregada barata del lado del API, no un cambio de modelo. **Lado del front YA CABLEADO (2026-11-30)**: `SubscriptionApiService.getUsageHistory()` → `GET /subscription/usage/history?months=6`, `SubscriptionStore.usageHistory`, y el gráfico pinta dos líneas reales (email y WhatsApp consumidas) con un caption de límites; si el endpoint no está (404) o viene vacío, muestra estado vacío explícito (`billing.consumption_unavailable`) y **ningún gráfico**. Se eliminaron las series inventadas (sucursales/profesionales) y `VIOLET_COLOR` quedó muerto. Pendiente único: el endpoint del API (pedido enviado al agente de backend). **Contrato CORREGIDO por el API (2026-11-30)** y front ya adaptado: `{data: {account_id, months: <n>, series: [{month, email, whatsapp}]}}` (números planos, NO `{consumed, limit}` anidado); buckets = **mes calendario de `created_at` en America/Santiago**, NUNCA `period_start` (en plan anual todas las filas comparten `period_start` y colapsaría 12 meses en uno); la serie mide **envíos cobrados** (el ledger no registra los bloqueados por cupo); los límites del caption salen de `GET /subscription/usage`, no de la serie. Requiere índice aditivo `(account_id, channel, created_at)` y **aprobación de seba como unidad propia** del lado del API |
+| 2.5 | ~~**#21 Datos de facturación**~~ | ✅ **Reconciliado (2026-11-30)**: el backend resolvió los campos **sobre `accounts`** (no existe tabla `billing_profiles`) en BE `develop @ 8a76c94` y el frontend entregó `billing-data` (T1–T7, verificado). `billing-plans-addons.md` corregido |
 | 2.6 | **T6 RBAC**: exponer `business_roles[]` en `/auth/me` para fidelidad total del rol | `rbac-frontend.md` T6 |
 | 2.7 | **Atomicidad del guardado de edición** de profesional (datos + roles son dos PATCH) | `providers-locations-maintainers.md`; hoy se avisa la escritura parcial |
 | 2.8 | **Reasignación masiva de profesionales** (no existe endpoint) | `providers-locations-maintainers.md` |
 | 2.9 | **Servicios, packs y variaciones por atributo** (CRUD + `attribute_name`/términos + imagen + badge de descuento) | `openspec/changes/2026-11-03-services-packs-variations/proposal.md` · diseño en `odd/tasks/services-packs-variations.md` | Pedido FE→BE **escrito**. Bloquea la pantalla completa: el backend sólo expone `GET /services` y `GET /packs`. Nota: el **alta rápida de servicio** del formulario de reserva llama a `POST /services` (ruta inexistente ⇒ 405) y **se mantiene**, no se borra |
-| 2.10 | **Sesiones de pack en la agenda** (`client_pack_id` en `POST /bookings` + `sessions[]` en el GET de packs del cliente) | `odd/tasks/pack-sessions-agenda.md` | ✅ **T1–T4 entregados (2026-11-29)**: modelos aditivos, «Sesión N de M · consumidas · quedan» en el form, copy de los 6 errores de pack, y el alta consume el pack del paciente vía opción explícita en el select de Variación (preseleccionada, con chip «Ya pagado · no se cobra»); elegir una variación del catálogo sigue vendiendo un pack. Hallazgo abierto: **vender una variación no crea el pack del cliente** (el BE solo resuelve el servicio) → camino aparte |
+| 2.10 | **Sesiones de pack en la agenda** (`client_pack_id` en `POST /bookings` + `sessions[]` en el GET de packs del cliente) | `odd/tasks/pack-sessions-agenda.md` | ✅ **T1–T4 entregados (2026-11-29)**: modelos aditivos, «Sesión N de M · consumidas · quedan» en el form, copy de los 6 errores de pack, y el alta consume el pack del paciente vía opción explícita en el select de Variación (preseleccionada, con chip «Ya pagado · no se cobra»); elegir una variación del catálogo sigue vendiendo un pack. Mecánica confirmada por el API (2026-11-30): `POST /v1/bookings` con `client_pack_id` **consume** una sesión de un `ClientPack` existente (exclusivo con `service_id`/`service_pack_id`: más de uno ⇒ 422); el pack **se crea** con `POST /v1/client-packs` `{client_id, service_pack_id, wc_order_id?}` ⇒ 201 + sesiones pending; el cobro de esa venta se registra con `POST /v1/sales` + `client_pack_id`. `service_pack_id` en bookings es el camino de catálogo, **deprecado** a favor de `client_pack_id`. Falta en el front: caller de `POST /client-packs` (y de `/v1/sales` si se registra el cobro) |
 
 ## 3. Requiere decisión del usuario (no es código)
 
-- **`billing-history` es MOCK**: falta `GET /v1/invoices`. Esperar el endpoint o rediseñar la vista.
+- **Tarjeta unificada de «Uso del plan» (DIFERIDO, 2026-11-30)**: el artboard
+  `design/facturacion-periodos/01-periodo-cabecera.html` muestra **una sola tarjeta** compacta con los
+  cuatro cupos (negocios, usuarios, profesionales, sucursales). Lo implementado hasta ahora **no** la
+  reemplaza: sigue la grilla de 6 tarjetas (`usage-grid`) y sólo se le agregó la etiqueta
+  «Usuarios de gestión» y la línea de alcance por cupo (cuenta vs por sucursal). Seba pidió dejar el
+  reemplazo por la tarjeta unificada **para después** de cerrar la mejora de usuarios. Cuando se
+  retome: es sólo template + SCSS sobre `billing.component.html`, la data (`usageMetrics()`) ya sirve.
+- **Rebalanceo de la grilla de planes (pedido enviado al API, 2026-11-30)**: la grilla estaba
+  invertida (Premium 3 profesionales vs 12 usuarios; Pro 5 vs 25). Objetivo acordado con seba:
+  individual 1/1/1/1, basico 2/2/3/3, premium 5/3/6/6, pro 10/5/12/12 (negocios/sucursales/
+  profesionales/usuarios), regla `usuarios = max(profesionales, negocios + 1)` con Individual en 1
+  porque el dueño solo acumula `admin_general` + `staff` (mismo `user_id` ⇒ 1 cupo de cada eje).
+  Precios sin cambios. **Pendiente del API**: verificar primero qué cuentas quedarían sobre el tope,
+  después seeder + migración como unidad propia. Del front no hace falta nada
+
+- ~~**`billing-history` es MOCK**~~ ✅ **Corregido (2026-11-30)**: NO es mock. `billing-history.component.ts:39` consume `GET /v1/payments` (cargos reales de la cuenta, roles owner|billing) vía `BillingPaymentsApiService`. Lo que **no existe** es `GET /v1/invoices` (confirmado por el API: 0 ocurrencias en `app/` y `routes/`): si el producto quiere **facturas/boletas con folio**, es un pedido nuevo, no un cableado pendiente. Disponibles y sin usar todavía: `GET /v1/billing-events` (auditoría) y `GET /v1/clients/{id}/payments`.\n- **Defecto de copy en el historial**: la primera columna muestra `payment.id` bajo el header `billing.invoice` = «Factura»/«Invoice» (`es.ts:634`, `en.ts:635`). Se arregla sólo con i18n (p. ej. «Cargo»/«Cobro»), sin backend.
+- **Medio de pago**: ✅ **real y cableado** — `billing.component.html:67` renderiza `<bw-payment-method-card>`, que muestra el estado de la tarjeta y dispara `POST /payment-methods/enroll` (Transbank OneClick) vía `PaymentsApiService`. **NO es mock ni código muerto**: el comentario «no mantenemos info de pago todavía» que decía lo contrario era basura y ya se corrigió. Origen de una falsa alarma el 2026-11-30: un `grep` truncado con `head -10` ocultó el uso en el template y se concluyó «muerto».
 - **"Preguntas frecuentes"** del sidebar de facturación: la sección no existe; se excluyó a propósito.
 - **Aviso de RUT duplicado**: el backend no tiene unique; el front no puede saber si otro RUT existe.
 - **Importar pacientes** y **Crear una audiencia con este listado**: declarados fuera de alcance.
 - **Costo de arranque del store**: ahora hidrata todas las páginas (tope 40). Si molesta,
   el paso siguiente es paginar server-side por pantalla en vez de hidratar todo.
 
-## 4. Deuda menor de documentación
+## 4. Deuda menor de documentación — ✅ SALDADA (2026-11-30)
 
-- `frontend-contract-catchup.md:60` dice "pendiente verificación de suite completa": ya se verificó.
-- `rbac-frontend.md` lista T1–T5 como pendientes; están hechas (`fase-b-rbac-cierre`). Solo T6 sigue abierto.
-- `billing-plans-addons.md` §3 marca #21 como "requiere backend": ver 2.5.
+- `frontend-contract-catchup.md` L4 ya no afirma "pendiente verificación de suite completa": remite a
+  L5, donde la verificación está registrada.
+- `rbac-frontend.md`: T1–T5 marcadas ✅ con evidencia en código (`hasAbility` + `ABILITIES`,
+  `bw-if-ability.directive.ts`, `ability.guard.ts` + rutas, gateo del menú en `admin-layout`,
+  T5 cerrado por `fase-b-rbac-cierre.md`). Único abierto: **T6** (backend). Caveat anotado: quedan 37
+  ocurrencias de `isAdminGeneral`/`is_admin_general` de routing/labels, a auditar si se busca
+  fidelidad total.
+- `billing-plans-addons.md` §3: #21 marcado ✅ cerrado y `/datos` deja de figurar como bloqueado.
 
 ## Orden sugerido
 
@@ -156,4 +177,107 @@ implementó).
 - **2.10 L5 (backend)**: vender una variación **no crea el pack del cliente** (en `BookingController@store` con `service_pack_id` solo se resuelve el servicio; sin `ClientPack::create`), y el front no tiene caller de `POST /client-packs`. Pedido al equipo del API: definir de qué lado se crea el pack.
 - **Backend de producción**: `bookwise.cl/up` y `/api/v1/plans` dan **502** porque el host no tiene la app Laravel ni el pool `php8.5-fpm-bookwise-prod`. **En pausa hasta la reunión con DevOps**; el plan está esbozado (pool espejo de `bookwise-dev` + árbol `/srv/bookwise/production/api` + archivo de entorno del API + migraciones).
 - **Deploy de desarrollo**: verde y en orden (secretos `DEV_SSH_*` repuestos, host y usuario confirmados, identidad validada en el workflow).
+
+## Saneamiento 2026-11-30 (docs + ramas)
+
+**Docs**: §4 saldada y contradicciones 1.1/2.1 y 2.5 reconciliadas arriba.
+
+**Triage de ramas sin mergear** (`git cherry -v develop <rama>` contra `develop @ fa8f119`; `-` = ya
+aplicado en develop con otro SHA, `+` = delta real):
+
+| Rama | Estado real | Veredicto |
+|---|---|---|
+| `feat/transbank-p2-checkout` | `git branch --merged develop` la lista: contenida en develop (PR #75/#76 llegaron por pull). Sin commits propios. | **Borrar** (está abierta en otro worktree: liberar ese worktree primero) |
+| `feat/billing-wizard-steps` | Sus 2 commits reales (`14b04bd` wizard, `8c05864` artboards) ya están en develop por cherry-pick (`510c36d`, `4a34d4e`). Delta único: `3dd4d33` `wip(ficha-medica)`, **sin material único** (ver veredicto abajo). | **Borrar** — sin pérdida; falta sólo el OK |
+| `feat/booking-detail-card-redesign` | Sus 13 commits de diseño/implementación ya están en develop (vía `feat/booking-sheet`; `design/detalle-cita` está en develop). Delta único: `999fe24` `wip(perfil/tenant)`, que **no compila** y revierte material de develop (i18n −555 claves, apis de `auth.service.ts`, `calendar-prefs.service.ts`, `app-header.component.ts`) pero **contiene trabajo único**: pantalla de perfil, `user-avatar`, `avatar-crop-dialog` (ninguno está en develop). | **No mergear**. Su commit no es integrable (snapshot 171 commits atrás que revierte material vivo). El material aditivo único se rescata a `wip/perfil-tenant` desde develop (ver veredicto abajo); recién entonces borrar |
+
+**Diseños**: ninguna de las tres ramas deja un diseño pendiente de revisar. `design/detalle-cita` y
+`design/billing-datos-facturacion` ya están en develop y sus reviews de canvas quedaron cerradas por
+commits en develop (`35bd396`, `149514d`).
+
+**Verificación con el backend (2.1) — HECHA (2026-11-30, lectura del repo `Bookwise-API` @ `develop`):**
+
+1. **2.1 contrato de clientes: cerrado.** `79ed586` (“Merge branch
+   'feat/clients-management-contract' into develop”) es ancestro de `develop`. Evidencia de los
+   puntos: `ClientController.php:85` documenta `meta.last_page` para el “X de N”; `birth_date`
+   validado en alta y edición (`:139`, `:168`); desactivar responde `deactivation_conflict`
+   (`:261`, mismo patrón que providers `:241` y locations `:133`).
+2. **2.10 L5 — deja de ser bloqueo del backend.** `POST /client-packs` **existe**
+   (`routes/api.php:305`, permiso `client_packs.manage`) con `GET /client-packs` (`:299`) y
+   `PATCH /client-packs/{id}/use` (`:308`). `BookingController::store` **no crea** el pack: solo
+   **resuelve** uno existente (`:138`, `linkClientPackSession` `:280/:328`); `ClientPack::create`
+   vive únicamente en `ClientPackController.php:86`. Conclusión: vender un pack no lo crea, y el
+   front **puede** crearlo llamando a `POST /client-packs` — hoy no tiene caller.
+3. **Historial de facturación: sigue bloqueado.** No hay ruta ni modelo de `invoices`
+   (`grep -rn invoice routes/api.php` y `app/Models` = 0). La vista sigue mock hasta que exista
+   `GET /v1/invoices`.
+
+**Ramas**: no se borró ninguna. Por indicación del usuario, los WIP ajenos (`999fe24`
+`wip(perfil/tenant)` y `3dd4d33` `wip(ficha-medica)`) quedan a cargo del agente que los escribió;
+se le pasó el detalle para que decida rescate o descarte.
+
+### Confirmación del agente de backend (2026-11-30, contra `origin/develop` @ `7565d7f`)
+
+- **2.1 clientes: cerrado y confirmado.** Puntos verificados por el API: listado paginado con
+  `meta.total/from/to/last_page` (`ClientController.php:81-86`, `per_page` 1..100, default 15);
+  `birth_date` como `Y-m-d` (`ClientResource.php:21`) validado `nullable|date|before_or_equal:today`;
+  filtros en `ClientIndexRequest.php` (`per_page`, `sort` con allowlist
+  `first_name,last_name,email,phone,rut,created_at`, `direction`, `gender`, `created_from/to`,
+  `location_id`, `provider_id`, `service_id`, `booking_status_id`, `has_booked`) más
+  `wc_customer_id` en el controller; desactivar `PATCH /v1/clients/{id}/deactivate` con `force`, y
+  sin `force` con sesiones restantes ⇒ `409 deactivation_conflict` (`ClientController.php:219-268`).
+  Doc de contrato: `docs/api/clients-frontend.md` (211 líneas, entró en el mismo commit).
+  **Nota**: los filtros son AND sobre el conjunto visible del actor, nunca lo amplían.
+- **Historial de facturación**: ver §3 — `GET /v1/payments` existe y ya está en uso; `invoices` no
+  existe. Contrato de referencia: `docs/api/billing-frontend.md`.
+- **Caveat de contrato (no documentar como live)**: la rama `feat/billing-reconcile-unknown` (P3, **sin
+  mergear**) agrega un **segundo** motivo de `409 payment_checkout_in_progress` en
+  `POST /v1/subscription/checkout` (intento previo cuyo resultado el proveedor no confirmó). Hoy en
+  `develop` ese 409 es **sólo** el intento en vuelo.
+
+### Veredicto sobre los dos WIP ajenos (2026-11-30, agente de backend + verificación propia)
+
+**`3dd4d33` `wip(ficha-medica)` (rama `feat/billing-wizard-steps`) → DESCARTAR, sin rescate.**
+No queda material único, verificado de forma independiente:
+- El detalle de ficha se entregó **inline**: `record-detail/record-detail.component.*` está en
+  `develop`, entró por **`7854b3a` + `4d2feba`** (ambos confirmados ancestros con
+  `git merge-base --is-ancestor`). **Ojo**: `df81d8d` **no** es ancestro de develop — la cita de
+  `ficha.md` para F3 estaba mal y así quedaba en este doc.
+- La parte de packs del WIP ya está en develop (`de3ff4b`, dialog de servicio cableado al contrato real).
+- De sus 4 claves i18n, 3 ya existen en develop; `ficha.detail.close` **no se referencia en ninguna
+  parte** (`git grep` sobre develop = 0) ⇒ clave muerta.
+⇒ `git branch -D feat/billing-wizard-steps` cuando se autorice. Pérdida cero.
+
+**`999fe24` `wip(perfil/tenant)` (rama `feat/booking-detail-card-redesign`) → NO se rescata el commit;
+sí el material aditivo, a una rama nueva desde develop.**
+
+Por qué no el commit: es un snapshot de otro worktree con base `beeb907`, **171 commits detrás** de
+develop, y su propio mensaje declara lo que revierte: `es.ts` −555 claves, y pierde
+`hasPermission`/`hasAllPermissions`/`isAdminGeneral`/`syncTokenFromStorage`/`updateAccount`/
+`needsOnboarding` (`auth.service.ts`), `getLastProviderId`/`setLastProviderId` (`calendar-prefs`),
+`appearance*` (`app-header`). Peor: `profile.component.ts` del WIP **quita** `TenantSwitchService` y
+`switchTenantErrorKey`, que develop ya tiene ⇒ ni los archivos modificados se pueden tomar tal cual.
+
+Por qué sí el material aditivo (único, y el backend ya lo soporta):
+- `avatar-crop-dialog/` (3 archivos) y el flujo de recorte **no existen en develop**.
+- El API ya expone `POST` y `DELETE /auth/me/avatar` (`routes/api.php:395-396`) ⇒ `removeAvatar()`
+  tiene contra qué hablar.
+
+Pasos acordados (rama nueva desde develop, **prohibido** `git cherry-pick 999fe24` o
+`git checkout 999fe24 -- <archivo modificado>`):
+1. `git switch develop && git switch -c wip/perfil-tenant`
+2. `git checkout 999fe24 -- src/app/shared/components/avatar-crop-dialog/` (archivos nuevos, sin contraparte).
+3. Aditivo chico, uno por uno: `removeAvatar()` en `auth-api.service.ts` y las 7 claves
+   `profile.avatar.*` (`removed`, `remove`, `crop_title`, `crop_hint`, `crop_cancel`, `crop_confirm`,
+   `load_failed`) en `es.ts`/`en.ts`.
+4. Re-derivar a mano (no copiar): `profile.component.*` (sólo `cropFile`, wiring del diálogo y handler
+   de guardado, **conservando** `TenantSwitchService`), `user-avatar.component.*` (sólo los
+   comportamientos nuevos sobre la versión de develop) y el menú de avatar en `app-header` /
+   `admin-layout` / `provider-layout` (`appearance*` se queda).
+5. Verificar build + specs de `user-avatar` y `profile`. Recién entonces borrar
+   `feat/booking-detail-card-redesign`.
+
+Alternativa acordada si no se quiere re-derivar ahora: dejar `wip/perfil-tenant` sólo con los pasos 2–3
+(recorte + `removeAvatar`, que no dependen de nada revertido) y reconstruir el wiring al retomar perfil.
+En cualquier caso el commit original ya no hace falta conservarlo.
 
