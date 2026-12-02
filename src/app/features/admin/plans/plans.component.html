@@ -114,7 +114,9 @@
           [label]="lang.t('plans.continue')"
           icon="pi pi-arrow-right"
           iconPos="right"
-          (onClick)="goToBilling()" />
+          [loading]="deactivating()"
+          [disabled]="deactivating()"
+          (onClick)="startPlanChange()" />
       </div>
     }
 
@@ -226,3 +228,35 @@
     </button>
   </div>
 </p-popover>
+
+<!-- Paso 2 del cambio de plan: el API pidió elegir a quién desactivar (409). -->
+@if (deactivation(); as payload) {
+  <bw-plan-deactivation-dialog
+    [visible]="true"
+    [requires]="payload.requires"
+    [target]="payload.target"
+    [errorMessage]="deactivateError()"
+    [singleBusiness]="singleBusiness()"
+    (confirmed)="onDeactivationConfirmed($event)"
+    (closed)="closeDeactivation()" />
+}
+
+<!-- Cambio aplicado: qué se desactivó y que nada se borró. -->
+@if (confirmation(); as done) {
+  <bw-plan-change-confirmation
+    [visible]="true"
+    [planName]="done.planName"
+    [deactivatedUsers]="done.users"
+    [deactivatedProfessionals]="done.professionals"
+    (closed)="closeConfirmation()" />
+}
+
+<!-- El cambio no se puede completar: se explica y se ofrece reintentar limpio. -->
+@if (changeBlocked(); as blocked) {
+  <div class="plans__blocked" role="alert">
+    <p class="plans__blocked-text">{{ blocked }}</p>
+    <button type="button" class="plans__blocked-retry" (click)="clearChangeBlocked()">
+      {{ lang.t('plans.deactivation.retry') }}
+    </button>
+  </div>
+}

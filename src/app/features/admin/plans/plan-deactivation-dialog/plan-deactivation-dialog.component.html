@@ -1,0 +1,119 @@
+<bw-dialog
+  [visible]="visible()"
+  [header]="lang.t('plans.deactivation.title')"
+  width="620px"
+  [footer]="actions">
+  <div class="deactivation">
+    <p class="deactivation__subtitle">
+      {{ lang.t('plans.deactivation.subtitle', { plan: targetLabel() }) }}
+    </p>
+
+    @if (errorMessage(); as message) {
+      <p class="deactivation__error" role="alert">{{ message }}</p>
+    }
+
+    @if (users(); as axis) {
+      <section
+        class="deactivation__axis deactivation__axis--users"
+        [attr.aria-label]="lang.t('plans.deactivation.users_title')">
+        <h3 class="deactivation__axis-title">{{ lang.t('plans.deactivation.users_title') }}</h3>
+        <p class="deactivation__axis-usage">{{ axisUsage(axis) }}</p>
+        <p class="deactivation__axis-excess">
+          {{ lang.t('plans.deactivation.excess', { n: '' + axis.excess }) }}
+        </p>
+
+        <ul class="deactivation__list">
+          @for (candidate of axis.candidates; track candidate.user_id) {
+            <li class="deactivation__item">
+              <label class="deactivation__option">
+                <input
+                  type="checkbox"
+                  class="deactivation__checkbox"
+                  [checked]="isUserSelected(candidate.user_id)"
+                  [disabled]="isLocked(candidate)"
+                  (change)="toggleUser(candidate.user_id, $event)" />
+                <span class="deactivation__body">
+                  <span class="deactivation__name">{{ candidate.name }}</span>
+                  <span class="deactivation__meta">{{ candidate.email }}</span>
+                  <span class="deactivation__meta">{{ rolesLabel(candidate.roles) }}</span>
+                  @if (lockedLabel(candidate); as locked) {
+                    <span class="deactivation__meta deactivation__meta--locked">{{ locked }}</span>
+                  }
+                </span>
+              </label>
+            </li>
+          }
+        </ul>
+
+        @if (usersImpossible()) {
+          <p class="deactivation__blocked" role="alert">
+            {{ lang.t('plans.deactivation.impossible') }}
+          </p>
+        } @else {
+          <p class="deactivation__counter">{{ counterLabel(usersRemaining()) }}</p>
+        }
+      </section>
+    }
+
+    @if (professionals(); as axis) {
+      <section
+        class="deactivation__axis deactivation__axis--professionals"
+        [attr.aria-label]="lang.t('plans.deactivation.professionals_title')">
+        <h3 class="deactivation__axis-title">{{ lang.t('plans.deactivation.professionals_title') }}</h3>
+        <!-- Sin "tenés current de limit": en profesionales el límite y el actual son
+             del negocio MÁS CARGADO, mientras el exceso suma todos los negocios.
+             Sólo el exceso es comparable. -->
+        <p class="deactivation__axis-excess">
+          {{ lang.t('plans.deactivation.excess', { n: '' + axis.excess }) }}
+        </p>
+
+        @if (professionalsBlocked()) {
+          <p class="deactivation__blocked" role="alert">
+            {{ lang.t('plans.deactivation.blocked_multi_business') }}
+          </p>
+        } @else {
+        @for (group of professionalGroups(); track group.tenant_id) {
+          <div class="deactivation__group">
+            <h4 class="deactivation__group-title">{{ group.tenant_name }}</h4>
+            <ul class="deactivation__list">
+              @for (candidate of group.candidates; track candidate.professional_id) {
+                <li class="deactivation__item">
+                  <label class="deactivation__option">
+                    <input
+                      type="checkbox"
+                      class="deactivation__checkbox"
+                      [checked]="isProfessionalSelected(candidate.professional_id)"
+                      (change)="toggleProfessional(candidate.professional_id, $event)" />
+                    <span class="deactivation__body">
+                      <span class="deactivation__name">{{ candidate.name }}</span>
+                      @if (futureBookings(candidate.upcoming_bookings); as kept) {
+                        <span class="deactivation__meta deactivation__meta--kept">{{ kept }}</span>
+                      }
+                    </span>
+                  </label>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+        }
+
+        @if (!professionalsBlocked()) {
+          <p class="deactivation__counter">{{ counterLabel(professionalsRemaining()) }}</p>
+        }
+      </section>
+    }
+  </div>
+
+  <ng-template #actions>
+    <p-button
+      [label]="lang.t('plans.deactivation.cancel')"
+      severity="secondary"
+      (onClick)="close()" />
+    <p-button
+      class="deactivation__confirm"
+      [label]="lang.t('plans.deactivation.confirm')"
+      [disabled]="!canConfirm()"
+      (onClick)="confirm()" />
+  </ng-template>
+</bw-dialog>

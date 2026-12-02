@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { CardModule } from 'primeng/card';
 import { ButtonModule } from 'primeng/button';
@@ -7,10 +8,27 @@ import { SkeletonModule } from 'primeng/skeleton';
 import { PopoverModule } from 'primeng/popover';
 import { LanguageService } from '@services/language.service';
 import { HttpErrorService } from '@services/http-error.service';
+import {
+  SubscriptionApiService,
+  isDeactivateOwnerNotAllowed,
+  isPlanChangeFailed,
+  isPlanChangeRequiresDeactivation,
+  planDeactivationPayload,
+} from '@services/api/subscription-api.service';
 import { SubscriptionStore } from '@core/stores/subscription.store';
-import { PlanCatalogEntry, PlanCatalogGroup } from '@models';
+import {
+  PlanCatalogEntry,
+  PlanCatalogGroup,
+  PlanChangeBody,
+  PlanChangeRequiresDeactivation,
+  PlanDeactivationCandidateProfessional,
+  PlanDeactivationCandidateUser,
+  PlanDeactivationSelection,
+} from '@models';
 import { formatCLP } from '@shared/config/currency.config';
 import { planLabel } from '@shared/utils/plan-label.util';
+import { PlanDeactivationDialogComponent } from './plan-deactivation-dialog/plan-deactivation-dialog.component';
+import { PlanChangeConfirmationComponent } from './plan-change-confirmation/plan-change-confirmation.component';
 
 type BillingInterval = 'month' | 'year';
 
@@ -23,9 +41,13 @@ type BillingInterval = 'month' | 'year';
  *  - los planes disponibles en esa modalidad,
  *  - un panel con el plan actual y los add-ons ya contratados.
  *
- * El cobro todavía no está integrado (backend sin gateway): esta pantalla
- * presenta la información y la selección; el submit real se cablea cuando el
- * endpoint de cambio de plan esté habilitado para la UI.
+ * El cobro del cambio lo ejecuta `POST /v1/subscription/plan`, en dos pasos:
+ *  - paso 1 (`slug` + `billing_interval`): si el plan destino no admite los
+ *    cupos actuales, el API responde `409 plan_change_requires_deactivation`
+ *    (sin escribir nada) y se abre el diálogo de desactivación;
+ *  - paso 2: el MISMO cuerpo más `deactivate`, con la selección del diálogo.
+ * Si nadie excede el cupo el 200 llega directo y no hay diálogo. Cambiar solo la
+ * modalidad del mismo plan nunca pide desactivar a nadie.
  *
  * La vista de SOLO LECTURA vive en `/admin/planes` (my-plan.component).
  */
@@ -33,7 +55,15 @@ type BillingInterval = 'month' | 'year';
   selector: 'bw-plans',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, CardModule, ButtonModule, SkeletonModule, PopoverModule],
+  imports: [
+    CommonModule,
+    CardModule,
+    ButtonModule,
+    SkeletonModule,
+    PopoverModule,
+    PlanDeactivationDialogComponent,
+    PlanChangeConfirmationComponent,
+  ],
   templateUrl: './plans.component.html',
   styleUrls: ['./plans.component.scss'],
 })
@@ -42,6 +72,7 @@ export class PlansComponent implements OnInit {
   private readonly store = inject(SubscriptionStore);
   private readonly httpError = inject(HttpErrorService);
   private readonly router = inject(Router);
+  private readonly subscriptionApi = inject(SubscriptionApiService);
 
   readonly catalog = this.store.plans;
   readonly loading = computed(() => this.store.loading().plans);
@@ -102,6 +133,59 @@ export class PlansComponent implements OnInit {
   readonly draftAddons = signal<Partial<Record<'email' | 'whatsapp', number>>>({});
   /** True mientras se aplican los PUT del borrador (barra flotante en curso). */
   readonly confirming = signal(false);
+
+  // ── Cambio de plan (paso 1 / paso 2 con desactivación) ────────────────────
+
+  /**
+   * 409 pendiente de resolver: `target` + `requires` del cambio que NO se aplicó.
+   * Mientras no sea null el diálogo de desactivación está abierto.
+   */
+  readonly deactivation = signal<PlanChangeRequiresDeactivation | null>(null);
+  /** Error del paso 2 que se muestra DENTRO del diálogo (p. ej. el 422 del owner). */
+  readonly deactivateError = signal<string | null>(null);
+  /** True mientras el POST de cambio de plan está en vuelo (evita doble envío). */
+  readonly deactivating = signal(false);
+
+  /**
+   * Motivo por el que el cambio NO se puede completar (se muestra en vez del
+   * diálogo). Cubre dos casos que el usuario no puede resolver solo: selección
+   * que el API vuelve a rechazar igual, y cuentas con varias sucursales (ver
+   * abajo).
+   */
+  readonly changeBlocked = signal<string | null>(null);
+
+  /**
+   * Cierre del cambio con desactivación: qué se apagó y, sobre todo, que nada se
+   * borró. Se arma con la selección que el usuario acaba de confirmar, así que no
+   * depende de la forma del payload de respuesta.
+   */
+  readonly confirmation = signal<{
+    planName: string;
+    users: PlanDeactivationCandidateUser[];
+    professionals: PlanDeactivationCandidateProfessional[];
+  } | null>(null);
+
+  /** Firma de los candidatos del último 409, para detectar un loop que no destraba. */
+  private lastRequiresSignature: string | null = null;
+
+  /** Selección enviada en el paso 2, para resumir el resultado al confirmar. */
+  private lastSelection: PlanDeactivationSelection | null = null;
+
+  /**
+   * Con más de un negocio la desactivación de profesionales es INSEGURA: los
+   * `provider.id` son secuencias por base de negocio, así que el id 5 existe en
+   * varias y una lista plana de ids apagaría al homónimo de otra sucursal
+   * (hallazgo SEVERE A1 del judgment day del API). Hasta que el contrato sea por
+   * (tenant_id, professional_id), no se ofrece ese eje.
+   */
+  readonly businessCount = computed(() => this.store.usage()?.businesses.length ?? 0);
+
+  /**
+   * Sólo con UN negocio confirmado se puede desactivar profesionales. Sin el
+   * payload de uso (0) se asume inseguro: es preferible no ofrecer el eje a
+   * apagar al homónimo de otra sucursal.
+   */
+  readonly singleBusiness = computed(() => this.businessCount() === 1);
 
   /** Canales con los que trabaja la pantalla (catálogo primero, luego persistidos). */
   private readonly channelTypes = computed<string[]>(() => {
@@ -327,9 +411,133 @@ export class PlansComponent implements OnInit {
     this.draftAddons.set(draft);
   }
 
-  /** CTA de un plan no actual: la pantalla de facturación concentra el cobro. */
-  goToBilling(): void {
-    this.router.navigate(['/admin/facturacion']);
+  // ── Cambio de plan (POST /subscription/plan) ────────────────────────────────
+
+  /**
+   * Paso 1: pide el cambio con la selección de la pantalla (`slug` marcado +
+   * modalidad visible). Un 200 terminó el cambio; un 409 abre el diálogo de
+   * desactivación; el 422/otros se muestran.
+   */
+  startPlanChange(): void {
+    if (this.deactivating()) return;
+    const slug = this.effectiveSelectedSlug();
+    if (!slug) return;
+    this.postPlanChange({ slug, billing_interval: this.interval() });
+  }
+
+  /**
+   * Paso 2: reenvía el cambio con la selección del diálogo. Si el API vuelve a
+   * decir 409 (selección insuficiente) el diálogo se queda con el payload nuevo;
+   * si el 422 es por el owner, el mensaje se muestra sin cerrar.
+   */
+  onDeactivationConfirmed(selection: PlanDeactivationSelection): void {
+    const pending = this.deactivation();
+    if (!pending || this.deactivating()) return;
+    this.deactivateError.set(null);
+    // Se recuerda para poder resumir el resultado cuando el API confirme.
+    this.lastSelection = selection;
+    this.postPlanChange({ ...pending.target, deactivate: selection });
+  }
+
+  /** Cierra el diálogo sin cambiar nada (el API no escribió nada en el 409). */
+  closeDeactivation(): void {
+    this.deactivation.set(null);
+    this.deactivateError.set(null);
+  }
+
+  private postPlanChange(body: PlanChangeBody): void {
+    this.deactivating.set(true);
+    this.subscriptionApi.changePlan(body).subscribe({
+      next: () => {
+        this.deactivating.set(false);
+        // La lista se arma ANTES de cerrar: closeDeactivation() limpia el payload.
+        const summary = this.buildConfirmation();
+        this.closeDeactivation();
+        // Plan y cupos cambiaron: la caché de la cuenta ya no es la verdad.
+        this.store.invalidateSubscription();
+        this.store.invalidateUsage();
+        if (summary) this.confirmation.set(summary);
+      },
+      error: (err: HttpErrorResponse) => {
+        this.deactivating.set(false);
+        if (isPlanChangeRequiresDeactivation(err)) {
+          const payload = planDeactivationPayload(err);
+          if (payload) {
+            const signature = this.requiresSignature(payload);
+            if (this.lastRequiresSignature === signature) {
+              // El API devuelve el MISMO 409 después de una selección completa:
+              // reabrir el diálogo dejaría al usuario en un loop sin salida.
+              this.closeDeactivation();
+              this.changeBlocked.set(this.lang.t('plans.deactivation.blocked_loop'));
+              return;
+            }
+            this.lastRequiresSignature = signature;
+            this.deactivation.set(payload);
+            return;
+          }
+        }
+        if (isDeactivateOwnerNotAllowed(err)) {
+          // El cambio NO se aplicó: el diálogo sigue abierto con la selección.
+          this.deactivateError.set(this.lang.t('plans.deactivation.owner_not_allowed'));
+          return;
+        }
+        if (isPlanChangeFailed(err)) {
+          // Texto técnico del proveedor/negocio: nunca se muestra crudo.
+          this.changeBlocked.set(this.lang.t('plans.deactivation.change_failed'));
+          return;
+        }
+        this.httpError.handle(err, this.lang.t('plans.change_title'));
+      },
+    });
+  }
+
+  /**
+   * Resumen para el post de confirmación: nombres de lo desactivado, tomados de los
+   * candidatos que el usuario eligió. Sin selección no hay nada que contar.
+   */
+  private buildConfirmation(): {
+    planName: string;
+    users: PlanDeactivationCandidateUser[];
+    professionals: PlanDeactivationCandidateProfessional[];
+  } | null {
+    const pending = this.deactivation();
+    const selection = this.lastSelection;
+    if (!pending || !selection) return null;
+
+    const users = pending.requires.users.candidates.filter((candidate) =>
+      selection.user_ids.includes(candidate.user_id),
+    );
+    const professionals = pending.requires.professionals.candidates.filter((candidate) =>
+      selection.professional_ids.includes(candidate.professional_id),
+    );
+    if (users.length === 0 && professionals.length === 0) return null;
+
+    return { planName: this.planNameFor(pending.target.slug), users, professionals };
+  }
+
+  /** Nombre del plan por slug, desde el catálogo ya cargado. */
+  private planNameFor(slug: string): string {
+    return this.catalog().find((group) => group.slug === slug)?.name ?? slug;
+  }
+
+  /** Cierra el post de confirmación. */
+  closeConfirmation(): void {
+    this.confirmation.set(null);
+  }
+
+  /** Firma estable de los candidatos de un 409, para detectar repetición. */
+  private requiresSignature(payload: PlanChangeRequiresDeactivation): string {
+    const users = payload.requires.users.candidates.map((candidate) => candidate.user_id).sort();
+    const professionals = payload.requires.professionals.candidates
+      .map((candidate) => candidate.professional_id)
+      .sort();
+    return JSON.stringify({ users, professionals });
+  }
+
+  /** Reintento limpio después de un bloqueo. */
+  clearChangeBlocked(): void {
+    this.changeBlocked.set(null);
+    this.lastRequiresSignature = null;
   }
 
   /** «Ver más detalles» del desglose: el totalizador con el recibo vive en «Mi plan». */

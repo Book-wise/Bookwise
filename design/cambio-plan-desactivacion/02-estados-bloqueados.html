@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Diálogo de desactivación — estados bloqueados</title>
+<style>
+  :root{
+    --bw-900:#012663; --bw-700:#0a2862; --bw-500:#0b3d95; --bw-300:#046af4; --bw-100:#dbeafe; --bw-50:#f0f6ff;
+    --surface-ground:#f0f5ff; --surface-card:#ffffff; --surface-border:#e5e7eb; --bw-surface-muted:#f3f4f6;
+    --text-color:#1a2744; --text-color-secondary:#6b7280; --text-heading:#111827;
+    --bw-chip-text-danger:#991b1b; --bw-chip-text-warning:#92400e; --bw-chip-text-success:#166534;
+    --bw-radius-sm:4px; --bw-radius-md:6px; --bw-radius-lg:8px; --bw-radius-xl:12px; --bw-radius-pill:999px;
+    --bw-text-2xs:.6875rem; --bw-text-xs:.75rem; --bw-text-sm:.875rem; --bw-text-base:1rem; --bw-text-lg:1.125rem; --bw-text-xl:1.25rem;
+    --bw-space-sm:.5rem; --bw-space-md:1rem; --bw-space-lg:1.5rem;
+    --bw-shadow-card:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+    --bw-shadow-popover:0 4px 12px rgba(0,0,0,.15);
+    --bw-transition-fast:.15s;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:var(--bw-text-base);line-height:1.5;color:var(--text-color);background:var(--surface-ground);padding:2rem}
+  :focus-visible{outline:2px solid var(--bw-300);outline-offset:2px}
+  button{font:inherit;color:inherit}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(24rem,1fr));gap:1.5rem;max-width:76rem;margin:0 auto;align-items:start}
+  .case h2{margin:0 0 .25rem;font-size:var(--bw-text-sm);font-weight:600;color:var(--text-heading)}
+  .case p.why{margin:0 0 .75rem;font-size:var(--bw-text-xs);color:var(--text-color-secondary)}
+
+  .dialog{background:var(--surface-card);border-radius:var(--bw-radius-xl);box-shadow:var(--bw-shadow-popover);overflow:hidden;border:1px solid var(--surface-border)}
+  .dialog__header{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;padding:1rem 1.25rem .625rem;box-shadow:0 6px 10px -6px rgba(0,0,0,.08)}
+  .dialog__title{margin:0;font-size:var(--bw-text-lg);font-weight:600;color:var(--text-heading)}
+  .dialog__close{border:none;background:transparent;cursor:pointer;color:var(--text-color-secondary);font-size:1rem;line-height:1;padding:.25rem}
+  .dialog__body{padding:.875rem 1.25rem 1.25rem;display:flex;flex-direction:column;gap:.875rem}
+  .dialog__footer{display:flex;justify-content:flex-end;gap:.5rem;padding:.875rem 1.25rem;border-top:1px solid var(--surface-border)}
+
+  .subtitle{margin:0;font-size:var(--bw-text-sm);color:var(--text-color-secondary)}
+  .axis__title{margin:0;font-size:var(--bw-text-sm);font-weight:600;color:var(--text-heading)}
+  .axis__excess{margin:0;font-size:var(--bw-text-sm);color:var(--bw-chip-text-warning);font-weight:500}
+
+  .options{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.375rem}
+  .option{display:flex;align-items:flex-start;gap:.625rem;padding:.5rem .625rem;border:1px solid var(--surface-border);border-radius:var(--bw-radius-md)}
+  .option--locked{opacity:.7;cursor:not-allowed;background:var(--bw-surface-muted)}
+  .option input{margin:.2rem 0 0;accent-color:var(--bw-300);width:1rem;height:1rem;flex:none}
+  .option__body{display:flex;flex-direction:column;gap:.125rem;min-width:0}
+  .option__name{font-size:var(--bw-text-sm);font-weight:500}
+  .option__meta{font-size:var(--bw-text-xs);color:var(--text-color-secondary)}
+  .option__meta--locked{color:var(--bw-chip-text-danger)}
+
+  /* Mensaje de bloqueo: lo que el usuario NO puede resolver solo */
+  .blocked{display:flex;gap:.5rem;margin:0;padding:.5rem 0 .5rem .625rem;border-left:2px solid var(--bw-chip-text-danger);font-size:var(--bw-text-xs);line-height:1.45;color:var(--bw-chip-text-danger)}
+
+  .btn{border:none;border-radius:var(--bw-radius-md);padding:.55rem .9rem;font-size:var(--bw-text-sm);font-weight:500;cursor:pointer;transition:background var(--bw-transition-fast)}
+  .btn--primary{background:var(--bw-300);color:#fff}
+  .btn--primary:disabled{background:var(--bw-surface-muted);color:var(--text-color-secondary);cursor:not-allowed}
+  .btn--text{background:transparent;color:var(--text-color)}
+  .btn--danger-outline{border:1px solid var(--bw-chip-text-danger);background:transparent;color:var(--bw-chip-text-danger)}
+</style>
+</head>
+<body>
+<div class="grid">
+
+  <!-- Caso A: cuenta con más de un negocio -->
+  <section class="case">
+    <h2>Bloqueo por varias sucursales</h2>
+    <p class="why">Los <code>provider.id</code> son secuencias por base de negocio: desactivar «el 5» apagaría al homónimo de otra sucursal.</p>
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="a-title">
+      <header class="dialog__header">
+        <h2 class="dialog__title" id="a-title">Elige a quién mantener activo</h2>
+        <button class="dialog__close" aria-label="Cerrar">✕</button>
+      </header>
+      <div class="dialog__body">
+        <p class="subtitle">El plan Básico tiene menos cupos que tu plan actual. Nada se elimina: puedes reactivar a cualquiera más adelante.</p>
+
+        <section>
+          <h3 class="axis__title">Usuarios de gestión</h3>
+          <p class="axis__excess">Debes desactivar 2.</p>
+          <ul class="options">
+            <li class="option"><input type="checkbox" checked /><span class="option__body"><span class="option__name">Bruno Díaz</span><span class="option__meta">recepcionista</span></span></li>
+            <li class="option"><input type="checkbox" checked /><span class="option__body"><span class="option__name">Carla Soto</span><span class="option__meta">recepcionista</span></span></li>
+          </ul>
+        </section>
+
+        <section>
+          <h3 class="axis__title">Profesionales</h3>
+          <p class="axis__excess">Debes desactivar 1.</p>
+          <p class="blocked" role="alert">Tu cuenta tiene más de un negocio y todavía no podemos desactivar profesionales sin riesgo de afectar a otro. Contacta a soporte para cambiar a este plan.</p>
+        </section>
+      </div>
+      <footer class="dialog__footer">
+        <button class="btn btn--text">Cancelar</button>
+        <button class="btn btn--primary" disabled>Confirmar cambio</button>
+      </footer>
+    </div>
+  </section>
+
+  <!-- Caso B: todos los que sobran son administradores -->
+  <section class="case">
+    <h2>Bloqueo por administradores</h2>
+    <p class="why">Un admin no se puede desactivar (el API responde 422), así que el exceso no se cubre con nada.</p>
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="b-title">
+      <header class="dialog__header">
+        <h2 class="dialog__title" id="b-title">Elige a quién mantener activo</h2>
+        <button class="dialog__close" aria-label="Cerrar">✕</button>
+      </header>
+      <div class="dialog__body">
+        <p class="subtitle">El plan Básico tiene menos cupos que tu plan actual. Nada se elimina: puedes reactivar a cualquiera más adelante.</p>
+
+        <section>
+          <h3 class="axis__title">Usuarios de gestión</h3>
+          <p class="axis__excess">Debes desactivar 2.</p>
+          <ul class="options">
+            <li class="option option--locked">
+              <input type="checkbox" disabled />
+              <span class="option__body"><span class="option__name">Ana Pérez</span><span class="option__meta">admin_general</span><span class="option__meta option__meta--locked">No se puede desactivar a un administrador</span></span>
+            </li>
+            <li class="option option--locked">
+              <input type="checkbox" disabled />
+              <span class="option__body"><span class="option__name">Carla Soto</span><span class="option__meta">admin_general</span><span class="option__meta option__meta--locked">No se puede desactivar a un administrador</span></span>
+            </li>
+          </ul>
+          <p class="blocked" role="alert">No se puede cambiar de plan: los cupos que sobran son administradores y no se pueden desactivar. Cambia el rol de un administrador o elige un plan con más cupos.</p>
+        </section>
+      </div>
+      <footer class="dialog__footer">
+        <button class="btn btn--text">Cancelar</button>
+        <button class="btn btn--primary" disabled>Confirmar cambio</button>
+      </footer>
+    </div>
+  </section>
+
+  <!-- Caso C: el 409 se repite igual después de una selección completa -->
+  <section class="case">
+    <h2>Guardia anti-loop</h2>
+    <p class="why">Si el API devuelve el mismo 409 tras una selección completa, el diálogo se cierra en vez de reabrirse para siempre.</p>
+    <div style="background:var(--surface-card);border:1px solid var(--surface-border);border-radius:var(--bw-radius-xl);box-shadow:var(--bw-shadow-card);padding:1rem 1.25rem">
+      <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap">
+        <p style="margin:0;flex:1;min-width:15rem;font-size:var(--bw-text-sm);color:var(--bw-chip-text-danger)">
+          No pudimos aplicar el cambio con esa selección. Contacta a soporte para bajar a este plan.
+        </p>
+        <button class="btn btn--danger-outline">Reintentar</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Caso D: error técnico -->
+  <section class="case">
+    <h2>Error técnico del cambio</h2>
+    <p class="why"><code>plan_change_failed</code> trae texto de infraestructura: se muestra un mensaje de reintento, nunca el detalle.</p>
+    <div style="background:var(--surface-card);border:1px solid var(--surface-border);border-radius:var(--bw-radius-xl);box-shadow:var(--bw-shadow-card);padding:1rem 1.25rem">
+      <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap">
+        <p style="margin:0;flex:1;min-width:15rem;font-size:var(--bw-text-sm);color:var(--bw-chip-text-danger)">
+          No pudimos cambiar el plan. Reintenta en unos minutos.
+        </p>
+        <button class="btn btn--danger-outline">Reintentar</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>
