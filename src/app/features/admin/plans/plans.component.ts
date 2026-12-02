@@ -21,6 +21,7 @@ import {
   PlanCatalogGroup,
   PlanChangeBody,
   PlanChangeRequiresDeactivation,
+  PlanChangeTarget,
   PlanDeactivationCandidateProfessional,
   PlanDeactivationCandidateUser,
   PlanDeactivationSelection,
@@ -161,6 +162,7 @@ export class PlansComponent implements OnInit {
    */
   readonly confirmation = signal<{
     planName: string;
+    priceLabel: string;
     users: PlanDeactivationCandidateUser[];
     professionals: PlanDeactivationCandidateProfessional[];
   } | null>(null);
@@ -170,6 +172,9 @@ export class PlansComponent implements OnInit {
 
   /** Selección enviada en el paso 2, para resumir el resultado al confirmar. */
   private lastSelection: PlanDeactivationSelection | null = null;
+
+  /** Plan objetivo del cambio en curso, para el resumen de confirmación. */
+  private lastTarget: PlanChangeTarget | null = null;
 
   /**
    * Con más de un negocio la desactivación de profesionales es INSEGURA: los
@@ -422,6 +427,10 @@ export class PlansComponent implements OnInit {
     if (this.deactivating()) return;
     const slug = this.effectiveSelectedSlug();
     if (!slug) return;
+    // Se recuerda el objetivo: un cambio que entra en el plan también se confirma,
+    // sin desactivaciones, así que el resumen no puede depender del 409.
+    this.lastTarget = { slug, billing_interval: this.interval() };
+    this.lastSelection = null;
     this.postPlanChange({ slug, billing_interval: this.interval() });
   }
 
@@ -497,22 +506,48 @@ export class PlansComponent implements OnInit {
    */
   private buildConfirmation(): {
     planName: string;
+    priceLabel: string;
     users: PlanDeactivationCandidateUser[];
     professionals: PlanDeactivationCandidateProfessional[];
   } | null {
+    const target = this.lastTarget;
+    if (!target) return null;
+
     const pending = this.deactivation();
     const selection = this.lastSelection;
-    if (!pending || !selection) return null;
 
-    const users = pending.requires.users.candidates.filter((candidate) =>
-      selection.user_ids.includes(candidate.user_id),
-    );
-    const professionals = pending.requires.professionals.candidates.filter((candidate) =>
-      selection.professional_ids.includes(candidate.professional_id),
-    );
-    if (users.length === 0 && professionals.length === 0) return null;
+    // Un upgrade (o un cambio que entra en el plan) no tiene 409 ni selección:
+    // se confirma igual, sin lista de desactivados.
+    const users =
+      pending && selection
+        ? pending.requires.users.candidates.filter((candidate) => selection.user_ids.includes(candidate.user_id))
+        : [];
+    const professionals =
+      pending && selection
+        ? pending.requires.professionals.candidates.filter((candidate) =>
+            selection.professional_ids.includes(candidate.professional_id),
+          )
+        : [];
 
-    return { planName: this.planNameFor(pending.target.slug), users, professionals };
+    return {
+      planName: this.planNameFor(target.slug),
+      priceLabel: this.planPriceFor(target),
+      users,
+      professionals,
+    };
+  }
+
+  /** Precio del plan objetivo como etiqueta ("$51.990 · Mensual"), si está en el catálogo. */
+  private planPriceFor(target: PlanChangeTarget): string {
+    const entry = this.catalog()
+      .find((group) => group.slug === target.slug)
+      ?.plans.find((plan) => plan.billing_interval === target.billing_interval);
+    if (!entry) return '';
+    const interval =
+      target.billing_interval === 'year'
+        ? this.lang.t('plans.interval.year')
+        : this.lang.t('plans.interval.month');
+    return `${formatCLP(entry.price_clp)} · ${interval}`;
   }
 
   /** Nombre del plan por slug, desde el catálogo ya cargado. */
