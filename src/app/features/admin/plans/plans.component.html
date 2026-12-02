@@ -241,6 +241,16 @@
     (closed)="closeDeactivation()" />
 }
 
+<!-- Cambio aplicado: qué se desactivó y que nada se borró. -->
+@if (confirmation(); as done) {
+  <bw-plan-change-confirmation
+    [visible]="true"
+    [planName]="done.planName"
+    [deactivatedUsers]="done.users"
+    [deactivatedProfessionals]="done.professionals"
+    (closed)="closeConfirmation()" />
+}
+
 <!-- El cambio no se puede completar: se explica y se ofrece reintentar limpio. -->
 @if (changeBlocked(); as blocked) {
   <div class="plans__blocked" role="alert">

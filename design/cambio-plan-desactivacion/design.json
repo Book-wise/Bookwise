@@ -1,0 +1,35 @@
+{
+  "title": "Cambio de plan: diálogo de desactivación",
+  "brief": "Diálogo del cambio de plan cuando la cuenta no entra en el plan nuevo: el cliente elige a quién desactivar, con el dueño fuera de alcance, los admins bloqueados por el 422 del API, profesionales agrupados por negocio y sus reservas futuras conservadas.",
+  "feature": "odd/tasks/plan-change-deactivation.md",
+  "artboards": [
+    {
+      "file": "01-dialogo-dos-ejes.html",
+      "title": "Antes y después de elegir (dos estados)",
+      "tradeoff": "Documenta el contador y el botón deshabilitado junto al estado final; ocupa el doble de ancho y en el teléfono se apila.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "02-estados-bloqueados.html",
+      "title": "Estados bloqueados: sucursales, admins, loop y error",
+      "tradeoff": "Deja explícito lo que el usuario no puede resolver solo; son cuatro casos que en producto aparecen por separado.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "03-mobile-390.html",
+      "title": "Mobile 390 — hoja inferior",
+      "tradeoff": "Blancos táctiles de 44 px y footer apilado; el listado largo obliga a scrollear dentro del diálogo.",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "file": "04-post-confirmacion.html",
+      "title": "Confirmación: nada se borró",
+      "tradeoff": "Cierra el flujo diciendo qué se desactivó y que nada se perdió; es una pantalla más después de confirmar, con dos acciones.",
+      "width": 1440,
+      "height": 900
+    }
+  ]
+}

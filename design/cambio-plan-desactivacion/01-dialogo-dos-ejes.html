@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Diálogo de desactivación — antes y después de elegir</title>
+<style>
+  :root{
+    --bw-900:#012663; --bw-700:#0a2862; --bw-600:#083d96; --bw-500:#0b3d95; --bw-300:#046af4; --bw-100:#dbeafe; --bw-50:#f0f6ff;
+    --surface-ground:#f0f5ff; --surface-card:#ffffff; --surface-border:#e5e7eb; --bw-surface-muted:#f3f4f6;
+    --text-color:#1a2744; --text-color-secondary:#6b7280; --text-heading:#111827; --text-label:#374151;
+    --bw-chip-text-danger:#991b1b; --bw-chip-text-warning:#92400e; --bw-chip-text-success:#166534;
+    --bw-payment-paid:#1FB27C; --bw-payment-partial:#ECBE51;
+    --bw-radius-sm:4px; --bw-radius-md:6px; --bw-radius-lg:8px; --bw-radius-xl:12px; --bw-radius-pill:999px;
+    --bw-text-2xs:.6875rem; --bw-text-xs:.75rem; --bw-text-sm:.875rem; --bw-text-base:1rem; --bw-text-lg:1.125rem; --bw-text-xl:1.25rem;
+    --bw-weight-regular:400; --bw-weight-medium:500; --bw-weight-semibold:600; --bw-weight-bold:700;
+    --bw-space-xs:.25rem; --bw-space-sm:.5rem; --bw-space-md:1rem; --bw-space-lg:1.5rem;
+    --bw-shadow-card:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+    --bw-shadow-popover:0 4px 12px rgba(0,0,0,.15);
+    --bw-transition-fast:.15s;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:var(--bw-text-base);line-height:1.5;color:var(--text-color);background:var(--surface-ground);padding:1.5rem}
+  :focus-visible{outline:2px solid var(--bw-300);outline-offset:2px}
+  button{font:inherit;color:inherit}
+
+  .head{max-width:76rem;margin:0 auto 1.25rem}
+  .head h1{margin:0;font-size:var(--bw-text-xl);font-weight:var(--bw-weight-medium);color:var(--text-heading)}
+  .head p{margin:.25rem 0 0;font-size:var(--bw-text-sm);color:var(--text-color-secondary)}
+
+  .states{display:grid;grid-template-columns:repeat(auto-fit,minmax(23rem,1fr));gap:1.25rem;max-width:76rem;margin:0 auto;align-items:start}
+
+  .state__label{display:flex;align-items:center;gap:.5rem;margin:0 0 .625rem}
+  .state__step{width:1.5rem;height:1.5rem;border-radius:var(--bw-radius-pill);display:grid;place-items:center;font-size:var(--bw-text-xs);font-weight:var(--bw-weight-semibold);flex:none}
+  .state--before .state__step{background:color-mix(in srgb,var(--bw-chip-text-warning) 16%,transparent);color:var(--bw-chip-text-warning)}
+  .state--after .state__step{background:color-mix(in srgb,var(--bw-payment-paid) 18%,transparent);color:var(--bw-chip-text-success)}
+  .state__title{margin:0;font-size:var(--bw-text-sm);font-weight:var(--bw-weight-semibold);color:var(--text-heading)}
+  .state__hint{margin:.125rem 0 0;font-size:var(--bw-text-xs);color:var(--text-color-secondary)}
+
+  .dialog{background:var(--surface-card);border:1px solid var(--surface-border);border-radius:var(--bw-radius-xl);box-shadow:var(--bw-shadow-popover);overflow:hidden;display:flex;flex-direction:column}
+  .dialog__header{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;padding:1rem 1.25rem .625rem;box-shadow:0 6px 10px -6px rgba(0,0,0,.08)}
+  .dialog__title{margin:0;font-size:var(--bw-text-lg);font-weight:var(--bw-weight-semibold);color:var(--text-heading)}
+  .dialog__close{border:none;background:transparent;cursor:pointer;color:var(--text-color-secondary);font-size:1rem;line-height:1;padding:.25rem;border-radius:var(--bw-radius-sm)}
+  .dialog__close:hover{color:var(--text-color)}
+  .dialog__body{padding:.875rem 1.25rem;display:flex;flex-direction:column;gap:1.125rem}
+  .dialog__footer{display:flex;justify-content:flex-end;gap:.5rem;padding:.875rem 1.25rem;border-top:1px solid var(--surface-border)}
+
+  .dialog__subtitle{margin:0;font-size:var(--bw-text-sm);color:var(--text-color-secondary)}
+  .axis{display:flex;flex-direction:column;gap:.5rem}
+  .axis__title{margin:0;font-size:var(--bw-text-sm);font-weight:var(--bw-weight-semibold);color:var(--text-heading)}
+  .axis__usage{margin:0;font-size:var(--bw-text-sm);color:var(--text-color-secondary)}
+  .axis__excess{margin:0;font-size:var(--bw-text-sm);color:var(--bw-chip-text-warning);font-weight:var(--bw-weight-medium)}
+
+  .options{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.375rem}
+  .option{display:flex;align-items:flex-start;gap:.625rem;padding:.5rem .625rem;border:1px solid var(--surface-border);border-radius:var(--bw-radius-md);cursor:pointer;transition:border-color var(--bw-transition-fast),background var(--bw-transition-fast)}
+  .option:hover{border-color:var(--bw-300)}
+  .option--checked{border-color:var(--bw-300);background:color-mix(in srgb,var(--bw-300) 7%,var(--surface-card))}
+  .option--locked{opacity:.7;cursor:not-allowed;background:var(--bw-surface-muted)}
+  .option input{margin:.2rem 0 0;accent-color:var(--bw-300);width:1rem;height:1rem;flex:none}
+  .option__body{display:flex;flex-direction:column;gap:.125rem;min-width:0}
+  .option__name{font-size:var(--bw-text-sm);font-weight:var(--bw-weight-medium);color:var(--text-color)}
+  .option__meta{font-size:var(--bw-text-xs);color:var(--text-color-secondary)}
+  .option__meta--kept{color:var(--bw-chip-text-success)}
+  .option__meta--locked{color:var(--bw-chip-text-danger)}
+
+  .group__title{margin:.5rem 0 .25rem;font-size:var(--bw-text-2xs);letter-spacing:.06em;text-transform:uppercase;font-weight:var(--bw-weight-semibold);color:var(--text-color-secondary)}
+
+  .counter{margin:0;font-size:var(--bw-text-xs)}
+  .counter--pending{color:var(--bw-chip-text-warning)}
+  .counter--done{color:var(--bw-chip-text-success)}
+
+  .btn{border:none;border-radius:var(--bw-radius-md);padding:.625rem 1rem;font-size:var(--bw-text-sm);font-weight:var(--bw-weight-medium);cursor:pointer;transition:background var(--bw-transition-fast)}
+  .btn--primary{background:var(--bw-300);color:#fff}
+  .btn--primary:disabled{background:var(--bw-surface-muted);color:var(--text-color-secondary);cursor:not-allowed}
+  .btn--text{background:transparent;color:var(--text-color)}
+  .btn--text:hover{color:var(--bw-300)}
+</style>
+</head>
+<body>
+  <header class="head">
+    <h1>Cambio de plan con desactivación</h1>
+    <p>El mismo diálogo en sus dos momentos. El exceso es de <strong>4 usuarios de gestión</strong> y <strong>2 profesionales</strong>.</p>
+  </header>
+
+  <div class="states">
+
+    <!-- ESTADO 1: recién abierto, nada elegido -->
+    <section class="state state--before" aria-labelledby="s1">
+      <div class="state__label">
+        <span class="state__step" aria-hidden="true">1</span>
+        <div>
+          <h2 class="state__title" id="s1">Recién abierto</h2>
+          <p class="state__hint">Sin elegir: «Te faltan 4» y Confirmar deshabilitado.</p>
+        </div>
+      </div>
+
+      <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="d1">
+        <header class="dialog__header">
+          <h2 class="dialog__title" id="d1">Elige a quién mantener activo</h2>
+          <button class="dialog__close" aria-label="Cerrar">✕</button>
+        </header>
+        <div class="dialog__body">
+          <p class="dialog__subtitle">El plan Básico tiene menos cupos que tu plan actual. Nada se elimina: puedes reactivar a cualquiera más adelante.</p>
+
+          <section class="axis" aria-label="Usuarios de gestión">
+            <h3 class="axis__title">Usuarios de gestión</h3>
+            <p class="axis__usage">Tu plan actual tiene 7 y el nuevo incluye 3.</p>
+            <p class="axis__excess">Debes desactivar 4.</p>
+            <ul class="options">
+              <li class="option option--locked">
+                <input type="checkbox" disabled />
+                <span class="option__body">
+                  <span class="option__name">Ana Pérez</span>
+                  <span class="option__meta">ana@kinesilk.cl · admin_general</span>
+                  <span class="option__meta option__meta--locked">No se puede desactivar a un administrador</span>
+                </span>
+              </li>
+              <li class="option"><input type="checkbox" /><span class="option__body"><span class="option__name">Bruno Díaz</span><span class="option__meta">bruno@kinesilk.cl · recepcionista</span></span></li>
+              <li class="option"><input type="checkbox" /><span class="option__body"><span class="option__name">Carla Soto</span><span class="option__meta">carla@kinesilk.cl · recepcionista</span></span></li>
+              <li class="option"><input type="checkbox" /><span class="option__body"><span class="option__name">Diego Fuentes</span><span class="option__meta">diego@kinesilk.cl · recepcionista_readonly</span></span></li>
+              <li class="option"><input type="checkbox" /><span class="option__body"><span class="option__name">Elena Ruiz</span><span class="option__meta">elena@kinesilk.cl · recepcionista</span></span></li>
+            </ul>
+            <p class="counter counter--pending">Te faltan 4 por desactivar.</p>
+          </section>
+
+          <section class="axis" aria-label="Profesionales">
+            <h3 class="axis__title">Profesionales</h3>
+            <p class="axis__excess">Debes desactivar 2.</p>
+            <h4 class="group__title">Kinesilk Cordillera</h4>
+            <ul class="options">
+              <li class="option"><input type="checkbox" /><span class="option__body"><span class="option__name">Dr. Soto</span><span class="option__meta option__meta--kept">12 reservas futuras se mantienen</span></span></li>
+              <li class="option"><input type="checkbox" /><span class="option__body"><span class="option__name">Dra. Rojas</span></span></li>
+            </ul>
+            <p class="counter counter--pending">Te faltan 2 por desactivar.</p>
+          </section>
+        </div>
+        <footer class="dialog__footer">
+          <button class="btn btn--text">Cancelar</button>
+          <button class="btn btn--primary" disabled>Confirmar cambio</button>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ESTADO 2: selección completa, se puede confirmar -->
+    <section class="state state--after" aria-labelledby="s2">
+      <div class="state__label">
+        <span class="state__step" aria-hidden="true">2</span>
+        <div>
+          <h2 class="state__title" id="s2">Con la selección completa</h2>
+          <p class="state__hint">Ambos ejes cubiertos: «Cupo cubierto» y Confirmar habilitado.</p>
+        </div>
+      </div>
+
+      <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="d2">
+        <header class="dialog__header">
+          <h2 class="dialog__title" id="d2">Elige a quién mantener activo</h2>
+          <button class="dialog__close" aria-label="Cerrar">✕</button>
+        </header>
+        <div class="dialog__body">
+          <p class="dialog__subtitle">El plan Básico tiene menos cupos que tu plan actual. Nada se elimina: puedes reactivar a cualquiera más adelante.</p>
+
+          <section class="axis" aria-label="Usuarios de gestión">
+            <h3 class="axis__title">Usuarios de gestión</h3>
+            <p class="axis__usage">Tu plan actual tiene 7 y el nuevo incluye 3.</p>
+            <p class="axis__excess">Debes desactivar 4.</p>
+            <ul class="options">
+              <li class="option option--locked">
+                <input type="checkbox" disabled />
+                <span class="option__body">
+                  <span class="option__name">Ana Pérez</span>
+                  <span class="option__meta">ana@kinesilk.cl · admin_general</span>
+                  <span class="option__meta option__meta--locked">No se puede desactivar a un administrador</span>
+                </span>
+              </li>
+              <li class="option option--checked"><input type="checkbox" checked /><span class="option__body"><span class="option__name">Bruno Díaz</span><span class="option__meta">bruno@kinesilk.cl · recepcionista</span></span></li>
+              <li class="option option--checked"><input type="checkbox" checked /><span class="option__body"><span class="option__name">Carla Soto</span><span class="option__meta">carla@kinesilk.cl · recepcionista</span></span></li>
+              <li class="option option--checked"><input type="checkbox" checked /><span class="option__body"><span class="option__name">Diego Fuentes</span><span class="option__meta">diego@kinesilk.cl · recepcionista_readonly</span></span></li>
+              <li class="option option--checked"><input type="checkbox" checked /><span class="option__body"><span class="option__name">Elena Ruiz</span><span class="option__meta">elena@kinesilk.cl · recepcionista</span></span></li>
+            </ul>
+            <p class="counter counter--done">Cupo cubierto.</p>
+          </section>
+
+          <section class="axis" aria-label="Profesionales">
+            <h3 class="axis__title">Profesionales</h3>
+            <p class="axis__excess">Debes desactivar 2.</p>
+            <h4 class="group__title">Kinesilk Cordillera</h4>
+            <ul class="options">
+              <li class="option option--checked"><input type="checkbox" checked /><span class="option__body"><span class="option__name">Dr. Soto</span><span class="option__meta option__meta--kept">12 reservas futuras se mantienen</span></span></li>
+              <li class="option option--checked"><input type="checkbox" checked /><span class="option__body"><span class="option__name">Dra. Rojas</span></span></li>
+            </ul>
+            <p class="counter counter--done">Cupo cubierto.</p>
+          </section>
+        </div>
+        <footer class="dialog__footer">
+          <button class="btn btn--text">Cancelar</button>
+          <button class="btn btn--primary">Confirmar cambio</button>
+        </footer>
+      </div>
+    </section>
+
+  </div>
+</body>
+</html>

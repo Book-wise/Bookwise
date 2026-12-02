@@ -21,11 +21,14 @@ import {
   PlanCatalogGroup,
   PlanChangeBody,
   PlanChangeRequiresDeactivation,
+  PlanDeactivationCandidateProfessional,
+  PlanDeactivationCandidateUser,
   PlanDeactivationSelection,
 } from '@models';
 import { formatCLP } from '@shared/config/currency.config';
 import { planLabel } from '@shared/utils/plan-label.util';
 import { PlanDeactivationDialogComponent } from './plan-deactivation-dialog/plan-deactivation-dialog.component';
+import { PlanChangeConfirmationComponent } from './plan-change-confirmation/plan-change-confirmation.component';
 
 type BillingInterval = 'month' | 'year';
 
@@ -52,7 +55,15 @@ type BillingInterval = 'month' | 'year';
   selector: 'bw-plans',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, CardModule, ButtonModule, SkeletonModule, PopoverModule, PlanDeactivationDialogComponent],
+  imports: [
+    CommonModule,
+    CardModule,
+    ButtonModule,
+    SkeletonModule,
+    PopoverModule,
+    PlanDeactivationDialogComponent,
+    PlanChangeConfirmationComponent,
+  ],
   templateUrl: './plans.component.html',
   styleUrls: ['./plans.component.scss'],
 })
@@ -143,8 +154,22 @@ export class PlansComponent implements OnInit {
    */
   readonly changeBlocked = signal<string | null>(null);
 
+  /**
+   * Cierre del cambio con desactivación: qué se apagó y, sobre todo, que nada se
+   * borró. Se arma con la selección que el usuario acaba de confirmar, así que no
+   * depende de la forma del payload de respuesta.
+   */
+  readonly confirmation = signal<{
+    planName: string;
+    users: PlanDeactivationCandidateUser[];
+    professionals: PlanDeactivationCandidateProfessional[];
+  } | null>(null);
+
   /** Firma de los candidatos del último 409, para detectar un loop que no destraba. */
   private lastRequiresSignature: string | null = null;
+
+  /** Selección enviada en el paso 2, para resumir el resultado al confirmar. */
+  private lastSelection: PlanDeactivationSelection | null = null;
 
   /**
    * Con más de un negocio la desactivación de profesionales es INSEGURA: los
@@ -409,6 +434,8 @@ export class PlansComponent implements OnInit {
     const pending = this.deactivation();
     if (!pending || this.deactivating()) return;
     this.deactivateError.set(null);
+    // Se recuerda para poder resumir el resultado cuando el API confirme.
+    this.lastSelection = selection;
     this.postPlanChange({ ...pending.target, deactivate: selection });
   }
 
@@ -423,10 +450,13 @@ export class PlansComponent implements OnInit {
     this.subscriptionApi.changePlan(body).subscribe({
       next: () => {
         this.deactivating.set(false);
+        // La lista se arma ANTES de cerrar: closeDeactivation() limpia el payload.
+        const summary = this.buildConfirmation();
         this.closeDeactivation();
         // Plan y cupos cambiaron: la caché de la cuenta ya no es la verdad.
         this.store.invalidateSubscription();
         this.store.invalidateUsage();
+        if (summary) this.confirmation.set(summary);
       },
       error: (err: HttpErrorResponse) => {
         this.deactivating.set(false);
@@ -459,6 +489,40 @@ export class PlansComponent implements OnInit {
         this.httpError.handle(err, this.lang.t('plans.change_title'));
       },
     });
+  }
+
+  /**
+   * Resumen para el post de confirmación: nombres de lo desactivado, tomados de los
+   * candidatos que el usuario eligió. Sin selección no hay nada que contar.
+   */
+  private buildConfirmation(): {
+    planName: string;
+    users: PlanDeactivationCandidateUser[];
+    professionals: PlanDeactivationCandidateProfessional[];
+  } | null {
+    const pending = this.deactivation();
+    const selection = this.lastSelection;
+    if (!pending || !selection) return null;
+
+    const users = pending.requires.users.candidates.filter((candidate) =>
+      selection.user_ids.includes(candidate.user_id),
+    );
+    const professionals = pending.requires.professionals.candidates.filter((candidate) =>
+      selection.professional_ids.includes(candidate.professional_id),
+    );
+    if (users.length === 0 && professionals.length === 0) return null;
+
+    return { planName: this.planNameFor(pending.target.slug), users, professionals };
+  }
+
+  /** Nombre del plan por slug, desde el catálogo ya cargado. */
+  private planNameFor(slug: string): string {
+    return this.catalog().find((group) => group.slug === slug)?.name ?? slug;
+  }
+
+  /** Cierra el post de confirmación. */
+  closeConfirmation(): void {
+    this.confirmation.set(null);
   }
 
   /** Firma estable de los candidatos de un 409, para detectar repetición. */

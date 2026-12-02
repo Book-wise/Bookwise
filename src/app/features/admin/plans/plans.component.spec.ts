@@ -687,6 +687,72 @@ describe('PlansComponent — cambio de plan con desactivación', { timeout: 30_0
     expect(httpError.handle).not.toHaveBeenCalled();
   });
 
+  it('shows what was deactivated and that nothing was deleted after a successful change', () => {
+    // Primer POST 409 (falta selección), segundo 200 (aplicado).
+    let call = 0;
+    const { component, fixture, changePlan } = mountPlans(
+      makeSubscription('month'),
+      undefined,
+      undefined,
+      () => (call++ === 0 ? throwError(() => requiresDeactivation()) : of({ data: makeSubscription('month') })),
+    );
+
+    component.selectPlan(pro());
+    component.startPlanChange();
+    component.onDeactivationConfirmed({ user_ids: [12], professional_ids: [9] });
+    fixture.detectChanges();
+
+    expect(changePlan).toHaveBeenCalledTimes(2); // 409, luego el POST con la selección
+    const done = component.confirmation();
+    expect(done).not.toBeNull();
+    // Los nombres salen de los candidatos que el usuario eligió, no de inventar.
+    expect(done!.users.map((user) => user.name)).toEqual(['Ana Pérez']);
+    expect(done!.professionals.map((professional) => professional.name)).toEqual(['Dra. Rojas']);
+
+    const dialog = fixture.nativeElement.querySelector('bw-plan-change-confirmation') as HTMLElement;
+    expect(dialog).not.toBeNull();
+    expect(dialog.textContent).toContain(component.lang.t('plans.confirmation.kept_title'));
+    expect(dialog.textContent).toContain(component.lang.t('plans.confirmation.kept_body'));
+    // El dato que más pesa: las reservas futuras. En este fixture el profesional
+    // no tiene ninguna, y el diálogo lo dice en vez de inventar un número.
+    expect(dialog.textContent).toContain(component.lang.t('plans.confirmation.no_bookings'));
+  });
+
+  it('closes the confirmation without touching the change', () => {
+    let call = 0;
+    const { component, invalidateSubscription } = mountPlans(
+      makeSubscription('month'),
+      undefined,
+      undefined,
+      () => (call++ === 0 ? throwError(() => requiresDeactivation()) : of({ data: makeSubscription('month') })),
+    );
+
+    component.selectPlan(pro());
+    component.startPlanChange();
+    component.onDeactivationConfirmed({ user_ids: [12], professional_ids: [9] });
+    component.closeConfirmation();
+
+    expect(component.confirmation()).toBeNull();
+    // Cerrar el aviso no repite la mutación.
+    expect(invalidateSubscription).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not show the confirmation when nothing had to be deactivated', () => {
+    // Baja a un plan que sí entra: 200 directo, sin diálogo ni post.
+    const { component } = mountPlans(
+      makeSubscription('month'),
+      undefined,
+      undefined,
+      () => of({ data: makeSubscription('month') }),
+    );
+
+    component.selectPlan(pro());
+    component.startPlanChange();
+
+    expect(component.deactivation()).toBeNull();
+    expect(component.confirmation()).toBeNull();
+  });
+
   it('renders the deactivation dialog (not a navigation) once the API answers 409', () => {
     const { component, fixture } = mountPlans(
       makeSubscription('month'),
