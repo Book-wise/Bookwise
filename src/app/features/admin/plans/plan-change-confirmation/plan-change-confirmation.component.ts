@@ -30,6 +30,8 @@ export class PlanChangeConfirmationComponent {
   readonly visible = input(false);
   /** Nombre del plan de destino, ya resuelto por la pantalla. */
   readonly planName = input('');
+  /** Precio del plan nuevo como etiqueta ("$51.990 · Mensual"), si se conoce. */
+  readonly priceLabel = input('');
   readonly deactivatedUsers = input<PlanDeactivationCandidateUser[]>([]);
   readonly deactivatedProfessionals = input<PlanDeactivationCandidateProfessional[]>([]);
 

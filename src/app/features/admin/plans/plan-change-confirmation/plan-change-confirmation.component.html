@@ -8,6 +8,9 @@
     <p class="confirmation__lead">
       {{ lang.t('plans.confirmation.lead', { plan: planName() }) }}
     </p>
+    @if (priceLabel()) {
+      <p class="confirmation__price">{{ lang.t('plans.confirmation.price_line', { price: priceLabel() }) }}</p>
+    }
 
     @if (hasDeactivations()) {
       <section class="confirmation__deactivated">
@@ -30,13 +33,24 @@
       </section>
     }
 
-    <div class="confirmation__kept">
-      <i class="pi pi-check-circle confirmation__kept-icon" aria-hidden="true"></i>
-      <div>
-        <p class="confirmation__kept-title">{{ lang.t('plans.confirmation.kept_title') }}</p>
-        <p class="confirmation__kept-body">{{ lang.t('plans.confirmation.kept_body') }}</p>
+    @if (hasDeactivations()) {
+      <div class="confirmation__kept">
+        <i class="pi pi-check-circle confirmation__kept-icon" aria-hidden="true"></i>
+        <div>
+          <p class="confirmation__kept-title">{{ lang.t('plans.confirmation.kept_title') }}</p>
+          <p class="confirmation__kept-body">{{ lang.t('plans.confirmation.kept_body') }}</p>
+        </div>
       </div>
-    </div>
+    } @else {
+      <!-- Sin desactivaciones no corresponde hablar de datos conservados. -->
+      <div class="confirmation__kept">
+        <i class="pi pi-check-circle confirmation__kept-icon" aria-hidden="true"></i>
+        <div>
+          <p class="confirmation__kept-title">{{ lang.t('plans.confirmation.no_deactivations_title') }}</p>
+          <p class="confirmation__kept-body">{{ lang.t('plans.confirmation.no_deactivations_body') }}</p>
+        </div>
+      </div>
+    }
   </div>
 
   <ng-template #actions>

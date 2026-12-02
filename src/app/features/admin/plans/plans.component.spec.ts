@@ -737,9 +737,10 @@ describe('PlansComponent — cambio de plan con desactivación', { timeout: 30_0
     expect(invalidateSubscription).toHaveBeenCalledTimes(1);
   });
 
-  it('does not show the confirmation when nothing had to be deactivated', () => {
-    // Baja a un plan que sí entra: 200 directo, sin diálogo ni post.
-    const { component } = mountPlans(
+  it('confirms an upgrade too, with its own copy and no deactivated list', () => {
+    // Un cambio que entra en el plan: 200 directo, sin diálogo de desactivación,
+    // pero SÍ con confirmación (antes se cerraba en silencio).
+    const { component, fixture } = mountPlans(
       makeSubscription('month'),
       undefined,
       undefined,
@@ -748,9 +749,21 @@ describe('PlansComponent — cambio de plan con desactivación', { timeout: 30_0
 
     component.selectPlan(pro());
     component.startPlanChange();
+    fixture.detectChanges();
 
     expect(component.deactivation()).toBeNull();
-    expect(component.confirmation()).toBeNull();
+    const done = component.confirmation();
+    expect(done).not.toBeNull();
+    expect(done!.planName).toBe('Pro');
+    expect(done!.users).toEqual([]);
+    expect(done!.professionals).toEqual([]);
+    // No se habla de datos conservados cuando no se desactivó a nadie.
+    expect(done!.priceLabel).toContain('$228.990');
+
+    const dialog = fixture.nativeElement.querySelector('bw-plan-change-confirmation') as HTMLElement;
+    expect(dialog.textContent).toContain(component.lang.t('plans.confirmation.no_deactivations_title'));
+    expect(dialog.textContent).not.toContain(component.lang.t('plans.confirmation.kept_title'));
+    expect(dialog.textContent).not.toContain(component.lang.t('plans.confirmation.deactivated_title'));
   });
 
   it('renders the deactivation dialog (not a navigation) once the API answers 409', () => {

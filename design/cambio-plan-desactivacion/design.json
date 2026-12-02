@@ -30,6 +30,13 @@
       "tradeoff": "Cierra el flujo diciendo qué se desactivó y que nada se perdió; es una pantalla más después de confirmar, con dos acciones.",
       "width": 1440,
       "height": 900
+    },
+    {
+      "file": "05-post-upgrade.html",
+      "title": "Confirmación de un cambio que entra en el plan (upgrade)",
+      "tradeoff": "Enseña precio e intervalo y dice que el equipo sigue entero; sin lista de desactivados porque no hubo, así que la pantalla es más corta.",
+      "width": 1440,
+      "height": 900
     }
   ]
 }

@@ -9,6 +9,13 @@
     color: var(--text-color-secondary);
   }
 
+  &__price {
+    margin: 0;
+    font-size: var(--bw-text-sm, 0.875rem);
+    font-weight: var(--bw-weight-medium, 500);
+    color: var(--text-color);
+  }
+
   &__deactivated {
     border: 1px solid var(--surface-border);
     border-radius: var(--bw-radius-lg, 8px);
