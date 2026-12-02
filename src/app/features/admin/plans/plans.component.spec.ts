@@ -415,3 +415,58 @@ describe('PlansComponent — seguridad de cobro del borrador', () => {
     expect(component.pendingAddons().map((p) => p.type)).toEqual(['whatsapp']);
   });
 });
+
+describe('PlansComponent — desglose neto + IVA del «?» (#16)', () => {
+  /** Suscripción con el desglose aditivo que exponen `PlanResource`/`SubscriptionResource`. */
+  function withTaxBreakdown(): Subscription {
+    const sub = makeSubscription('month');
+    sub.plan = { ...sub.plan!, net_clp: 43_689, tax_clp: 8_301, tax_rate: 0.19 };
+    sub.addons = [
+      { type: 'whatsapp', quantity: 2, credits_per_pack: 50, price_clp: 10_000, net_clp: 8_403, tax_clp: 1_597 },
+    ];
+    sub.addons_total_clp = 10_000;
+    sub.addons_total_net_clp = 8_403;
+    sub.addons_total_tax_clp = 1_597;
+    sub.total_price_clp = 61_990;
+    sub.total_net_clp = 52_092;
+    sub.total_tax_clp = 9_898;
+    return sub;
+  }
+
+  it('breaks the live subscription down into plan, add-ons, IVA and total due', () => {
+    const { component } = mountPlans(withTaxBreakdown());
+
+    expect(component.breakdownPlanNet()).toBe(43_689);
+    // Un add-on contratado = una fila propia, en neto.
+    expect(component.breakdownAddons()).toEqual([{ type: 'whatsapp', credits: 100, net: 8_403 }]);
+    expect(component.breakdownTax()).toBe(9_898);
+    expect(component.breakdownTotal()).toBe(61_990);
+  });
+
+  it('falls back to the gross amounts when the payload has no tax breakdown', () => {
+    const { component } = mountPlans(makeSubscription('month'));
+
+    expect(component.breakdownPlanNet()).toBe(51_990);
+    expect(component.breakdownAddons()).toEqual([]);
+    expect(component.breakdownTax()).toBe(0);
+    expect(component.breakdownTotal()).toBe(51_990);
+  });
+
+  it('offers the breakdown from a question mark next to the current plan name', () => {
+    mountPlans(withTaxBreakdown());
+    const fixture = TestBed.createComponent(PlansComponent);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+
+    expect(el.querySelector('.summary__help')).toBeTruthy();
+  });
+
+  it('sends «Ver más detalles» to the my-plan page', () => {
+    const { component } = mountPlans(withTaxBreakdown());
+    const router = TestBed.inject(Router) as unknown as { navigate: ReturnType<typeof vi.fn> };
+
+    component.goToMyPlan();
+
+    expect(router.navigate).toHaveBeenCalledWith(['/admin/planes']);
+  });
+});

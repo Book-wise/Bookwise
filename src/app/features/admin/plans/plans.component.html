@@ -71,7 +71,16 @@
       <aside class="summary">
         <h3 class="summary__title">{{ lang.t('billing.current_plan') }}</h3>
         @if (currentPlan(); as plan) {
-          <p class="summary__plan">{{ plan.name }}</p>
+          <p class="summary__plan">
+            {{ plan.name }}
+            <button
+              type="button"
+              class="summary__help"
+              [attr.aria-label]="lang.t('plans.breakdown')"
+              (click)="breakdown.toggle($event)">
+              <i class="pi pi-question-circle"></i>
+            </button>
+          </p>
           <p class="summary__price">{{ price(plan.price_clp) }}</p>
         } @else {
           <p class="summary__muted">{{ lang.t('plans.no_current') }}</p>
@@ -187,3 +196,33 @@
     }
   }
 </div>
+
+<!-- Desglose neto + IVA del plan actual (#16): el recibo completo vive en «Mi plan». -->
+<p-popover #breakdown class="breakdown-popover" [dismissable]="true">
+  <div class="breakdown">
+    <ul class="breakdown__rows">
+      <li class="breakdown__row">
+        <span>{{ currentPlan()?.name }}</span>
+        <span>{{ price(breakdownPlanNet()) }}</span>
+      </li>
+      @for (line of breakdownAddons(); track line.type) {
+        <li class="breakdown__row">
+          <span>{{ addonLabel(line) }}</span>
+          <span>{{ price(line.net) }}</span>
+        </li>
+      }
+      <li class="breakdown__row breakdown__row--muted">
+        <span>{{ lang.t('plans.breakdown.taxes') }}</span>
+        <span>{{ price(breakdownTax()) }}</span>
+      </li>
+      <li class="breakdown__row breakdown__row--total">
+        <span>{{ lang.t('plans.breakdown.total_due') }}</span>
+        <span>{{ price(breakdownTotal()) }}</span>
+      </li>
+    </ul>
+    <button type="button" class="breakdown__more" (click)="breakdown.hide(); goToMyPlan()">
+      <span>{{ lang.t('plans.breakdown.more') }}</span>
+      <i class="pi pi-arrow-right"></i>
+    </button>
+  </div>
+</p-popover>

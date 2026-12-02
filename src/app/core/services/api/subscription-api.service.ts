@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '@env/environment';
-import { PlansCatalogResponse, Subscription, SubscriptionResponse, UsageData } from '@models';
+import { PlansCatalogResponse, Subscription, SubscriptionResponse, UsageData, UsageHistoryResponse } from '@models';
 
 @Injectable({ providedIn: 'root' })
 export class SubscriptionApiService {
@@ -15,6 +15,19 @@ export class SubscriptionApiService {
    */
   getUsage(): Observable<{ data: UsageData }> {
     return this.http.get<{ data: UsageData }>(`${this.baseUrl}/subscription/usage`);
+  }
+
+  /**
+   * GET /subscription/usage/history?months=N (Bearer) → { data: UsageHistoryData }.
+   * Serie mensual de confirmaciones COBRADAS por canal (`series[]`), ascendente y
+   * con los meses sin envíos rellenados con `0`; el bucket lo calcula el API.
+   * Mismo auth/gate que `/subscription/usage`: sin suscripción viva → 402, sin
+   * membership → 403. `months` es 1..12 (fuera de rango → 422; default 6).
+   */
+  getUsageHistory(months = 6): Observable<UsageHistoryResponse> {
+    return this.http.get<UsageHistoryResponse>(`${this.baseUrl}/subscription/usage/history`, {
+      params: { months },
+    });
   }
 
   /**

@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { CardModule } from 'primeng/card';
 import { ButtonModule } from 'primeng/button';
 import { SkeletonModule } from 'primeng/skeleton';
+import { PopoverModule } from 'primeng/popover';
 import { LanguageService } from '@services/language.service';
 import { HttpErrorService } from '@services/http-error.service';
 import { SubscriptionStore } from '@core/stores/subscription.store';
@@ -32,7 +33,7 @@ type BillingInterval = 'month' | 'year';
   selector: 'bw-plans',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, CardModule, ButtonModule, SkeletonModule],
+  imports: [CommonModule, CardModule, ButtonModule, SkeletonModule, PopoverModule],
   templateUrl: './plans.component.html',
   styleUrls: ['./plans.component.scss'],
 })
@@ -74,6 +75,22 @@ export class PlansComponent implements OnInit {
 
   /** Add-ons contratados por la cuenta (vienen en GET /v1/subscription). */
   readonly addons = computed(() => this.store.subscription()?.addons ?? []);
+
+  /**
+   * Desglose del «?» junto al plan actual (#16): netos + IVA reales, con caída al
+   * bruto si el payload no trae el desglose aditivo. Cada add-on contratado es una
+   * fila propia, nunca un agregado.
+   */
+  readonly breakdownPlanNet = computed(() => this.currentPlan()?.net_clp ?? this.currentPlan()?.price_clp ?? 0);
+  readonly breakdownAddons = computed(() =>
+    this.addons().map((addon) => ({
+      type: addon.type,
+      credits: addon.quantity * addon.credits_per_pack,
+      net: addon.net_clp ?? addon.price_clp,
+    })),
+  );
+  readonly breakdownTax = computed(() => this.store.subscription()?.total_tax_clp ?? 0);
+  readonly breakdownTotal = computed(() => this.store.subscription()?.total_price_clp ?? 0);
 
   /** Catálogo de packs disponibles (credits + precio por canal). */
   readonly addonCatalog = computed(() => this.store.subscription()?.addon_catalog ?? []);
@@ -313,5 +330,10 @@ export class PlansComponent implements OnInit {
   /** CTA de un plan no actual: la pantalla de facturación concentra el cobro. */
   goToBilling(): void {
     this.router.navigate(['/admin/facturacion']);
+  }
+
+  /** «Ver más detalles» del desglose: el totalizador con el recibo vive en «Mi plan». */
+  goToMyPlan(): void {
+    this.router.navigate(['/admin/planes']);
   }
 }

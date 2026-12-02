@@ -670,6 +670,44 @@ export interface UsageResponse {
   data: UsageData;
 }
 
+// ── Consumo histórico (GET /subscription/usage/history?months=N) ─────────────
+/** Un bucket mensual de la serie. `month` es ISO year-month (`2026-05`); el API
+ *  entrega siempre `months` buckets ascendentes y rellena con `0` los meses sin
+ *  envíos. `email`/`whatsapp` son envíos COBRADOS (filas del ledger): un envío
+ *  bloqueado por cupo no deja fila, así que la serie mide confirmaciones
+ *  facturadas, no intentos. El bucket es el mes calendario de `created_at` en
+ *  America/Santiago y lo resuelve el API: el front solo lee `YYYY-MM`. */
+export interface UsageHistoryPoint {
+  month: string;
+  email: number;
+  whatsapp: number;
+}
+
+/** Payload de `GET /subscription/usage/history` (dentro del envoltorio `data`). */
+export interface UsageHistoryData {
+  account_id: number;
+  /** Ventana pedida (1..12, default 6): la serie trae exactamente ese largo. */
+  months: number;
+  /**
+   * Límite efectivo VIGENTE por canal (plan + packs), para la línea de referencia
+   * del gráfico. NO es un valor histórico por bucket.
+   */
+  limit?: { email: number; whatsapp: number };
+  /**
+   * Primer mes CON MEDICIÓN ("YYYY-MM") = MAX(arranque del ledger, mes de creación de
+   * la cuenta). Antes de eso no hay dato: los meses previos vuelven en 0 por falta de
+   * medición, no porque el consumo haya sido cero, así que se dibujan como hueco.
+   * Desde ese mes en adelante un 0 SÍ es cero envíos cobrados.
+   */
+  coverage_start?: string;
+  series: UsageHistoryPoint[];
+}
+
+/** Respuesta de `GET /subscription/usage/history?months=N`. */
+export interface UsageHistoryResponse {
+  data: UsageHistoryData;
+}
+
 // ── Plan catalog & subscription (GET /v1/plans · GET /v1/subscription) ────────
 /** Límites de entitlement de un plan (eje-b). `null` = cupo sin definir aún. */
 export interface PlanLimits {
@@ -687,7 +725,14 @@ export interface Plan extends PlanLimits {
   slug: string;
   name: string;
   billing_interval: 'month' | 'year';
+  /** Precio bruto (contractual): lo que se cobra. */
   price_clp: number;
+  /** Neto del plan (aditivo, `PlanResource.net_clp`). */
+  net_clp?: number;
+  /** IVA del plan (aditivo, `PlanResource.tax_clp`). */
+  tax_clp?: number;
+  /** Tasa de IVA vigente (aditivo, `PlanResource.tax_rate`; ej. `0.19`). */
+  tax_rate?: number;
 }
 
 /** Intervalo de un plan dentro del catálogo agrupado (GET /v1/plans). */
@@ -714,8 +759,12 @@ export interface SubscriptionAddon {
   type: 'email' | 'whatsapp';
   quantity: number;
   credits_per_pack: number;
-  /** Costo del add-on para el período (unitario × quantity). */
+  /** Costo del add-on para el período (unitario × quantity), bruto. */
   price_clp: number;
+  /** Neto del add-on (aditivo). */
+  net_clp?: number;
+  /** IVA del add-on (aditivo). */
+  tax_clp?: number;
 }
 
 /** Pack de confirmaciones ofrecido (catálogo de add-ons). */
@@ -740,10 +789,18 @@ export interface Subscription {
   cancelled_at: string | null;
   /** Packs de confirmaciones contratados (aditivo). */
   addons?: SubscriptionAddon[];
-  /** Costo total de los add-ons del período. */
+  /** Costo total de los add-ons del período (bruto). */
   addons_total_clp?: number;
-  /** Precio del plan + add-ons del período. */
+  /** Neto total de los add-ons del período (aditivo). */
+  addons_total_net_clp?: number;
+  /** IVA total de los add-ons del período (aditivo). */
+  addons_total_tax_clp?: number;
+  /** Precio del plan + add-ons del período (bruto). */
   total_price_clp?: number;
+  /** Neto del plan + add-ons del período (aditivo). */
+  total_net_clp?: number;
+  /** IVA del plan + add-ons del período (aditivo). */
+  total_tax_clp?: number;
   /** Catálogo de packs disponibles para contratar (aditivo). */
   addon_catalog?: AddonCatalogItem[];
 }

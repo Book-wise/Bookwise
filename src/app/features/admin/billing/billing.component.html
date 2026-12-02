@@ -1,20 +1,80 @@
 <div class="billing">
-  <!-- Encabezado de página -->
-  <div class="page-header">
-    <div class="page-header__text">
-      <h1 class="page-title">{{ lang.t('billing.title') }}</h1>
-      <p class="page-subtitle">{{ lang.t('billing.subtitle') }}</p>
+  <!-- Cabecera de FECHA: el recorte temporal es el título de la página
+       (design/facturacion-periodos/01). El mes actual es el último período. -->
+  <div class="billing__period">
+    <div class="billing__period-nav">
+      <button
+        type="button"
+        class="billing__period-arrow"
+        data-testid="period-prev"
+        [attr.aria-label]="lang.t('billing.period.prev')"
+        (click)="previousPeriod()">
+        <i class="pi pi-chevron-left"></i>
+      </button>
+      <button
+        type="button"
+        class="billing__period-arrow"
+        data-testid="period-next"
+        [attr.aria-label]="lang.t('billing.period.next')"
+        [disabled]="isCurrentPeriod()"
+        (click)="nextPeriod()">
+        <i class="pi pi-chevron-right"></i>
+      </button>
     </div>
+
+    <div class="billing__period-label">
+      <div class="billing__period-year">{{ periodYearLabel() }}</div>
+      <h1 class="billing__period-title">{{ periodMonthLabel() }}</h1>
+    </div>
+
+    @if (isCurrentPeriod()) {
+      <span class="bw-chip bw-chip--info" data-testid="period-current-chip">
+        {{ lang.t('billing.period.current_chip') }}
+      </span>
+    }
+
     <p-button
+      class="billing__period-invoices"
       label="{{ lang.t('billing.invoices_button') }}"
       icon="pi pi-file"
       severity="secondary"
       (onClick)="goToHistory()" />
   </div>
 
-  <!-- Plan actual + Detalles del plan (comparten fila en pantallas grandes) -->
+  <!-- Banda de estado de la cuenta: al día, cobro programado o último cobro fallido.
+       Reintentos y gracia NO se muestran: los define la estructura de cobro. -->
+  <div class="billing__status" [attr.data-state]="accountState()" role="status">
+    <span class="billing__status-dot" aria-hidden="true"></span>
+    <div class="billing__status-text">
+      @switch (accountState()) {
+        @case ('failed') {
+          <strong>{{ lang.t('billing.period.status.failed_title') }}</strong>
+          <span class="billing__status-detail">{{ accountStateReason() }}</span>
+          <a class="billing__status-cta" href="#billing-payment-method">
+            {{ lang.t('billing.period.status.update_card') }}
+          </a>
+        }
+        @case ('due') {
+          <strong>{{ lang.t('billing.period.status.due_title') }}</strong>
+          <span class="billing__status-detail">{{ lang.t('billing.autorenew', { date: renewalDate() }) }}</span>
+        }
+        @default {
+          <strong>{{ lang.t('billing.period.status.ok_title') }}</strong>
+          <span class="billing__status-detail">{{ lang.t('billing.autorenew', { date: renewalDate() }) }}</span>
+        }
+      }
+    </div>
+  </div>
+
+  @if (isCurrentPeriod()) {
+  <div
+    class="billing__slide"
+    [class.billing__slide--animating]="slideAnimating()"
+    [attr.data-direction]="slideDirection()"
+    (animationend)="onSlideEnd()">
+  <!-- Plan actual (el artboard lo pone primero; Detalles cierra la página) -->
   <div class="plan-details-grid">
-    <p-card class="plan-card" [header]="lang.t('billing.current_plan')">
+    <p-card class="plan-card" data-card="plan" [header]="lang.t('billing.current_plan')">
       <ng-template pTemplate="body">
         <div class="plan">
           <div class="plan__info">
@@ -43,31 +103,76 @@
       </ng-template>
     </p-card>
 
-    <p-card class="details-card" [header]="lang.t('billing.details_title')">
+    <p-card class="details-card" data-card="details" [header]="lang.t('billing.details_title')">
+    <ng-template pTemplate="body">
+      <ul class="features">
+        @for (feature of planFeatures(); track feature) {
+          <li class="features__item">
+            <i class="pi pi-check-circle features__icon"></i>
+            <span>{{ feature }}</span>
+          </li>
+        }
+      </ul>
+      <p-button
+        label="{{ lang.t('billing.see_all_plans') }}"
+        severity="secondary"
+        [outlined]="true"
+        (onClick)="goToPlans()"
+        class="details-cta" />
+    </ng-template>
+  </p-card>
+
+
+  </div>
+
+
+  <!-- Consumo del período -->
+  <div class="section" data-card="consumption">
+    <div class="section__head">
+      <h2 class="section__title">{{ lang.t('billing.consumption_title') }}</h2>
+      <span class="section__muted">{{ lang.t('billing.consumption_billed_only') }}</span>
+    </div>
+
+    <p-card class="consume-card">
       <ng-template pTemplate="body">
-        <ul class="features">
-          @for (feature of planFeatures(); track feature) {
-            <li class="features__item">
-              <i class="pi pi-check-circle features__icon"></i>
-              <span>{{ feature }}</span>
-            </li>
+        <!-- Consumo del período en curso: una fila por canal con barra y consumido/tope. -->
+        @if (confirmationMetrics().length > 0) {
+          <ul class="consume-rows">
+            @for (metric of confirmationMetrics(); track metric.key) {
+              <li class="consume-rows__item">
+                <span class="consume-rows__label">{{ lang.t('billing.usage.' + metric.key) }}</span>
+                <p-progressBar
+                  [value]="pctOf(metric)"
+                  [showValue]="false"
+                  [color]="statusColor(metric)"
+                  styleClass="consume-rows__bar" />
+                <span class="consume-rows__count">{{ lang.t('billing.usage.allowed', { used: metric.usedLabel, limit: metric.limitLabel }) }}</span>
+                @if (isOverLimit(metric)) {
+                  <span class="consume-rows__over">{{ lang.t('billing.usage.over_limit', { n: fmtOverflow(metric) }) }}</span>
+                }
+              </li>
+            }
+          </ul>
+        }
+
+        @if (hasConsumptionHistory()) {
+          <div class="consume-chart">
+            <p-chart type="line" [data]="consumptionData()" [options]="lineOptions" />
+          </div>
+          @if (consumptionLimitsLabel()) {
+            <p class="consume-limits">{{ consumptionLimitsLabel() }}</p>
           }
-        </ul>
-        <p-button
-          label="{{ lang.t('billing.see_all_plans') }}"
-          severity="secondary"
-          [outlined]="true"
-          (onClick)="goToPlans()"
-          class="details-cta" />
+          @if (coverageGapLabel()) {
+            <p class="consume-gap">{{ coverageGapLabel() }}</p>
+          }
+        } @else if (confirmationMetrics().length === 0) {
+          <p class="consume-empty">{{ lang.t('billing.consumption_unavailable') }}</p>
+        }
       </ng-template>
     </p-card>
   </div>
-
-  <!-- Medio de pago (P1 Transbank OneClick Mall) -->
-  <bw-payment-method-card class="billing__payment-method" />
-
   <!-- Uso del plan -->
-  <div class="section">
+  <div class="section" data-card="usage">
     <div class="section__head">
       <h2 class="section__title">{{ lang.t('billing.usage_title') }}</h2>
       @if (usagePeriodLabel()) {
@@ -75,70 +180,103 @@
       }
     </div>
 
-    <div class="usage-grid">
-      @if (loading()) {
-        @for (i of [0, 1, 2, 3, 4, 5]; track i) {
-          <p-card class="usage-card">
-            <ng-template pTemplate="body">
-              <div class="usage usage--loading">
-                <p-skeleton width="2.5rem" height="2.5rem" borderRadius="8px" />
-                <p-skeleton width="60%" height="1rem" />
-                <p-skeleton width="80%" height="1.5rem" />
-                <p-skeleton width="100%" height="8px" />
-              </div>
-            </ng-template>
-          </p-card>
-        }
-      } @else if (usageMetrics().length === 0) {
-        <p class="usage__empty">{{ lang.t('billing.usage.empty') }}</p>
-      } @else {
-        @for (metric of usageMetrics(); track metric.key) {
-          <p-card class="usage-card">
-            <ng-template pTemplate="body">
-              <div class="usage">
-                <div class="usage__head">
+    <!-- Tarjeta ÚNICA con los cuatro cupos del plan (artboard 01): una fila por eje
+         con su alcance. Antes eran seis tarjetas sueltas y el número no se leía. -->
+    <p-card class="usage-card">
+      <ng-template pTemplate="body">
+        @if (loading()) {
+          <div class="usage usage--loading">
+            <p-skeleton width="100%" height="3rem" />
+            <p-skeleton width="100%" height="3rem" />
+            <p-skeleton width="100%" height="3rem" />
+          </div>
+        } @else if (quotaMetrics().length === 0) {
+          <p class="usage__empty">{{ lang.t('billing.usage.empty') }}</p>
+        } @else {
+          <ul class="usage__rows">
+            @for (metric of quotaMetrics(); track metric.key) {
+              <li class="usage__row">
+                <div class="usage__row-head">
                   <span class="usage__icon"><i class="pi" [ngClass]="metric.icon"></i></span>
                   <span class="usage__title">{{ lang.t('billing.usage.' + metric.key) }}</span>
+                  @if (usageScope(metric)) {
+                    <span class="usage__scope">{{ usageScope(metric) }}</span>
+                  }
+                  <span class="usage__count">{{ lang.t('billing.usage.allowed', { used: metric.usedLabel, limit: metric.limitLabel }) }}</span>
+                  <span class="bw-chip usage__pct" [class]="usageChipClass(metric)">{{ usagePercent(metric) }}%</span>
                 </div>
-
-                <div class="usage__count">{{ lang.t('billing.usage.allowed', { used: metric.usedLabel, limit: metric.limitLabel }) }}</div>
-                <span class="bw-chip usage__pct" [class]="usageChipClass(metric)">{{ pctOf(metric) }}%</span>
 
                 <p-progressBar
                   [value]="pctOf(metric)"
                   [showValue]="false"
                   [color]="statusColor(metric)" />
 
-                <p class="usage__hint">{{ usageHint(metric) }}</p>
-
-                @if (isAtLimit(metric)) {
-                  <p-button
-                    label="{{ lang.t('billing.see_all_plans') }}"
-                    severity="secondary"
-                    [outlined]="true"
-                    (onClick)="goToPlans()"
-                    class="usage__upgrade" />
-                }
-              </div>
-            </ng-template>
-          </p-card>
+                <div class="usage__row-foot">
+                  <span class="usage__hint">{{ usageHint(metric) }}</span>
+                  @if (isAtLimit(metric)) {
+                    <p-button
+                      label="{{ lang.t('billing.see_all_plans') }}"
+                      severity="secondary"
+                      [outlined]="true"
+                      (onClick)="goToPlans()"
+                      class="usage__upgrade" />
+                  }
+                </div>
+              </li>
+            }
+          </ul>
         }
-      }
-    </div>
-  </div>
-
-  <!-- Consumo mensual -->
-  <div class="section">
-    <div class="section__head">
-      <h2 class="section__title">{{ lang.t('billing.consumption_title') }}</h2>
-    </div>
-
-    <p-card class="consume-card">
-      <ng-template pTemplate="body">
-        <div class="consume-chart">
-          <p-chart type="line" [data]="consumptionData()" [options]="lineOptions" />
-        </div>
       </ng-template>
     </p-card>
   </div>
+
+  <!-- Medio de pago (P1 Transbank OneClick Mall) -->
+  <div data-card="payment" id="billing-payment-method">
+    <bw-payment-method-card class="billing__payment-method" />
+  </div>
+
+
+  </div>
+  } @else {
+    <!-- Período pasado: el único dato histórico real son los cargos (GET /v1/payments). -->
+    <div
+      class="billing__slide"
+      data-card="charges"
+      [class.billing__slide--animating]="slideAnimating()"
+      [attr.data-direction]="slideDirection()"
+      (animationend)="onSlideEnd()">
+      <p-card [header]="lang.t('billing.period.charges_title')">
+        <ng-template pTemplate="body">
+          @if (chargesLoading()) {
+            <div class="charges__loading">
+              <p-skeleton width="100%" height="3rem" />
+            </div>
+          } @else if (chargesError()) {
+            <p class="charges__empty">{{ lang.t('billing.period.charges_error') }}</p>
+          } @else if (periodChargesCount() === 0) {
+            <p class="charges__empty">{{ lang.t('billing.period.charges_empty') }}</p>
+          } @else {
+            <p class="charges__count">
+              {{ lang.t('billing.period.charges_count', { n: '' + periodChargesCount() }) }}
+            </p>
+            <ul class="charges__list">
+              @for (charge of periodCharges(); track charge.id) {
+                <li class="charges__item">
+                  <span class="charges__date">{{ charge.created_at ? charge.created_at.slice(0, 10) : '—' }}</span>
+                  <span class="charges__kind">{{ charge.kind }}</span>
+                  <span class="charges__amount">{{ price(charge.amount_clp) }}</span>
+                </li>
+              }
+            </ul>
+            <p class="charges__total">
+              <span>{{ lang.t('billing.period.charges_total') }}</span>
+              <strong>{{ price(periodChargesTotal()) }}</strong>
+            </p>
+          }
+          <p class="charges__no-history">{{ lang.t('billing.period.charges_no_history') }}</p>
+        </ng-template>
+      </p-card>
+    </div>
+  }
+
 </div>
