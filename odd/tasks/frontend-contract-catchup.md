@@ -57,7 +57,7 @@ truth: `frontend-catchup.md` + `authorization-breaking-changes.md` (backend repo
   y `forbidden` quedaron con mensaje correcto vía T2.
 - **L4** — T6 delegado a `gentle-ai-worker`: modelos S5, `SubscriptionApiService.getUsage()`
   (`/subscription/usage`, sin prefijo `/v1`), y wiring del "Uso del plan" en billing. El chart
-  de consumo mensual sigue mock (no hay endpoint histórico). Pendiente verificación de suite completa.
+  de consumo mensual sigue mock (no hay endpoint histórico). Verificación de suite completa: ver L5 (hecha; corregido el 2026-11-30).
 - **L5** — Verificación: specs de cada tarea en GREEN (http-error 10, auth 27, patient-card 44,
   providers+http-error 37, subscription-api 1, billing 3). Suite completa: 7 tests fallan en la
   feature `bookings` (matchMedia no stubbed en booking-form-dialog/booking-detail-dialog specs;

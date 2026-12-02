@@ -1,0 +1,34 @@
+{
+  "title": "Facturación: navegación por períodos y estado de cuenta",
+  "brief": "En /admin/facturacion, un encabezado de mes y año con flechas para recorrer períodos (slide sutil, el actual por defecto y como último período), más un badge de estado de cuenta: al día, cobro automático programado el día X según la inscripción de Transbank, o intentos de pago fallidos con período de gracia y reintentos.",
+  "artboards": [
+    {
+      "file": "01-periodo-cabecera.html",
+      "title": "El período es la cabecera",
+      "tradeoff": "El recorte temporal se entiende sin explicación y el slide se siente natural; compite con el título de página y la navegación depende de flechas (poco descubrible).",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "02-riel-de-periodos.html",
+      "title": "Riel de períodos visible",
+      "tradeoff": "La disponibilidad de períodos se ve de un vistazo y se puede saltar a cualquiera; el riel ocupa alto y en mobile se vuelve una tira con scroll.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "03-estado-manda.html",
+      "title": "El estado manda, período compacto",
+      "tradeoff": "Pone arriba lo que exige acción (fallo, reintentos, gracia) y deja el período como control secundario; la navegación temporal pierde protagonismo.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "04-mobile-390.html",
+      "title": "Mobile 390 — período en la cabecera",
+      "tradeoff": "Misma jerarquía que 01 con blancos táctiles de 44 px y contenido apilado; el badge de estado no puede mostrar el detalle de reintentos completo.",
+      "width": 390,
+      "height": 844
+    }
+  ]
+}

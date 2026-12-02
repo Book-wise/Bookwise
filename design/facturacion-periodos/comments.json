@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "comments": [
+    {
+      "id": "os5a3w0d",
+      "file": "01-periodo-cabecera.html",
+      "selector": "body > div:nth-of-type(1) > aside",
+      "excerpt": "BW Bookwise PAGO ▤ Estado de cuenta ↓ Historial de pagos ◔ Datos de facturación PLAN ▭ Mi plan ⚙ Administrar mi plan",
+      "comment": "quita los side menu. no queremos cambios ahi ahora",
+      "createdAt": "2026-11-30T12:00:38.843Z",
+      "status": "resolved",
+      "sentAt": "2026-11-30T12:00:39.279Z",
+      "resolvedAt": "2026-11-30T12:01:47.654Z",
+      "resolution": "Quité el sidebar del artboard: layout a una columna y CSS muerto eliminado; el resto del diseño queda igual."
+    },
+    {
+      "id": "9qxn6q28",
+      "file": "01-periodo-cabecera.html",
+      "selector": "#slide > div > article:nth-of-type(2)",
+      "excerpt": "Consumo del período sólo envíos cobrados Email 1.180 / 2.500 WhatsApp 540 / 800 La serie de los últimos 6 meses vive en «Mi plan»; acá se muestra el recorte del período elegido.",
+      "comment": "añade otra tarjeta donde se consideren los elementos que ahora estan en uso del plan",
+      "createdAt": "2026-11-30T12:01:29.075Z",
+      "status": "resolved",
+      "sentAt": "2026-11-30T12:01:29.092Z",
+      "resolvedAt": "2026-11-30T12:02:28.601Z",
+      "resolution": "Agregué la tarjeta «Uso del plan» con los cupos en uso (negocios 1/5, usuarios 7/12, profesionales 2/3, sucursales 2/3) bajo Consumo del período."
+    },
+    {
+      "id": "qe2s5c3r",
+      "file": "01-periodo-cabecera.html",
+      "selector": "#slide > div > article:nth-of-type(2) > p",
+      "excerpt": "La serie de los últimos 6 meses vive en «Mi plan»; acá se muestra el recorte del período elegido.",
+      "comment": "este mensaje me confunde, no es necesario",
+      "createdAt": "2026-11-30T12:02:58.258Z",
+      "status": "resolved",
+      "sentAt": "2026-11-30T12:02:58.313Z",
+      "resolvedAt": "2026-11-30T12:03:11.819Z",
+      "resolution": "Eliminé la nota de «Consumo del período» que hablaba de «Mi plan»: la tarjeta queda sólo con las dos barras."
+    },
+    {
+      "id": "v3dxkddz",
+      "file": "01-periodo-cabecera.html",
+      "selector": "body > div:nth-of-type(1) > main > header",
+      "excerpt": "KS Bookwise SPA RUT 76.123.456-K Admin admin@kinesilk.cl A",
+      "comment": "esto aqui tampoco queremos que se modifique, asi que fuera",
+      "createdAt": "2026-11-30T12:03:48.222Z",
+      "status": "resolved",
+      "sentAt": "2026-11-30T12:03:48.284Z",
+      "resolvedAt": "2026-11-30T12:04:03.655Z",
+      "resolution": "Saqué la barra superior (tenant + usuario) del artboard y su CSS; el diseño arranca directo en el contenido de facturación."
+    }
+  ]
+}
