@@ -33,6 +33,7 @@ import { Booking, BlockedSlot, Location, Payment, Provider } from '@models';
 import { BookingFormDialogComponent } from '../bookings/booking-form-dialog/booking-form-dialog.component';
 import { BlockTimeDialogComponent } from '../bookings/block-time-dialog/block-time-dialog.component';
 import { BookingDetailDialogComponent } from '../bookings/booking-detail-dialog/booking-detail-dialog.component';
+import type { BookingTab } from '../bookings/booking-detail-dialog/booking-detail-dialog.component';
 import {
   BOOKING_STATUSES,
   bookingStatusChipClass,
@@ -400,6 +401,7 @@ export class FullCalendarComponent implements OnInit, OnDestroy, AfterViewInit {
     this.initCalendar();
     this.setupHolidayTap();
     this.watchDateQueryParam();
+    this.watchBookingQueryParam();
   }
 
   @HostListener('window:resize')
@@ -421,6 +423,31 @@ export class FullCalendarComponent implements OnInit, OnDestroy, AfterViewInit {
    * Reacciona al `?date=YYYY-MM-DD` del widget de navegación, incluso cuando el
    * componente ya está montado (re-navegación sobre la misma ruta).
    */
+  /**
+   * Vuelta desde la impresión de la ficha: `?booking=<id>&tab=ficha` reabre el
+   * detalle de esa reserva en la pestaña pedida, para que «Volver» devuelva al
+   * usuario exactamente a donde estaba.
+   *
+   * La reserva puede no estar todavía en el store (los eventos cargan async y el
+   * rango puede no incluirla): se espera con un effect hasta que aparezca.
+   */
+  private watchBookingQueryParam(): void {
+    const bookingId = Number(this.route.snapshot.queryParamMap.get('booking'));
+    if (!Number.isFinite(bookingId) || bookingId <= 0) return;
+
+    const tab = (this.route.snapshot.queryParamMap.get('tab') ?? 'ficha') as BookingTab;
+
+    this.store.setSelectedBookingId(bookingId);
+
+    // Se abre una sola vez: si el usuario cierra el diálogo, no debe reaparecer.
+    const stop = effect(() => {
+      const booking = this.store.selectedBooking();
+      if (!booking) return;
+      stop.destroy();
+      setTimeout(() => this.bookingDetailDialog.open(booking, tab), 100);
+    });
+  }
+
   private watchDateQueryParam(): void {
     this.route.queryParamMap.subscribe((params) => {
       const date = params.get('date');
