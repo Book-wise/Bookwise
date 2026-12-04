@@ -141,6 +141,13 @@ export class ProviderDialogComponent {
   isView = computed(() => this.internalMode() === 'view');
   isCreate = computed(() => this.internalMode() === 'create');
 
+  /** ¿Los dos sets de slugs son iguales? El PATCH de roles reemplaza el set entero. */
+  private sameRoleSet(a: string[], b: string[]): boolean {
+    if (a.length !== b.length) return false;
+    const set = new Set(a);
+    return b.every((slug) => set.has(slug));
+  }
+
   /** Slugs actuales del provider editado (desde el input, holder de admin_general). */
   private currentRoleSlugs(): string[] {
     return (this.provider()?.roles ?? []).map((r) => r.slug);
@@ -267,9 +274,6 @@ export class ProviderDialogComponent {
     }
   }
 
-  private sameRoleSet(a: string[], b: string[]): boolean {
-    return a.length === b.length && a.every((slug) => b.includes(slug));
-  }
 
   onSave(): void {
     if (!this.isFormValid() || this.saving()) return;
@@ -348,26 +352,29 @@ export class ProviderDialogComponent {
     };
 
     // Roles: se guardan solo si el usuario tiene la key; si no, el PATCH daría
-    // 403 `permission_required`.
+    // 403 `permission_required`. Y sólo si el set CAMBIÓ: reenviar los mismos
+    // roles es un PATCH inútil que puede fallar por autoridad (A2) y romper una
+    // edición que no los tocaba — mover de sucursal, por ejemplo.
+    const rolesChanged = !this.sameRoleSet(roleSlugs, this.currentRoleSlugs());
     const saveRoles = (summary: string) => {
-      if (!wantRoles) {
+      if (!wantRoles || !rolesChanged) {
         finish(summary);
         return;
       }
       this.refStore.assignProviderRoles(provider.id, roleSlugs).subscribe({
         next: () => finish(summary),
-        error: () => {
+        error: (err) => {
           this.saving.set(false);
           // Si los datos ya se guardaron, el fallo de roles deja una escritura
           // parcial: el mensaje tiene que decirlo para que el reintento tenga
-          // sentido (el PATCH de básicos es idempotente).
-          this.messageService.add({
-            severity: 'error',
-            summary: this.lang.t(
-              wantBasics ? 'providers.save_roles_failed_partial' : 'providers.save_roles_failed',
-            ),
-            key: 'global',
-          });
+          // sentido (el PATCH de básicos es idempotente). Y el motivo real del
+          // API va en el detalle, no un texto genérico.
+          const contextKey = wantBasics
+            ? 'providers.save_roles_failed_partial'
+            : 'providers.save_roles_failed';
+          this.messageService.add(
+            this.httpError.toToastConfig(err, this.lang.t(contextKey)),
+          );
         },
       });
     };
