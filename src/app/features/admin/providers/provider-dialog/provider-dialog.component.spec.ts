@@ -88,7 +88,16 @@ describe('ProviderDialogComponent', () => {
           useValue: { getServices: vi.fn(() => of([])), getPacks: vi.fn(() => of({ data: [] })) },
         },
         { provide: RolesApiService, useValue: rolesApi },
-        { provide: HttpErrorService, useValue: { handle: vi.fn() } },
+        { provide: HttpErrorService, useValue: {
+          handle: vi.fn(),
+          // El fallo de roles arma el toast con el motivo real del API.
+          toToastConfig: (err: unknown, action?: string) => ({
+            severity: 'error',
+            summary: action ?? 'error',
+            detail: 'detalle',
+            key: 'global',
+          }),
+        } },
         { provide: MessageService, useValue: { add: messageAdd } },
         {
           provide: LanguageService,
@@ -214,10 +223,11 @@ describe('ProviderDialogComponent', () => {
       open('edit', makeProvider({ roles: [role('staff')] }));
       const control = component.form.controls.roleSlugs;
 
-      control.setValue(['staff', 'admin_general']);
+      control.setValue(['staff', 'admin_general', 'recepcionista']);
       component.onSave();
 
-      expect(rolesApi.assignProviderRoles).toHaveBeenCalledWith(1, ['staff']);
+      // admin_general se cae del set enviado; recepcionista sí viaja.
+      expect(rolesApi.assignProviderRoles).toHaveBeenCalledWith(1, ['staff', 'recepcionista']);
     });
   });
 
@@ -228,6 +238,9 @@ describe('ProviderDialogComponent', () => {
       await setup([ABILITIES.providersRoles]);
       rolesApi.assignProviderRoles.mockReturnValue(of({ data: [role('staff')] }));
       open('edit', makeProvider({ roles: [role('staff')] }));
+      // El PATCH de roles sólo se manda si el set cambia (si no, es un no-op que
+      // puede fallar por autoridad sin motivo).
+      component.form.controls.roleSlugs.setValue(['staff', 'recepcionista']);
       const savedSpy = vi.spyOn(component.saved, 'emit');
 
       component.onSave();
@@ -245,11 +258,47 @@ describe('ProviderDialogComponent', () => {
         throwError(() => new HttpErrorResponse({ status: 500 })),
       );
       open('edit', makeProvider({ roles: [role('staff')] }));
+      component.form.controls.roleSlugs.setValue(['staff', 'recepcionista']);
 
       component.onSave();
 
       expect(messageAdd).toHaveBeenCalledWith(
-        expect.objectContaining({ severity: 'error', summary: 'providers.save_roles_failed' }),
+        expect.objectContaining({ severity: 'error' }),
+      );
+    });
+
+    it('no reenvía los roles cuando el set no cambió (mover de sucursal no los toca)', async () => {
+      await setup([ABILITIES.providersManage, ABILITIES.providersRoles]);
+      open('edit', makeProvider({ roles: [role('staff')] }));
+
+      component.onSave();
+
+      // El cambio de sucursal no toca roles: mandar el mismo set es un PATCH
+      // inútil que además puede fallar por autoridad (A2).
+      expect(providersApi.updateProvider).toHaveBeenCalled();
+      expect(rolesApi.assignProviderRoles).not.toHaveBeenCalled();
+    });
+
+    it('muestra el motivo real del API cuando el PATCH de roles es rechazado', async () => {
+      await setup([ABILITIES.providersManage, ABILITIES.providersRoles]);
+      rolesApi.assignProviderRoles.mockReturnValue(
+        throwError(() => new HttpErrorResponse({
+          status: 403,
+          error: { error: 'authority_target_forbidden', rule: 'A2', detail: 'El usuario destino no pertenece a este negocio.' },
+        })),
+      );
+      open('edit', makeProvider({ roles: [role('staff')] }));
+      component.form.controls.roleSlugs.setValue(['staff', 'recepcionista']);
+
+      component.onSave();
+
+      // El contexto dice que hubo escritura parcial; el motivo lo aporta el servicio
+      // de errores, en vez de un texto genérico.
+      expect(messageAdd).toHaveBeenCalledWith(
+        expect.objectContaining({
+          severity: 'error',
+          summary: expect.stringContaining('providers.save_roles_failed_partial'),
+        }),
       );
     });
 
@@ -336,6 +385,7 @@ describe('ProviderDialogComponent', () => {
         throwError(() => new HttpErrorResponse({ status: 500 })),
       );
       open('edit', provider);
+      component.form.controls.roleSlugs.setValue(['staff', 'recepcionista']);
       const savedSpy = vi.spyOn(component.saved, 'emit');
 
       component.onSave();
