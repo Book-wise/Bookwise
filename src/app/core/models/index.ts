@@ -265,6 +265,10 @@ export interface Booking {
   internal_notes?: string | null;
   wc_order_id?: number | null;
   created_via?: 'admin_calendar' | 'agent' | 'online_webhook' | null;
+  /** Id de la conversación del agente que creó la reserva (aditivo, contrato v1). */
+  conversation_id?: string | null;
+  /** Integración de origen cuando la reserva la tomó un agente, p. ej. 'converxia' (aditivo). */
+  agent_integration?: string | null;
   last_modified_via?: 'admin_calendar' | 'agent' | null;
   created_at?: string;
   updated_at?: string;
@@ -814,6 +818,12 @@ export interface Subscription {
   activated_at: string | null;
   paused_at: string | null;
   cancelled_at: string | null;
+  /**
+   * Capacidades efectivas de la cuenta (aditivo, contrato v1 del agente
+   * conversacional): `{ "conversational_agent": true }`. Se derivan del plan
+   * más los overrides de cuenta; el FE no las deduce del slug del plan.
+   */
+  features?: Record<string, boolean>;
   /** Packs de confirmaciones contratados (aditivo). */
   addons?: SubscriptionAddon[];
   /** Costo total de los add-ons del período (bruto). */

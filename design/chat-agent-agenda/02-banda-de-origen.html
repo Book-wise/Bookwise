@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=1440" />
+<title>Agenda y agente conversacional — 02 · Banda de origen</title>
+<style>
+  :root {
+    --bw-900:#012663; --bw-600:#083d96; --bw-500:#0b3d95; --bw-300:#046af4; --bw-200:#60a7f0;
+    --bw-100:#dbeafe; --bw-50:#f0f6ff;
+    --bw-warning:#f59e0b;
+    --bw-status-reservado:#77D0FA; --bw-status-confirmado:#ECBE51; --bw-status-asiste:#1FB27C;
+    --bw-status-pendiente:#FD8991; --bw-status-cancelado:#E3E7ED;
+    --bw-payment-paid:#1FB27C; --ev-pay-partial:#65a30d;
+    --bw-chip-text-warning:#92400e; --bw-chip-text-primary:#0b3d95;
+    --surface-ground:#f0f5ff; --surface-card:#ffffff; --surface-border:#e5e7eb;
+    --bw-surface-muted:#f3f4f6; --text-color:#1a2744; --text-color-secondary:#6b7280;
+    --text-heading:#111827; --bw-tab-color:#0b3d95;
+    --font-family:'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --bw-text-2xs:0.6875rem; --bw-text-xs:0.75rem; --bw-text-sm:0.875rem;
+    --bw-font-caption:var(--bw-text-xs); --bw-font-table:var(--bw-text-sm);
+    --bw-weight-regular:400; --bw-weight-medium:500; --bw-weight-semibold:600; --bw-weight-bold:700;
+    --bw-radius-sm:4px; --bw-radius-md:6px; --bw-radius-lg:8px;
+    --bw-shadow-card:0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+  }
+  * { box-sizing:border-box; }
+  html,body { margin:0; padding:0; }
+  body {
+    width:1440px; min-height:900px; padding:1.5rem 2rem 2.5rem;
+    font-family:var(--font-family); font-size:16px; line-height:1.5; color:var(--text-color);
+    background:var(--surface-ground); -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3 { margin:0; font-weight:var(--bw-weight-medium); }
+  code { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:.92em; }
+  b { font-weight:var(--bw-weight-medium); color:var(--text-color); }
+  .board { display:grid; gap:1.25rem; }
+
+  .board__head { display:flex; align-items:flex-start; gap:1rem; }
+  .board__head h1 { font-size:1.5rem; font-weight:var(--bw-weight-semibold); color:var(--text-heading); }
+  .board__head p { margin:.25rem 0 0; font-size:var(--bw-font-table); color:var(--text-color-secondary); max-width:62rem; }
+  .board__tag {
+    margin-left:auto; flex-shrink:0; padding:.25rem .625rem; border-radius:var(--bw-radius-sm);
+    border:1px solid color-mix(in srgb, var(--bw-300) 35%, transparent);
+    background:color-mix(in srgb, var(--bw-300) 10%, transparent);
+    color:var(--bw-tab-color); font-size:var(--bw-font-caption); font-weight:var(--bw-weight-medium);
+  }
+  .constraint {
+    display:flex; gap:.625rem; padding:.75rem 1rem; font-size:var(--bw-font-caption);
+    color:var(--text-color-secondary); background:var(--surface-card);
+    border:1px solid var(--surface-border); border-left:3px solid var(--bw-200);
+    border-radius:var(--bw-radius-md);
+  }
+
+  .cols { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:1.25rem; align-items:start; }
+  .panel {
+    background:var(--surface-card); border:1px solid var(--surface-border);
+    border-radius:var(--bw-radius-lg); box-shadow:var(--bw-shadow-card); overflow:hidden;
+  }
+  .panel__head {
+    display:flex; align-items:baseline; gap:.5rem; padding:.625rem .875rem;
+    border-bottom:1px solid var(--surface-border);
+  }
+  .panel__head h2 { font-size:var(--bw-font-table); font-weight:var(--bw-weight-semibold); }
+  .panel__head small { margin-left:auto; font-size:var(--bw-font-caption); color:var(--text-color-secondary); }
+  .panel__body { padding:.75rem; display:grid; gap:.375rem; background:var(--surface-ground); }
+
+  .ev {
+    position:relative; display:flex; align-items:stretch;
+    height:48px; padding:0 .4375rem 0 0; overflow:hidden;
+    border-radius:var(--bw-radius-sm); background:var(--st); color:var(--text-color); cursor:pointer;
+  }
+  .ev__pay {
+    align-self:stretch; width:20px; flex-shrink:0; display:inline-flex; align-items:center;
+    justify-content:center; font-size:var(--bw-text-sm); font-weight:var(--bw-weight-bold); color:#fff;
+  }
+  .ev__pay--paid { background:var(--bw-payment-paid); }
+  .ev__pay--partial { background:var(--ev-pay-partial); }
+  .ev__pay--none { display:none; }
+  .ev__main { min-width:0; flex:1; display:flex; flex-direction:column; justify-content:flex-start; padding:.0625rem 0 0 .4375rem; overflow:hidden; }
+  .ev__row1 { display:flex; align-items:baseline; gap:.3125rem; min-width:0; flex:0 0 auto; }
+  .ev__name { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:var(--bw-font-table); font-weight:var(--bw-weight-medium); }
+  .ev__time { flex-shrink:0; font-size:var(--bw-text-2xs); font-weight:var(--bw-weight-bold); font-variant-numeric:tabular-nums; }
+  .ev__row2 { display:flex; align-items:center; gap:.3125rem; min-width:0; }
+  .ev__ctx { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:var(--bw-text-2xs); color:color-mix(in srgb, var(--text-color) 72%, transparent); }
+  .ev__marks { margin-left:auto; display:flex; align-items:center; gap:.1875rem; flex-shrink:0; }
+  .ev__sessions { font-size:var(--bw-text-2xs); font-weight:var(--bw-weight-bold); padding:0 .1875rem; border-radius:3px; background:color-mix(in srgb, var(--text-color) 16%, transparent); }
+  .ev--short { height:22px; }
+  .ev--short .ev__row2 { display:none; }
+  .st-reservado { --st:var(--bw-status-reservado); }
+  .st-confirmado { --st:var(--bw-status-confirmado); }
+  .st-pendiente { --st:var(--bw-status-pendiente); }
+  .st-asiste { --st:var(--bw-status-asiste); }
+
+  /* ══ PROPUESTA 02: el origen como banda, no como sello ═════════════
+     El borde derecho de la card es del origen: 3 px a sangre con el color
+     del agente, y el glifo montado arriba a la derecha. Se lee de lejos,
+     incluso proyectado, y no compite con la banda de pago de la izquierda
+     (esa habla de plata; esta, de quién tomó la reserva). */
+  .ev--agent { padding-right:0; }
+  .ev--agent .ev__origin {
+    position:relative; flex-shrink:0; width:16px; align-self:stretch;
+    background:color-mix(in srgb, var(--bw-500) 22%, transparent);
+    border-right:3px solid var(--bw-500);
+    display:flex; align-items:flex-start; justify-content:center; padding-top:.1875rem;
+  }
+  .ev--agent .ev__origin svg { width:10px; height:10px; color:var(--bw-900); display:block; }
+  .ev--agent .ev__main { padding-right:.1875rem; }
+  .ev--short.ev--agent .ev__origin { width:12px; border-right-width:3px; padding-top:.0625rem; }
+  .ev--short.ev--agent .ev__origin svg { width:8px; height:8px; }
+
+  /* variante B: tinte de fondo + glifo, para comparar */
+  .ev--tint { background:color-mix(in srgb, var(--st) 72%, var(--bw-500)); }
+  .ev--tint .ev__tag {
+    flex-shrink:0; align-self:center; margin-left:auto; margin-right:.25rem;
+    font-size:.5rem; font-weight:var(--bw-weight-bold); text-transform:uppercase; letter-spacing:.03em;
+    padding:0 .1875rem; border-radius:2px;
+    background:color-mix(in srgb, var(--bw-900) 82%, transparent); color:#fff;
+  }
+
+  .legend { display:flex; flex-wrap:wrap; gap:.875rem; font-size:var(--bw-font-caption); color:var(--text-color-secondary); padding:0 .875rem .75rem; }
+  .legend span { display:inline-flex; align-items:center; gap:.3125rem; }
+  .legend i { display:inline-block; }
+
+  .matrix { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:.75rem; }
+  .m { background:var(--surface-card); border:1px solid var(--surface-border); border-radius:var(--bw-radius-md); padding:.75rem; }
+  .m h3 { font-size:var(--bw-font-caption); font-weight:var(--bw-weight-semibold); margin-bottom:.5rem; }
+  .m p { margin:.5rem 0 0; font-size:.6875rem; line-height:1.45; color:var(--text-color-secondary); }
+  .m p b { color:var(--text-color); }
+
+  .notes { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:1.25rem; }
+  .note { background:var(--surface-card); border:1px solid var(--surface-border); border-radius:var(--bw-radius-lg); padding:1rem 1.125rem; }
+  .note h3 { font-size:var(--bw-font-table); font-weight:var(--bw-weight-semibold); margin-bottom:.5rem; }
+  .note ul { margin:0; padding-left:1.125rem; font-size:var(--bw-font-caption); color:var(--text-color-secondary); }
+  .note li { margin-bottom:.375rem; }
+  .note p { margin:0; font-size:var(--bw-font-caption); color:var(--text-color-secondary); }
+  .tradeoff {
+    border-left:3px solid var(--bw-warning); background:color-mix(in srgb, var(--bw-warning) 8%, transparent);
+    border-radius:var(--bw-radius-md); padding:.75rem 1rem; font-size:var(--bw-font-caption); margin-top:.5rem;
+  }
+  .tradeoff strong { color:var(--bw-chip-text-warning); }
+</style>
+</head>
+<body>
+<div class="board">
+
+  <div class="board__head">
+    <div>
+      <h1>Agenda · 02 — el origen como banda a sangre</h1>
+      <p>En vez de un glifo perdido en la línea, el borde derecho de la card se convierte en la marca de origen:
+        3 px de color a sangre y el glifo del asistente montado arriba. Se lee de lejos —proyector, pantalla
+        compartida, recepción— y no se confunde con la banda de pago de la izquierda.</p>
+    </div>
+    <span class="board__tag">Otra estrategia visual</span>
+  </div>
+
+  <div class="constraint">
+    <span aria-hidden="true">ⓘ</span>
+    <span>
+      <strong>Dos bandas en una card de 22 px.</strong> La de la izquierda ya existe y habla de plata
+      (<code>$</code> pagado, <code>A</code> parcial). La de la derecha hablaría de origen. El costo es real:
+      <b>19 px de ancho de texto</b> por card (16 de banda + 3 de borde) en una card que en la vista semanal
+      mide ~130 px. Es la dirección más legible y la más cara.
+    </span>
+  </div>
+
+  <div class="cols">
+
+    <section class="panel" aria-labelledby="a">
+      <div class="panel__head">
+        <h2 id="a">Banda de origen · 16 px + borde 3 px</h2>
+        <small>color <code>--bw-500</code> al 22 %</small>
+      </div>
+      <div class="panel__body">
+        <div class="ev ev--agent st-reservado">
+          <span class="ev__pay ev__pay--none"></span>
+          <span class="ev__main">
+            <span class="ev__row1"><span class="ev__name">Matías Díaz</span><span class="ev__time">09:00</span></span>
+            <span class="ev__row2"><span class="ev__ctx">Kinesiología general</span></span>
+          </span>
+          <span class="ev__origin" role="img" aria-label="Reserva creada por el asistente">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="4"/><path d="M12 3v4"/><circle cx="9" cy="13" r="1.1" fill="currentColor" stroke="none"/><circle cx="15" cy="13" r="1.1" fill="currentColor" stroke="none"/></svg>
+          </span>
+        </div>
+        <div class="ev st-confirmado">
+          <span class="ev__pay ev__pay--paid" aria-label="pagado">$</span>
+          <span class="ev__main">
+            <span class="ev__row1"><span class="ev__name">Isadora Muñoz</span><span class="ev__time">10:00</span></span>
+            <span class="ev__row2"><span class="ev__ctx">Masaje deportivo</span></span>
+          </span>
+        </div>
+        <div class="ev ev--agent st-pendiente">
+          <span class="ev__pay ev__pay--partial" aria-label="pago parcial">A</span>
+          <span class="ev__main">
+            <span class="ev__row1"><span class="ev__name">Felipe Castro</span><span class="ev__time">11:30</span></span>
+            <span class="ev__row2"><span class="ev__ctx">Kinesiología general</span></span>
+          </span>
+          <span class="ev__origin" role="img" aria-label="Reserva creada por el asistente">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="4"/><path d="M12 3v4"/><circle cx="9" cy="13" r="1.1" fill="currentColor" stroke="none"/><circle cx="15" cy="13" r="1.1" fill="currentColor" stroke="none"/></svg>
+          </span>
+        </div>
+        <div class="ev ev--agent ev--short st-reservado">
+          <span class="ev__pay ev__pay--paid" aria-label="pagado">$</span>
+          <span class="ev__main">
+            <span class="ev__row1"><span class="ev__name">Camila Torres</span><span class="ev__time">12:00</span></span>
+          </span>
+          <span class="ev__origin" role="img" aria-label="Reserva creada por el asistente">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="4"/><path d="M12 3v4"/></svg>
+          </span>
+        </div>
+      </div>
+      <div class="legend">
+        <span><i style="width:16px;height:10px;background:color-mix(in srgb, var(--bw-500) 22%, transparent);border-right:3px solid var(--bw-500)"></i> origen asistente</span>
+        <span><i style="width:10px;height:10px;background:var(--bw-payment-paid)"></i> pagado</span>
+        <span>izquierda = plata · derecha = quién la tomó</span>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="b">
+      <div class="panel__head">
+        <h2 id="b">Comparación de marcas</h2>
+        <small>misma card, cuatro señales</small>
+      </div>
+      <div class="panel__body">
+        <div class="demo" style="display:grid; gap:.375rem">
+          <div class="ev ev--tint st-reservado">
+            <span class="ev__pay ev__pay--none"></span>
+            <span class="ev__main">
+              <span class="ev__row1"><span class="ev__name">Matías Díaz</span><span class="ev__time">09:00</span></span>
+              <span class="ev__row2"><span class="ev__ctx">Kinesiología general</span></span>
+            </span>
+            <span class="ev__tag">agente</span>
+          </div>
+          <div class="ev ev--agent st-reservado">
+            <span class="ev__pay ev__pay--none"></span>
+            <span class="ev__main">
+              <span class="ev__row1"><span class="ev__name">Matías Díaz</span><span class="ev__time">09:00</span></span>
+              <span class="ev__row2"><span class="ev__ctx">Kinesiología general</span></span>
+            </span>
+            <span class="ev__origin" role="img" aria-label="Reserva creada por el asistente">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="4"/><path d="M12 3v4"/></svg>
+            </span>
+          </div>
+          <div class="ev st-reservado">
+            <span class="ev__pay ev__pay--none"></span>
+            <span class="ev__main">
+              <span class="ev__row1"><span class="ev__name">Matías Díaz</span><span class="ev__time">09:00</span></span>
+              <span class="ev__row2"><span class="ev__ctx">Kinesiología general</span></span>
+            </span>
+          </div>
+          <div class="ev ev--short st-reservado" style="opacity:.55">
+            <span class="ev__pay ev__pay--none"></span>
+            <span class="ev__main">
+              <span class="ev__row1"><span class="ev__name">Matías Díaz</span><span class="ev__time">09:00</span></span>
+            </span>
+          </div>
+        </div>
+        <p style="margin:.5rem 0 0; font-size:var(--bw-font-caption); color:var(--text-color-secondary)">
+          Arriba: tinte de fondo + etiqueta · banda de origen · sin marca (cargada a mano) · la de abajo es
+          la card base sin marca, sólo para comparar el ancho.
+        </p>
+      </div>
+    </section>
+  </div>
+
+  <!-- ── Matriz de decisión ─────────────────────────────────────────── -->
+  <section class="panel" aria-labelledby="mx">
+    <div class="panel__head">
+      <h2 id="mx">Matriz: qué gana y qué pierde cada marca</h2>
+      <small>22 px es el caso duro</small>
+    </div>
+    <div class="panel__body" style="background:var(--surface-ground)">
+      <div class="matrix">
+        <div class="m">
+          <h3>Banda a sangre (esta)</h3>
+          <p><b>Gana:</b> se lee a 2 m de la pantalla, sobrevive a 22 px y no toca el ancho del nombre si el
+            contenedor crece.<br><b>Pierde:</b> 19 px fijos por card; en la semana apretada el nombre se corta
+            antes. Convive con el pago sin ambigüedad.</p>
+        </div>
+        <div class="m">
+          <h3>Glifo en la fila 1 (artboard 01)</h3>
+          <p><b>Gana:</b> 13 px, cero costo de alto, ningún riesgo de recorte, mínimo CSS.<br><b>Pierde:</b> se
+            pierde de lejos y necesita leyenda; monocromo sobre salmón o ámbar es poco contraste.</p>
+        </div>
+        <div class="m">
+          <h3>Tinte de fondo + etiqueta</h3>
+          <p><b>Gana:</b> imposible de ignorar.<br><b>Pierde:</b> rompe el código de color de estado — el
+            relleno ya dice reservado/confirmado/asistió; mezclar origen ahí vuelve ilegible el estado.</p>
+        </div>
+        <div class="m">
+          <h3>Sin marca en la card</h3>
+          <p><b>Gana:</b> cero ruido, cero CSS.<br><b>Pierde:</b> el origen se descubre recién al abrir la cita;
+            justo lo que el pedido quiere evitar.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="notes">
+    <section class="note">
+      <h3>Qué entra y de dónde sale</h3>
+      <ul>
+        <li><b>Banda:</b> <code>.ev__origin</code> como último hijo de <code>.ev</code>, con
+          <code>align-self:stretch</code>, <code>border-right:3px</code> y el glifo arriba.</li>
+        <li><b>Color:</b> <code>color-mix(in srgb, var(--bw-500) 22%, transparent)</code> + borde
+          <code>--bw-500</code>. Ningún hex suelto, y en <em>theme-kinesilk</em> el token ya cambia solo.</li>
+        <li><b>Dato:</b> <code>booking.created_via === 'agent'</code>. Si es <code>'admin_calendar'</code> u
+          <code>'online_webhook'</code>, no hay banda: el origen distinto de agente no necesita señalarse.</li>
+        <li><b>Accesible:</b> el span de la banda lleva <code>role="img"</code> y
+          <code>aria-label</code> traducido; el degradado y el borde son decorativos.</li>
+      </ul>
+    </section>
+
+    <section class="note">
+      <h3>Qué cuesta implementarlo</h3>
+      <ul>
+        <li><code>eventCardHtml()</code>: un span más al final del markup y la clase
+          <code>ev--agent</code> condicional.</li>
+        <li><code>_calendar.scss</code>: ~18 líneas entre <code>.fc .ev--agent</code>,
+          <code>.ev__origin</code> y la variante corta.</li>
+        <li>Riesgo de ancho: hay que verificar el truncado del nombre en la vista semanal a 1440 px con
+          profesional + servicio largo antes de elegir esta dirección.</li>
+        <li>Test: <code>calendar-event-content.spec.ts</code> ya compara substrings del HTML; se agrega el
+          caso con banda y el caso sin banda.</li>
+      </ul>
+    </section>
+
+    <section class="note">
+      <h3>Cuándo esta dirección es la correcta</h3>
+      <p>Si la agenda se mira desde la recepción —pantalla a distancia, varias personas— la banda gana: el
+        color a sangre se ve antes de leer nada. Si se mira desde el escritorio del profesional, con la card
+        a 40 cm, el glifo del artboard 01 alcanza y no cuesta ancho.</p>
+      <div class="tradeoff">
+        <strong>Tradeoff:</strong> la banda de origen hace visible el costo de tener dos señales por card
+        (pago y origen). Con reservas creadas por el asistente en volumen, el día se llena de bandas a la
+        derecha y el borde derecho pierde valor como referencia espacial.
+      </div>
+    </section>
+  </div>
+
+</div>
+</body>
+</html>

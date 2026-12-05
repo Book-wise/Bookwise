@@ -58,6 +58,18 @@
                 </div>
               </ng-template>
             </p-multiselect>
+
+            @if (agentFeatureEnabled()) {
+              <div class="calendar-origin-filter">
+                <p-checkbox
+                  inputId="agent-origin-filter"
+                  [binary]="true"
+                  [(ngModel)]="createdByAgentFilter"
+                  (onChange)="onAgentOriginFilterChange()"
+                />
+                <label for="agent-origin-filter">{{ lang.t('cal.filter.agent_only') }}</label>
+              </div>
+            }
           </div>
 
           <div class="calendar-actions">
@@ -102,6 +114,20 @@
         </div>
       }
     </ng-template>
+
+    <!--
+      Leyenda del sello de origen: el glifo de la card sólo se pinta cuando el
+      plan incluye el agente conversacional, así que la leyenda sigue la misma
+      condición. Va arriba de la grilla, una sola vez, no en cada card.
+    -->
+    @if (agentFeatureEnabled()) {
+      <div class="calendar-agent-legend" role="note">
+        <span class="calendar-agent-legend__mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="4" /><path d="M12 3v4" /><circle cx="9" cy="13" r="1.1" fill="currentColor" stroke="none" /><circle cx="15" cy="13" r="1.1" fill="currentColor" stroke="none" /></svg>
+        </span>
+        <span>{{ lang.t('cal.legend.agent') }}</span>
+      </div>
+    }
 
     <div class="calendar-area">
       <div class="calendar-wrapper" #calendarContainer></div>
@@ -393,6 +419,16 @@
             <li class="bw-sheet__fact">
               <i class="pi pi-map-marker" aria-hidden="true"></i>
               {{ location.name }}
+            </li>
+          }
+          <!-- Origen: la reserva la tomó el agente conversacional. -->
+          @if (agentOrigin().show) {
+            <li class="bw-sheet__fact bw-sheet__fact--agent">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="4" /><path d="M12 3v4" /><circle cx="9" cy="13" r="1.1" fill="currentColor" stroke="none" /><circle cx="15" cy="13" r="1.1" fill="currentColor" stroke="none" /></svg>
+              {{ lang.t('cal.agent_created') }}
+              @if (agentOrigin().conversationId; as conversationId) {
+                <span class="bw-sheet__fact-note">{{ lang.t('cal.conversation_id') }} {{ conversationId }}</span>
+              }
             </li>
           }
         </ul>

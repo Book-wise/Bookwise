@@ -23,6 +23,8 @@ export function escapeHtml(v: string): string {
 // implementa porque no hay en el código una fuente clara de esa regla (el color
 // del estado ya comunica la confirmación) y no queremos inventar semántica.
 
+import { agentMarkHtml } from '@shared/utils/agent-origin.util';
+
 export interface EventCardInput {
   /** booking.status.color — se aplica inline como `--ev-c` (relleno de la card). */
   statusColor: string;
@@ -31,6 +33,10 @@ export interface EventCardInput {
   serviceLabel: string;
   /** "3/6" cuando hay pack; `null` si no hay. */
   sessionPill?: string | null;
+  /** Reserva tomada por un agente conversacional (`booking.created_via === 'agent'`). */
+  createdByAgent?: boolean;
+  /** Etiqueta ya traducida del sello; si falta, el sello queda fuera del árbol accesible. */
+  agentLabel?: string;
   payment: 'paid' | 'partial' | null;
   /** Hora de inicio ya formateada, p. ej. "09:00". */
   startLabel: string;
@@ -67,12 +73,15 @@ export function eventCardHtml(input: EventCardInput): string {
       }</span>`
     : '';
   const name = input.clientName ? `<span class="ev__name">${escapeHtml(input.clientName)}</span>` : '';
+  // El sello va en la fila 1 (después de la hora): es la única que nunca se
+  // recorta cuando la card es baja, y no compite con la píldora de sesión.
+  const agentMark = input.createdByAgent ? agentMarkHtml('ev__agent', input.agentLabel ?? '') : '';
 
   return (
     `<div class="ev" style="--ev-c:${escapeHtml(input.statusColor)}">` +
     `<span class="ev__pay ${payClass}" ${payAria}>${payGlyph}</span>` +
     `<span class="ev__main">` +
-    `<span class="ev__row1">${name}<span class="ev__time">${escapeHtml(input.startLabel)}</span></span>` +
+    `<span class="ev__row1">${name}<span class="ev__time">${escapeHtml(input.startLabel)}</span>${agentMark}</span>` +
     row2 +
     `</span></div>`
   );
