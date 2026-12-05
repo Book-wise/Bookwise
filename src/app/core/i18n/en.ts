@@ -1460,6 +1460,7 @@ export const EN: Record<string, string> = {
   'providers.dialog.role_professional': 'Professional',
   'providers.dialog.no_professional_role': 'Without an attention role (staff / staff readonly) they will not appear in the calendar or receive bookings.',
   'providers.save_roles_failed': 'The roles could not be saved. Please try again.',
+  'providers.location_keeps_authority': 'Roles and permissions belong to the business, not the location: changing it keeps them as they are.',
   'providers.save_roles_failed_partial': 'The professional details were saved, but the roles were not. Retry to complete the change.',
   'providers.save_not_permitted': 'You do not have permission to save changes to this professional.',
   'providers.saved_roles_only': 'Roles updated.',
