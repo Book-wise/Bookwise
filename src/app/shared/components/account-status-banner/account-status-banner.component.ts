@@ -215,8 +215,13 @@ export class AccountStatusBannerComponent {
     this.router.navigate(['/admin/facturacion']);
   }
 
+  /**
+   * «Mi plan» (`/admin/planes`) sólo pinta el esqueleto cuando no hay
+   * suscripción: el catálogo real, con precios y opciones, vive en
+   * `/admin/planes/administrar`. Los dos botones del banner sin plan van ahí.
+   */
   goToPlans(): void {
-    this.router.navigate(['/admin/planes']);
+    this.router.navigate(['/admin/planes/administrar']);
   }
 
   /** POST /payment-methods/enroll → formulario de Webpay (mismo flujo que la tarjeta). */

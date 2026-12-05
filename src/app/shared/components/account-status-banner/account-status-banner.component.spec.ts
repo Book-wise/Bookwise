@@ -189,7 +189,17 @@ describe('AccountStatusBannerComponent', () => {
     expect(component.showCta()).toBe(true);
 
     component.primaryAction();
-    expect(router.navigate).toHaveBeenCalledWith(['/admin/planes']);
+    // El catálogo, no «Mi plan»: sin suscripción esa pantalla se queda en el
+    // esqueleto y el botón no lleva a ninguna parte (verificado en navegador).
+    expect(router.navigate).toHaveBeenCalledWith(['/admin/planes/administrar']);
+  });
+
+  it('sends «Ver planes» to the same catalog, not to the empty «Mi plan»', () => {
+    setup(null);
+
+    component.goToPlans();
+
+    expect(router.navigate).toHaveBeenCalledWith(['/admin/planes/administrar']);
   });
 
   it('enrolls a new card from the failed state instead of navigating', () => {
