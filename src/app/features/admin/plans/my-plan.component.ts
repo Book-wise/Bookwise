@@ -170,6 +170,14 @@ export class MyPlanComponent implements OnInit {
   }
 
   /**
+   * Salvida del estado «sin plan»: la pantalla que sí puede resolverlo es el
+   * catálogo, no esta vista de sólo lectura.
+   */
+  goToCatalog(): void {
+    this.router.navigate(['/admin/planes/administrar']);
+  }
+
+  /**
    * Reintenta el cobro de la primera mensualidad. El endpoint es idempotente por
    * inscripción (S15): reintentar no puede cobrar dos veces. El store relee la
    * suscripción, así que en éxito el banner desaparece solo y en rechazo trae el

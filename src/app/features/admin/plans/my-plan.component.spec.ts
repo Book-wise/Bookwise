@@ -346,4 +346,25 @@ describe('MyPlanComponent — Mi plan (read-only)', () => {
     expect(component.addonNet(component.addons()[0])).toBe(10_000);
     expect(component.totalTax()).toBe(0);
   });
+
+  /**
+   * Sin plan no hay nada que leer: el estado vacío tiene que ofrecer la salida
+   * real (el catálogo), porque la pantalla de sólo lectura no resuelve nada y
+   * antes se quedaba con el esqueleto para siempre.
+   */
+  it('offers the catalog as the way out when the account has no plan', () => {
+    setup(null);
+    const el = fixture.nativeElement as HTMLElement;
+
+    expect(el.querySelector('.my-plan__empty')).toBeTruthy();
+    expect(el.querySelector('.my-plan__skeleton')).toBeNull();
+    expect(el.textContent).toContain(component.lang.t('plans.no_current'));
+
+    const cta = el.querySelector('.my-plan__empty button') as HTMLButtonElement;
+    expect(cta).toBeTruthy();
+    expect(cta.textContent).toContain(component.lang.t('plans.no_current_cta'));
+
+    cta.click();
+    expect(router.navigate).toHaveBeenCalledWith(['/admin/planes/administrar']);
+  });
 });

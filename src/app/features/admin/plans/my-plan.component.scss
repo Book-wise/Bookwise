@@ -14,7 +14,16 @@
     gap: 1rem;
   }
 
+  // Estado «sin plan»: no es un callejón, así que lleva su salida (el catálogo).
   &__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 1.5rem 0;
+  }
+
+  &__empty-text {
     margin: 0;
     color: var(--text-color-secondary, #888);
     font-size: 0.9rem;
