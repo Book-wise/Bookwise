@@ -1,0 +1,28 @@
+{
+  "title": "Agenda con reservas creadas por el agente conversacional",
+  "brief": "Mostrar en las cards de la agenda que la reserva la tomó un agente conversacional, sólo cuando la feature está activa en el plan del cliente. Restricción dura: la card la renderiza FullCalendar vía eventContent ({html}) y se estiliza desde src/styles/_calendar.scss, sin Angular ni PrimeNG adentro; el dato ya existe como booking.created_via = 'agent'.",
+  "feature": "odd/tasks/chat-agent-agenda-badge.md",
+  "artboards": [
+    {
+      "file": "01-sello-en-la-card.html",
+      "title": "El sello en la card",
+      "tradeoff": "Un glifo de 13 px al final de la fila 1: costo mínimo, sobrevive a 22 px, vista mes y recorte vertical; a cambio se pierde de lejos y necesita leyenda.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "02-banda-de-origen.html",
+      "title": "Banda de origen a sangre",
+      "tradeoff": "El borde derecho de la card (16 px + borde 3 px) como marca de origen: se lee a 2 m y no compite con la banda de pago; cuesta 19 px de ancho de texto por card en la vista semanal.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "03-leyenda-y-gating.html",
+      "title": "Leyenda, hoja de la cita y gating por plan",
+      "tradeoff": "El mismo dato en tres superficies (leyenda de la agenda, hoja de la cita con la conversación, Ajustes → Integraciones con el estado del plan): explica el sello y hace honesto el gating, pero triplica el trabajo para un solo dato.",
+      "width": 1440,
+      "height": 900
+    }
+  ]
+}
