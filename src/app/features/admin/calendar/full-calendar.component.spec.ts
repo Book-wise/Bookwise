@@ -1127,26 +1127,37 @@ describe('FullCalendarComponent — calendar navigation integration', () => {
       expect(openSpy).toHaveBeenCalledWith(booking, 'ficha');
     });
 
-    it('vuelve desde la impresión trayendo la reserva por id si no está en el rango', async () => {
-      // La reserva puede no estar en la semana cargada: se trae por id para que
-      // «Volver» devuelva SIEMPRE al diálogo, no sólo si cayó en la vista actual.
-      // La reserva traída por id tiene que ser completa: el diálogo la renderiza.
-      mockBookingsApi.getBooking.mockReturnValue(of({ ...bookingFixture('paid'), id: 99 }));
-      component.openBookingFromQuery(99, 'ficha');
-      await new Promise((r) => setTimeout(r, 150));
+    it('vuelve desde la impresión trayendo la reserva por id si no está en el rango', () => {
+      // Fake timers: la apertura real del diálogo se agenda con setTimeout, y acá
+      // sólo interesa la decisión de traer la reserva (el diálogo tiene sus specs).
+      vi.useFakeTimers();
+      try {
+        mockBookingsApi.getBooking.mockReturnValue(of({ ...bookingFixture('paid'), id: 99 }));
 
-      expect(mockBookingsApi.getBooking).toHaveBeenCalledWith(99);
-      // Apunta al detalle de esa reserva: es lo que el diálogo consume al abrirse.
-      expect(store.selectedBookingId()).toBe(99);
+        component.openBookingFromQuery(99, 'ficha');
+
+        // No está en el rango cargado: se pide por id para poder reabrirlo igual.
+        expect(mockBookingsApi.getBooking).toHaveBeenCalledWith(99);
+        expect(store.selectedBookingId()).toBe(99);
+      } finally {
+        vi.clearAllTimers();
+        vi.useRealTimers();
+      }
     });
 
-    it('reabre una sola vez por montaje: dos llamadas no duplican el pedido', async () => {
-      mockBookingsApi.getBooking.mockReturnValue(of({ ...bookingFixture('paid'), id: 77 }));
-      component.openBookingFromQuery(77, 'ficha');
-      component.openBookingFromQuery(77, 'ficha');
-      await new Promise((r) => setTimeout(r, 150));
+    it('reabre una sola vez por montaje: dos llamadas no duplican el pedido', () => {
+      vi.useFakeTimers();
+      try {
+        mockBookingsApi.getBooking.mockReturnValue(of({ ...bookingFixture('paid'), id: 77 }));
 
-      expect(mockBookingsApi.getBooking).toHaveBeenCalledTimes(1);
+        component.openBookingFromQuery(77, 'ficha');
+        component.openBookingFromQuery(77, 'ficha');
+
+        expect(mockBookingsApi.getBooking).toHaveBeenCalledTimes(1);
+      } finally {
+        vi.clearAllTimers();
+        vi.useRealTimers();
+      }
     });
 
     it('Ver ficha se oculta sin el permiso clients.view (gating BE aprobado)', () => {
