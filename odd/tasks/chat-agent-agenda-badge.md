@@ -21,12 +21,13 @@ Derived acceptance rules (only what S4 + S2 already say, no extra requirements):
 
 | ID | Spec | Route | Commit |
 | --- | --- | --- | --- |
-| T1 | S4c | gentle-design `design/chat-agent-agenda/` (inline) | — |
-| T2 | S4a, S2a | capability gate helper + `created_via` narrowing in the calendar card input (inline) | 1 |
-| T3 | S4a, S4b | admin calendar card badge + tests (inline) | 1 |
-| T4 | S4b | provider calendar card badge + test (inline) | 2 |
-| T5 | S4a | i18n label (`es`/`en`) + docs note (inline) | 2 |
-| T6 | S3, S2a | consume BE contract: feature key, capability source, `created_via` values (parent) | 3 |
+| T1 | S4c | gentle-design `design/chat-agent-agenda/` (inline) | `c04d41e` |
+| T2 | S4a, S2a | `shouldShowAgentMark` predicate + `Subscription.features` + store computed (inline) | `e12c9a8` |
+| T3 | S4a, S4b | admin calendar card badge (`eventCardHtml`) + tests (inline) | `e12c9a8` |
+| T4 | S4b | provider calendar card badge (`provider-calendar` `buildEventContent`) (inline) | `e12c9a8` |
+| T5 | S4a | i18n key `cal.agent_created` (`es`/`en`) (inline) | `e12c9a8` |
+| T6 | S3, S2a | consume BE contract v1: `conversational_agent` from `GET /v1/subscription` (parent) | `e12c9a8` |
+| T7 | S4b | agenda legend + cita sheet with `conversation_id` (design 03, not implemented) | — |
 
 ## Log
 
@@ -36,4 +37,6 @@ Derived acceptance rules (only what S4 + S2 already say, no extra requirements):
 - **E2 (design):** `design/chat-agent-agenda/` con tres direcciones: `01-sello-en-la-card.html` (glifo de 13 px en la fila 1), `02-banda-de-origen.html` (banda a sangre a la derecha) y `03-leyenda-y-gating.html` (leyenda + hoja de la cita + Ajustes → Integraciones con el estado del plan). Las tres son alternativas; ninguna está elegida todavía.
 - **E3 (evidence, BE contract v1 from session 01a243f5):** feature key `conversational_agent` in a `config/features.php` catalog; grant via `plan_features` + per-account `account_features` override; effective = `Subscription::effectivePlan()` OR override; FE source = `GET /v1/subscription` → `features: { "conversational_agent": true }`; agent source = new `GET /v1/agent/capabilities`; server gate = middleware `feature:conversational_agent` → `403 { error: "feature_not_enabled" }`. Agent principal = `UserRole::SERVICE_AGENT` with Sanctum token and abilities `bookings:read|write, clients:read|write, providers:read`; tenant targeting via mandatory `X-Tenant` (validated against the service user's account), no `X-On-Behalf-Of` delegation. Agent uses the operational endpoints (`GET /v1/agent/check-availability`, `GET /v1/clients?search=`, `POST /v1/clients`, `POST /v1/bookings`, `GET /v1/bookings`, `GET /v1/bookings/{id}`, `PATCH /v1/bookings/{id}`, `PATCH /v1/bookings/{id}/cancel`) — NOT the `POST /v1/agent/bookings` route proposed in `docs/converxia-integration-coordination.md`. `Idempotency-Key` mandatory for `service_agent` on create/cancel (400 `idempotency_key_required`, 409 on conflict). Origin stays `created_via` / `last_modified_via` = `agent`, plus new nullable `conversation_id` (64) and `agent_integration` (40).
 - **D2 (decision, answered to BE):** the icon reads `created_via === 'agent'` and tolerates optional `last_modified_via`; the plan gate reads `features['conversational_agent']` from `GET /v1/subscription` (no dedicated endpoint, no plan-slug guessing, absent = false); no `created_via` query filter in v1; `conversation_id` stays out of the card and appears only in the cita sheet as plain truncated text until the API documents a resolvable link; a `service_agent` is indistinguishable from a conversational agent in the FE, so the copy stays generic unless `agent_integration` is used for branding.
+- **E4 (evidence, tests):** RED observed for the card mark (missing `createdByAgent`/`agent-origin.util`) and for the gate (missing `shouldShowAgentMark`/`CONVERSATIONAL_AGENT_FEATURE`); GREEN: 10 files / 217 tests across `admin/calendar`, `provider`, `core/stores` and the shared util, plus `tsc -p tsconfig.app.json --noEmit` clean. A full-suite run reported 12 timeout failures in unrelated dialog specs; those two specs pass in isolation (40 tests), so the failures are environment load, not this change.
+- **D3 (decision):** the plan gate is tri-state on purpose: `features === null` (subscription not loaded) keeps the mark, because the booking data already proves the feature was active; an explicit `false` hides it. Both calendars request the subscription once per session (`loadSubscription` is cached in the store), so the gate is real rather than dead code.
 - **D1 (decision):** design and code live in the isolated worktree `.worktrees/feat-chat-agent` (S1); the main FE checkout keeps other agents' uncommitted work untouched.
