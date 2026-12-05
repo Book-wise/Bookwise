@@ -1517,6 +1517,7 @@ export const ES: Record<string, string> = {
   'providers.dialog.role_professional': 'Profesional',
   'providers.dialog.no_professional_role': 'Sin un rol de atención (staff / staff readonly) no aparecerá en la agenda ni podrá recibir reservas.',
   'providers.save_roles_failed': 'No se pudieron guardar los roles. Inténtelo nuevamente.',
+  'providers.location_keeps_authority': 'Sus roles y permisos son del negocio, no de la sucursal: al cambiarla se mantienen tal como están.',
   'providers.save_roles_failed_partial': 'Los datos del profesional se guardaron, pero los roles no. Reintenta para completar el cambio.',
   'providers.save_not_permitted': 'No tienes permiso para guardar cambios en este profesional.',
   'providers.saved_roles_only': 'Roles actualizados.',
