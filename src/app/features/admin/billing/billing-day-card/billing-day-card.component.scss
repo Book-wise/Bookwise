@@ -70,8 +70,21 @@
     color: var(--text-color-secondary);
   }
 
+  /**
+   * Día del mes: el host mide 5rem y el input tiene que caber adentro.
+   *
+   * PrimeNG 21 deja el `.p-inputnumber-input` con `flex: 1 1 auto`, y el mínimo
+   * automático del flex-item (`min-width: auto`, el default del navegador)
+   * conserva su ancho intrínseco: 208 px medidos en la app, ~94 px de desborde
+   * de la tarjeta aunque el host mida 80. El input se ata al ancho del host.
+   */
   &__day {
     width: 5rem;
+
+    ::ng-deep .p-inputnumber-input {
+      width: 100%;
+      min-width: 0;
+    }
   }
 
   &__resolved {
