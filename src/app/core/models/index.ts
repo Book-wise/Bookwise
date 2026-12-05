@@ -778,6 +778,26 @@ export interface AddonCatalogItem {
   price_clp: number;
 }
 
+/** Fuente del día de cobro configurada por el cliente (contrato del API). */
+export type BillingDayMode = 'activation' | 'last_of_month' | 'fixed';
+
+/**
+ * Día de cobro de la suscripción (`billing_day` del recurso).
+ *
+ * `mode` es la AUTORIDAD (qué configuró el cliente) y `resolved` es el día del
+ * cobro que YA usa ese modo, clampeado: la UI pinta el selector con `mode` y el
+ * texto con `resolved`, sin calcular nada.
+ */
+export interface BillingDay {
+  mode: BillingDayMode;
+  /** Sólo con `mode = 'fixed'`. */
+  day: number | null;
+  /** Día del cobro de `effective_from`, clampeado a fin de mes. */
+  resolved: number;
+  /** Primer cobro que usa este modo (ISO 8601). */
+  effective_from: string;
+}
+
 /** Suscripción de la cuenta activa (GET /v1/subscription). */
 export interface Subscription {
   id: number;
@@ -788,6 +808,13 @@ export interface Subscription {
   current_period_start: string | null;
   current_period_end: string | null;
   next_billing_at: string | null;
+  /** Día de cobro configurado (aditivo). Ausente hasta que el API lo exponga. */
+  billing_day?: BillingDay | null;
+  /**
+   * Fecha límite del período de gracia (7 días desde el cobro rechazado), si el
+   * API la expone. El front NO la calcula: la política de cobro es del backend.
+   */
+  grace_until?: string | null;
   activated_at: string | null;
   paused_at: string | null;
   cancelled_at: string | null;

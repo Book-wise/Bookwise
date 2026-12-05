@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Estado de cuenta — mobile 390</title>
+<style>
+  :root{
+    --bw-900:#012663; --bw-600:#083d96; --bw-300:#046af4;
+    --surface-ground:#f0f5ff; --surface-card:#ffffff; --surface-border:#e5e7eb;
+    --text-color:#1a2744; --text-color-secondary:#6b7280; --text-heading:#111827;
+    --bw-payment-partial:#ECBE51; --bw-payment-unpaid:#FD8991;
+    --bw-chip-text-danger:#991b1b; --bw-chip-text-warning:#92400e;
+    --bw-radius-md:6px; --bw-radius-xl:12px; --bw-radius-pill:999px;
+    --bw-text-2xs:.6875rem; --bw-text-xs:.75rem; --bw-text-sm:.875rem; --bw-text-base:1rem; --bw-text-lg:1.125rem;
+    --bw-weight-medium:500; --bw-weight-semibold:600;
+    --bw-shadow-card:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+    --bw-shadow-popover:0 4px 12px rgba(0,0,0,.15);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{width:390px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:var(--bw-text-base);line-height:1.5;color:var(--text-color);background:var(--surface-ground)}
+  button{font:inherit;color:inherit}
+  :focus-visible{outline:2px solid var(--bw-300);outline-offset:2px}
+
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:.625rem 1rem;background:var(--surface-card);border-bottom:1px solid var(--surface-border);font-size:var(--bw-text-sm)}
+
+  /* En mobile la banda se convierte en bloque: texto arriba, acciones a lo ancho */
+  .band{padding:.875rem 1rem;border-bottom:1px solid;display:flex;flex-direction:column;gap:.625rem}
+  .band__row{display:flex;gap:.625rem;align-items:flex-start}
+  .band__icon{width:1.75rem;height:1.75rem;border-radius:var(--bw-radius-pill);display:grid;place-items:center;font-size:.875rem;flex:none}
+  .band__title{margin:0;font-size:var(--bw-text-sm);font-weight:var(--bw-weight-semibold)}
+  .band__detail{margin:.125rem 0 0;font-size:var(--bw-text-2xs);opacity:.9}
+  .band__actions{display:flex;gap:.5rem;flex-wrap:wrap}
+  .band[data-state="failed"]{background:color-mix(in srgb,var(--bw-payment-unpaid) 14%,var(--surface-card));border-color:color-mix(in srgb,var(--bw-payment-unpaid) 42%,var(--surface-border));color:var(--bw-chip-text-danger)}
+  .band[data-state="failed"] .band__icon{background:color-mix(in srgb,var(--bw-payment-unpaid) 28%,transparent)}
+  .band[data-state="paused"]{background:color-mix(in srgb,var(--bw-payment-partial) 16%,var(--surface-card));border-color:color-mix(in srgb,var(--bw-payment-partial) 44%,var(--surface-border));color:var(--bw-chip-text-warning)}
+  .band[data-state="paused"] .band__icon{background:color-mix(in srgb,var(--bw-payment-partial) 30%,transparent)}
+
+  .btn{border:none;border-radius:var(--bw-radius-md);padding:.6rem 1rem;font-size:var(--bw-text-xs);font-weight:var(--bw-weight-medium);cursor:pointer;min-height:40px;flex:1}
+  .btn--danger{background:var(--bw-chip-text-danger);color:#fff}
+  .btn--outline{background:transparent;border:1px solid currentColor;color:inherit}
+
+  .content{padding:1rem}
+  .content h1{margin:0 0 .25rem;font-size:var(--bw-text-lg);font-weight:var(--bw-weight-medium);color:var(--text-heading)}
+  .content p{margin:0;color:var(--text-color-secondary);font-size:var(--bw-text-xs)}
+  .ghost{margin-top:1rem;height:300px;border:1px dashed var(--surface-border);border-radius:var(--bw-radius-xl);background:var(--surface-card)}
+
+  .switch{display:flex;gap:.25rem;background:#111827;border-radius:var(--bw-radius-pill);padding:.25rem;margin:1rem auto;width:max-content}
+  .switch button{background:transparent;border:none;color:rgba(255,255,255,.7);font-size:var(--bw-text-2xs);padding:.375rem .625rem;border-radius:var(--bw-radius-pill);cursor:pointer}
+  .switch button[aria-pressed="true"]{background:var(--bw-300);color:#fff}
+</style>
+</head>
+<body>
+  <header class="topbar"><strong>Kinesilk SPA</strong><span>Admin</span></header>
+
+  <div class="band" id="band" data-state="failed" role="status">
+    <div class="band__row">
+      <span class="band__icon" aria-hidden="true" id="icon">!</span>
+      <div>
+        <p class="band__title" id="title">No pudimos cobrar tu suscripción</p>
+        <p class="band__detail" id="detail">Cobro del 17 nov rechazado. Actualizá tu tarjeta antes del 24.</p>
+      </div>
+    </div>
+    <div class="band__actions" id="actions">
+      <button class="btn btn--danger">Actualizar tarjeta</button>
+      <button class="btn btn--outline">Facturación</button>
+    </div>
+  </div>
+
+  <main class="content">
+    <h1>Agenda</h1>
+    <p>Tu semana de un vistazo.</p>
+    <div class="ghost"></div>
+
+    <div class="switch" role="group" aria-label="Estado de la cuenta">
+      <button data-state="failed" aria-pressed="true">Fallido</button>
+      <button data-state="paused" aria-pressed="false">Pausada</button>
+    </div>
+  </main>
+
+<script>
+  const STATES = {
+    failed: { icon:'!', title:'No pudimos cobrar tu suscripción', detail:'Cobro del 17 nov rechazado. Actualizá tu tarjeta antes del 24.', cta:'Actualizar tarjeta', extra:'Facturación' },
+    paused: { icon:'‖', title:'Tu suscripción está pausada', detail:'Reactivá el cobro para retomar el servicio.', cta:'Reactivar', extra:null },
+  };
+
+  function render(state) {
+    const cfg = STATES[state];
+    document.getElementById('band').dataset.state = state;
+    document.getElementById('icon').textContent = cfg.icon;
+    document.getElementById('title').textContent = cfg.title;
+    document.getElementById('detail').textContent = cfg.detail;
+
+    const actions = document.getElementById('actions');
+    actions.innerHTML = '';
+    const cta = document.createElement('button');
+    cta.className = state === 'failed' ? 'btn btn--danger' : 'btn btn--outline';
+    cta.textContent = cfg.cta;
+    actions.appendChild(cta);
+    if (cfg.extra) {
+      const extra = document.createElement('button');
+      extra.className = 'btn btn--outline';
+      extra.textContent = cfg.extra;
+      actions.appendChild(extra);
+    }
+  }
+
+  document.querySelectorAll('.switch button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.switch button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      render(btn.dataset.state);
+    });
+  });
+</script>
+</body>
+</html>

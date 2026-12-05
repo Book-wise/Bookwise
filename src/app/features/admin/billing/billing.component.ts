@@ -7,6 +7,7 @@ import { ProgressBarModule } from 'primeng/progressbar';
 import { SkeletonModule } from 'primeng/skeleton';
 import { Router, RouterModule } from '@angular/router';
 import { PaymentMethodCardComponent } from './payment-method-card/payment-method-card.component';
+import { BillingDayCardComponent } from './billing-day-card/billing-day-card.component';
 import { AuthService } from '@services/auth.service';
 import { HttpErrorService } from '@services/http-error.service';
 import { LanguageService } from '@services/language.service';
@@ -107,7 +108,17 @@ function hexToRgba(hex: string, alpha: number): string {
   selector: 'bw-billing',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, CardModule, ButtonModule, ChartModule, ProgressBarModule, SkeletonModule, RouterModule, PaymentMethodCardComponent],
+  imports: [
+    CommonModule,
+    CardModule,
+    ButtonModule,
+    ChartModule,
+    ProgressBarModule,
+    SkeletonModule,
+    RouterModule,
+    PaymentMethodCardComponent,
+    BillingDayCardComponent,
+  ],
   templateUrl: './billing.component.html',
   styleUrls: ['./billing.component.scss'],
 })

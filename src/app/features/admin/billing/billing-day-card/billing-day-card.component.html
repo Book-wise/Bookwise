@@ -1,0 +1,82 @@
+<p-card class="billing-day">
+  <ng-template pTemplate="header">
+    <div class="billing-day__head">
+      <h2 class="billing-day__title">{{ lang.t('billingDay.title') }}</h2>
+      @if (mode() === 'last_of_month') {
+        <span class="bw-chip bw-chip--success">{{ lang.t('billingDay.recommended') }}</span>
+      }
+    </div>
+  </ng-template>
+
+  <ng-template pTemplate="body">
+    <p class="billing-day__hint">{{ lang.t('billingDay.hint') }}</p>
+
+    <ul class="billing-day__options" role="radiogroup" [attr.aria-label]="lang.t('billingDay.title')">
+      @for (option of modes; track option.value) {
+        <li
+          class="billing-day__option"
+          [class.billing-day__option--selected]="mode() === option.value">
+          <p-radioButton
+            [inputId]="'billing-day-' + option.value"
+            [value]="option.value"
+            [ngModel]="mode()"
+            (onClick)="selectMode(option.value)" />
+          <label class="billing-day__label" [attr.for]="'billing-day-' + option.value">
+            <span class="billing-day__name">{{ lang.t(option.labelKey) }}</span>
+            <span class="billing-day__desc">{{ lang.t(option.descKey) }}</span>
+          </label>
+
+          @if (option.value === 'fixed') {
+            <p-inputNumber
+              class="billing-day__day"
+              [ngModel]="day()"
+              (ngModelChange)="day.set($event)"
+              [min]="1"
+              [max]="31"
+              [showButtons]="false"
+              [disabled]="mode() !== 'fixed'"
+              [ariaLabel]="lang.t('billingDay.fixed.label')" />
+          } @else {
+            <span class="billing-day__resolved">
+              {{ option.value === 'last_of_month' ? resolvedDay() ?? '—' : '' }}
+            </span>
+          }
+        </li>
+      }
+    </ul>
+
+    <!-- Las dos fechas: nunca una sola, para no prometer un cobro que no ocurre. -->
+    <div class="billing-day__summary">
+      <div class="billing-day__fact">
+        <span class="billing-day__fact-label">{{ lang.t('billingDay.next_billing') }}</span>
+        <strong class="billing-day__fact-value">{{ nextBillingAt() }}</strong>
+      </div>
+      <div class="billing-day__fact">
+        <span class="billing-day__fact-label">{{ lang.t('billingDay.effective_from') }}</span>
+        <strong class="billing-day__fact-value">{{ effectiveFrom() }}</strong>
+      </div>
+      <div class="billing-day__fact">
+        <span class="billing-day__fact-label">{{ lang.t('billingDay.charged_on') }}</span>
+        <strong class="billing-day__fact-value">{{ resolvedDay() ?? '—' }}</strong>
+      </div>
+    </div>
+
+    <p class="billing-day__note">
+      {{ mode() === 'last_of_month' ? lang.t('billingDay.note_last') : lang.t('billingDay.note_other') }}
+    </p>
+
+    <div class="billing-day__actions">
+      <p-button
+        [label]="lang.t('billingDay.cancel')"
+        severity="secondary"
+        [text]="true"
+        [disabled]="!dirty() || saving()"
+        (onClick)="cancel()" />
+      <p-button
+        [label]="lang.t('billingDay.save')"
+        [loading]="saving()"
+        [disabled]="!canSave()"
+        (onClick)="save()" />
+    </div>
+  </ng-template>
+</p-card>

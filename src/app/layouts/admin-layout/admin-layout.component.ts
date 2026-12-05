@@ -9,16 +9,27 @@ import { ABILITIES } from '@shared/config/abilities.config';
 import { AppHeaderComponent } from '@shared/components/app-header/app-header.component';
 import { AgendaNavigatorComponent } from '@shared/components/agenda-navigator/agenda-navigator.component';
 import { SubscriptionInactiveDialogComponent } from '@shared/components/subscription-inactive-dialog/subscription-inactive-dialog.component';
+import { AccountStatusBannerComponent } from '@shared/components/account-status-banner/account-status-banner.component';
+import { SubscriptionStore } from '@core/stores/subscription.store';
 
 @Component({
   selector: 'bw-admin-layout',
   standalone: true,
-  imports: [CommonModule, RouterModule, ToastModule, AppHeaderComponent, AgendaNavigatorComponent, SubscriptionInactiveDialogComponent],
+  imports: [
+    CommonModule,
+    RouterModule,
+    ToastModule,
+    AppHeaderComponent,
+    AgendaNavigatorComponent,
+    SubscriptionInactiveDialogComponent,
+    AccountStatusBannerComponent,
+  ],
   templateUrl: './admin-layout.component.html',
   styleUrls: ['./admin-layout.component.scss']
 })
 export class AdminLayoutComponent {
   private authService = inject(AuthService);
+  private readonly subscriptionStore = inject(SubscriptionStore);
   private router = inject(Router);
   readonly langService = inject(LanguageService);
 
@@ -58,6 +69,9 @@ export class AdminLayoutComponent {
   );
 
   constructor() {
+    // La barra de estado lee la suscripción cacheada: se pide una vez al entrar
+    // al área privada, no sólo al abrir facturación.
+    this.subscriptionStore.loadSubscription();
     this.checkScreenSize();
   }
 
