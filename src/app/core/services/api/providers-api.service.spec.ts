@@ -151,7 +151,7 @@ describe('ProvidersApiService', () => {
 
   describe('updateProvider', () => {
     it('PATCHes data by id and returns the updated provider', () => {
-      const payload: Partial<Provider> = { email: 'updated@test.com' };
+      const payload: Omit<Partial<Provider>, 'roles'> = { email: 'updated@test.com' };
       const response = {
         message: 'Updated',
         data: { id: 3, first_name: 'Carlos', last_name: 'López', email: 'updated@test.com', active: true } as Provider,

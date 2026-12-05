@@ -27,7 +27,15 @@ export class ProvidersApiService {
     return this.http.post<{ message: string; data: Provider }>(`${this.baseUrl}/providers`, data);
   }
 
-  updateProvider(id: number, data: Partial<Provider>): Observable<{ message: string; data: Provider }> {
+  /**
+   * PATCH /providers/{id}. Acepta `roles` (slugs) además de los datos: el API
+   * aplica datos + roles en UNA transacción y devuelve `data.roles` con los
+   * slugs efectivamente aplicados (no hace falta un GET después).
+   */
+  updateProvider(
+    id: number,
+    data: Omit<Partial<Provider>, 'roles'> & { roles?: string[] },
+  ): Observable<{ message: string; data: Provider }> {
     return this.http.patch<{ message: string; data: Provider }>(`${this.baseUrl}/providers/${id}`, data);
   }
 }

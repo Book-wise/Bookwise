@@ -268,7 +268,12 @@ export const ReferenceStore = signalStore(
         tap((res) => patchState(store, { providers: [...store.providers(), res.data] })),
       );
 
-    const saveProviderBasics = (id: number, data: Partial<Provider>) =>
+    /**
+     * Datos del profesional. Con `roles` (slugs) el PATCH es ATÓMICO: el API
+     * valida autoridad antes de escribir y aplica datos + roles en una sola
+     * transacción, así que un fallo de roles ya no deja media edición.
+     */
+    const saveProviderBasics = (id: number, data: Omit<Partial<Provider>, 'roles'> & { roles?: string[] }) =>
       providersApi.updateProvider(id, data).pipe(
         tap((res) => {
           const providers = store.providers();

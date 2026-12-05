@@ -387,6 +387,24 @@ export class ProviderDialogComponent {
       return;
     }
 
+    // Camino ATÓMICO: con las dos keys, datos + roles van en UN request y el API
+    // los aplica en una transacción (preflight de autoridad antes de escribir).
+    // Elimina la media escritura que dejaba el segundo paso.
+    if (wantRoles && rolesChanged) {
+      this.refStore.saveProviderBasics(provider.id, { ...payload, roles: roleSlugs }).subscribe({
+        next: (res) => finish(res.message),
+        error: (err) => {
+          this.saving.set(false);
+          if (isCapacityLimitError(err)) {
+            this.capacityError.set(true);
+            return;
+          }
+          this.httpError.handle(err, 'guardar profesional');
+        },
+      });
+      return;
+    }
+
     this.refStore.saveProviderBasics(provider.id, payload).subscribe({
       next: (res) => saveRoles(res.message),
       error: (err) => {
