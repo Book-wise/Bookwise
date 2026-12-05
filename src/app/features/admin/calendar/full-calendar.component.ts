@@ -16,6 +16,7 @@ import {
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
+import { BookingsApiService } from '@services/api/bookings-api.service';
 import { CardModule } from 'primeng/card';
 import { ButtonModule } from 'primeng/button';
 import { SelectModule } from 'primeng/select';
@@ -33,6 +34,7 @@ import { Booking, BlockedSlot, Location, Payment, Provider } from '@models';
 import { BookingFormDialogComponent } from '../bookings/booking-form-dialog/booking-form-dialog.component';
 import { BlockTimeDialogComponent } from '../bookings/block-time-dialog/block-time-dialog.component';
 import { BookingDetailDialogComponent } from '../bookings/booking-detail-dialog/booking-detail-dialog.component';
+import type { BookingTab } from '../bookings/booking-detail-dialog/booking-detail-dialog.component';
 import {
   BOOKING_STATUSES,
   bookingStatusChipClass,
@@ -111,6 +113,10 @@ export class FullCalendarComponent implements OnInit, OnDestroy, AfterViewInit {
   private httpError = inject(HttpErrorService);
   private calNav = inject(CalendarNavigationService);
   private route = inject(ActivatedRoute);
+  private readonly bookingsApi = inject(BookingsApiService);
+
+  /** Evita reabrir el detalle más de una vez por montaje (volver desde impresión). */
+  private reopenedBooking = false;
   private tzService = inject(TimezoneService);
   private readonly isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
   private readonly auth = inject(AuthService);
@@ -400,6 +406,7 @@ export class FullCalendarComponent implements OnInit, OnDestroy, AfterViewInit {
     this.initCalendar();
     this.setupHolidayTap();
     this.watchDateQueryParam();
+    this.watchBookingQueryParam();
   }
 
   @HostListener('window:resize')
@@ -421,6 +428,53 @@ export class FullCalendarComponent implements OnInit, OnDestroy, AfterViewInit {
    * Reacciona al `?date=YYYY-MM-DD` del widget de navegación, incluso cuando el
    * componente ya está montado (re-navegación sobre la misma ruta).
    */
+  /**
+   * Vuelta desde la impresión de la ficha: `?booking=<id>&tab=ficha` reabre el
+   * detalle de esa reserva en la pestaña pedida, para que «Volver» devuelva al
+   * usuario exactamente a donde estaba.
+   *
+   * La reserva puede no estar todavía en el store (los eventos cargan async y el
+   * rango puede no incluirla): se espera con un effect hasta que aparezca.
+   */
+  private watchBookingQueryParam(): void {
+    const bookingId = Number(this.route.snapshot.queryParamMap.get('booking'));
+    if (!Number.isFinite(bookingId) || bookingId <= 0) return;
+
+    const tab = (this.route.snapshot.queryParamMap.get('tab') ?? 'ficha') as BookingTab;
+    this.openBookingFromQuery(bookingId, tab);
+  }
+
+  /**
+   * Reabre el detalle de una reserva por id (vuelta desde la impresión de la ficha).
+   *
+   * Si la reserva está en el rango cargado se usa esa; si no (otra semana u otro
+   * filtro) se trae por id, porque «Volver» tiene que devolver al diálogo SIEMPRE,
+   * no sólo cuando la reserva cae en la vista actual. Se abre una sola vez.
+   */
+  openBookingFromQuery(bookingId: number, tab: BookingTab = 'ficha'): void {
+    if (this.reopenedBooking) return;
+    // Se marca acá: abrir por esta vía es una acción única por montaje, aunque
+    // lleguen dos llamadas antes de que resuelva el fetch.
+    this.reopenedBooking = true;
+    this.store.setSelectedBookingId(bookingId);
+
+    const openOnce = (booking: Booking) => {
+      setTimeout(() => this.bookingDetailDialog.open(booking, tab), 100);
+    };
+
+    const inStore = this.store.bookings().find((b) => b.id === bookingId);
+    if (inStore) {
+      openOnce(inStore);
+      return;
+    }
+
+    this.bookingsApi.getBooking(bookingId).subscribe({
+      next: (booking) => openOnce(booking),
+      // Sin reserva no se inventa nada: queda el calendario, sin diálogo.
+      error: () => undefined,
+    });
+  }
+
   private watchDateQueryParam(): void {
     this.route.queryParamMap.subscribe((params) => {
       const date = params.get('date');

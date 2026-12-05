@@ -75,7 +75,7 @@ describe('FullCalendarComponent — calendar navigation integration', () => {
     getAllComunas: ReturnType<typeof vi.fn>;
   };
   let mockProvidersApi: { getProviders: ReturnType<typeof vi.fn> };
-  let mockBookingsApi: { getBookings: ReturnType<typeof vi.fn> };
+  let mockBookingsApi: { getBookings: ReturnType<typeof vi.fn>; getBooking: ReturnType<typeof vi.fn> };
   let mockBlockedSlotsApi: { getBlockedSlots: ReturnType<typeof vi.fn> };
   let mockServicesApi: { getServices: ReturnType<typeof vi.fn>; getPacks: ReturnType<typeof vi.fn> };
   let mockClientsApi: { getClients: ReturnType<typeof vi.fn> };
@@ -185,7 +185,7 @@ describe('FullCalendarComponent — calendar navigation integration', () => {
       getAllComunas: vi.fn(() => of({ data: [] })),
     };
     mockProvidersApi = { getProviders: vi.fn(() => of([providerAna, providerJuan])) };
-    mockBookingsApi = { getBookings: vi.fn(() => of({ data: [], meta: {} })) };
+    mockBookingsApi = { getBookings: vi.fn(() => of({ data: [], meta: {} })), getBooking: vi.fn((id: number) => of({ id } as unknown as Booking)) };
     mockBlockedSlotsApi = { getBlockedSlots: vi.fn(() => of({ data: [] })) };
     mockServicesApi = { getServices: vi.fn(() => of([])), getPacks: vi.fn(() => of({ data: [] })) };
     mockClientsApi = { getClients: vi.fn(() => of([])) };
@@ -1125,6 +1125,39 @@ describe('FullCalendarComponent — calendar navigation integration', () => {
       expect(component.showEventDialog()).toBe(false);
       await new Promise((r) => setTimeout(r, 150));
       expect(openSpy).toHaveBeenCalledWith(booking, 'ficha');
+    });
+
+    it('vuelve desde la impresión trayendo la reserva por id si no está en el rango', () => {
+      // Fake timers: la apertura real del diálogo se agenda con setTimeout, y acá
+      // sólo interesa la decisión de traer la reserva (el diálogo tiene sus specs).
+      vi.useFakeTimers();
+      try {
+        mockBookingsApi.getBooking.mockReturnValue(of({ ...bookingFixture('paid'), id: 99 }));
+
+        component.openBookingFromQuery(99, 'ficha');
+
+        // No está en el rango cargado: se pide por id para poder reabrirlo igual.
+        expect(mockBookingsApi.getBooking).toHaveBeenCalledWith(99);
+        expect(store.selectedBookingId()).toBe(99);
+      } finally {
+        vi.clearAllTimers();
+        vi.useRealTimers();
+      }
+    });
+
+    it('reabre una sola vez por montaje: dos llamadas no duplican el pedido', () => {
+      vi.useFakeTimers();
+      try {
+        mockBookingsApi.getBooking.mockReturnValue(of({ ...bookingFixture('paid'), id: 77 }));
+
+        component.openBookingFromQuery(77, 'ficha');
+        component.openBookingFromQuery(77, 'ficha');
+
+        expect(mockBookingsApi.getBooking).toHaveBeenCalledTimes(1);
+      } finally {
+        vi.clearAllTimers();
+        vi.useRealTimers();
+      }
     });
 
     it('Ver ficha se oculta sin el permiso clients.view (gating BE aprobado)', () => {
