@@ -3,6 +3,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '@env/environment';
 import {
+  BillingDayMode,
   PlanChangeBody,
   PlanChangeRequiresDeactivation,
   PlanChangeResponse,
@@ -154,5 +155,20 @@ export class SubscriptionApiService {
    */
   changePlan(body: PlanChangeBody): Observable<PlanChangeResponse> {
     return this.http.post<PlanChangeResponse>(`${this.baseUrl}/subscription/plan`, body);
+  }
+
+  /**
+   * PATCH /subscription/billing-day — cambia la fuente del día de cobro.
+   *
+   * El API realinea el PRÓXIMO vencimiento cuando el día nuevo es posterior y,
+   * cuando es anterior, lo deja intacto y devuelve `billing_day.effective_from`
+   * con la primera fecha que ya usa el modo nuevo. El front no calcula ninguna
+   * de las dos.
+   */
+  updateBillingDay(body: { mode: BillingDayMode; day?: number | null }): Observable<{ message?: string; data: Subscription }> {
+    return this.http.patch<{ message?: string; data: Subscription }>(
+      `${this.baseUrl}/subscription/billing-day`,
+      body,
+    );
   }
 }

@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "chosen": "01-tarjeta-opciones.html",
+  "handoffs": {
+    "01-tarjeta-opciones.html": {
+      "status": "implemented",
+      "queued": true,
+      "sentAt": "2026-12-05T03:48:17.941Z",
+      "startedAt": null,
+      "implementedAt": "2026-12-05T03:48:27.530Z",
+      "feature": "odd/tasks/dia-de-cobro.md",
+      "note": "Tarjeta «Día de cobro» implementada en /admin/facturacion contra el contrato congelado: tres opciones, input de día sólo en fixed, y las dos fechas del API (próximo cobro y «a partir de»). 8/8 specs del componente, 97/97 en facturación, build 0. Pendiente: endpoint del API (U3/U4) para verificación end-to-end.",
+      "previewUrl": "http://localhost:4200/admin/facturacion"
+    }
+  }
+}

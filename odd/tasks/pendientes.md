@@ -41,6 +41,18 @@ está acá, no está pendiente. Cada ítem apunta al doc donde vive el detalle.
 
 ## 3. Requiere decisión del usuario (no es código)
 
+- **Día de cobro configurable** (decisión de seba, 2026-12-05): cobro mensual en el día elegido, con
+  «último día del mes» como recomendado, día de inscripción de la tarjeta por defecto, y clamp al último
+  día en meses cortos. Spec: `odd/tasks/dia-de-cobro.md`. **Hallazgo**: `periodFields()` usa `addMonth()`
+  sin clamp (31 de enero → 3 de marzo). Cálculo y persistencia son del API; el front configura y muestra.
+- **Período de gracia: 8 días** (decisión de seba, 2026-12-05: «dejar como está» — `pause_after_days`
+  sigue en 8, con reintentos a los días 1/3/7 desde `next_billing_at`). Pedido al API exponer `grace_until` en
+  `GET /v1/subscription` para que el banner de estado de cuenta nombre el plazo real. El front ya
+  soporta el campo de forma opcional y **no calcula fechas por su cuenta**.
+- **Catálogo de planes consultable para soporte/admin** (pedido de seba): el catálogo público
+  (`GET /v1/plans`) no sirve para soporte; falta un endpoint con todas las filas (incluidas
+  inactivas), cupos, límites y precios por intervalo. Pedido al API; sin cableado en el front todavía.
+
 - **Tarjeta unificada de «Uso del plan» (DIFERIDO, 2026-11-30)**: el artboard
   `design/facturacion-periodos/01-periodo-cabecera.html` muestra **una sola tarjeta** compacta con los
   cuatro cupos (negocios, usuarios, profesionales, sucursales). Lo implementado hasta ahora **no** la

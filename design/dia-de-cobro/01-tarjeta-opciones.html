@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Día de cobro — tarjeta con opciones</title>
+<style>
+  :root{
+    --bw-900:#012663; --bw-600:#083d96; --bw-500:#0b3d95; --bw-300:#046af4; --bw-100:#dbeafe; --bw-50:#f0f6ff;
+    --surface-ground:#f0f5ff; --surface-card:#ffffff; --surface-border:#e5e7eb; --bw-surface-muted:#f3f4f6;
+    --text-color:#1a2744; --text-color-secondary:#6b7280; --text-heading:#111827;
+    --bw-payment-paid:#1FB27C; --bw-payment-partial:#ECBE51; --bw-chip-text-success:#166534; --bw-chip-text-warning:#92400e;
+    --bw-radius-md:6px; --bw-radius-lg:8px; --bw-radius-xl:12px; --bw-radius-pill:999px;
+    --bw-text-2xs:.6875rem; --bw-text-xs:.75rem; --bw-text-sm:.875rem; --bw-text-base:1rem; --bw-text-lg:1.125rem; --bw-text-xl:1.25rem;
+    --bw-weight-medium:500; --bw-weight-semibold:600;
+    --bw-shadow-card:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+    --bw-shadow-popover:0 4px 12px rgba(0,0,0,.15);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:var(--bw-text-base);line-height:1.5;color:var(--text-color);background:var(--surface-ground)}
+  button{font:inherit;color:inherit}
+  :focus-visible{outline:2px solid var(--bw-300);outline-offset:2px}
+
+  .app{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+  .sidebar{background:linear-gradient(180deg,var(--bw-900),var(--bw-600));color:rgba(255,255,255,.68);padding:1.25rem .75rem;display:flex;flex-direction:column;gap:1rem}
+  .sidebar__brand{display:flex;align-items:center;gap:.5rem;color:#fff;font-weight:var(--bw-weight-semibold);padding:0 .5rem}
+  .sidebar__brand span{width:26px;height:26px;border-radius:var(--bw-radius-md);background:var(--bw-300);display:grid;place-items:center;font-size:.75rem}
+  .sidebar__item{display:block;padding:.5rem .625rem;border-radius:var(--bw-radius-md);font-size:var(--bw-text-sm);color:inherit;text-decoration:none}
+  .sidebar__item[aria-current]{background:rgba(255,255,255,.14);color:#fff}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:1rem;background:var(--surface-card);border-bottom:1px solid var(--surface-border);padding:.75rem 1.5rem;font-size:var(--bw-text-sm)}
+  .content{padding:1.5rem 2rem;display:flex;flex-direction:column;gap:1.25rem}
+  .content h1{margin:0;font-size:var(--bw-text-xl);font-weight:var(--bw-weight-medium);color:var(--text-heading)}
+
+  /* ── Tarjeta con las tres opciones a la vista ─────────────────────────── */
+  .card{background:var(--surface-card);border:1px solid var(--surface-border);border-radius:var(--bw-radius-xl);box-shadow:var(--bw-shadow-card);padding:1.25rem}
+  .card__head{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;margin-bottom:.25rem}
+  .card__title{margin:0;font-size:var(--bw-text-lg);font-weight:var(--bw-weight-semibold);color:var(--text-heading)}
+  .card__hint{margin:0 0 1rem;font-size:var(--bw-text-sm);color:var(--text-color-secondary)}
+
+  .option{display:grid;grid-template-columns:auto 1fr auto;gap:.75rem;align-items:start;padding:.75rem .875rem;border:1px solid var(--surface-border);border-radius:var(--bw-radius-lg);cursor:pointer;transition:border-color .15s,background .15s}
+  .option + .option{margin-top:.5rem}
+  .option:hover{border-color:var(--bw-300)}
+  .option--selected{border-color:var(--bw-300);background:color-mix(in srgb,var(--bw-300) 6%,var(--surface-card))}
+  .option input{margin:.2rem 0 0;accent-color:var(--bw-300);width:1rem;height:1rem}
+  .option__name{font-size:var(--bw-text-sm);font-weight:var(--bw-weight-medium)}
+  .option__desc{margin:.125rem 0 0;font-size:var(--bw-text-xs);color:var(--text-color-secondary)}
+  .option__day{display:flex;align-items:center;gap:.375rem;font-size:var(--bw-text-sm)}
+  .option__day input{width:3.5rem;padding:.25rem .375rem;border:1px solid var(--surface-border);border-radius:var(--bw-radius-md);background:var(--surface-card);color:var(--text-color)}
+
+  .badge{font-size:var(--bw-text-2xs);font-weight:var(--bw-weight-semibold);letter-spacing:.04em;text-transform:uppercase;padding:.125rem .5rem;border-radius:var(--bw-radius-pill);background:color-mix(in srgb,var(--bw-payment-paid) 16%,transparent);color:var(--bw-chip-text-success)}
+
+  .summary{display:flex;gap:1.5rem;flex-wrap:wrap;margin-top:1rem;padding-top:.875rem;border-top:1px solid var(--surface-border);font-size:var(--bw-text-sm)}
+  .summary__item span{display:block;font-size:var(--bw-text-2xs);text-transform:uppercase;letter-spacing:.06em;color:var(--text-color-secondary)}
+  .summary__item strong{font-weight:var(--bw-weight-semibold)}
+  .summary__note{margin:.625rem 0 0;font-size:var(--bw-text-xs);color:var(--text-color-secondary);border-left:2px solid var(--surface-border);padding-left:.5rem}
+
+  .actions{display:flex;gap:.5rem;justify-content:flex-end;margin-top:1rem}
+  .btn{border:none;border-radius:var(--bw-radius-md);padding:.55rem .9rem;font-size:var(--bw-text-sm);font-weight:var(--bw-weight-medium);cursor:pointer}
+  .btn--primary{background:var(--bw-300);color:#fff}
+  .btn--text{background:transparent;color:var(--text-color-secondary)}
+
+  .ghost{height:120px;border:1px dashed var(--surface-border);border-radius:var(--bw-radius-xl);background:var(--surface-card)}
+  .switch{position:fixed;left:50%;transform:translateX(-50%);bottom:1rem;display:flex;gap:.25rem;background:#111827;border-radius:var(--bw-radius-pill);padding:.25rem;box-shadow:var(--bw-shadow-popover);z-index:10}
+  .switch button{background:transparent;border:none;color:rgba(255,255,255,.7);font-size:var(--bw-text-xs);padding:.375rem .75rem;border-radius:var(--bw-radius-pill);cursor:pointer}
+  .switch button[aria-pressed="true"]{background:var(--bw-300);color:#fff}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="sidebar__brand"><span>BW</span> Bookwise</div>
+    <nav>
+      <a class="sidebar__item" href="#">Agenda</a>
+      <a class="sidebar__item" aria-current="page" href="#">Facturación</a>
+    </nav>
+  </aside>
+
+  <main>
+    <header class="topbar"><span>Kinesilk SPA · RUT 76.123.456-K</span><span>Admin</span></header>
+    <div class="content">
+      <h1>Facturación</h1>
+
+      <section class="card">
+        <div class="card__head">
+          <h2 class="card__title">Día de cobro</h2>
+          <span class="badge" id="currentBadge">Recomendado</span>
+        </div>
+        <p class="card__hint">Elegí cuándo preferís que te cobremos cada mes.</p>
+
+        <label class="option" id="opt-last">
+          <input type="radio" name="mode" value="last_of_month" />
+          <span>
+            <span class="option__name">Último día del mes</span>
+            <span class="option__desc">Cobramos el cierre de cada mes. En meses cortos, el último día disponible.</span>
+          </span>
+          <span class="option__day" id="resolved-last">31</span>
+        </label>
+
+        <label class="option" id="opt-fixed">
+          <input type="radio" name="mode" value="fixed" />
+          <span>
+            <span class="option__name">Un día específico</span>
+            <span class="option__desc">Si el mes no tiene ese día, cobramos el último día.</span>
+          </span>
+          <span class="option__day"><input type="number" min="1" max="31" value="15" id="dayInput" /> de cada mes</span>
+        </label>
+
+        <label class="option" id="opt-activation">
+          <input type="radio" name="mode" value="activation" />
+          <span>
+            <span class="option__name">El día en que empezó tu plan</span>
+            <span class="option__desc">Se mantiene el día del alta de la suscripción.</span>
+          </span>
+          <span class="option__day" id="resolved-activation">17</span>
+        </label>
+
+        <div class="summary">
+          <div class="summary__item"><span>Próximo cobro</span><strong id="nextBilling">5 de febrero</strong></div>
+          <div class="summary__item"><span>A partir de</span><strong id="effectiveFrom">5 de marzo</strong></div>
+          <div class="summary__item"><span>Se cobra el día</span><strong id="resolvedDay">15</strong></div>
+        </div>
+        <p class="summary__note" id="note">El próximo cobro ya está comprometido: el día nuevo rige desde la fecha de «A partir de».</p>
+
+        <div class="actions">
+          <button class="btn btn--text">Cancelar</button>
+          <button class="btn btn--primary">Guardar día de cobro</button>
+        </div>
+      </section>
+
+      <div class="ghost"></div>
+    </div>
+  </main>
+</div>
+
+<div class="switch" role="group" aria-label="Modo de cobro">
+  <button data-mode="last_of_month" aria-pressed="false">Último día</button>
+  <button data-mode="fixed" aria-pressed="true">Día específico</button>
+  <button data-mode="activation" aria-pressed="false">Día del alta</button>
+</div>
+
+<script>
+  const DATA = {
+    last_of_month: { nextBilling: '5 de febrero', effectiveFrom: '28 de febrero', resolved: 28, note: 'En febrero cobramos el último día disponible, no el 31.' },
+    fixed:         { nextBilling: '5 de febrero', effectiveFrom: '5 de marzo', resolved: 15, note: 'El próximo cobro ya está comprometido: el día nuevo rige desde la fecha de «A partir de».' },
+    activation:    { nextBilling: '5 de febrero', effectiveFrom: '5 de febrero', resolved: 17, note: 'Es el día del alta de la suscripción; si cae en un mes sin ese día, se corre al último.' },
+  };
+
+  function render(mode) {
+    document.querySelectorAll('.option').forEach((el) => el.classList.remove('option--selected'));
+    document.getElementById('opt-' + (mode === 'last_of_month' ? 'last' : mode)).classList.add('option--selected');
+    document.querySelectorAll('input[name="mode"]').forEach((i) => { i.checked = i.value === mode; });
+    document.querySelectorAll('.switch button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
+
+    const cfg = DATA[mode];
+    document.getElementById('nextBilling').textContent = cfg.nextBilling;
+    document.getElementById('effectiveFrom').textContent = cfg.effectiveFrom;
+    document.getElementById('resolvedDay').textContent = cfg.resolved;
+    document.getElementById('note').textContent = cfg.note;
+    document.getElementById('currentBadge').textContent = mode === 'last_of_month' ? 'Recomendado' : 'Configurado';
+  }
+
+  document.querySelectorAll('input[name="mode"]').forEach((i) => i.addEventListener('change', () => render(i.value)));
+  document.querySelectorAll('.switch button').forEach((b) => b.addEventListener('click', () => render(b.dataset.mode)));
+  render('fixed');
+</script>
+</body>
+</html>
