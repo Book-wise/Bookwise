@@ -832,7 +832,7 @@ describe('BillingComponent — period header, period charges and account band', 
     const fixture = mount();
     const el = fixture.nativeElement as HTMLElement;
 
-    expect(cardOrder(el)).toEqual(['plan', 'details', 'consumption', 'usage', 'payment']);
+    expect(cardOrder(el)).toEqual(['plan', 'details', 'consumption', 'usage', 'payment', 'billing-day']);
     expect(el.querySelector('[data-card="charges"]')).toBeNull();
     expect(getPayments).not.toHaveBeenCalled();
   });

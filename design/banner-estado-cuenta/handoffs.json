@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "chosen": "02-barra-pegada.html",
+  "handoffs": {
+    "02-barra-pegada.html": {
+      "status": "implemented",
+      "queued": false,
+      "sentAt": "2026-12-05T01:43:35.437Z",
+      "startedAt": "2026-12-05T01:43:38.148Z",
+      "implementedAt": "2026-12-05T01:47:14.138Z",
+      "note": "Barra de estado implementada en el layout admin: cinco estados derivados de la suscripción cacheada, CTA de inscripción de tarjeta para cobro fallido, reactivar/elegir plan para el resto, y colapso por sesión. 22 tests verdes y build limpio.",
+      "previewUrl": "http://localhost:4200/admin"
+    }
+  }
+}

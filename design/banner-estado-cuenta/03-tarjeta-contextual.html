@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Estado de cuenta — tarjeta contextual</title>
+<style>
+  :root{
+    --bw-900:#012663; --bw-600:#083d96; --bw-500:#0b3d95; --bw-300:#046af4; --bw-100:#dbeafe; --bw-50:#f0f6ff;
+    --surface-ground:#f0f5ff; --surface-card:#ffffff; --surface-border:#e5e7eb; --bw-surface-muted:#f3f4f6;
+    --text-color:#1a2744; --text-color-secondary:#6b7280; --text-heading:#111827;
+    --bw-payment-paid:#1FB27C; --bw-payment-partial:#ECBE51; --bw-payment-unpaid:#FD8991;
+    --bw-chip-text-danger:#991b1b; --bw-chip-text-warning:#92400e; --bw-chip-text-success:#166534;
+    --bw-radius-md:6px; --bw-radius-lg:8px; --bw-radius-xl:12px; --bw-radius-pill:999px;
+    --bw-text-2xs:.6875rem; --bw-text-xs:.75rem; --bw-text-sm:.875rem; --bw-text-base:1rem; --bw-text-lg:1.125rem; --bw-text-xl:1.25rem;
+    --bw-weight-medium:500; --bw-weight-semibold:600;
+    --bw-space-sm:.5rem; --bw-space-md:1rem; --bw-space-lg:1.5rem;
+    --bw-shadow-card:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+    --bw-shadow-popover:0 4px 12px rgba(0,0,0,.15);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:var(--bw-text-base);line-height:1.5;color:var(--text-color);background:var(--surface-ground)}
+  button{font:inherit;color:inherit}
+  :focus-visible{outline:2px solid var(--bw-300);outline-offset:2px}
+
+  .app{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+  .sidebar{background:linear-gradient(180deg,var(--bw-900),var(--bw-600));color:rgba(255,255,255,.68);padding:1.25rem .75rem;display:flex;flex-direction:column;gap:1rem}
+  .sidebar__brand{display:flex;align-items:center;gap:.5rem;color:#fff;font-weight:var(--bw-weight-semibold);padding:0 .5rem}
+  .sidebar__brand span{width:26px;height:26px;border-radius:var(--bw-radius-md);background:var(--bw-300);display:grid;place-items:center;font-size:.75rem}
+  .sidebar__item{display:block;padding:.5rem .625rem;border-radius:var(--bw-radius-md);font-size:var(--bw-text-sm);color:inherit;text-decoration:none}
+  .sidebar__item[aria-current]{background:rgba(255,255,255,.14);color:#fff}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:1rem;background:var(--surface-card);border-bottom:1px solid var(--surface-border);padding:.75rem 1.5rem;font-size:var(--bw-text-sm)}
+
+  .content{padding:1.5rem 2rem;display:flex;flex-direction:column;gap:1.25rem}
+  .content h1{margin:0;font-size:var(--bw-text-xl);font-weight:var(--bw-weight-medium);color:var(--text-heading)}
+  .content .sub{margin:-.75rem 0 0;color:var(--text-color-secondary);font-size:var(--bw-text-sm)}
+
+  /* Tarjeta contextual: explica qué pasó, qué hacer y qué pasa si no lo hace */
+  .notice{display:grid;grid-template-columns:auto 1fr;gap:1rem;padding:1.125rem 1.25rem;border-radius:var(--bw-radius-xl);border:1px solid;box-shadow:var(--bw-shadow-card)}
+  .notice__icon{width:2.25rem;height:2.25rem;border-radius:var(--bw-radius-pill);display:grid;place-items:center;font-size:1rem}
+  .notice__title{margin:0;font-size:var(--bw-text-lg);font-weight:var(--bw-weight-semibold)}
+  .notice__body{margin:.25rem 0 0;font-size:var(--bw-text-sm);opacity:.95}
+  .notice__steps{margin:.75rem 0 0;padding-left:1.125rem;font-size:var(--bw-text-sm);display:flex;flex-direction:column;gap:.25rem}
+  .notice__actions{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.875rem}
+  .notice__meta{margin:.75rem 0 0;font-size:var(--bw-text-xs);opacity:.8}
+
+  .notice[data-state="failed"]{background:color-mix(in srgb,var(--bw-payment-unpaid) 10%,var(--surface-card));border-color:color-mix(in srgb,var(--bw-payment-unpaid) 40%,var(--surface-border));color:var(--bw-chip-text-danger)}
+  .notice[data-state="failed"] .notice__icon{background:color-mix(in srgb,var(--bw-payment-unpaid) 26%,transparent)}
+  .notice[data-state="cancelled"]{background:color-mix(in srgb,var(--bw-payment-unpaid) 7%,var(--surface-card));border-color:color-mix(in srgb,var(--bw-payment-unpaid) 32%,var(--surface-border));color:var(--bw-chip-text-danger)}
+  .notice[data-state="cancelled"] .notice__icon{background:color-mix(in srgb,var(--bw-payment-unpaid) 22%,transparent)}
+  .notice[data-state="paused"]{background:color-mix(in srgb,var(--bw-payment-partial) 14%,var(--surface-card));border-color:color-mix(in srgb,var(--bw-payment-partial) 42%,var(--surface-border));color:var(--bw-chip-text-warning)}
+  .notice[data-state="paused"] .notice__icon{background:color-mix(in srgb,var(--bw-payment-partial) 28%,transparent)}
+  .notice[data-state="none"]{background:color-mix(in srgb,var(--bw-300) 8%,var(--surface-card));border-color:color-mix(in srgb,var(--bw-300) 30%,var(--surface-border));color:var(--bw-500)}
+  .notice[data-state="none"] .notice__icon{background:color-mix(in srgb,var(--bw-300) 20%,transparent)}
+  .notice[data-state="member"]{background:color-mix(in srgb,var(--bw-payment-partial) 10%,var(--surface-card));border-color:color-mix(in srgb,var(--bw-payment-partial) 34%,var(--surface-border));color:var(--bw-chip-text-warning)}
+  .notice[data-state="member"] .notice__icon{background:color-mix(in srgb,var(--bw-payment-partial) 24%,transparent)}
+
+  .btn{border:none;border-radius:var(--bw-radius-md);padding:.5rem .875rem;font-size:var(--bw-text-sm);font-weight:var(--bw-weight-medium);cursor:pointer}
+  .btn--primary{background:var(--bw-300);color:#fff}
+  .btn--danger{background:var(--bw-chip-text-danger);color:#fff}
+  .btn--outline{background:transparent;border:1px solid currentColor;color:inherit}
+
+  .ghost{height:220px;border:1px dashed var(--surface-border);border-radius:var(--bw-radius-xl);background:var(--surface-card)}
+  .switch{position:fixed;left:50%;transform:translateX(-50%);bottom:1rem;display:flex;gap:.25rem;background:#111827;border-radius:var(--bw-radius-pill);padding:.25rem;box-shadow:var(--bw-shadow-popover);z-index:10;flex-wrap:wrap;justify-content:center;max-width:95vw}
+  .switch button{background:transparent;border:none;color:rgba(255,255,255,.7);font-size:var(--bw-text-xs);padding:.375rem .75rem;border-radius:var(--bw-radius-pill);cursor:pointer}
+  .switch button[aria-pressed="true"]{background:var(--bw-300);color:#fff}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="sidebar__brand"><span>BW</span> Bookwise</div>
+    <nav>
+      <a class="sidebar__item" href="#">Agenda</a>
+      <a class="sidebar__item" aria-current="page" href="#">Facturación</a>
+    </nav>
+  </aside>
+
+  <main>
+    <header class="topbar">
+      <span>Kinesilk SPA · RUT 76.123.456-K</span>
+      <span>Admin · admin@kinesilk.cl</span>
+    </header>
+
+    <div class="content">
+      <h1>Agenda</h1>
+      <p class="sub">Tu semana de un vistazo.</p>
+
+      <!-- Tarjeta: aparece arriba del contenido y explica en pasos -->
+      <section class="notice" id="notice" data-state="failed" role="status" aria-labelledby="n-title">
+        <span class="notice__icon" aria-hidden="true" id="icon">!</span>
+        <div>
+          <h2 class="notice__title" id="n-title">No pudimos cobrar tu suscripción</h2>
+          <p class="notice__body" id="body">El cobro del 17 de noviembre fue rechazado por el banco.</p>
+          <ol class="notice__steps" id="steps">
+            <li>Inscribí otra tarjeta desde Facturación.</li>
+            <li>Reintentamos el cobro automáticamente.</li>
+            <li>Mantenés el acceso hasta el 24 de noviembre.</li>
+          </ol>
+          <div class="notice__actions" id="actions">
+            <button class="btn btn--danger" id="cta">Actualizar tarjeta</button>
+            <button class="btn btn--outline">Ver facturación</button>
+          </div>
+          <p class="notice__meta" id="meta">Si no lo resolvés antes del 24 de noviembre, la cuenta queda inactiva. Tus datos no se borran.</p>
+        </div>
+      </section>
+
+      <div class="ghost"></div>
+    </div>
+  </main>
+</div>
+
+<div class="switch" role="group" aria-label="Estado de la cuenta">
+  <button data-state="failed" aria-pressed="true">Cobro fallido</button>
+  <button data-state="cancelled" aria-pressed="false">Cancelada</button>
+  <button data-state="paused" aria-pressed="false">Pausada</button>
+  <button data-state="none" aria-pressed="false">Sin plan</button>
+  <button data-state="member" aria-pressed="false">No-owner</button>
+</div>
+
+<script>
+  const STATES = {
+    failed: {
+      icon:'!', title:'No pudimos cobrar tu suscripción',
+      body:'El cobro del 17 de noviembre fue rechazado por el banco.',
+      steps:['Inscribí otra tarjeta desde Facturación.','Reintentamos el cobro automáticamente.','Mantenés el acceso hasta el 24 de noviembre.'],
+      cta:'Actualizar tarjeta', ctaClass:'btn btn--danger', extra:'Ver facturación',
+      meta:'Si no lo resolvés antes del 24 de noviembre, la cuenta queda inactiva. Tus datos no se borran.'
+    },
+    cancelled: {
+      icon:'×', title:'Tu suscripción está cancelada',
+      body:'El servicio quedó suspendido al terminar el período.',
+      steps:['Elegí de nuevo tu plan.','Inscribí la tarjeta si cambió.','Volvés a operar al instante.'],
+      cta:'Reactivar plan', ctaClass:'btn btn--primary', extra:'Ver planes',
+      meta:'Tus clientes, reservas y fichas siguen guardados tal como estaban.'
+    },
+    paused: {
+      icon:'‖', title:'Tu suscripción está pausada',
+      body:'El cobro automático está detenido.',
+      steps:['Reactivá el cobro cuando quieras.','El período se reanuda desde hoy.'],
+      cta:'Reactivar', ctaClass:'btn btn--primary', extra:null,
+      meta:'Nada se cobra mientras esté pausada.'
+    },
+    none: {
+      icon:'+', title:'No tenés un plan activo',
+      body:'La cuenta todavía no tiene una suscripción.',
+      steps:['Elegí un plan.','Inscribí tu tarjeta una vez.','Empezá a agendar.'],
+      cta:'Elegir plan', ctaClass:'btn btn--primary', extra:null,
+      meta:''
+    },
+    member: {
+      icon:'!', title:'Tu cuenta está inactiva',
+      body:'Sólo el administrador de la cuenta puede reactivarla.',
+      steps:['Avisale al administrador.','Cuando la reactive, todo vuelve a funcionar.'],
+      cta:null, ctaClass:'', extra:null,
+      meta:''
+    },
+  };
+
+  function render(state) {
+    const cfg = STATES[state];
+    const notice = document.getElementById('notice');
+    notice.dataset.state = state;
+    document.getElementById('icon').textContent = cfg.icon;
+    document.getElementById('n-title').textContent = cfg.title;
+    document.getElementById('body').textContent = cfg.body;
+
+    const steps = document.getElementById('steps');
+    steps.innerHTML = '';
+    cfg.steps.forEach((text) => {
+      const li = document.createElement('li');
+      li.textContent = text;
+      steps.appendChild(li);
+    });
+
+    const actions = document.getElementById('actions');
+    actions.innerHTML = '';
+    if (cfg.cta) {
+      const cta = document.createElement('button');
+      cta.className = cfg.ctaClass;
+      cta.textContent = cfg.cta;
+      actions.appendChild(cta);
+    }
+    if (cfg.extra) {
+      const extra = document.createElement('button');
+      extra.className = 'btn btn--outline';
+      extra.textContent = cfg.extra;
+      actions.appendChild(extra);
+    }
+
+    const meta = document.getElementById('meta');
+    meta.textContent = cfg.meta;
+    meta.style.display = cfg.meta ? '' : 'none';
+  }
+
+  document.querySelectorAll('.switch button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.switch button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      render(btn.dataset.state);
+    });
+  });
+</script>
+</body>
+</html>

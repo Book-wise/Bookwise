@@ -1,0 +1,28 @@
+{
+  "title": "Día de cobro configurable",
+  "brief": "En facturación, el cliente elige cuándo se le cobra cada mes: último día del mes (recomendado), un día específico o el día del alta de su suscripción. Se muestran las dos fechas que evitan la contradicción: el próximo cobro ya comprometido y desde cuándo rige el día nuevo.",
+  "feature": "odd/tasks/dia-de-cobro.md",
+  "artboards": [
+    {
+      "file": "01-tarjeta-opciones.html",
+      "title": "Tarjeta con las tres opciones",
+      "tradeoff": "Todo visible y el resumen de fechas siempre a la vista; ocupa alto fijo en la página aunque no se esté configurando.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "02-fila-y-dialogo.html",
+      "title": "Fila de lectura + diálogo",
+      "tradeoff": "La página queda limpia y el cambio se explica dentro del diálogo; requiere un click extra para ver la consecuencia.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "03-mobile-390.html",
+      "title": "Mobile 390",
+      "tradeoff": "Opciones a lo ancho con blancos táctiles de 44 px; entra menos copy explicativa por opción.",
+      "width": 390,
+      "height": 844
+    }
+  ]
+}

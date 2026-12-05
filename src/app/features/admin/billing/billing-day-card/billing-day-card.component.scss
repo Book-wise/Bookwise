@@ -1,0 +1,140 @@
+// Tarjeta «Día de cobro» (design/dia-de-cobro/01-tarjeta-opciones).
+// Tokens del sistema; ninguna medida ni color literal.
+.billing-day {
+  &__head {
+    display: flex;
+    align-items: center;
+    gap: var(--bw-space-sm, 0.5rem);
+    padding: 1.125rem 1.25rem 0;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: var(--bw-text-lg, 1.125rem);
+    font-weight: var(--bw-weight-semibold, 600);
+    color: var(--text-heading);
+  }
+
+  &__hint {
+    margin: 0 0 var(--bw-space-md, 1rem);
+    font-size: var(--bw-text-sm, 0.875rem);
+    color: var(--text-color-secondary);
+  }
+
+  &__options {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--bw-space-sm, 0.5rem);
+  }
+
+  &__option {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: var(--bw-space-md, 1rem);
+    padding: 0.75rem 0.875rem;
+    border: 1px solid var(--surface-border);
+    border-radius: var(--bw-radius-lg, 8px);
+    cursor: pointer;
+    transition: border-color var(--bw-transition-fast, 0.15s), background var(--bw-transition-fast, 0.15s);
+
+    &:hover {
+      border-color: var(--bw-300);
+    }
+
+    &--selected {
+      border-color: var(--bw-300);
+      background: color-mix(in srgb, var(--bw-300) 6%, var(--surface-card));
+    }
+  }
+
+  &__label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    cursor: pointer;
+    min-width: 0;
+  }
+
+  &__name {
+    font-size: var(--bw-text-sm, 0.875rem);
+    font-weight: var(--bw-weight-medium, 500);
+    color: var(--text-color);
+  }
+
+  &__desc {
+    font-size: var(--bw-text-xs, 0.75rem);
+    color: var(--text-color-secondary);
+  }
+
+  &__day {
+    width: 5rem;
+  }
+
+  &__resolved {
+    font-size: var(--bw-text-sm, 0.875rem);
+    font-weight: var(--bw-weight-semibold, 600);
+    color: var(--text-heading);
+    min-width: 2rem;
+    text-align: right;
+  }
+
+  // Las dos fechas: es lo que evita prometer un cobro que no ocurre.
+  &__summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--bw-space-lg, 1.5rem);
+    margin-top: var(--bw-space-md, 1rem);
+    padding-top: 0.875rem;
+    border-top: 1px solid var(--surface-border);
+  }
+
+  &__fact {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+  }
+
+  &__fact-label {
+    font-size: var(--bw-text-2xs, 0.6875rem);
+    letter-spacing: var(--bw-tracking-overline, 0.06em);
+    text-transform: uppercase;
+    color: var(--text-color-secondary);
+  }
+
+  &__fact-value {
+    font-size: var(--bw-text-sm, 0.875rem);
+    font-weight: var(--bw-weight-semibold, 600);
+    color: var(--text-heading);
+  }
+
+  &__note {
+    margin: 0.625rem 0 0;
+    padding-left: 0.5rem;
+    border-left: 2px solid var(--surface-border);
+    font-size: var(--bw-text-xs, 0.75rem);
+    color: var(--text-color-secondary);
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--bw-space-sm, 0.5rem);
+    margin-top: var(--bw-space-md, 1rem);
+  }
+}
+
+@media (max-width: 720px) {
+  .billing-day__option {
+    grid-template-columns: auto 1fr;
+  }
+
+  .billing-day__day,
+  .billing-day__resolved {
+    grid-column: 2;
+    justify-self: start;
+  }
+}

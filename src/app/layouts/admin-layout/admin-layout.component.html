@@ -7,6 +7,9 @@
 <div class="layout" [class.panel-open]="panelOpen()">
   <bw-app-header [mobileMenuOpen]="panelOpen()" [onToggleMenu]="() => toggleSidebar()" />
 
+  <!-- Aviso proactivo de estado de cuenta: cobro fallido, cancelada, pausada… -->
+  <bw-account-status-banner />
+
   <div class="layout__body">
     <!-- Panel de navegación: nav original + mes (tarjeta fija) + cerrar sesión,
          sobre el gradiente de marca. Deshabilitado (inert) cuando está cerrado

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Día de cobro — mobile 390</title>
+<style>
+  :root{
+    --bw-900:#012663; --bw-600:#083d96; --bw-300:#046af4; --bw-100:#dbeafe;
+    --surface-ground:#f0f5ff; --surface-card:#ffffff; --surface-border:#e5e7eb; --bw-surface-muted:#f3f4f6;
+    --text-color:#1a2744; --text-color-secondary:#6b7280; --text-heading:#111827;
+    --bw-payment-paid:#1FB27C; --bw-chip-text-success:#166534;
+    --bw-radius-md:6px; --bw-radius-lg:8px; --bw-radius-xl:12px; --bw-radius-pill:999px;
+    --bw-text-2xs:.6875rem; --bw-text-xs:.75rem; --bw-text-sm:.875rem; --bw-text-base:1rem; --bw-text-lg:1.125rem;
+    --bw-weight-medium:500; --bw-weight-semibold:600;
+    --bw-shadow-card:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+    --bw-shadow-popover:0 4px 12px rgba(0,0,0,.15);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{width:390px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:var(--bw-text-base);line-height:1.5;color:var(--text-color);background:var(--surface-ground)}
+  button{font:inherit;color:inherit}
+  :focus-visible{outline:2px solid var(--bw-300);outline-offset:2px}
+
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:.625rem 1rem;background:var(--surface-card);border-bottom:1px solid var(--surface-border);font-size:var(--bw-text-sm)}
+  .wrap{padding:1rem;display:flex;flex-direction:column;gap:1rem}
+  .wrap h1{margin:0;font-size:var(--bw-text-lg);font-weight:var(--bw-weight-medium);color:var(--text-heading)}
+
+  .card{background:var(--surface-card);border:1px solid var(--surface-border);border-radius:var(--bw-radius-xl);box-shadow:var(--bw-shadow-card);padding:1rem}
+  .card__title{margin:0 0 .75rem;font-size:var(--bw-text-sm);font-weight:var(--bw-weight-semibold);color:var(--text-heading)}
+
+  .opt{display:grid;grid-template-columns:auto 1fr;gap:.625rem;padding:.75rem;border:1px solid var(--surface-border);border-radius:var(--bw-radius-lg);min-height:52px}
+  .opt + .opt{margin-top:.5rem}
+  .opt--sel{border-color:var(--bw-300);background:color-mix(in srgb,var(--bw-300) 6%,var(--surface-card))}
+  .opt input{margin:.15rem 0 0;accent-color:var(--bw-300);width:1.125rem;height:1.125rem}
+  .opt__name{font-size:var(--bw-text-sm);font-weight:var(--bw-weight-medium)}
+  .opt__desc{display:block;margin-top:.125rem;font-size:var(--bw-text-2xs);color:var(--text-color-secondary)}
+
+  .summary{margin-top:.875rem;padding-top:.75rem;border-top:1px solid var(--surface-border);font-size:var(--bw-text-xs);display:flex;flex-direction:column;gap:.25rem}
+  .summary strong{font-weight:var(--bw-weight-semibold)}
+  .note{margin:.5rem 0 0;padding-left:.5rem;border-left:2px solid var(--surface-border);font-size:var(--bw-text-2xs);color:var(--text-color-secondary)}
+
+  .btn{width:100%;border:none;border-radius:var(--bw-radius-md);padding:.8rem 1rem;font-size:var(--bw-text-sm);font-weight:var(--bw-weight-medium);min-height:44px;background:var(--bw-300);color:#fff;margin-top:.75rem}
+  .ghost{height:140px;border:1px dashed var(--surface-border);border-radius:var(--bw-radius-xl);background:var(--surface-card)}
+</style>
+</head>
+<body>
+  <header class="topbar"><strong>Kinesilk SPA</strong><span>Admin</span></header>
+
+  <main class="wrap">
+    <h1>Facturación</h1>
+
+    <section class="card">
+      <h2 class="card__title">Día de cobro</h2>
+
+      <label class="opt"><input type="radio" name="m" value="last" />
+        <span><span class="opt__name">Último día del mes</span><span class="opt__desc">En meses cortos, el último disponible.</span></span>
+      </label>
+      <label class="opt opt--sel"><input type="radio" name="m" value="fixed" checked />
+        <span><span class="opt__name">Un día específico · 15</span><span class="opt__desc">Si el mes no lo tiene, el último día.</span></span>
+      </label>
+      <label class="opt"><input type="radio" name="m" value="activation" />
+        <span><span class="opt__name">El día del alta · 17</span><span class="opt__desc">El día en que empezó tu plan.</span></span>
+      </label>
+
+      <div class="summary">
+        <span><strong>Próximo cobro:</strong> 5 de febrero</span>
+        <span><strong>A partir del 5 de marzo:</strong> día 15</span>
+      </div>
+      <p class="note">El cobro ya comprometido no se mueve.</p>
+
+      <button class="btn">Guardar día de cobro</button>
+    </section>
+
+    <div class="ghost"></div>
+  </main>
+</body>
+</html>
