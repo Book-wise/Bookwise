@@ -240,7 +240,7 @@
 
   a {
     font-size: 0.875rem;
-    color: var(--bw-500, #0b3d95);
+    color: var(--bw-tab-color, var(--bw-500));
     text-decoration: none;
 
     &:hover {
@@ -269,7 +269,7 @@
     border: 0;
     background: none;
     font: inherit;
-    color: var(--bw-500, #0b3d95);
+    color: var(--bw-tab-color, var(--bw-500));
     text-decoration: underline;
     cursor: pointer;
 

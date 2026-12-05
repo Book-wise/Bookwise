@@ -64,7 +64,9 @@
   }
   &__role {
     font-size: 0.8125rem;
-    color: var(--color-primary);
+    // `--color-primary` es el azul de marca y no cambia en oscuro: sobre la card
+    // oscura queda ilegible. Token de enlace, que sí tiene variante.
+    color: var(--bw-tab-color, var(--color-primary));
     font-weight: 500;
   }
 }
@@ -206,7 +208,7 @@
       height: 28px;
       border-radius: var(--bw-radius-md);
       background: color-mix(in srgb, var(--bw-500) 14%, transparent);
-      color: var(--bw-500);
+      color: var(--bw-tab-color, var(--bw-500));
 
       svg {
         display: block;

@@ -81,7 +81,8 @@
   font-family: inherit;
   font-size: var(--bw-font-table);
   font-weight: var(--bw-weight-medium);
-  color: var(--bw-500);
+  // Token de enlace: `--bw-500` no cambia en oscuro y quedaba ilegible.
+  color: var(--bw-tab-color);
   cursor: pointer;
   white-space: nowrap;
 
@@ -180,7 +181,9 @@
 
     &.is-active {
       background: var(--bw-50);
-      color: var(--bw-500);
+      // Sobre el tinte `--bw-50` (oscuro en tema oscuro) el texto necesita el
+      // token de chip, no el azul de marca.
+      color: var(--bw-chip-text-primary);
       font-weight: var(--bw-weight-medium);
     }
 
@@ -262,7 +265,7 @@
     font-size: var(--bw-text-3xl);
     font-weight: var(--bw-weight-bold);
     letter-spacing: var(--bw-tracking-tight);
-    color: var(--bw-500);
+    color: var(--bw-tab-color, var(--bw-500));
     opacity: 0.5;
   }
 
@@ -305,7 +308,7 @@
 
     &:not(:disabled):hover {
       border-color: var(--bw-300);
-      color: var(--bw-500);
+      color: var(--bw-tab-color, var(--bw-500));
     }
 
     svg {
