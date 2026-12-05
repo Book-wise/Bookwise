@@ -17,6 +17,9 @@ Derived acceptance rules (only what S4 + S2 already say, no extra requirements):
 - **S4c** — A gentle-design artboard shows the card with and without the icon before implementation.
 - **S2a** — The agent-created indicator is only surfaced when the client plan includes the feature; the FE asks the backend-derived capability instead of guessing from `Business.plan` (no plan→feature contract exists today in `src/`).
 
+- **S5 — Alcance ampliado (user, verbatim):** «termina lo que me describiste que queda para hacer» — autoriza las cuatro piezas pendientes del FE que enumeré: leyenda de la agenda, chip de origen + `conversation_id` en la hoja de la cita, filtro «creadas por el agente» y la sección de Integraciones con el estado del plan. Cada pieza mantiene el criterio que ya expuse: `conversation_id` sólo si el backend lo manda (texto opaco, sin link inventado), filtro fiel a lo que el calendario ya tiene cargado, e Integraciones **sin** CTA de contratación inventado.
+- **S6 — Estabilización (user, verbatim):** «estabiliza una vez que termines, todo en develop» — al cerrar: suite limpia y trabajo consolidado en `develop`. Ojo: el checkout principal está en `develop` con cambios sin commitear de otra feature que tocan `src/app/core/i18n/es.ts`, `en.ts` y `src/app/core/models/index.ts`, los mismos archivos que este feature modifica; el merge no puede pisar ese worktree.
+
 ## Tasks
 
 | ID | Spec | Route | Commit |
@@ -27,7 +30,11 @@ Derived acceptance rules (only what S4 + S2 already say, no extra requirements):
 | T4 | S4b | provider calendar card badge (`provider-calendar` `buildEventContent`) (inline) | `e12c9a8` |
 | T5 | S4a | i18n key `cal.agent_created` (`es`/`en`) (inline) | `e12c9a8` |
 | T6 | S3, S2a | consume BE contract v1: `conversational_agent` from `GET /v1/subscription` (parent) | `e12c9a8` |
-| T7 | S4b | agenda legend + cita sheet with `conversation_id` (design 03, not implemented) | — |
+| T7 | S4c, S5 | agenda legend in the admin view (design 03) | — |
+| T8 | S5 | origin chip + `conversation_id` in the appointment sheet | — |
+| T9 | S5 | "created by the agent" filter over the loaded calendar range | — |
+| T10 | S5 | Integraciones section with the plan feature state, no upsell CTA | — |
+| T11 | S6 | clean suite + consolidation into `develop` | — |
 
 ## Log
 
