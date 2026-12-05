@@ -787,6 +787,12 @@ export interface Subscription {
   activated_at: string | null;
   paused_at: string | null;
   cancelled_at: string | null;
+  /**
+   * Capacidades efectivas de la cuenta (aditivo, contrato v1 del agente
+   * conversacional): `{ "conversational_agent": true }`. Se derivan del plan
+   * más los overrides de cuenta; el FE no las deduce del slug del plan.
+   */
+  features?: Record<string, boolean>;
   /** Packs de confirmaciones contratados (aditivo). */
   addons?: SubscriptionAddon[];
   /** Costo total de los add-ons del período (bruto). */

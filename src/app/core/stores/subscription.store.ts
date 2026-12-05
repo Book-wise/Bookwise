@@ -88,6 +88,16 @@ export const SubscriptionStore = signalStore(
 
   withComputed((store) => ({
     anyLoading: computed(() => Object.values(store.loading()).some(Boolean)),
+
+    /**
+     * Capacidades efectivas (`features` de GET /v1/subscription).
+     *
+     * `null` mientras la suscripción no cargó: quien consume decide qué hacer
+     * con la ausencia, en vez de asumir que la capacidad está apagada.
+     */
+    features: computed<Record<string, boolean> | null>(
+      () => store.subscription()?.features ?? null,
+    ),
   })),
 
   withMethods((store, subscriptionApi = inject(SubscriptionApiService)) => {

@@ -19,6 +19,7 @@ import { MessageService } from 'primeng/api';
 import { HttpErrorService } from '@services/http-error.service';
 import { CalendarNavigationService } from '@services/calendar-navigation.service';
 import { BookingStore } from '@core/stores/booking.store';
+import { SubscriptionStore } from '@core/stores/subscription.store';
 import { Booking, BookingStatus, Client, Location, Provider, Service, User } from '@models';
 import type { EventContentArg } from '@fullcalendar/core';
 import { DateTime } from 'luxon';
@@ -81,6 +82,11 @@ describe('FullCalendarComponent — calendar navigation integration', () => {
   let mockClientsApi: { getClients: ReturnType<typeof vi.fn> };
   let mockMessageService: { add: ReturnType<typeof vi.fn> };
   let mockHttpError: { handle: ReturnType<typeof vi.fn>; toToastConfig: ReturnType<typeof vi.fn> };
+  let mockSubscriptionStore: {
+    features: ReturnType<typeof signal<Record<string, boolean> | null>>;
+    loaded: ReturnType<typeof signal<Record<string, boolean>>>;
+    loadSubscription: ReturnType<typeof vi.fn>;
+  };
   let mockAuthUser: ReturnType<typeof signal<User | null>>;
   let mockTenantSwitch: {
     lastSwitch: ReturnType<typeof signal<TenantSwitchResult | null>>;
@@ -191,6 +197,11 @@ describe('FullCalendarComponent — calendar navigation integration', () => {
     mockClientsApi = { getClients: vi.fn(() => of([])) };
     mockMessageService = { add: vi.fn() };
     mockHttpError = { handle: vi.fn(), toToastConfig: vi.fn() };
+    mockSubscriptionStore = {
+      features: signal<Record<string, boolean> | null>(null),
+      loaded: signal<Record<string, boolean>>({ subscription: true }),
+      loadSubscription: vi.fn(),
+    };
 
     // Per-user preferences (last location) live in localStorage — cleared between
     // tests so no test inherits another one's key.
@@ -226,6 +237,10 @@ describe('FullCalendarComponent — calendar navigation integration', () => {
         { provide: TenantSettingsApiService, useValue: { getSettings: vi.fn(() => of({ block_bookings_on_holidays: true })) } },
         { provide: MessageService, useValue: mockMessageService },
         { provide: HttpErrorService, useValue: mockHttpError },
+        // El sello de origen lee la capacidad del plan desde el store de
+        // suscripción; acá no se ejercita el fetch, así que se stubea. Con
+        // `features` en null el sello depende sólo del dato de la reserva.
+        { provide: SubscriptionStore, useValue: mockSubscriptionStore },
         // REAL service — the transactional consumption is the behavior under test
         CalendarNavigationService,
       ],

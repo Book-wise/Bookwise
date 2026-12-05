@@ -256,6 +256,26 @@
   }
 }
 
+// Mismo sello en la card del profesional (una sola línea, sin fila 2).
+.fc .ev-agent {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  align-self: center;
+  width: 12px;
+  height: 12px;
+  margin-left: 3px;
+  border-radius: 3px;
+  background: color-mix(in srgb, currentColor 16%, transparent);
+
+  & svg {
+    display: block;
+    width: 8px;
+    height: 8px;
+  }
+}
+
 .fc .ev-title {
   flex: 1;
   overflow: hidden;
@@ -382,6 +402,29 @@
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.01em;
   color: var(--ev-ink, var(--bw-900));
+}
+
+// Sello de origen (reserva tomada por un agente conversacional). Vive en la
+// fila 1 después de la hora: es la única que nunca se recorta en cards bajas y
+// no compite con la píldora de sesión de la fila 2.
+.fc .ev__agent {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-left: auto;
+  align-self: center;
+  width: 13px;
+  height: 13px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--ev-ink, var(--bw-900)) 16%, transparent);
+  color: var(--ev-ink, var(--bw-900));
+
+  & svg {
+    display: block;
+    width: 9px;
+    height: 9px;
+  }
 }
 
 .fc .ev__ctx {

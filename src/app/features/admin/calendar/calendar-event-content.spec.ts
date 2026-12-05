@@ -78,6 +78,28 @@ describe('CalendarEventContent', () => {
       expect(html).toContain('ev__row1');
     });
 
+    it('createdByAgent → sello ev__agent con aria-label traducido', () => {
+      const html = eventCardHtml({
+        ...base,
+        createdByAgent: true,
+        agentLabel: 'Reserva creada por el asistente',
+      });
+      expect(html).toContain('ev__agent');
+      expect(html).toContain('role="img"');
+      expect(html).toContain('aria-label="Reserva creada por el asistente"');
+    });
+
+    it('sin createdByAgent → no emite el sello', () => {
+      const html = eventCardHtml(base);
+      expect(html).not.toContain('ev__agent');
+    });
+
+    it('el sello va dentro de la fila 1, antes de la fila 2', () => {
+      const html = eventCardHtml({ ...base, createdByAgent: true, agentLabel: 'x' });
+      expect(html.indexOf('ev__agent')).toBeGreaterThan(html.indexOf('ev__time'));
+      expect(html.indexOf('ev__agent')).toBeLessThan(html.indexOf('ev__row2'));
+    });
+
     it('nombre antes que hora en el HTML', () => {
       const html = eventCardHtml(base);
       expect(html.indexOf('ev__name')).toBeGreaterThan(-1);

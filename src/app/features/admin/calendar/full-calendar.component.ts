@@ -55,6 +55,8 @@ import { TenantSwitchService } from '@services/tenant-switch.service';
 import type { TenantSwitchResult } from '@services/tenant-switch.service';
 import type { CalendarViewContext } from '@services/calendar-navigation.service';
 import { BookingStore } from '@core/stores/booking.store';
+import { SubscriptionStore } from '@core/stores/subscription.store';
+import { shouldShowAgentMark } from '@shared/utils/agent-origin.util';
 import { HolidaysApiService } from '@services/api/holidays-api.service';
 import { TenantSettingsApiService } from '@services/api/tenant-settings-api.service';
 import { dayClosedKind, holidayNameFor, type HolidayMap } from '@core/utils/calendar-holidays.util';
@@ -124,6 +126,8 @@ export class FullCalendarComponent implements OnInit, OnDestroy, AfterViewInit {
   private readonly tenantSwitch = inject(TenantSwitchService);
   private readonly holidaysApi = inject(HolidaysApiService);
   private readonly tenantSettingsApi = inject(TenantSettingsApiService);
+  /** Capacidades efectivas de la cuenta (features de GET /v1/subscription). */
+  private readonly subscriptionStore = inject(SubscriptionStore);
 
   /** Feriados cargados por fecha (`YYYY-MM-DD` → nombre). */
   private readonly holidaysByDate = signal<HolidayMap>(new Map());
@@ -400,6 +404,9 @@ export class FullCalendarComponent implements OnInit, OnDestroy, AfterViewInit {
     this.checkViewport();
     this.loadLocations();
     this.loadHolidayConfig();
+    // El sello de origen depende de la capacidad del plan: si la suscripción no
+    // está en caché se pide acá (GET /v1/subscription, una vez por sesión).
+    if (!this.subscriptionStore.loaded().subscription) this.subscriptionStore.loadSubscription();
   }
 
   ngAfterViewInit(): void {
@@ -1366,6 +1373,15 @@ export class FullCalendarComponent implements OnInit, OnDestroy, AfterViewInit {
         payment,
         startLabel: this.fmt(info.event.startStr),
         isShort,
+        // Origen: el backend marca con 'agent' la reserva que tomó el agente
+        // conversacional. Se exige además la capacidad del plan (con la
+        // suscripción todavía sin cargar manda el dato de la reserva). La
+        // etiqueta se traduce acá porque la card es HTML sin acceso a i18n.
+        createdByAgent: shouldShowAgentMark(
+          booking?.created_via,
+          this.subscriptionStore.features(),
+        ),
+        agentLabel: this.lang.t('cal.agent_created'),
       }),
     };
   }

@@ -1027,6 +1027,7 @@ export const ES: Record<string, string> = {
   'cal.day': 'Día',
   'cal.list': 'Lista',
   'cal.new_booking': 'Reserva',
+  'cal.agent_created': 'Reserva creada por el asistente',
   'cal.block_time': 'Bloquear',
   'cal.placeholder.all_locations': 'Todas las ubicaciones',
   'cal.placeholder.all_providers': 'Todos los profesionales',

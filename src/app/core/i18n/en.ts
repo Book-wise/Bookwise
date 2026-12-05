@@ -970,6 +970,7 @@ export const EN: Record<string, string> = {
   'cal.day': 'Day',
   'cal.list': 'List',
   'cal.new_booking': 'Booking',
+  'cal.agent_created': 'Booking created by the assistant',
   'cal.block_time': 'Block',
   'cal.placeholder.all_locations': 'All locations',
   'cal.placeholder.all_providers': 'All providers',
