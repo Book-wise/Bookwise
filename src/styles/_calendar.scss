@@ -263,16 +263,16 @@
   justify-content: center;
   flex-shrink: 0;
   align-self: center;
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
   margin-left: 3px;
-  border-radius: 3px;
+  border-radius: 4px;
   background: color-mix(in srgb, currentColor 16%, transparent);
 
   & svg {
     display: block;
-    width: 8px;
-    height: 8px;
+    width: 10px;
+    height: 10px;
   }
 }
 
@@ -458,16 +458,16 @@
   flex-shrink: 0;
   margin-left: auto;
   align-self: center;
-  width: 13px;
-  height: 13px;
-  border-radius: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
   background: color-mix(in srgb, var(--ev-ink, var(--bw-900)) 16%, transparent);
   color: var(--ev-ink, var(--bw-900));
 
   & svg {
     display: block;
-    width: 9px;
-    height: 9px;
+    width: 11px;
+    height: 11px;
   }
 }
 
