@@ -447,7 +447,12 @@
 
 // ── Responsive ────────────────────────────────────────────────────────────────
 
-@media (max-width: 767px) {
+// Hay DOS rails de 15rem en juego (el del shell de ajustes y el del asistente):
+// con los dos en dos columnas el panel se queda con ~450px a 1280 y recién vuelve
+// a ~710px cerca de 1540. Por debajo de 1440 se apila el rail del asistente: el
+// panel recupera todo el ancho y deja de recortar el contenido. Antes se apilaba
+// recién a 767px, así que todo el tramo 768–1279 estaba roto (panel de 206px).
+@media (max-width: 1439px) {
   .billing-data__wizard {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -455,7 +460,9 @@
   .billing-data__rail {
     position: static;
   }
+}
 
+@media (max-width: 767px) {
   .billing-data__grid {
     grid-template-columns: minmax(0, 1fr);
   }
