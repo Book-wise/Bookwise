@@ -565,6 +565,7 @@ export const ES: Record<string, string> = {
   'plans.interval.free_months': '2 meses gratis',
   'plans.choose':          'Elige tu plan',
   'plans.no_current':      'No tienes un plan activo todavía.',
+  'plans.no_current_cta':  'Ver los planes disponibles',
   'plans.addons_title':    'Extras añadidos al plan',
   'plans.addons_offer_title': 'Puedes ampliar tu plan con estos adicionales',
   'plans.addon.email.title':  'Confirmaciones por email',

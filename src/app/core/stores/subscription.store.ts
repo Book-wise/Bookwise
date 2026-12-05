@@ -8,7 +8,7 @@ import {
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { inject, computed } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { EMPTY, catchError, mergeMap, of, pipe, switchMap, tap } from 'rxjs';
+import { EMPTY, catchError, mergeMap, of, pipe, tap } from 'rxjs';
 import { SubscriptionApiService } from '@services/api/subscription-api.service';
 import { LastPayment, PlanCatalogGroup, Subscription, UsageData, UsageHistoryData } from '@models';
 
@@ -104,7 +104,12 @@ export const SubscriptionStore = signalStore(
     /** GET /v1/plans — lazy, cacheado de por vida (catálogo público). */
     const loadPlans = rxMethod<void>(
       pipe(
-        switchMap(() => {
+        // `mergeMap` (no `switchMap`), igual que en `usageHistory`: el layout y la
+        // pantalla piden la misma entidad al navegar, y con `switchMap` el segundo
+        // disparo cancelaba el HTTP en vuelo mientras el nuevo inner caía en el
+        // guard `loading` devolviendo EMPTY. Resultado: `loading` quedaba `true`
+        // para toda la sesión y la vista mostraba su esqueleto para siempre.
+        mergeMap(() => {
           if (store.loaded().plans || store.loading().plans) return EMPTY;
           patchState(store, {
             loading: { ...store.loading(), plans: true },
@@ -133,7 +138,12 @@ export const SubscriptionStore = signalStore(
     /** GET /v1/subscription — lazy, cacheado hasta invalidación. */
     const loadSubscription = rxMethod<void>(
       pipe(
-        switchMap(() => {
+        // `mergeMap` (no `switchMap`), igual que en `usageHistory`: el layout y la
+        // pantalla piden la misma entidad al navegar, y con `switchMap` el segundo
+        // disparo cancelaba el HTTP en vuelo mientras el nuevo inner caía en el
+        // guard `loading` devolviendo EMPTY. Resultado: `loading` quedaba `true`
+        // para toda la sesión y la vista mostraba su esqueleto para siempre.
+        mergeMap(() => {
           if (store.loaded().subscription || store.loading().subscription) return EMPTY;
           patchState(store, {
             loading: { ...store.loading(), subscription: true },
@@ -166,7 +176,12 @@ export const SubscriptionStore = signalStore(
     /** GET /v1/subscription/usage — lazy, cacheado hasta invalidación. */
     const loadUsage = rxMethod<void>(
       pipe(
-        switchMap(() => {
+        // `mergeMap` (no `switchMap`), igual que en `usageHistory`: el layout y la
+        // pantalla piden la misma entidad al navegar, y con `switchMap` el segundo
+        // disparo cancelaba el HTTP en vuelo mientras el nuevo inner caía en el
+        // guard `loading` devolviendo EMPTY. Resultado: `loading` quedaba `true`
+        // para toda la sesión y la vista mostraba su esqueleto para siempre.
+        mergeMap(() => {
           if (store.loaded().usage || store.loading().usage) return EMPTY;
           patchState(store, {
             loading: { ...store.loading(), usage: true },

@@ -52,7 +52,19 @@
       <p-skeleton height="7rem" borderRadius="10px" />
     </div>
   } @else if (!currentPlan()) {
-    <p class="my-plan__empty">{{ lang.t('plans.no_current') }}</p>
+    <!--
+      Sin plan no hay nada que leer: en vez de dejar la pantalla vacía (o el
+      esqueleto, si la carga no termina), se ofrece la salida real, que es el
+      catálogo en «Administrar mi plan».
+    -->
+    <div class="my-plan__empty">
+      <p class="my-plan__empty-text">{{ lang.t('plans.no_current') }}</p>
+      <p-button
+        [label]="lang.t('plans.no_current_cta')"
+        icon="pi pi-list"
+        size="small"
+        (onClick)="goToCatalog()" />
+    </div>
   } @else {
     <div class="my-plan__layout">
       <div class="my-plan__main">
