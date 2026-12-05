@@ -30,11 +30,11 @@ Derived acceptance rules (only what S4 + S2 already say, no extra requirements):
 | T4 | S4b | provider calendar card badge (`provider-calendar` `buildEventContent`) (inline) | `e12c9a8` |
 | T5 | S4a | i18n key `cal.agent_created` (`es`/`en`) (inline) | `e12c9a8` |
 | T6 | S3, S2a | consume BE contract v1: `conversational_agent` from `GET /v1/subscription` (parent) | `e12c9a8` |
-| T7 | S4c, S5 | agenda legend in the admin view (design 03) | — |
-| T8 | S5 | origin chip + `conversation_id` in the appointment sheet | — |
-| T9 | S5 | "created by the agent" filter over the loaded calendar range | — |
-| T10 | S5 | Integraciones section with the plan feature state, no upsell CTA | — |
-| T11 | S6 | clean suite + consolidation into `develop` | — |
+| T7 | S4c, S5 | agenda legend in the admin view (design 03) | `8cdc0f6` |
+| T8 | S5 | origin chip + `conversation_id` in the appointment sheet | `8cdc0f6` |
+| T9 | S5 | "created by the agent" filter over the loaded calendar range | `8cdc0f6` |
+| T10 | S5 | Integraciones section with the plan feature state, no upsell CTA | `8cdc0f6` |
+| T11 | S6 | clean suite + consolidation into `develop` | `SUITE_OK`, PR pending |
 
 ## Log
 
@@ -50,3 +50,6 @@ Derived acceptance rules (only what S4 + S2 already say, no extra requirements):
 - **E7 (evidence, BE estimates, session 01a243f5):** BE reports the contract blocks as ALREADY BUILT in its own worktree (21 files, 486+/42-, 1565 new lines, 792-line contract test) yet nothing committed or deployed, and prices that built work at 30–51 h (~4–6.5 dev days, ~1 week calendar with review): entitlement 6–10 h (2 new core tables + seed, no data rewrite), X-Tenant/service_agent 8–14 h (DDL on users.role CHECK; the risk block — 2 of 3 defects found by an independent verifier were here in RBAC/guards/TenantContext), capabilities 1–2 h, origin fields 2–4 h (2 nullable columns + index, old rows stay NULL), tests 8–12 h, idempotency finding 3–5 h, final verification/commits/docs 2–4 h. Remaining BE work: 3–5 h (3 suites + pint + commits). Grants seeded for premium+pro; selling it as a paid add-on is NOT built (would need subscription_addons + billing) and is a business decision. FE remaining is priced separately in E6 (~1.5–2 units). Out of both scopes: ConverxIA (conversation/LLM, WhatsApp channel, provider credentials and their rotation).
 - **D3 (decision):** the plan gate is tri-state on purpose: `features === null` (subscription not loaded) keeps the mark, because the booking data already proves the feature was active; an explicit `false` hides it. Both calendars request the subscription once per session (`loadSubscription` is cached in the store), so the gate is real rather than dead code.
 - **D1 (decision):** design and code live in the isolated worktree `.worktrees/feat-chat-agent` (S1); the main FE checkout keeps other agents' uncommitted work untouched.
+- **E8 (evidence, T11 suite, 2026-12-05):** the tasks table was stale — **T7, T8, T9 and T10 were already shipped** in `8cdc0f6` (legend above the grid, origin row with optional `conversation_id` as truncated opaque text in the cita sheet, local-only `setAgentOriginFilter` over the loaded range, and Ajustes → Integraciones with `on`/`off`/`unknown` and no hiring CTA), so the only work left was stabilization. Reproduced with no competing load in the machine, the full suite is **green: 102 files / 1362 tests passed, 0 failed** (60 s wall). That settles E5: the 21-file/36-failure run and the 12-timeout run were environment saturation, not this diff — same code, no load, no failures. `tsc -p tsconfig.app.json --noEmit` clean. Focused rerun of the touched specs: `full-calendar`, `booking.store` and `agent-origin.util` = 113 tests green.
+- **G1 (gap, honest):** `provider-calendar.component.ts` (T4) has **no spec of its own** and never had one; the 15 added lines only wire the tested shared predicate into the FullCalendar HTML builder. T4 is therefore covered indirectly, not directly, and no fixture was invented to cover it.
+- **E9 (evidence, suite history):** suite size on this branch is `1362` tests over `102` files; earlier notes cite 1222 (2026-11-29, main branch). No tests were removed by this feature.
