@@ -265,6 +265,10 @@ export interface Booking {
   internal_notes?: string | null;
   wc_order_id?: number | null;
   created_via?: 'admin_calendar' | 'agent' | 'online_webhook' | null;
+  /** Id de la conversación del agente que creó la reserva (aditivo, contrato v1). */
+  conversation_id?: string | null;
+  /** Integración de origen cuando la reserva la tomó un agente, p. ej. 'converxia' (aditivo). */
+  agent_integration?: string | null;
   last_modified_via?: 'admin_calendar' | 'agent' | null;
   created_at?: string;
   updated_at?: string;

@@ -21,6 +21,7 @@ import { CardModule } from 'primeng/card';
 import { ButtonModule } from 'primeng/button';
 import { SelectModule } from 'primeng/select';
 import { MultiSelectModule } from 'primeng/multiselect';
+import { CheckboxModule } from 'primeng/checkbox';
 import { DialogModule } from 'primeng/dialog';
 import { PopoverModule, Popover } from 'primeng/popover';
 import { TooltipModule } from 'primeng/tooltip';
@@ -56,7 +57,7 @@ import type { TenantSwitchResult } from '@services/tenant-switch.service';
 import type { CalendarViewContext } from '@services/calendar-navigation.service';
 import { BookingStore } from '@core/stores/booking.store';
 import { SubscriptionStore } from '@core/stores/subscription.store';
-import { shouldShowAgentMark } from '@shared/utils/agent-origin.util';
+import { CONVERSATIONAL_AGENT_FEATURE, shouldShowAgentMark } from '@shared/utils/agent-origin.util';
 import { HolidaysApiService } from '@services/api/holidays-api.service';
 import { TenantSettingsApiService } from '@services/api/tenant-settings-api.service';
 import { dayClosedKind, holidayNameFor, type HolidayMap } from '@core/utils/calendar-holidays.util';
@@ -91,6 +92,7 @@ import luxonPlugin from '@fullcalendar/luxon';
     ButtonModule,
     SelectModule,
     MultiSelectModule,
+    CheckboxModule,
     DialogModule,
     SkeletonModule,
     BookingFormDialogComponent,
@@ -201,6 +203,26 @@ export class FullCalendarComponent implements OnInit, OnDestroy, AfterViewInit {
   );
 
   /** Leyenda de estados de reserva — dot color del token (fuente visual real). */
+  /**
+   * El plan incluye el agente conversacional: habilita el sello, la leyenda y el
+   * filtro de origen. Sin suscripción cargada la leyenda no se muestra (no
+   * tenemos evidencia de la capacidad), pero las cards conservan el sello por
+   * dato de la reserva.
+   */
+  readonly agentFeatureEnabled = computed(
+    () => this.subscriptionStore.features()?.[CONVERSATIONAL_AGENT_FEATURE] === true,
+  );
+
+  /** Filtro local de origen (se pinta sólo con la capacidad activa). */
+  createdByAgentFilter = false;
+
+  /** Origen de la reserva abierta en la hoja: sello y, si viene, id de conversación. */
+  readonly agentOrigin = computed(() => {
+    const booking = this.store.selectedBooking();
+    const show = shouldShowAgentMark(booking?.created_via, this.subscriptionStore.features());
+    return { show, conversationId: show ? (booking?.conversation_id ?? null) : null };
+  });
+
   readonly reservationStatusLegend = computed(() =>
     BOOKING_STATUSES.map((s) => ({
       label: this.lang.t(s.labelKey),
@@ -1024,6 +1046,15 @@ export class FullCalendarComponent implements OnInit, OnDestroy, AfterViewInit {
       this.selectedProviderId ?? null,
     );
     this.onFilterChange();
+  }
+
+  /**
+   * Filtro por origen: el rango visible no cambió, así que el refetch de
+   * FullCalendar reusa la caché del store en vez de pedir de nuevo.
+   */
+  onAgentOriginFilterChange(): void {
+    this.store.setAgentOriginFilter(this.createdByAgentFilter);
+    this.calendar?.refetchEvents();
   }
 
   private fetchEventsForCalendar(

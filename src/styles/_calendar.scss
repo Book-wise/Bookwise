@@ -312,6 +312,50 @@
 // El relleno por estado viene de booking.status.color vía `--ev-c` (el mismo
 // color que FullCalendar pinta en .fc-event). La banda de pago ocupa el borde
 // izquierdo donde antes iba la barra de acento de 3px.
+// ── Leyenda del sello de origen (agenda admin) ──────────────────────────────
+// Una línea arriba de la grilla, con el mismo glifo de la card: explica el
+// sello una sola vez en vez de repetirlo en cada reserva.
+// Filtro de origen dentro de la fila de filtros de la cabecera.
+.calendar-origin-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: var(--bw-text-xs);
+  color: var(--text-color-secondary);
+  white-space: nowrap;
+
+  label {
+    cursor: pointer;
+  }
+}
+
+.calendar-agent-legend {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0 1rem 0.5rem;
+  font-size: var(--bw-text-2xs);
+  color: var(--text-color-secondary);
+
+  &__mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 13px;
+    height: 13px;
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--bw-900) 12%, transparent);
+    color: var(--bw-900);
+
+    svg {
+      display: block;
+      width: 9px;
+      height: 9px;
+    }
+  }
+}
+
 .fc .ev {
   display: flex;
   align-items: stretch;

@@ -12,6 +12,8 @@ import { LanguageService, Language } from '@services/language.service';
 import { AuthService } from '@services/auth.service';
 import { HttpErrorService } from '@services/http-error.service';
 import { TenantSettingsApiService } from '@services/api/tenant-settings-api.service';
+import { SubscriptionStore } from '@core/stores/subscription.store';
+import { CONVERSATIONAL_AGENT_FEATURE } from '@shared/utils/agent-origin.util';
 import { UserAvatarComponent } from '@shared/components/user-avatar/user-avatar.component';
 import { ClinicalRecordTypesComponent } from './clinical-record-types.component';
 
@@ -40,9 +42,21 @@ export class ConfiguracionesComponent {
   private themeService = inject(ThemeService);
   private tenantSettingsApi = inject(TenantSettingsApiService);
   private httpError = inject(HttpErrorService);
+  private subscriptionStore = inject(SubscriptionStore);
   readonly lang = inject(LanguageService);
 
   readonly activeTab = signal<string>('profile');
+
+  /**
+   * Estado de la capacidad del agente conversacional en el plan:
+   * `on` / `off` cuando la suscripción ya cargó, `unknown` mientras tanto.
+   * No se deduce del slug del plan: la fuente es `features` del backend.
+   */
+  readonly agentFeature = computed<'on' | 'off' | 'unknown'>(() => {
+    const features = this.subscriptionStore.features();
+    if (!features) return 'unknown';
+    return features[CONVERSATIONAL_AGENT_FEATURE] === true ? 'on' : 'off';
+  });
 
   readonly appearance = computed(() => this.themeService.appearance);
   readonly appearanceOptions = computed(() =>
@@ -73,6 +87,12 @@ export class ConfiguracionesComponent {
   readonly blockHolidays = signal<boolean | null>(null);
   readonly savingHolidays = signal(false);
   private holidaysLoaded = false;
+
+  ngOnInit(): void {
+    // El estado del plan es la fuente de esta pestaña: se pide una vez por
+    // sesión si el store todavía no lo tiene.
+    if (!this.subscriptionStore.loaded().subscription) this.subscriptionStore.loadSubscription();
+  }
 
   constructor() {
     // `me` puede llegar async: cargamos la config del tenant cuando el usuario

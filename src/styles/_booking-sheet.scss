@@ -233,6 +233,31 @@
     }
   }
 
+  // Origen: la reserva la tomó el agente conversacional. El glifo es el mismo
+  // de la card; el id de conversación va como nota a la derecha, truncado y en
+  // monoespaciada porque es un identificador opaco.
+  &__fact--agent {
+    color: color-mix(in srgb, var(--text-color) 88%, transparent);
+
+    svg {
+      flex-shrink: 0;
+      width: 0.875rem;
+      height: 0.875rem;
+      color: var(--bw-500);
+    }
+  }
+
+  &__fact-note {
+    margin-left: auto;
+    max-width: 45%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: var(--bw-text-2xs);
+    color: var(--text-color-secondary);
+  }
+
   // ── Bloque de pago ───────────────────────────────────────────────────────
   &__pay-row {
     display: flex;

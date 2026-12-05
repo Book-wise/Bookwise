@@ -9,6 +9,7 @@ import { ThemeService } from '@services/theme.service';
 import { LanguageService } from '@services/language.service';
 import { HttpErrorService } from '@services/http-error.service';
 import { TenantSettingsApiService } from '@services/api/tenant-settings-api.service';
+import { SubscriptionStore } from '@core/stores/subscription.store';
 
 // PrimeNG TabList binds a ResizeObserver on init; jsdom does not provide one.
 if (!globalThis.ResizeObserver) {
@@ -41,6 +42,7 @@ describe('ConfiguracionesComponent — holidays setting', { timeout: 30_000 }, (
     updateSettings: ReturnType<typeof vi.fn>;
   };
   let httpErrorHandle: ReturnType<typeof vi.fn>;
+  let subscriptionFeatures: ReturnType<typeof signal<Record<string, boolean> | null>>;
 
   async function setup() {
     settingsApi = {
@@ -48,6 +50,7 @@ describe('ConfiguracionesComponent — holidays setting', { timeout: 30_000 }, (
       updateSettings: vi.fn(() => of({ block_bookings_on_holidays: false })),
     };
     httpErrorHandle = vi.fn();
+    subscriptionFeatures = signal<Record<string, boolean> | null>(null);
 
     await TestBed.configureTestingModule({
       imports: [ConfiguracionesComponent],
@@ -79,6 +82,14 @@ describe('ConfiguracionesComponent — holidays setting', { timeout: 30_000 }, (
         },
         { provide: TenantSettingsApiService, useValue: settingsApi },
         { provide: HttpErrorService, useValue: { handle: httpErrorHandle } },
+        {
+          provide: SubscriptionStore,
+          useValue: {
+            features: subscriptionFeatures,
+            loaded: signal<Record<string, boolean>>({ subscription: true }),
+            loadSubscription: vi.fn(),
+          },
+        },
       ],
     }).compileComponents();
 
@@ -116,5 +127,58 @@ describe('ConfiguracionesComponent — holidays setting', { timeout: 30_000 }, (
     expect(component.blockHolidays()).toBe(true); // revertido al valor previo
     expect(component.savingHolidays()).toBe(false);
     expect(httpErrorHandle).toHaveBeenCalled();
+  });
+
+  // ── Pestaña Integraciones: estado del plan, sin CTA de contratación ────────
+
+  describe('Integraciones', () => {
+    const tabLabels = (host: HTMLElement) =>
+      Array.from(host.querySelectorAll('[role="tab"]')).map((el) =>
+        (el.textContent ?? '').replace(/\s+/g, ' ').trim(),
+      );
+
+    it('ofrece la pestaña al admin', async () => {
+      await setup();
+
+      expect(tabLabels(fixture.nativeElement)).toContain('settings.integrations');
+    });
+
+    it('con la capacidad activa muestra el estado incluido', async () => {
+      await setup();
+      subscriptionFeatures.set({ conversational_agent: true });
+
+      component.activeTab.set('integrations');
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      const panel = fixture.nativeElement.querySelector('.settings-integration');
+      expect(panel).toBeTruthy();
+      expect(panel.classList).toContain('settings-integration--on');
+      expect(panel.classList).not.toContain('settings-integration--off');
+    });
+
+    it('sin la capacidad muestra que no está en el plan', async () => {
+      await setup();
+      subscriptionFeatures.set({ conversational_agent: false });
+
+      component.activeTab.set('integrations');
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      const panel = fixture.nativeElement.querySelector('.settings-integration');
+      expect(panel.classList).toContain('settings-integration--off');
+    });
+
+    it('sin suscripción cargada no afirma nada sobre el plan', async () => {
+      await setup();
+      subscriptionFeatures.set(null);
+
+      component.activeTab.set('integrations');
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      const panel = fixture.nativeElement.querySelector('.settings-integration');
+      expect(panel.classList).toContain('settings-integration--unknown');
+    });
   });
 });

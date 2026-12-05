@@ -299,6 +299,57 @@ describe('BookingStore', () => {
     });
   });
 
+  // ── Filtro por origen: reservas creadas por el agente ──────────────
+
+  describe('agent origin filter', () => {
+    const manual = makeBooking({ id: 1, created_via: 'admin_calendar' });
+    const byAgent = makeBooking({ id: 2, created_via: 'agent' });
+    const byWebhook = makeBooking({ id: 3, created_via: 'online_webhook' });
+
+    beforeEach(() => {
+      bookingsApi = { getBookings: vi.fn().mockReturnValue(of({ data: [manual, byAgent, byWebhook] })), getBooking: vi.fn(), createBooking: vi.fn(), updateBooking: vi.fn(), cancelBooking: vi.fn() } as any;
+      blockedSlotsApi = { getBlockedSlots: vi.fn().mockReturnValue(of({ data: [makeBlockedSlot()] })), createBlockedSlot: vi.fn(), deleteBlockedSlot: vi.fn() } as any;
+      authUser = signal(makeAdminUser());
+      createStore();
+      store.loadEvents({ dateFrom: '2026-06-01', dateTo: '2026-06-30' });
+    });
+
+    const bookingIds = () =>
+      store.eventsForCalendar().filter((e) => !(e.extendedProps as any)['isBlocked']).map((e) => e.id);
+
+    it('sin filtro muestra todas las reservas', () => {
+      expect(bookingIds()).toEqual(['1', '2', '3']);
+    });
+
+    it('con el filtro activo deja solo las creadas por el agente', () => {
+      store.setAgentOriginFilter(true);
+
+      expect(bookingIds()).toEqual(['2']);
+      expect(store.filters().createdByAgent).toBe(true);
+    });
+
+    it('no esconde los bloqueos del rango', () => {
+      store.setAgentOriginFilter(true);
+
+      expect(store.eventsForCalendar().some((e) => e.id === 'blocked-99')).toBe(true);
+    });
+
+    it('el filtro es local: no dispara un refetch de reservas', () => {
+      const calls = bookingsApi.getBookings!.mock.calls.length;
+
+      store.setAgentOriginFilter(true);
+
+      expect(bookingsApi.getBookings!.mock.calls.length).toBe(calls);
+    });
+
+    it('se puede apagar y vuelven todas', () => {
+      store.setAgentOriginFilter(true);
+      store.setAgentOriginFilter(false);
+
+      expect(bookingIds()).toEqual(['1', '2', '3']);
+    });
+  });
+
   // ── Computed: filteredBookings ─────────────────────────────────────
 
   describe('filteredBookings', () => {
@@ -497,6 +548,7 @@ describe('BookingStore', () => {
 
     it('clears the selection filters', () => {
       store.setFilters({ selectedLocationId: 5, selectedProviderId: 30, selectedStatusIds: [1] });
+      store.setAgentOriginFilter(true);
 
       store.resetTenantState();
 
@@ -504,6 +556,7 @@ describe('BookingStore', () => {
         selectedLocationId: null,
         selectedProviderId: null,
         selectedStatusIds: [],
+        createdByAgent: false,
       });
     });
 

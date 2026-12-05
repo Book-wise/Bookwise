@@ -1191,6 +1191,64 @@ describe('FullCalendarComponent — calendar navigation integration', () => {
         'Editar',
       ]);
     });
+
+    // ── Origen: reserva tomada por el agente conversacional ──────────
+    it('marca la hoja cuando created_via es agent', () => {
+      mockSubscriptionStore.features.set({ conversational_agent: true });
+      const scope = openSheet({ ...bookingFixture('paid'), id: 21, created_via: 'agent' });
+
+      expect(scope.querySelector('.bw-sheet__fact--agent')).toBeTruthy();
+    });
+
+    it('no la marca cuando la reserva la cargó el calendario', () => {
+      mockSubscriptionStore.features.set({ conversational_agent: true });
+      const scope = openSheet({ ...bookingFixture('paid'), id: 22, created_via: 'admin_calendar' });
+
+      expect(scope.querySelector('.bw-sheet__fact--agent')).toBeNull();
+    });
+
+    it('no la marca si el plan no incluye la capacidad', () => {
+      mockSubscriptionStore.features.set({ conversational_agent: false });
+      const scope = openSheet({ ...bookingFixture('paid'), id: 23, created_via: 'agent' });
+
+      expect(scope.querySelector('.bw-sheet__fact--agent')).toBeNull();
+    });
+
+    it('muestra el id de conversación cuando el backend lo manda', () => {
+      mockSubscriptionStore.features.set({ conversational_agent: true });
+      const scope = openSheet({
+        ...bookingFixture('paid'),
+        id: 24,
+        created_via: 'agent',
+        conversation_id: 'conv-9f3a2b',
+      });
+
+      expect(scope.textContent).toContain('conv-9f3a2b');
+    });
+
+    it('sin id de conversación no inventa uno', () => {
+      mockSubscriptionStore.features.set({ conversational_agent: true });
+      const scope = openSheet({ ...bookingFixture('paid'), id: 25, created_via: 'agent' });
+
+      expect(scope.querySelector('.bw-sheet__fact--agent')?.textContent).not.toContain('Conversación');
+    });
+  });
+
+  // ── Leyenda del sello de origen en la agenda ──────────────────────────────
+  describe('leyenda del sello de origen', () => {
+    it('aparece sólo con la capacidad conversacional_agent activa', () => {
+      mockSubscriptionStore.features.set({ conversational_agent: true });
+      fixture.detectChanges();
+      expect(
+        (fixture.nativeElement as HTMLElement).querySelector('.calendar-agent-legend'),
+      ).toBeTruthy();
+
+      mockSubscriptionStore.features.set({ conversational_agent: false });
+      fixture.detectChanges();
+      expect(
+        (fixture.nativeElement as HTMLElement).querySelector('.calendar-agent-legend'),
+      ).toBeNull();
+    });
   });
 
 });
