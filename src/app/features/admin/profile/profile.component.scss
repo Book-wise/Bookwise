@@ -544,7 +544,7 @@
 
   i {
     font-size: 2rem;
-    color: var(--bw-500);
+    color: var(--bw-tab-color, var(--bw-500));
   }
 
   p {

@@ -23,7 +23,9 @@
     height: 3rem;
     border-radius: 50%;
     background: var(--bw-50, #f0f6ff);
-    color: var(--bw-500, #046af4);
+    // El azul de marca no tiene variante oscura: sobre el tinte oscuro el ícono
+    // se perdía. Token de chip, que sí cambia con el tema.
+    color: var(--bw-chip-text-primary, var(--bw-500));
     font-size: 1.25rem;
   }
 
@@ -64,7 +66,9 @@
     height: 3rem;
     border-radius: 50%;
     background: var(--bw-50, #f0f6ff);
-    color: var(--bw-500, #046af4);
+    // El azul de marca no tiene variante oscura: sobre el tinte oscuro el ícono
+    // se perdía. Token de chip, que sí cambia con el tema.
+    color: var(--bw-chip-text-primary, var(--bw-500));
     font-size: 1.25rem;
   }
 

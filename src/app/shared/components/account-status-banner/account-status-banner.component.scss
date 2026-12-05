@@ -101,7 +101,10 @@
   &[data-state='none'] {
     background: color-mix(in srgb, var(--bw-300) 10%, var(--surface-card));
     border-color: color-mix(in srgb, var(--bw-300) 32%, var(--surface-border));
-    color: var(--bw-500);
+    // Token de chip primario, no `--bw-500`: el fondo se oscurece con el tema
+    // (mezcla sobre `--surface-card`) pero `--bw-500` no tiene variante oscura y
+    // quedaba azul marino sobre azul marino (1.35:1). En claro son el mismo color.
+    color: var(--bw-chip-text-primary);
 
     .account-bar__icon {
       background: color-mix(in srgb, var(--bw-300) 22%, transparent);

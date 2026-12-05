@@ -21,7 +21,7 @@
   cursor: pointer;
 }
 
-.patient-detail-content__back:hover { color: var(--bw-500); }
+.patient-detail-content__back:hover { color: var(--bw-tab-color, var(--bw-500)); }
 
 // ── Tabs internos de navegación (planes/sesiones/prepago/recientes) ──────────
 

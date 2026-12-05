@@ -243,7 +243,9 @@
       flex-shrink: 0;
       width: 0.875rem;
       height: 0.875rem;
-      color: var(--bw-500);
+      // Token de chip: el azul de marca no tiene variante oscura y el ícono
+      // desaparecía sobre la hoja oscura.
+      color: var(--bw-chip-text-primary);
     }
   }
 

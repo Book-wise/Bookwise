@@ -223,7 +223,9 @@
 }
 
 .billing-data__step.is-active .billing-data__step-title {
-  color: var(--bw-500);
+  // Token de chip: `--bw-500` no tiene variante oscura y sobre la card oscura
+  // quedaba azul marino sobre azul marino. El hermano `is-partial` ya usa chip.
+  color: var(--bw-chip-text-primary);
   font-weight: var(--bw-weight-semibold);
 }
 
@@ -302,7 +304,8 @@
   border-radius: var(--bw-radius-sm);
   font-size: var(--bw-font-caption);
   font-family: inherit;
-  color: var(--bw-500);
+  // Enlace sobre la card: token de enlace, que sí cambia en tema oscuro.
+  color: var(--bw-tab-color, var(--bw-500));
   cursor: pointer;
 
   &:hover {

@@ -344,7 +344,8 @@
     border: 1px solid var(--surface-border, #e5e7eb);
     border-radius: 8px;
     background: var(--surface-card, #fff);
-    color: var(--bw-500, #0b3d95);
+    // Ícono sobre la card: el azul de marca no tiene variante oscura.
+    color: var(--bw-chip-text-primary, var(--bw-500));
     cursor: pointer;
     transition: background 0.15s ease, border-color 0.15s ease;
 
