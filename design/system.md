@@ -1,4 +1,4 @@
-# Bookwise Design System — tokens sincronizados 2026-11-27
+# Bookwise Design System — tokens sincronizados 2026-12-05
 
 Sources: `src/styles/_tokens.scss` (fuente de verdad de `--bw-*`),
 `src/styles.scss` (light + `body.dark-theme` + `body.theme-kinesilk`),
@@ -215,6 +215,47 @@ PrimeNG deja de leer la paleta Aura y lee la nuestra. Un solo archivo:
 
 Carga: el preset de PrimeNG aterriza después de `:root`, por eso los overrides
 claros usan `!important`; `body.dark-theme` gana por especificidad.
+
+## Chrome: sidebar, calendario y mini-calendario
+
+Valores de `:root` en `src/styles/_tokens.scss`. El skin Kinesilk los re-declara
+(tabla «Sidebar (powder blue con texto oscuro)»); el tema oscuro no los toca
+porque el chrome del sidebar es siempre oscuro.
+
+| Token | Value | Usage |
+|---|---|---|
+| `--sidebar-bg-from` | `var(--bw-900)` | gradiente del sidebar, desde |
+| `--sidebar-bg-to` | `var(--bw-600)` | gradiente del sidebar, hasta |
+| `--sidebar-text` | `rgba(255, 255, 255, 0.68)` | label de ítem en reposo |
+| `--sidebar-text-hover` | `#ffffff` | label en hover |
+| `--sidebar-text-active` | `#ffffff` | label del ítem activo |
+| `--sidebar-hover-bg` | `rgba(255, 255, 255, 0.08)` | fondo hover del ítem |
+| `--sidebar-active-bg` | `rgba(255, 255, 255, 0.14)` | fondo del ítem activo |
+| `--sidebar-active-border` | `var(--bw-300)` | borde del ítem activo |
+| `--sidebar-divider` | `rgba(255, 255, 255, 0.1)` | divisores internos |
+| `--sidebar-control-bg` | `var(--bw-700)` | control circular de colapsar |
+| `--sidebar-control-fg` | `rgba(255, 255, 255, 0.85)` | ícono del control |
+| `--sidebar-control-border` | `rgba(255, 255, 255, 0.25)` | borde del control |
+| `--sidebar-control-bg-hover` | `var(--bw-300)` | control en hover |
+| `--sidebar-control-fg-hover` | `#ffffff` | ícono en hover |
+| `--sidebar-control-border-hover` | `rgba(255, 255, 255, 0.5)` | borde en hover |
+| `--sidebar-control-shadow` | `var(--bw-shadow-sidebar-tab)` | sombra del control |
+| `--sidebar-control-shadow-hover` | `var(--bw-shadow-sidebar-tab-hover)` | sombra en hover |
+| `--agenda-nav-bg` | `rgba(255, 255, 255, 0.12)` | mini-calendario del sidebar |
+| `--agenda-nav-border` | `rgba(255, 255, 255, 0.18)` | borde del mini-calendario |
+| `--agenda-nav-fg` | `#ffffff` | números y mes |
+| `--agenda-nav-fg-muted` | `rgba(255, 255, 255, 0.55)` | días de otro mes |
+| `--agenda-nav-hover` | `rgba(255, 255, 255, 0.12)` | hover de día |
+| `--agenda-nav-today` | `#93c5fd` | marca de hoy |
+| `--agenda-nav-selected-bg` | `rgba(96, 167, 240, 0.32)` | día seleccionado |
+| `--agenda-nav-selected-fg` | `#dbeafe` | número del día seleccionado |
+| `--bw-fc-btn-bg` | `#3b82f6` | botones de FullCalendar |
+| `--bw-fc-btn-border` | `#3b82f6` | borde del botón |
+| `--bw-fc-btn-hover-bg` | `#2563eb` | hover |
+| `--bw-fc-btn-hover-border` | `#2563eb` | borde en hover |
+| `--bw-fc-btn-active-bg` | `#1d4ed8` | activo |
+| `--bw-fc-btn-active-border` | `#1d4ed8` | borde activo |
+| `--bw-fc-today-bg` | `rgba(59, 130, 246, 0.1)` | fondo de «hoy» en la grilla |
 
 ## Component rules
 

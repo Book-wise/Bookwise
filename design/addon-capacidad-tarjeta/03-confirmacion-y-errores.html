@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Confirmación y errores en la tarjeta de capacidad</title>
+<style>
+  :root{
+    --bw-text-on-brand:#ffffff;
+    --bw-900:#012663; --bw-700:#0a2862; --bw-600:#083d96; --bw-500:#0b3d95; --bw-300:#046af4;
+    --bw-200:#60a7f0; --bw-100:#dbeafe; --bw-50:#f0f6ff;
+    --surface-ground:#f0f5ff; --surface-card:#ffffff; --surface-border:#e5e7eb; --bw-surface-muted:#f3f4f6;
+    --text-color:#1a2744; --text-color-secondary:#6b7280; --text-heading:#111827; --text-label:#374151;
+    --bw-tab-color:#0b3d95;
+    --bw-chip-text-success:#166534; --bw-chip-text-warning:#92400e; --bw-chip-text-danger:#991b1b;
+    --bw-chip-text-primary:#0b3d95; --bw-chip-text-secondary:#374151;
+    --bw-payment-paid:#1FB27C; --bw-payment-partial:#ECBE51; --bw-payment-unpaid:#FD8991;
+    --bw-radius-sm:4px; --bw-radius-md:6px; --bw-radius-lg:8px; --bw-radius-pill:999px;
+    --bw-space-xs:.25rem; --bw-space-sm:.5rem; --bw-space-md:1rem; --bw-space-lg:1.5rem; --bw-space-xl:2rem;
+    --bw-text-2xs:.6875rem; --bw-text-xs:.75rem; --bw-text-sm:.875rem; --bw-text-base:1rem;
+    --bw-weight-regular:400; --bw-weight-medium:500; --bw-weight-semibold:600;
+    --bw-tracking-overline:.06em; --bw-control-height:2.5rem; --bw-transition-fast:.15s;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--surface-ground);color:var(--text-color);padding:1.5rem 1.75rem 3rem;
+       font-family:Roboto,-apple-system,"Segoe UI",system-ui,sans-serif;font-size:var(--bw-text-base);line-height:1.5}
+  :focus-visible{outline:2px solid var(--bw-300);outline-offset:2px;border-radius:var(--bw-radius-sm)}
+  @media (prefers-reduced-motion:reduce){*{transition:none !important}}
+  h1{margin:0;font-size:1.5rem;font-weight:var(--bw-weight-semibold);color:var(--text-heading)}
+  .lede{margin:.25rem 0 2rem;font-size:var(--bw-text-sm);color:var(--text-label);max-width:80ch}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1rem;align-items:start}
+
+  .addon-card{display:flex;flex-direction:column;gap:.875rem;padding:1.125rem;
+              border:1px solid var(--surface-border);border-radius:10px;background:var(--surface-card)}
+  .addon-card__head{display:flex;align-items:flex-start;gap:.75rem}
+  .addon-card__icon{display:inline-flex;align-items:center;justify-content:center;width:2.25rem;height:2.25rem;
+                    border-radius:50%;flex-shrink:0;background:color-mix(in srgb,var(--bw-300) 10%,transparent);
+                    color:var(--bw-300);font-size:1.05rem}
+  .addon-card__headings{display:flex;flex-direction:column;gap:.2rem;min-width:0}
+  .addon-card__name{font-size:.92rem;font-weight:600;color:var(--text-color)}
+  .addon-card__desc{margin:0;font-size:.82rem;line-height:1.5;color:var(--text-color-secondary)}
+  .addon-card__offer{margin:0;font-size:.82rem;font-weight:600;color:var(--text-color)}
+  .addon-card__banner{padding:.5rem .75rem;border-radius:8px;font-size:.8rem;font-weight:500;text-align:center;
+                      background:color-mix(in srgb,var(--bw-300) 8%,transparent);color:var(--bw-600)}
+
+  .chip{display:inline-flex;align-items:center;gap:.3125rem;padding:.125rem .5rem;border-radius:var(--bw-radius-pill);
+        font-size:var(--bw-text-2xs);font-weight:var(--bw-weight-medium);white-space:nowrap}
+  .chip__dot{width:.3125rem;height:.3125rem;border-radius:50%;background:currentColor}
+  .chip--off{background:color-mix(in srgb,#E3E7ED 60%,transparent);color:var(--bw-chip-text-secondary)}
+
+  .alert{padding:.5rem .75rem;border-radius:8px;font-size:.8rem;font-weight:500;display:flex;gap:.5rem;align-items:flex-start}
+  .alert--danger{background:color-mix(in srgb,var(--bw-payment-unpaid) 12%,transparent);color:var(--bw-chip-text-danger)}
+  .alert--warning{background:color-mix(in srgb,var(--bw-payment-partial) 18%,transparent);color:var(--bw-chip-text-warning)}
+  .alert--info{background:color-mix(in srgb,var(--bw-300) 10%,transparent);color:var(--bw-chip-text-primary)}
+
+  .row-inline{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+  .addon-card__action{margin-top:auto;display:grid;gap:.5rem}
+  .btn{display:flex;align-items:center;justify-content:center;gap:.375rem;width:100%;height:var(--bw-control-height);
+       padding:0 1rem;border-radius:var(--bw-radius-md);font:inherit;font-size:var(--bw-text-sm);font-weight:var(--bw-weight-medium);
+       border:1px solid transparent;cursor:pointer;transition:background var(--bw-transition-fast)}
+  .btn--primary{background:var(--bw-300);color:var(--bw-text-on-brand)}
+  .btn--outline{background:transparent;border-color:var(--surface-border);color:var(--text-color)}
+  .btn--link{background:none;border:0;color:var(--bw-tab-color);text-decoration:underline;height:auto;font-size:var(--bw-text-sm);padding:0}
+  .btn[aria-disabled="true"]{opacity:.65;cursor:progress}
+  .spin{width:.875rem;height:.875rem;border:2px solid rgba(255,255,255,.5);border-top-color:var(--bw-text-on-brand);
+        border-radius:50%;animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.spin{animation:none;border-top-color:rgba(255,255,255,.95)}}
+
+  .toast{position:relative;display:flex;gap:.625rem;align-items:flex-start;background:var(--surface-card);
+         border:1px solid var(--surface-border);border-left:3px solid var(--bw-payment-paid);border-radius:var(--bw-radius-md);
+         box-shadow:0 4px 12px rgba(0,0,0,.15);padding:.75rem 1rem;margin-top:1.5rem;max-width:34rem}
+  .toast strong{display:block;font-size:var(--bw-text-sm);font-weight:var(--bw-weight-medium);color:var(--text-heading)}
+  .toast span{font-size:var(--bw-text-xs);color:var(--text-color-secondary)}
+  .overline{margin:1.75rem 0 .75rem;font-size:var(--bw-text-2xs);letter-spacing:var(--bw-tracking-overline);
+            text-transform:uppercase;color:var(--text-label);font-weight:var(--bw-weight-semibold)}
+</style>
+</head>
+<body>
+  <h1>Confirmación y errores, dentro de la misma tarjeta</h1>
+  <p class="lede">La tarjeta no abre diálogo: confirma en el lugar, con una segunda pulsación explícita. Los cuatro errores del contrato se muestran como banner dentro de la card, y el éxito se anuncia con un toast de la página.</p>
+
+  <p class="overline">Confirmaciones</p>
+  <div class="grid">
+
+    <article class="addon-card">
+      <div class="addon-card__head">
+        <span class="addon-card__icon" aria-hidden="true">✦</span>
+        <div class="addon-card__headings">
+          <span class="addon-card__name">Agente conversacional</span>
+          <p class="addon-card__desc">Toma reservas por WhatsApp en tu agenda, con tus sucursales y profesionales.</p>
+        </div>
+      </div>
+      <div class="row-inline">
+        <p class="addon-card__offer">$19.990 al mes</p>
+        <span class="chip chip--off"><span class="chip__dot" aria-hidden="true"></span>No activo</span>
+      </div>
+      <div class="alert alert--info" role="status">
+        <span aria-hidden="true">?</span>
+        <span>Se activa ahora en tu cuenta, por $19.990 al mes. Podés darlo de baja cuando quieras.</span>
+      </div>
+      <div class="addon-card__action">
+        <button class="btn btn--primary" type="button">Sí, activar</button>
+        <button class="btn btn--outline" type="button">Cancelar</button>
+      </div>
+    </article>
+
+    <article class="addon-card">
+      <div class="addon-card__head">
+        <span class="addon-card__icon" aria-hidden="true">✦</span>
+        <div class="addon-card__headings">
+          <span class="addon-card__name">Agente conversacional</span>
+          <p class="addon-card__desc">Toma reservas por WhatsApp en tu agenda, con tus sucursales y profesionales.</p>
+        </div>
+      </div>
+      <div class="row-inline">
+        <p class="addon-card__offer">$19.990 al mes</p>
+        <span class="chip chip--off"><span class="chip__dot" aria-hidden="true"></span>Activando</span>
+      </div>
+      <p class="addon-card__desc">Doble pulsación: el botón queda en progreso y no se puede repetir.</p>
+      <div class="addon-card__action">
+        <button class="btn btn--primary" type="button" aria-disabled="true">
+          <span class="spin" aria-hidden="true"></span> Activando…
+        </button>
+      </div>
+      <div class="addon-card__banner">Esto toma unos segundos</div>
+    </article>
+
+  </div>
+
+  <p class="overline">Los cuatro errores del contrato</p>
+  <div class="grid">
+
+    <article class="addon-card">
+      <div class="addon-card__head">
+        <span class="addon-card__icon" aria-hidden="true">✦</span>
+        <div class="addon-card__headings">
+          <span class="addon-card__name">Agente conversacional</span>
+          <p class="addon-card__desc">Toma reservas por WhatsApp en tu agenda, con tus sucursales y profesionales.</p>
+        </div>
+      </div>
+      <div class="alert alert--info" role="status">
+        <span aria-hidden="true">i</span>
+        <span><strong>Tu plan ya incluye el agente conversacional.</strong> No hace falta contratarlo ni pagarlo aparte.</span>
+      </div>
+      <div class="addon-card__action">
+        <button class="btn btn--link" type="button">Ver mi plan</button>
+      </div>
+      <div class="addon-card__banner" style="background:color-mix(in srgb,var(--bw-payment-paid) 12%,transparent);color:var(--bw-chip-text-success)">Incluido en tu plan</div>
+    </article>
+
+    <article class="addon-card">
+      <div class="addon-card__head">
+        <span class="addon-card__icon" aria-hidden="true">✦</span>
+        <div class="addon-card__headings">
+          <span class="addon-card__name">Agente conversacional</span>
+          <p class="addon-card__desc">Toma reservas por WhatsApp en tu agenda, con tus sucursales y profesionales.</p>
+        </div>
+      </div>
+      <div class="alert alert--warning" role="alert">
+        <span aria-hidden="true">!</span>
+        <span><strong>Tu plan actual no permite contratar este add-on.</strong> Se habilita desde el plan Básico.</span>
+      </div>
+      <div class="addon-card__action">
+        <button class="btn btn--link" type="button">Ver planes</button>
+      </div>
+      <div class="addon-card__banner" style="background:color-mix(in srgb,var(--bw-payment-partial) 14%,transparent);color:var(--bw-chip-text-warning)">No elegible con el plan Individual</div>
+    </article>
+
+    <article class="addon-card">
+      <div class="addon-card__head">
+        <span class="addon-card__icon" aria-hidden="true">✦</span>
+        <div class="addon-card__headings">
+          <span class="addon-card__name">Agente conversacional</span>
+          <p class="addon-card__desc">Toma reservas por WhatsApp en tu agenda, con tus sucursales y profesionales.</p>
+        </div>
+      </div>
+      <div class="alert alert--danger" role="alert">
+        <span aria-hidden="true">×</span>
+        <span><strong>No pudimos conectar con el servidor.</strong> No se activó nada. Revisá tu conexión y volvé a intentar.</span>
+      </div>
+      <div class="addon-card__action">
+        <button class="btn btn--primary" type="button">Reintentar</button>
+      </div>
+      <div class="addon-card__banner" style="background:color-mix(in srgb,var(--bw-surface-muted) 70%,transparent);color:var(--bw-chip-text-secondary)">Sigue sin estar activo</div>
+    </article>
+
+    <article class="addon-card">
+      <div class="addon-card__head">
+        <span class="addon-card__icon" aria-hidden="true">✦</span>
+        <div class="addon-card__headings">
+          <span class="addon-card__name">Agente conversacional</span>
+          <p class="addon-card__desc">Toma reservas por WhatsApp en tu agenda, con tus sucursales y profesionales.</p>
+        </div>
+      </div>
+      <div class="row-inline">
+        <p class="addon-card__offer">$19.990 al mes</p>
+        <span class="chip chip--off"><span class="chip__dot" aria-hidden="true"></span>Activo</span>
+      </div>
+      <p class="addon-card__desc">Ya estaba contratado en otra pestaña. No se cobra dos veces.</p>
+      <div class="addon-card__action">
+        <button class="btn btn--outline" type="button">Dar de baja</button>
+      </div>
+      <div class="addon-card__banner" style="background:color-mix(in srgb,var(--bw-payment-partial) 18%,transparent);color:var(--bw-chip-text-warning)">Activo desde el 14/11/2026</div>
+    </article>
+
+  </div>
+
+  <div class="toast" role="status">
+    <span aria-hidden="true">✓</span>
+    <span><strong>El agente conversacional está activo</strong><span>Ya puedes recibir reservas por WhatsApp. Podés darlo de baja cuando quieras.</span></span>
+  </div>
+</body>
+</html>

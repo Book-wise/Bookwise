@@ -4,8 +4,12 @@ import { Router } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpErrorResponse } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { Observable, of, throwError } from 'rxjs';
+import { NEVER, Observable, of, throwError } from 'rxjs';
 import { PlansComponent } from './plans.component';
+import { LanguageService } from '@services/language.service';
+import { ES } from '@i18n/es';
+import { EN } from '@i18n/en';
+import { formatCLP } from '@shared/config/currency.config';
 import { SubscriptionStore } from '@core/stores/subscription.store';
 import { SubscriptionApiService } from '@services/api/subscription-api.service';
 import {
@@ -16,6 +20,8 @@ import {
 import { HttpErrorService } from '@services/http-error.service';
 import { environment } from '@env/environment';
 import type {
+  FeatureAddon,
+  FeatureAddonOffer,
   PlanCatalogGroup,
   PlanChangeBody,
   PlanChangeRequiresDeactivation,
@@ -975,5 +981,497 @@ describe('SubscriptionApiService — POST /subscription/plan', () => {
     expect(isDeactivateOwnerNotAllowed(ownerNotAllowed())).toBe(true);
     expect(isDeactivateOwnerNotAllowed(requiresDeactivation())).toBe(false);
     expect(isDeactivateOwnerNotAllowed(null)).toBe(false);
+  });
+});
+
+// ── Add-on de capacidad: la tercera tarjeta (S1–S6) ─────────────────────────
+
+/** Precio real del add-on `conversational_agent` (S3); la UI no lo inventa. */
+const CAPABILITY_PRICE_CLP = 19_990;
+
+/** Oferta del add-on tal como la manda el API (`addon` de `feature_addons[]`). */
+function capabilityOffer(overrides: Partial<FeatureAddonOffer> = {}): FeatureAddonOffer {
+  return {
+    key: 'conversational_agent',
+    name: 'Agente conversacional',
+    price_clp: CAPABILITY_PRICE_CLP,
+    status: 'active',
+    purchasable: true,
+    reason: null,
+    ...overrides,
+  };
+}
+
+/** Ítem de `feature_addons[]` (S1) partiendo de la capacidad contratable. */
+function capabilityEntry(overrides: Partial<FeatureAddon> = {}): FeatureAddon {
+  return {
+    feature_key: 'conversational_agent',
+    source: 'none',
+    enabled: false,
+    override: null,
+    addon: capabilityOffer(),
+    ...overrides,
+  };
+}
+
+/** Suscripción con el bloque aditivo `feature_addons` ya desplegado. */
+function withCapability(entry: FeatureAddon | null): Subscription {
+  const sub = withAddonCatalog(makeSubscription('month'));
+  if (entry) sub.feature_addons = [entry];
+  return sub;
+}
+
+interface CapabilityMount {
+  fixture: ComponentFixture<PlansComponent>;
+  el: HTMLElement;
+  card: () => HTMLElement | null;
+  purchase: ReturnType<typeof vi.fn>;
+  remove: ReturnType<typeof vi.fn>;
+  invalidateSubscription: ReturnType<typeof vi.fn>;
+  httpError: { handle: ReturnType<typeof vi.fn> };
+  lang: LanguageService;
+  click: (text: string) => void;
+  redraw: () => void;
+}
+
+/**
+ * Monta la pantalla con los dos endpoints del add-on de capacidad mockeados.
+ * Los botones se buscan y se pulsan por su texto visible: el test no conoce
+ * métodos internos del componente.
+ */
+function mountCapability(
+  sub: Subscription | null,
+  handlers: {
+    purchase?: (addonKey: string) => Observable<{ message?: string; data: Subscription }>;
+    remove?: (addonKey: string) => Observable<{ message?: string; data: Subscription }>;
+    invalidateSubscription?: () => void;
+  } = {},
+): CapabilityMount {
+  const purchase = vi.fn(handlers.purchase ?? (() => of({ data: sub as Subscription })));
+  const remove = vi.fn(handlers.remove ?? (() => of({ data: sub as Subscription })));
+  const invalidateSubscription = vi.fn(handlers.invalidateSubscription ?? (() => {}));
+  const httpError = { handle: vi.fn() };
+
+  TestBed.configureTestingModule({
+    imports: [PlansComponent],
+    providers: [
+      provideZonelessChangeDetection(),
+      {
+        provide: SubscriptionStore,
+        useValue: {
+          plans: signal(catalog),
+          loading: signal({ plans: false, subscription: false, usage: false }),
+          subscription: signal<Subscription | null>(sub),
+          error: signal({ plans: null, subscription: null, usage: null }),
+          usage: signal<UsageData | null>(usageFixture),
+          loadPlans: vi.fn(),
+          loadSubscription: vi.fn(),
+          setAddon: vi.fn(),
+          invalidateSubscription,
+          invalidateUsage: vi.fn(),
+        },
+      },
+      {
+        provide: SubscriptionApiService,
+        useValue: {
+          changePlan: vi.fn(() => of({ data: sub })),
+          purchaseFeatureAddon: purchase,
+          removeFeatureAddon: remove,
+        },
+      },
+      { provide: HttpErrorService, useValue: httpError },
+      { provide: Router, useValue: { navigate: vi.fn() } },
+    ],
+  });
+
+  const fixture = TestBed.createComponent(PlansComponent);
+  fixture.componentInstance.ngOnInit();
+  fixture.detectChanges();
+  const el = fixture.nativeElement as HTMLElement;
+  const redraw = () => fixture.detectChanges();
+  const buttons = () => [...el.querySelectorAll('button')] as HTMLButtonElement[];
+  const find = (text: string) =>
+    buttons().find((button) => (button.textContent ?? '').trim() === text) ?? null;
+
+  return {
+    fixture,
+    el,
+    card: () => el.querySelector<HTMLElement>('.addon-card--capability'),
+    purchase,
+    remove,
+    invalidateSubscription,
+    httpError,
+    lang: TestBed.inject(LanguageService),
+    click: (text: string) => {
+      const button = find(text);
+      expect(button, `no hay botón «${text}»`).not.toBeNull();
+      button!.click();
+      redraw();
+    },
+    redraw,
+  };
+}
+
+describe('PlansComponent — la tarjeta del add-on de capacidad (S1, S6)', () => {
+  it('does not paint the card when feature_addons has no entry for the key', () => {
+    // L2: la rama del API todavía no está en develop. Sin el bloque no se
+    // inventan precio ni elegibilidad: la tarjeta simplemente no existe.
+    const { card } = mountCapability(withAddonCatalog(makeSubscription('month')));
+
+    expect(card()).toBeNull();
+  });
+
+  it('ignores feature_addons entries of other capabilities', () => {
+    const sub = withCapability(capabilityEntry({ feature_key: 'another_capability' }));
+
+    expect(mountCapability(sub).card()).toBeNull();
+  });
+
+  it('renders `sin_contratar` with the off chip, the add-on price and the purchase CTA', () => {
+    const mount = mountCapability(withCapability(capabilityEntry()));
+    const card = mount.card()!;
+    const lang = mount.lang;
+
+    expect(card).not.toBeNull();
+    expect(card.textContent).toContain(lang.t('plans.capability.chip.off'));
+    expect(card.textContent).toContain(lang.t('plans.capability.cta.purchase'));
+    // El precio sale SÓLO de `addon.price_clp`, no del plan que paga la cuenta.
+    expect(card.textContent).toContain(formatCLP(CAPABILITY_PRICE_CLP));
+    expect(card.textContent).not.toContain(formatCLP(51_990));
+    // Ni la acción ni el chip de otro estado.
+    expect(card.textContent).not.toContain(lang.t('plans.capability.cta.remove'));
+    expect(card.textContent).not.toContain(lang.t('plans.capability.chip.active'));
+  });
+
+  it('renders `activo` with the active chip and «Dar de baja», never the purchase CTA', () => {
+    const mount = mountCapability(
+      withCapability(capabilityEntry({ source: 'addon', enabled: true })),
+    );
+    const card = mount.card()!;
+    const lang = mount.lang;
+
+    expect(card.textContent).toContain(lang.t('plans.capability.chip.active'));
+    expect(card.textContent).toContain(lang.t('plans.capability.cta.remove'));
+    expect(card.textContent).toContain(formatCLP(CAPABILITY_PRICE_CLP));
+    expect(card.textContent).not.toContain(lang.t('plans.capability.cta.purchase'));
+    expect(card.textContent).not.toContain(lang.t('plans.capability.chip.off'));
+  });
+
+  it('renders `incluido` with its chip, without a price and without any action', () => {
+    const mount = mountCapability(
+      withCapability(
+        capabilityEntry({
+          source: 'included',
+          enabled: true,
+          addon: capabilityOffer({ purchasable: false }),
+        }),
+      ),
+    );
+    const card = mount.card()!;
+    const lang = mount.lang;
+
+    expect(card.textContent).toContain(lang.t('plans.capability.chip.included'));
+    expect(card.textContent).toContain(lang.t('plans.capability.included_note'));
+    expect(card.textContent).not.toContain(formatCLP(CAPABILITY_PRICE_CLP));
+    expect(card.textContent).not.toContain(lang.t('plans.capability.cta.purchase'));
+    expect(card.textContent).not.toContain(lang.t('plans.capability.cta.remove'));
+    expect(card.textContent).not.toContain(lang.t('plans.capability.cta.view_plans'));
+  });
+
+  it('renders `no_elegible` with the reason and «Ver planes», without a price', () => {
+    const reason = 'Con el plan Individual no se puede contratar.';
+    const mount = mountCapability(
+      withCapability(
+        capabilityEntry({ addon: capabilityOffer({ purchasable: false, reason }) }),
+      ),
+    );
+    const card = mount.card()!;
+    const lang = mount.lang;
+
+    expect(card.textContent).toContain(lang.t('plans.capability.chip.not_eligible'));
+    expect(card.textContent).toContain(reason);
+    expect(card.textContent).toContain(lang.t('plans.capability.cta.view_plans'));
+    // Sin precio y sin forma de contratar desde acá.
+    expect(card.textContent).not.toContain(formatCLP(CAPABILITY_PRICE_CLP));
+    expect(card.textContent).not.toContain(lang.t('plans.capability.cta.purchase'));
+  });
+
+  it('renders `soporte` (override) without price, purchase or removal', () => {
+    const mount = mountCapability(
+      withCapability(
+        capabilityEntry({
+          override: true,
+          addon: capabilityOffer({ purchasable: false }),
+        }),
+      ),
+    );
+    const card = mount.card()!;
+    const lang = mount.lang;
+
+    expect(card.textContent).toContain(lang.t('plans.capability.chip.support'));
+    expect(card.textContent).not.toContain(formatCLP(CAPABILITY_PRICE_CLP));
+    expect(card.textContent).not.toContain(lang.t('plans.capability.cta.purchase'));
+    expect(card.textContent).not.toContain(lang.t('plans.capability.cta.remove'));
+  });
+
+  it('keeps the pack cards and adds the capability card to the same grid', () => {
+    const mount = mountCapability(withCapability(capabilityEntry()));
+    const cards = mount.el.querySelectorAll('.addons__grid .addon-card');
+
+    // Dos packs (email + whatsapp) + la capacidad.
+    expect(cards).toHaveLength(3);
+    expect(cards[2]).toBe(mount.card());
+  });
+});
+
+describe('PlansComponent — contratación y baja de la capacidad (S2, S3, S5)', () => {
+  it('asks for confirmation in place and calls the API only on the second click', () => {
+    const mount = mountCapability(withCapability(capabilityEntry()));
+    const lang = mount.lang;
+
+    mount.click(lang.t('plans.capability.cta.purchase'));
+
+    // Primer clic: sólo el panel de confirmación, cero llamadas.
+    expect(mount.purchase).not.toHaveBeenCalled();
+    expect(mount.card()!.textContent).toContain(lang.t('plans.capability.confirm.purchase_yes'));
+
+    mount.click(lang.t('plans.capability.confirm.purchase_yes'));
+
+    expect(mount.purchase).toHaveBeenCalledTimes(1);
+    expect(mount.purchase).toHaveBeenCalledWith('conversational_agent');
+  });
+
+  it('cancels the confirmation without touching the API', () => {
+    const mount = mountCapability(withCapability(capabilityEntry()));
+    const lang = mount.lang;
+
+    mount.click(lang.t('plans.capability.cta.purchase'));
+    mount.click(lang.t('plans.capability.confirm.cancel'));
+
+    expect(mount.purchase).not.toHaveBeenCalled();
+    expect(mount.card()!.textContent).toContain(lang.t('plans.capability.cta.purchase'));
+    expect(mount.card()!.textContent).not.toContain(lang.t('plans.capability.confirm.purchase_yes'));
+  });
+
+  it('treats a 200 as success and refreshes the subscription through the store', () => {
+    // El POST es idempotente: un 200 con el add-on ya contratado no es un error.
+    const mount = mountCapability(withCapability(capabilityEntry()));
+    const lang = mount.lang;
+
+    mount.click(lang.t('plans.capability.cta.purchase'));
+    mount.click(lang.t('plans.capability.confirm.purchase_yes'));
+
+    expect(mount.invalidateSubscription).toHaveBeenCalledTimes(1);
+    expect(mount.httpError.handle).not.toHaveBeenCalled();
+  });
+
+  it('maps 400 feature_already_included to its own copy and keeps the card as it was', () => {
+    const mount = mountCapability(withCapability(capabilityEntry()), {
+      purchase: () =>
+        throwError(
+          () =>
+            new HttpErrorResponse({
+              status: 400,
+              error: { error: 'feature_already_included', detail: 'It is included in the plan.' },
+            }),
+        ),
+    });
+    const lang = mount.lang;
+
+    mount.click(lang.t('plans.capability.cta.purchase'));
+    mount.click(lang.t('plans.capability.confirm.purchase_yes'));
+
+    const text = mount.card()!.textContent ?? '';
+    expect(text).toContain(lang.t('plans.capability.error.included'));
+    // Sin códigos ni identificadores del contrato en el copy visible (S5).
+    expect(text).not.toContain('400');
+    expect(text).not.toContain('feature_already_included');
+    // La tarjeta NO cambia de estado: sigue sin contratar, con su precio.
+    expect(text).toContain(lang.t('plans.capability.chip.off'));
+    expect(text).toContain(formatCLP(CAPABILITY_PRICE_CLP));
+    expect(mount.invalidateSubscription).not.toHaveBeenCalled();
+    expect(mount.httpError.handle).not.toHaveBeenCalled();
+  });
+
+  it('maps 409 feature_addon_not_eligible to its own copy and keeps the card as it was', () => {
+    const mount = mountCapability(withCapability(capabilityEntry()), {
+      purchase: () =>
+        throwError(
+          () =>
+            new HttpErrorResponse({
+              status: 409,
+              error: { error: 'feature_addon_not_eligible', detail: 'Plan individual is not eligible.' },
+            }),
+        ),
+    });
+    const lang = mount.lang;
+
+    mount.click(lang.t('plans.capability.cta.purchase'));
+    mount.click(lang.t('plans.capability.confirm.purchase_yes'));
+
+    const text = mount.card()!.textContent ?? '';
+    expect(text).toContain(lang.t('plans.capability.error.not_eligible'));
+    expect(text).not.toContain('409');
+    expect(text).not.toContain('feature_addon_not_eligible');
+    expect(text).toContain(lang.t('plans.capability.chip.off'));
+    expect(mount.invalidateSubscription).not.toHaveBeenCalled();
+    expect(mount.httpError.handle).not.toHaveBeenCalled();
+  });
+
+  it('shows the retry copy on a network failure and never claims success', () => {
+    const mount = mountCapability(withCapability(capabilityEntry()), {
+      purchase: () =>
+        throwError(
+          () => new HttpErrorResponse({ status: 0, error: new ProgressEvent('error') }),
+        ),
+    });
+    const lang = mount.lang;
+
+    mount.click(lang.t('plans.capability.cta.purchase'));
+    mount.click(lang.t('plans.capability.confirm.purchase_yes'));
+
+    const text = mount.card()!.textContent ?? '';
+    expect(text).toContain(lang.t('plans.capability.error.network'));
+    expect(text).toContain(lang.t('plans.capability.chip.off'));
+    expect(text).not.toContain(lang.t('plans.capability.chip.active'));
+    expect(mount.invalidateSubscription).not.toHaveBeenCalled();
+  });
+
+  it('sends a single request on a double click', () => {
+    const mount = mountCapability(withCapability(capabilityEntry()), {
+      purchase: () => NEVER,
+    });
+    const lang = mount.lang;
+
+    mount.click(lang.t('plans.capability.cta.purchase'));
+    // Doble pulsación sobre el MISMO botón de confirmación, sin repintar.
+    const confirmButton = [...mount.card()!.querySelectorAll('button')].find(
+      (button) => (button.textContent ?? '').trim() === lang.t('plans.capability.confirm.purchase_yes'),
+    ) as HTMLButtonElement | undefined;
+    expect(confirmButton).toBeTruthy();
+    confirmButton!.click();
+    confirmButton!.click();
+    mount.redraw();
+
+    expect(mount.purchase).toHaveBeenCalledTimes(1);
+    // En vuelo: la tarjeta lo dice y no promete que ya está activo.
+    expect(mount.card()!.textContent).toContain(lang.t('plans.capability.chip.pending'));
+  });
+
+  it('asks for confirmation before removing and refreshes after a successful removal', () => {
+    const mount = mountCapability(
+      withCapability(capabilityEntry({ source: 'addon', enabled: true })),
+    );
+    const lang = mount.lang;
+
+    mount.click(lang.t('plans.capability.cta.remove'));
+    expect(mount.remove).not.toHaveBeenCalled();
+    expect(mount.card()!.textContent).toContain(lang.t('plans.capability.confirm.remove_yes'));
+
+    mount.click(lang.t('plans.capability.confirm.remove_yes'));
+
+    expect(mount.remove).toHaveBeenCalledTimes(1);
+    expect(mount.remove).toHaveBeenCalledWith('conversational_agent');
+    expect(mount.invalidateSubscription).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the removal pending state and the card active when the removal fails', () => {
+    const mount = mountCapability(
+      withCapability(capabilityEntry({ source: 'addon', enabled: true })),
+      {
+        remove: () =>
+          throwError(() => new HttpErrorResponse({ status: 0, error: new ProgressEvent('error') })),
+      },
+    );
+    const lang = mount.lang;
+
+    mount.click(lang.t('plans.capability.cta.remove'));
+    mount.click(lang.t('plans.capability.confirm.remove_yes'));
+
+    const text = mount.card()!.textContent ?? '';
+    expect(text).toContain(lang.t('plans.capability.error.network_remove'));
+    expect(text).toContain(lang.t('plans.capability.chip.active'));
+    expect(mount.invalidateSubscription).not.toHaveBeenCalled();
+  });
+});
+
+describe('i18n — copy del add-on de capacidad (S3, S5)', () => {
+  const capabilityKeys = (dict: Record<string, string>) =>
+    Object.keys(dict).filter((key) => key.startsWith('plans.capability.'));
+
+  it('has every capability key in both languages', () => {
+    const keys = capabilityKeys(ES);
+    expect(keys.length).toBeGreaterThan(0);
+    for (const key of keys) {
+      expect(EN[key], `falta «${key}» en inglés`).toBeTruthy();
+    }
+  });
+
+  it('never exposes HTTP codes or contract identifiers to the user', () => {
+    const forbidden = /\b(400|404|409|422)\b|feature_already_included|feature_addon_not_eligible/;
+    for (const dict of [ES, EN]) {
+      for (const key of capabilityKeys(dict)) {
+        expect(dict[key], key).not.toMatch(forbidden);
+      }
+    }
+  });
+
+  it('says the add-on activates on confirmation and promises no charge date', () => {
+    const copy = capabilityKeys(ES).map((key) => ES[key]).join(' ');
+    expect(copy).toMatch(/confirm/i);
+    // Ni fechas ni promesas de cobro inmediato en el copy de la tarjeta.
+    expect(copy).not.toMatch(/cobro inmediato|se cobra ahora|hoy mismo/i);
+  });
+});
+
+describe('SubscriptionApiService — feature add-ons (S2)', () => {
+  let service: SubscriptionApiService;
+  let httpMock: HttpTestingController;
+
+  const featureSub: Subscription = {
+    id: 1,
+    status: 'active',
+    plan: null,
+    scheduled_plan: null,
+    cancel_at_period_end: false,
+    current_period_start: '2026-10-01T00:00:00Z',
+    current_period_end: '2026-10-31T00:00:00Z',
+    next_billing_at: '2026-11-01T00:00:00Z',
+    activated_at: null,
+    paused_at: null,
+    cancelled_at: null,
+    feature_addons: [capabilityEntry({ source: 'addon', enabled: true })],
+  };
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    service = TestBed.inject(SubscriptionApiService);
+    httpMock = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => httpMock.verify());
+
+  it('posts the add-on key to /subscription/feature-addons and returns the subscription', () => {
+    service.purchaseFeatureAddon('conversational_agent').subscribe((res) => {
+      expect(res.data.feature_addons?.[0].source).toBe('addon');
+    });
+
+    const req = httpMock.expectOne(`${environment.apiUrl}/subscription/feature-addons`);
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ addon_key: 'conversational_agent' });
+    req.flush({ message: 'ok', data: featureSub });
+  });
+
+  it('deletes /subscription/feature-addons/{addonKey} without a body', () => {
+    service.removeFeatureAddon('conversational_agent').subscribe();
+
+    const req = httpMock.expectOne(
+      `${environment.apiUrl}/subscription/feature-addons/conversational_agent`,
+    );
+    expect(req.request.method).toBe('DELETE');
+    expect(req.request.body).toBeNull();
+    req.flush({ data: featureSub });
   });
 });
