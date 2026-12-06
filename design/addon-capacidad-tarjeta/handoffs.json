@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "chosen": "01-seccion-con-la-tarjeta.html",
+  "handoffs": {
+    "01-seccion-con-la-tarjeta.html": {
+      "status": "in_progress",
+      "queued": false,
+      "sentAt": "2026-12-05T23:49:23.613Z",
+      "startedAt": "2026-12-05T23:49:35.054Z",
+      "implementedAt": null,
+      "note": "Mapeando el artboard a la pantalla real: la capacidad entra como tercera tarjeta de `.addons__grid` en plans.component, con los tokens del sistema y el contrato de feature-addons."
+    }
+  }
+}

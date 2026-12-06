@@ -1,0 +1,34 @@
+{
+  "title": "Add-on de capacidad como una tarjeta más de adicionales",
+  "brief": "Segunda vuelta del diseño de add-ons de capacidad. En vez de proponer direcciones nuevas, toma la sección de adicionales que ya existe en «Administrar mi plan» (las tarjetas de packs de WhatsApp y email, con icono circular, nombre, descripción, oferta y pie) y agrega una tarjeta más para la capacidad conversational_agent de $19.990/mes, con la misma anatomía y sólo el cuerpo adaptado: chip de estado, línea de precio, una acción única y banner de pie.",
+  "artboards": [
+    {
+      "file": "01-seccion-con-la-tarjeta.html",
+      "title": "La tarjeta nueva dentro de la sección existente",
+      "tradeoff": "Cero diseño nuevo: la capacidad entra como tercera tarjeta de la misma grilla, así que se lee como un adicional más del plan. A cambio, la diferencia conceptual entre «pack que se agota» y «capacidad que se mantiene» tiene que explicarse en texto dentro de la propia tarjeta.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "02-estados-de-la-tarjeta.html",
+      "title": "Los cinco estados de la misma tarjeta",
+      "tradeoff": "Contratable, activa, incluida en el plan, no elegible y activa por soporte comparten anatomía: cambian chip, precio, acción y banner, nunca la estructura. A cambio, cinco tarjetas iguales piden leer el chip para distinguirlas.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "03-confirmacion-y-errores.html",
+      "title": "Confirmación en el lugar y los cuatro errores",
+      "tradeoff": "La tarjeta no abre diálogo: la confirmación reemplaza la acción por «Sí, activar / Cancelar» y los cuatro errores se muestran como banner dentro de la card. Encaja con el patrón de la página, que ya resuelve los cambios de packs en la misma vista.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "04-mobile-390.html",
+      "title": "Mobile 390 · una tarjeta por fila",
+      "tradeoff": "La grilla pasa a una columna, el stepper conserva objetivos de 44 px y la acción de la capacidad ocupa todo el ancho. A cambio, la sección de adicionales ocupa varias pantallas y la tarjeta de capacidad queda lejos del plan.",
+      "width": 390,
+      "height": 844
+    }
+  ]
+}
