@@ -121,6 +121,35 @@ export class SubscriptionApiService {
   }
 
   /**
+   * POST /subscription/feature-addons (Bearer, owner|billing) — contrata un
+   * add-on de capacidad (S2): `{ addon_key: 'conversational_agent' }`.
+   *
+   * 201 contratado; 200 si ya estaba (idempotente: un 200 NUNCA es un error);
+   * 400 `feature_already_included` (el plan lo incluye); 409
+   * `feature_addon_not_eligible`; 404 addon inexistente.
+   *
+   * La respuesta trae la suscripción completa, así que el FE no necesita un
+   * segundo GET para conocer el estado nuevo.
+   */
+  purchaseFeatureAddon(addonKey: string): Observable<{ message?: string; data: Subscription }> {
+    return this.http.post<{ message?: string; data: Subscription }>(
+      `${this.baseUrl}/subscription/feature-addons`,
+      { addon_key: addonKey },
+    );
+  }
+
+  /**
+   * DELETE /subscription/feature-addons/{addonKey} (Bearer, owner|billing) —
+   * baja inmediata e idempotente del add-on de capacidad (S2). Devuelve la
+   * suscripción completa, igual que la contratación.
+   */
+  removeFeatureAddon(addonKey: string): Observable<{ message?: string; data: Subscription }> {
+    return this.http.delete<{ message?: string; data: Subscription }>(
+      `${this.baseUrl}/subscription/feature-addons/${addonKey}`,
+    );
+  }
+
+  /**
    * POST /subscription/checkout (Bearer, owner|billing) — cobro de la primera
    * mensualidad (S15). Sin id: opera sobre la suscripción viva de la cuenta
    * activa, igual que `/subscription` y `/subscription/addons`. Idempotente por

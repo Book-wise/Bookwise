@@ -34,7 +34,7 @@
     <p class="plans__empty">{{ lang.t('billing.usage.empty') }}</p>
   } @else {
     <div class="plans__layout">
-      <section class="plan-list">
+      <section class="plan-list" #planList>
         <h2 class="plan-list__title">{{ lang.t('plans.choose') }}</h2>
 
         @for (group of catalog(); track group.slug) {
@@ -171,6 +171,158 @@
                   channel: lang.t('billing.usage.' + item.type)
                 }) }}
               </div>
+            </article>
+          }
+
+          <!-- Capacidad fuera del plan: misma anatomía de card, cuerpo propio (S4, S6). -->
+          @if (capability(); as cap) {
+            <article
+              class="addon-card addon-card--capability"
+              [class.addon-card--active]="cap.state === 'activo'"
+              [class.addon-card--included]="cap.state === 'incluido'"
+              [class.addon-card--muted]="cap.state === 'no_elegible' || cap.state === 'soporte' || capabilityAlert() !== null">
+              <div class="addon-card__head">
+                <span class="addon-card__icon">
+                  <i class="pi pi-sparkles"></i>
+                </span>
+                <div class="addon-card__headings">
+                  <span class="addon-card__name">{{ lang.t('plans.capability.title') }}</span>
+                  <p class="addon-card__desc">{{ lang.t('plans.capability.desc') }}</p>
+                </div>
+              </div>
+
+              <div class="addon-card__row">
+                @if (capabilityOfferLabel(); as offer) {
+                  <p class="addon-card__offer">{{ offer }}</p>
+                }
+                @if (capabilityChip(); as chip) {
+                  <span class="cap-state" [ngClass]="'cap-state--' + chip.modifier">
+                    <span class="cap-state__dot" aria-hidden="true"></span>{{ chip.label }}
+                  </span>
+                }
+              </div>
+
+              <p class="addon-card__desc">{{ capabilityBody() }}</p>
+
+              @if (capabilityAlert(); as alert) {
+                <div
+                  class="alert"
+                  [ngClass]="'alert--' + alert.tone"
+                  [attr.role]="alert.kind === 'included' ? 'status' : 'alert'">
+                  {{ lang.t(alert.labelKey) }}
+                </div>
+              }
+
+              @switch (cap.state) {
+                @case ('sin_contratar') {
+                  @if (capabilityBlockedAction() === 'view_my_plan') {
+                    <div class="addon-card__action">
+                      <button
+                        type="button"
+                        class="addon-card__btn addon-card__btn--link"
+                        (click)="goToMyPlan()">
+                        {{ lang.t('plans.capability.cta.view_my_plan') }}
+                      </button>
+                    </div>
+                  } @else if (capabilityBlockedAction() === 'view_plans') {
+                    <div class="addon-card__action">
+                      <button
+                        type="button"
+                        class="addon-card__btn addon-card__btn--link"
+                        (click)="showPlans()">
+                        {{ lang.t('plans.capability.cta.view_plans') }}
+                      </button>
+                    </div>
+                  } @else if (capabilityConfirming() === 'purchase') {
+                    <div class="alert alert--info" role="status">
+                      {{ capabilityPurchaseConfirmText() }}
+                    </div>
+                    <div class="addon-card__action">
+                      <button
+                        type="button"
+                        class="addon-card__btn addon-card__btn--primary"
+                        [disabled]="capabilityPending() !== null"
+                        (click)="confirmPurchaseCapability()">
+                        {{ lang.t('plans.capability.confirm.purchase_yes') }}
+                      </button>
+                      <button
+                        type="button"
+                        class="addon-card__btn addon-card__btn--outline"
+                        [disabled]="capabilityPending() !== null"
+                        (click)="cancelCapabilityAction()">
+                        {{ lang.t('plans.capability.confirm.cancel') }}
+                      </button>
+                    </div>
+                  } @else {
+                    <div class="addon-card__action">
+                      <button
+                        type="button"
+                        class="addon-card__btn addon-card__btn--primary"
+                        [disabled]="capabilityPending() !== null"
+                        (click)="askPurchaseCapability()">
+                        {{ lang.t('plans.capability.cta.purchase') }}
+                      </button>
+                    </div>
+                  }
+                }
+                @case ('activo') {
+                  @if (capabilityConfirming() === 'remove') {
+                    <div class="alert alert--info" role="status">
+                      {{ lang.t('plans.capability.confirm.remove') }}
+                    </div>
+                    <div class="addon-card__action">
+                      <button
+                        type="button"
+                        class="addon-card__btn addon-card__btn--primary"
+                        [disabled]="capabilityPending() !== null"
+                        (click)="confirmRemoveCapability()">
+                        {{ lang.t('plans.capability.confirm.remove_yes') }}
+                      </button>
+                      <button
+                        type="button"
+                        class="addon-card__btn addon-card__btn--outline"
+                        [disabled]="capabilityPending() !== null"
+                        (click)="cancelCapabilityAction()">
+                        {{ lang.t('plans.capability.confirm.cancel') }}
+                      </button>
+                    </div>
+                  } @else {
+                    <div class="addon-card__action">
+                      <button
+                        type="button"
+                        class="addon-card__btn addon-card__btn--outline"
+                        [disabled]="capabilityPending() !== null"
+                        (click)="askRemoveCapability()">
+                        {{ lang.t('plans.capability.cta.remove') }}
+                      </button>
+                    </div>
+                  }
+                }
+                @case ('no_elegible') {
+                  <div class="addon-card__action">
+                    <button
+                      type="button"
+                      class="addon-card__btn addon-card__btn--link"
+                      (click)="showPlans()">
+                      {{ lang.t('plans.capability.cta.view_plans') }}
+                    </button>
+                  </div>
+                }
+                @case ('incluido') {
+                  <p class="addon-card__muted">{{ lang.t('plans.capability.included_note') }}</p>
+                }
+                @case ('soporte') {
+                  <p class="addon-card__muted">{{ lang.t('plans.capability.support_note') }}</p>
+                }
+              }
+
+              @if (capabilityBanner(); as banner) {
+                <div
+                  class="addon-card__banner"
+                  [ngClass]="banner.modifier ? 'addon-card__banner--' + banner.modifier : ''">
+                  {{ banner.label }}
+                </div>
+              }
             </article>
           }
         </div>

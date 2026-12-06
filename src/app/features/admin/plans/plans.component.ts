@@ -1,4 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, OnInit, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  computed,
+  inject,
+  linkedSignal,
+  OnInit,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
@@ -32,6 +42,31 @@ import { PlanDeactivationDialogComponent } from './plan-deactivation-dialog/plan
 import { PlanChangeConfirmationComponent } from './plan-change-confirmation/plan-change-confirmation.component';
 
 type BillingInterval = 'month' | 'year';
+
+/** Capacidad que esta pantalla contrata y da de baja (S1). */
+const CAPABILITY_FEATURE_KEY = 'conversational_agent';
+
+/** Los cinco estados de la tarjeta de capacidad (S6). */
+type CapabilityState = 'sin_contratar' | 'activo' | 'incluido' | 'no_elegible' | 'soporte';
+
+/**
+ * Estado visible de la tarjeta, derivado SÓLO de `feature_addons[]` (S1).
+ * `priceClp` es `null` cuando el estado no se paga aparte o el API no manda
+ * precio: el FE nunca lo inventa.
+ */
+interface CapabilityView {
+  state: CapabilityState;
+  priceClp: number | null;
+  /** Motivo legible de no elegibilidad que manda el API. */
+  reason: string | null;
+}
+
+/** Alerta dentro de la tarjeta tras un intento fallido (copy ya mapeado, sin códigos). */
+interface CapabilityAlert {
+  kind: 'included' | 'not_eligible' | 'network';
+  tone: 'info' | 'warning' | 'danger';
+  labelKey: string;
+}
 
 /**
  * Página "Administrar plan" (/admin/planes/administrar) — cambio de plan.
@@ -74,6 +109,9 @@ export class PlansComponent implements OnInit {
   private readonly httpError = inject(HttpErrorService);
   private readonly router = inject(Router);
   private readonly subscriptionApi = inject(SubscriptionApiService);
+
+  /** Lista de planes de esta misma pantalla, destino de «Ver planes». */
+  private readonly planList = viewChild<ElementRef<HTMLElement>>('planList');
 
   readonly catalog = this.store.plans;
   readonly loading = computed(() => this.store.loading().plans);
@@ -414,6 +452,258 @@ export class PlansComponent implements OnInit {
     const draft = { ...this.draftAddons() };
     delete draft[type as 'email' | 'whatsapp'];
     this.draftAddons.set(draft);
+  }
+
+  // ── Add-on de capacidad: agente conversacional (S1–S3, S6) ────────────────
+
+  /**
+   * Estado de la tarjeta. Sin entrada para la capacidad en `feature_addons[]`
+   * NO hay tarjeta: `features` sólo trae booleanos y no alcanza para precio ni
+   * elegibilidad, así que no se pinta nada en vez de inventar (S1, L2).
+   */
+  readonly capability = computed<CapabilityView | null>(() => {
+    const entry = (this.store.subscription()?.feature_addons ?? []).find(
+      (item) => item.feature_key === CAPABILITY_FEATURE_KEY,
+    );
+    if (!entry) return null;
+
+    const addon = entry.addon;
+    const priceClp = addon?.price_clp ?? null;
+    const reason = addon?.reason ?? null;
+
+    // Pagar es la verdad observable: si la cuenta lo contrató, manda `activo`.
+    if (entry.source === 'addon') return { state: 'activo', priceClp, reason };
+    // Un override de soporte se gestiona fuera de esta pantalla: ni precio ni baja.
+    if (entry.override) return { state: 'soporte', priceClp: null, reason };
+    if (entry.source === 'included') return { state: 'incluido', priceClp: null, reason };
+    if (addon?.purchasable === false) return { state: 'no_elegible', priceClp: null, reason };
+    if (addon?.purchasable === true) return { state: 'sin_contratar', priceClp, reason };
+    // Sin oferta ni origen no hay nada que ofrecer: no se pinta la tarjeta.
+    return null;
+  });
+
+  /** Confirmación EN EL LUGAR abierta (dos pasos); `null` = sin confirmar. */
+  readonly capabilityConfirming = signal<'purchase' | 'remove' | null>(null);
+  /** Acción en vuelo: bloquea el doble envío (el POST/DELETE es idempotente). */
+  readonly capabilityPending = signal<'purchase' | 'remove' | null>(null);
+  /** Último intento fallido, con el copy ya mapeado (S5). */
+  readonly capabilityAlert = signal<CapabilityAlert | null>(null);
+
+  /** Chip del estado (o «Activando» mientras la contratación está en vuelo). */
+  readonly capabilityChip = computed<{ label: string; modifier: string } | null>(() => {
+    const view = this.capability();
+    if (!view) return null;
+    if (this.capabilityPending() === 'purchase') {
+      return { label: this.lang.t('plans.capability.chip.pending'), modifier: 'active' };
+    }
+    switch (view.state) {
+      case 'activo':
+        return { label: this.lang.t('plans.capability.chip.active'), modifier: 'active' };
+      case 'incluido':
+        return { label: this.lang.t('plans.capability.chip.included'), modifier: 'included' };
+      case 'no_elegible':
+        return { label: this.lang.t('plans.capability.chip.not_eligible'), modifier: 'off' };
+      case 'soporte':
+        return { label: this.lang.t('plans.capability.chip.support'), modifier: 'support' };
+      default:
+        return { label: this.lang.t('plans.capability.chip.off'), modifier: 'off' };
+    }
+  });
+
+  /**
+   * Línea de oferta. Sólo `sin_contratar` y `activo` muestran precio, y sale
+   * SÓLO de `addon.price_clp`: incluido, no elegible y soporte nunca lo pintan.
+   */
+  readonly capabilityOfferLabel = computed<string | null>(() => {
+    const view = this.capability();
+    if (!view) return null;
+    switch (view.state) {
+      case 'incluido':
+        return this.lang.t('plans.capability.included_offer');
+      case 'no_elegible':
+        return this.lang.t('plans.capability.not_eligible_offer');
+      case 'soporte':
+        return this.lang.t('plans.capability.support_offer');
+      default: {
+        if (view.priceClp == null) return null;
+        const price = formatCLP(view.priceClp);
+        return view.state === 'activo'
+          ? this.lang.t('plans.capability.price_active', { price })
+          : this.lang.t('plans.capability.price_offer', { price });
+      }
+    }
+  });
+
+  /** Segunda línea del cuerpo: qué significa el estado para el usuario. */
+  readonly capabilityBody = computed<string>(() => {
+    const view = this.capability();
+    if (!view) return '';
+    switch (view.state) {
+      case 'incluido':
+        return this.lang.t('plans.capability.body.included');
+      case 'soporte':
+        return this.lang.t('plans.capability.body.support');
+      case 'no_elegible':
+        // La razón la escribe el API: si no viene, se usa el copy neutral.
+        return view.reason ?? this.lang.t('plans.capability.error.not_eligible');
+      default:
+        return this.lang.t('plans.capability.body.not_pack');
+    }
+  });
+
+  /** Texto de precio formateado (vacío si el estado no se cobra por separado). */
+  readonly capabilityPriceText = computed<string>(() => {
+    const price = this.capability()?.priceClp;
+    return price == null ? '' : formatCLP(price);
+  });
+
+  /** Copy de la confirmación de contratación (sin prometer cobro inmediato). */
+  readonly capabilityPurchaseConfirmText = computed<string>(() => {
+    const price = this.capabilityPriceText();
+    return price
+      ? this.lang.t('plans.capability.confirm.purchase', { price })
+      : this.lang.t('plans.capability.confirm.purchase_plain');
+  });
+
+  /** Banner de pie: qué pasa (o qué sigue igual) en cada estado. */
+  readonly capabilityBanner = computed<{ label: string; modifier: string } | null>(() => {
+    const view = this.capability();
+    if (!view) return null;
+    if (this.capabilityPending()) {
+      return { label: this.lang.t('plans.capability.pending'), modifier: '' };
+    }
+    switch (view.state) {
+      case 'activo':
+      case 'incluido':
+        return { label: this.lang.t('plans.capability.banner.active'), modifier: 'included' };
+      case 'no_elegible':
+        return { label: this.lang.t('plans.capability.banner.not_eligible'), modifier: 'quiet' };
+      case 'soporte':
+        return { label: this.lang.t('plans.capability.banner.support'), modifier: '' };
+      default:
+        return { label: this.lang.t('plans.capability.banner.off'), modifier: '' };
+    }
+  });
+
+  /**
+   * Acción disponible tras un error: «Ver mi plan» / «Ver planes» reemplazan al
+   * CTA cuando el API dice que contratar no aplica (ya incluido, no elegible).
+   */
+  readonly capabilityBlockedAction = computed<'purchase' | 'view_my_plan' | 'view_plans'>(() => {
+    const kind = this.capabilityAlert()?.kind;
+    if (kind === 'included') return 'view_my_plan';
+    if (kind === 'not_eligible') return 'view_plans';
+    return 'purchase';
+  });
+
+  /** «Ver planes»: la lista de planes está arriba, en esta misma pantalla. */
+  showPlans(): void {
+    this.planList()?.nativeElement.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+  }
+
+  /** Paso 1 de la contratación: abre la confirmación en el lugar (S6). */
+  askPurchaseCapability(): void {
+    if (this.capabilityPending()) return;
+    this.capabilityAlert.set(null);
+    this.capabilityConfirming.set('purchase');
+  }
+
+  /** Paso 1 de la baja: pide confirmación antes de dar de baja (S6). */
+  askRemoveCapability(): void {
+    if (this.capabilityPending()) return;
+    this.capabilityAlert.set(null);
+    this.capabilityConfirming.set('remove');
+  }
+
+  /** Cierra la confirmación sin tocar el backend. */
+  cancelCapabilityAction(): void {
+    if (this.capabilityPending()) return;
+    this.capabilityConfirming.set(null);
+    this.capabilityAlert.set(null);
+  }
+
+  /**
+   * Paso 2: contrata la capacidad. El POST es idempotente, así que un 200 (ya
+   * estaba) es ÉXITO y no un error: en ambos casos se relee la suscripción.
+   */
+  confirmPurchaseCapability(): void {
+    if (this.capabilityPending()) return;
+    const view = this.capability();
+    if (!view || view.state !== 'sin_contratar') return;
+
+    this.capabilityPending.set('purchase');
+    this.subscriptionApi.purchaseFeatureAddon(CAPABILITY_FEATURE_KEY).subscribe({
+      next: () => {
+        this.capabilityPending.set(null);
+        this.capabilityConfirming.set(null);
+        this.capabilityAlert.set(null);
+        // El resumen y la tarjeta se actualizan con la verdad del servidor.
+        this.store.invalidateSubscription();
+      },
+      error: (err: unknown) => {
+        this.capabilityPending.set(null);
+        this.capabilityConfirming.set(null);
+        this.onCapabilityError(err, 'purchase');
+      },
+    });
+  }
+
+  /** Paso 2: da de baja la capacidad (baja inmediata e idempotente, S2). */
+  confirmRemoveCapability(): void {
+    if (this.capabilityPending()) return;
+    const view = this.capability();
+    if (!view || view.state !== 'activo') return;
+
+    this.capabilityPending.set('remove');
+    this.subscriptionApi.removeFeatureAddon(CAPABILITY_FEATURE_KEY).subscribe({
+      next: () => {
+        this.capabilityPending.set(null);
+        this.capabilityConfirming.set(null);
+        this.capabilityAlert.set(null);
+        this.store.invalidateSubscription();
+      },
+      error: (err: unknown) => {
+        this.capabilityPending.set(null);
+        this.capabilityConfirming.set(null);
+        this.onCapabilityError(err, 'remove');
+      },
+    });
+  }
+
+  /** Traduce el fallo del contrato (S2) al copy de la tarjeta, sin códigos (S5). */
+  private onCapabilityError(err: unknown, action: 'purchase' | 'remove'): void {
+    const httpError = err instanceof HttpErrorResponse ? err : null;
+    const alert = httpError ? this.mapCapabilityError(httpError, action) : null;
+    if (alert) {
+      this.capabilityAlert.set(alert);
+      return;
+    }
+    // Cualquier otra causa: toast genérico, nunca el detalle crudo del API.
+    this.httpError.handle(httpError ?? new HttpErrorResponse({ status: 0 }), this.lang.t('plans.capability.title'));
+  }
+
+  private mapCapabilityError(err: HttpErrorResponse, action: 'purchase' | 'remove'): CapabilityAlert | null {
+    const status = err.status;
+    // 400 `feature_already_included`: el plan ya lo trae.
+    if (status === 400) {
+      return { kind: 'included', tone: 'info', labelKey: 'plans.capability.error.included' };
+    }
+    // 409 `feature_addon_not_eligible`: el plan actual no lo habilita.
+    if (status === 409) {
+      return { kind: 'not_eligible', tone: 'warning', labelKey: 'plans.capability.error.not_eligible' };
+    }
+    // Sin respuesta (red caída): nada se aplicó, así que el estado no cambia.
+    if (status === 0) {
+      return {
+        kind: 'network',
+        tone: 'danger',
+        labelKey:
+          action === 'remove'
+            ? 'plans.capability.error.network_remove'
+            : 'plans.capability.error.network',
+      };
+    }
+    return null;
   }
 
   // ── Cambio de plan (POST /subscription/plan) ────────────────────────────────

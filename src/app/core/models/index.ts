@@ -778,6 +778,44 @@ export interface AddonCatalogItem {
   price_clp: number;
 }
 
+// ── Feature add-ons: capacidades fuera del plan (GET /v1/subscription) ──────
+
+/** De dónde sale la capacidad: del plan, de un add-on contratado, o de ninguno. */
+export type FeatureAddonSource = 'included' | 'addon' | 'none';
+
+/**
+ * Override de soporte sobre la capacidad. El contrato manda `null` cuando no
+ * hay gestión; cuando la hay, la UI sólo lee su PRESENCIA (`true` u objeto),
+ * nunca su forma interna.
+ */
+export type FeatureAddonOverride = boolean | Record<string, unknown> | null;
+
+/** Add-on contratable que expone una capacidad (`addon` de `feature_addons[]`). */
+export interface FeatureAddonOffer {
+  key: string;
+  name: string;
+  /** Precio mensual del add-on. Es la ÚNICA fuente de precio del FE. */
+  price_clp: number;
+  status: string;
+  /** True sólo en los planes donde el add-on se puede contratar. */
+  purchasable: boolean;
+  /** Motivo legible de no elegibilidad (`null` si es contratable). */
+  reason: string | null;
+}
+
+/**
+ * Un ítem de `feature_addons[]` en `GET /v1/subscription` (bloque aditivo, S1).
+ * `features` (`{ "<key>": bool }`) NO cambia: este bloque agrega elegibilidad y
+ * precio, que el FE nunca deduce del slug del plan.
+ */
+export interface FeatureAddon {
+  feature_key: string;
+  source: FeatureAddonSource;
+  enabled: boolean;
+  override: FeatureAddonOverride;
+  addon: FeatureAddonOffer | null;
+}
+
 /** Fuente del día de cobro configurada por el cliente (contrato del API). */
 export type BillingDayMode = 'activation' | 'last_of_month' | 'fixed';
 
@@ -840,6 +878,12 @@ export interface Subscription {
   total_tax_clp?: number;
   /** Catálogo de packs disponibles para contratar (aditivo). */
   addon_catalog?: AddonCatalogItem[];
+  /**
+   * Capacidades fuera del plan (aditivo): origen, elegibilidad y precio de cada
+   * add-on de capacidad. Ausente hasta que el API lo despliegue → la UI no
+   * pinta la tarjeta en vez de inventar precio o elegibilidad.
+   */
+  feature_addons?: FeatureAddon[];
 }
 
 /**
