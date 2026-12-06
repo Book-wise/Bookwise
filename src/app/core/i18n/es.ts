@@ -598,6 +598,8 @@ export const ES: Record<string, string> = {
   'plans.capability.chip.not_eligible': 'No elegible',
   'plans.capability.chip.support': 'Por soporte',
   'plans.capability.chip.pending': 'Activando',
+  'plans.capability.since': 'Activo desde el {{date}}',
+  'plans.capability.chip.cancelling': 'Se cancela el {{date}}',
   'plans.capability.cta.purchase': 'Activar el agente conversacional',
   'plans.capability.cta.remove': 'Dar de baja',
   'plans.capability.cta.view_plans': 'Ver planes',

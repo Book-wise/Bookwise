@@ -595,6 +595,8 @@ export const EN: Record<string, string> = {
   'plans.capability.chip.not_eligible': 'Not available',
   'plans.capability.chip.support': 'Via support',
   'plans.capability.chip.pending': 'Turning on',
+  'plans.capability.since': 'Active since {{date}}',
+  'plans.capability.chip.cancelling': 'Ends on {{date}}',
   'plans.capability.cta.purchase': 'Turn on the conversational agent',
   'plans.capability.cta.remove': 'Cancel it',
   'plans.capability.cta.view_plans': 'See plans',
