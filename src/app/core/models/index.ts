@@ -801,6 +801,16 @@ export interface FeatureAddonOffer {
   purchasable: boolean;
   /** Motivo legible de no elegibilidad (`null` si es contratable). */
   reason: string | null;
+  /**
+   * Inicio del add-on activo (ISO 8601). Sólo viene con `source === 'addon'`.
+   * Aditivo: si falta o es `null`, la tarjeta no muestra fecha.
+   */
+  contracted_at?: string | null;
+  /**
+   * Baja programada (ISO 8601): cuando el add-on se apaga en una fecha futura
+   * (p. ej. al subir a un plan que ya incluye la capacidad). `null` si no hay.
+   */
+  cancel_at?: string | null;
 }
 
 /**

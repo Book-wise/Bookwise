@@ -204,6 +204,10 @@
 
               <p class="addon-card__desc">{{ capabilityBody() }}</p>
 
+              @if (capabilitySince(); as since) {
+                <p class="addon-card__desc">{{ since }}</p>
+              }
+
               @if (capabilityAlert(); as alert) {
                 <div
                   class="alert"

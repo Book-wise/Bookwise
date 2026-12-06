@@ -59,6 +59,10 @@ interface CapabilityView {
   priceClp: number | null;
   /** Motivo legible de no elegibilidad que manda el API. */
   reason: string | null;
+  /** Inicio del add-on activo (`addon.contracted_at`, ISO 8601). Aditivo. */
+  contractedAt: string | null;
+  /** Baja programada (`addon.cancel_at`, ISO 8601). Aditivo. */
+  cancelAt: string | null;
 }
 
 /** Alerta dentro de la tarjeta tras un intento fallido (copy ya mapeado, sin códigos). */
@@ -470,14 +474,17 @@ export class PlansComponent implements OnInit {
     const addon = entry.addon;
     const priceClp = addon?.price_clp ?? null;
     const reason = addon?.reason ?? null;
+    const contractedAt = addon?.contracted_at ?? null;
+    const cancelAt = addon?.cancel_at ?? null;
 
     // Pagar es la verdad observable: si la cuenta lo contrató, manda `activo`.
-    if (entry.source === 'addon') return { state: 'activo', priceClp, reason };
+    if (entry.source === 'addon') return { state: 'activo', priceClp, reason, contractedAt, cancelAt };
     // Un override de soporte se gestiona fuera de esta pantalla: ni precio ni baja.
-    if (entry.override) return { state: 'soporte', priceClp: null, reason };
-    if (entry.source === 'included') return { state: 'incluido', priceClp: null, reason };
-    if (addon?.purchasable === false) return { state: 'no_elegible', priceClp: null, reason };
-    if (addon?.purchasable === true) return { state: 'sin_contratar', priceClp, reason };
+    if (entry.override) return { state: 'soporte', priceClp: null, reason, contractedAt, cancelAt };
+    if (entry.source === 'included') return { state: 'incluido', priceClp: null, reason, contractedAt, cancelAt };
+    if (addon?.purchasable === false) return { state: 'no_elegible', priceClp: null, reason, contractedAt, cancelAt };
+    if (addon?.purchasable === true)
+      return { state: 'sin_contratar', priceClp, reason, contractedAt, cancelAt };
     // Sin oferta ni origen no hay nada que ofrecer: no se pinta la tarjeta.
     return null;
   });
@@ -498,7 +505,11 @@ export class PlansComponent implements OnInit {
     }
     switch (view.state) {
       case 'activo':
-        return { label: this.lang.t('plans.capability.chip.active'), modifier: 'active' };
+        // Una baja programada se anuncia acá: decir «activo» sobre algo que se
+        // apaga en una fecha es mentir por omisión.
+        return view.cancelAt
+          ? { label: this.capabilityCancelling()!, modifier: 'active' }
+          : { label: this.lang.t('plans.capability.chip.active'), modifier: 'active' };
       case 'incluido':
         return { label: this.lang.t('plans.capability.chip.included'), modifier: 'included' };
       case 'no_elegible':
@@ -535,6 +546,30 @@ export class PlansComponent implements OnInit {
   });
 
   /** Segunda línea del cuerpo: qué significa el estado para el usuario. */
+  /** «Activo desde el 14 nov 2026» — sólo si el API manda `contracted_at`. */
+  readonly capabilitySince = computed<string | null>(() => {
+    const view = this.capability();
+    if (!view || view.state !== 'activo' || !view.contractedAt) return null;
+    const date = this.capabilityDate(view.contractedAt);
+    return date ? this.lang.t('plans.capability.since', { date }) : null;
+  });
+
+  /** Chip de baja programada, cuando `cancel_at` viene con fecha. */
+  readonly capabilityCancelling = computed<string | null>(() => {
+    const view = this.capability();
+    if (!view || !view.cancelAt) return null;
+    const date = this.capabilityDate(view.cancelAt);
+    return date ? this.lang.t('plans.capability.chip.cancelling', { date }) : null;
+  });
+
+  /** ISO → fecha corta del idioma activo; '' si viene vacía o inválida. */
+  private capabilityDate(iso: string): string {
+    const parsed = new Date(iso);
+    if (Number.isNaN(parsed.getTime())) return '';
+    const locale = this.lang.lang() === 'es' ? 'es-CL' : 'en-US';
+    return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' }).format(parsed);
+  }
+
   readonly capabilityBody = computed<string>(() => {
     const view = this.capability();
     if (!view) return '';

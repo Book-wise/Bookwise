@@ -1393,6 +1393,50 @@ describe('PlansComponent — contratación y baja de la capacidad (S2, S3, S5)',
     expect(text).toContain(lang.t('plans.capability.chip.active'));
     expect(mount.invalidateSubscription).not.toHaveBeenCalled();
   });
+
+  /**
+   * `addon.contracted_at` / `addon.cancel_at` (contrato aditivo del API).
+   * Si faltan o vienen null, la tarjeta se ve como hoy: sin fecha.
+   */
+  it('shows the contraction date of an active add-on', () => {
+    const mount = mountCapability(
+      withCapability(
+        capabilityEntry({
+          source: 'addon',
+          addon: { ...capabilityOffer(), contracted_at: '2026-11-14T10:00:00Z' },
+        }),
+      ),
+    );
+
+    expect(mount.card()?.textContent).toContain(mount.lang.t('plans.capability.since').split('{{')[0].trim());
+    expect(mount.card()?.textContent).toContain('2026');
+  });
+
+  it('announces a scheduled cancellation instead of a plain active state', () => {
+    const mount = mountCapability(
+      withCapability(
+        capabilityEntry({
+          source: 'addon',
+          addon: {
+            ...capabilityOffer(),
+            contracted_at: '2026-11-14T10:00:00Z',
+            cancel_at: '2026-12-20T10:00:00Z',
+          },
+        }),
+      ),
+    );
+
+    const chip = mount.card()?.querySelector('.cap-state');
+    expect(chip?.textContent).toContain(mount.lang.t('plans.capability.chip.cancelling').split('{{')[0].trim());
+    expect(chip?.textContent).toContain('2026');
+  });
+
+  it("keeps today's copy when the API sends no dates", () => {
+    const mount = mountCapability(withCapability(capabilityEntry({ source: 'addon' })));
+
+    expect(mount.card()?.textContent).not.toContain(mount.lang.t('plans.capability.since').split('{{')[0].trim());
+    expect(mount.card()?.textContent).not.toContain(mount.lang.t('plans.capability.chip.cancelling').split('{{')[0].trim());
+  });
 });
 
 describe('i18n — copy del add-on de capacidad (S3, S5)', () => {
@@ -1473,5 +1517,7 @@ describe('SubscriptionApiService — feature add-ons (S2)', () => {
     expect(req.request.method).toBe('DELETE');
     expect(req.request.body).toBeNull();
     req.flush({ data: featureSub });
-  });
+
+});
+
 });
