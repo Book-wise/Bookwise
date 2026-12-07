@@ -13,6 +13,16 @@
           <i class="pi pi-camera"></i>
         </label>
       </span>
+      @if (userAvatar()) {
+        <button
+          type="button"
+          class="profile-hero__avatar-remove"
+          [disabled]="avatarSaving()"
+          (click)="removeAvatar()">
+          <i class="pi pi-trash"></i>
+          {{ lang.t('profile.avatar.remove') }}
+        </button>
+      }
     </div>
     <div class="profile-hero__content">
       <div class="profile-hero__identity">
@@ -29,6 +39,11 @@
       <p-button label="{{ lang.t('settings.profile.edit') }}" icon="pi pi-pencil" size="small" />
     </div>
   </div>
+
+  <bw-image-crop-dialog
+    [(file)]="avatarFile"
+    titleKey="profile.avatar.crop_title"
+    (cropped)="onAvatarCropped($event)" />
 
   @if (loading()) {
     <div class="loading-state">

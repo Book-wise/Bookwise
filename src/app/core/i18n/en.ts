@@ -1451,6 +1451,8 @@ export const EN: Record<string, string> = {
   'profile.avatar.change': 'Change photo',
   'profile.avatar.change_hint': 'Upload an image (JPG/PNG/WebP, max 2 MB). An optimized thumbnail is generated.',
   'profile.avatar.success': 'Your photo was updated successfully.',
+  'profile.avatar.removed': 'Your photo was removed. Back to initials.',
+  'profile.avatar.remove': 'Remove photo',
   'profile.avatar.error': 'Could not upload the photo. Try a valid image (max 2 MB).',
   'profile.avatar.crop_title': 'Adjust your photo',
   'profile.avatar.crop_hint': 'Move and adjust the frame. The photo is saved as a circle.',
