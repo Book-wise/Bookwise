@@ -19,6 +19,7 @@ import { MessageService } from 'primeng/api';
 import { HttpErrorService } from '@services/http-error.service';
 import { CalendarNavigationService } from '@services/calendar-navigation.service';
 import { BookingStore } from '@core/stores/booking.store';
+import { SubscriptionStore } from '@core/stores/subscription.store';
 import { Booking, BookingStatus, Client, Location, Provider, Service, User } from '@models';
 import type { EventContentArg } from '@fullcalendar/core';
 import { DateTime } from 'luxon';
@@ -75,12 +76,17 @@ describe('FullCalendarComponent — calendar navigation integration', () => {
     getAllComunas: ReturnType<typeof vi.fn>;
   };
   let mockProvidersApi: { getProviders: ReturnType<typeof vi.fn> };
-  let mockBookingsApi: { getBookings: ReturnType<typeof vi.fn> };
+  let mockBookingsApi: { getBookings: ReturnType<typeof vi.fn>; getBooking: ReturnType<typeof vi.fn> };
   let mockBlockedSlotsApi: { getBlockedSlots: ReturnType<typeof vi.fn> };
   let mockServicesApi: { getServices: ReturnType<typeof vi.fn>; getPacks: ReturnType<typeof vi.fn> };
   let mockClientsApi: { getClients: ReturnType<typeof vi.fn> };
   let mockMessageService: { add: ReturnType<typeof vi.fn> };
   let mockHttpError: { handle: ReturnType<typeof vi.fn>; toToastConfig: ReturnType<typeof vi.fn> };
+  let mockSubscriptionStore: {
+    features: ReturnType<typeof signal<Record<string, boolean> | null>>;
+    loaded: ReturnType<typeof signal<Record<string, boolean>>>;
+    loadSubscription: ReturnType<typeof vi.fn>;
+  };
   let mockAuthUser: ReturnType<typeof signal<User | null>>;
   let mockTenantSwitch: {
     lastSwitch: ReturnType<typeof signal<TenantSwitchResult | null>>;
@@ -185,12 +191,17 @@ describe('FullCalendarComponent — calendar navigation integration', () => {
       getAllComunas: vi.fn(() => of({ data: [] })),
     };
     mockProvidersApi = { getProviders: vi.fn(() => of([providerAna, providerJuan])) };
-    mockBookingsApi = { getBookings: vi.fn(() => of({ data: [], meta: {} })) };
+    mockBookingsApi = { getBookings: vi.fn(() => of({ data: [], meta: {} })), getBooking: vi.fn((id: number) => of({ id } as unknown as Booking)) };
     mockBlockedSlotsApi = { getBlockedSlots: vi.fn(() => of({ data: [] })) };
     mockServicesApi = { getServices: vi.fn(() => of([])), getPacks: vi.fn(() => of({ data: [] })) };
     mockClientsApi = { getClients: vi.fn(() => of([])) };
     mockMessageService = { add: vi.fn() };
     mockHttpError = { handle: vi.fn(), toToastConfig: vi.fn() };
+    mockSubscriptionStore = {
+      features: signal<Record<string, boolean> | null>(null),
+      loaded: signal<Record<string, boolean>>({ subscription: true }),
+      loadSubscription: vi.fn(),
+    };
 
     // Per-user preferences (last location) live in localStorage — cleared between
     // tests so no test inherits another one's key.
@@ -226,6 +237,10 @@ describe('FullCalendarComponent — calendar navigation integration', () => {
         { provide: TenantSettingsApiService, useValue: { getSettings: vi.fn(() => of({ block_bookings_on_holidays: true })) } },
         { provide: MessageService, useValue: mockMessageService },
         { provide: HttpErrorService, useValue: mockHttpError },
+        // El sello de origen lee la capacidad del plan desde el store de
+        // suscripción; acá no se ejercita el fetch, así que se stubea. Con
+        // `features` en null el sello depende sólo del dato de la reserva.
+        { provide: SubscriptionStore, useValue: mockSubscriptionStore },
         // REAL service — the transactional consumption is the behavior under test
         CalendarNavigationService,
       ],
@@ -1127,6 +1142,39 @@ describe('FullCalendarComponent — calendar navigation integration', () => {
       expect(openSpy).toHaveBeenCalledWith(booking, 'ficha');
     });
 
+    it('vuelve desde la impresión trayendo la reserva por id si no está en el rango', () => {
+      // Fake timers: la apertura real del diálogo se agenda con setTimeout, y acá
+      // sólo interesa la decisión de traer la reserva (el diálogo tiene sus specs).
+      vi.useFakeTimers();
+      try {
+        mockBookingsApi.getBooking.mockReturnValue(of({ ...bookingFixture('paid'), id: 99 }));
+
+        component.openBookingFromQuery(99, 'ficha');
+
+        // No está en el rango cargado: se pide por id para poder reabrirlo igual.
+        expect(mockBookingsApi.getBooking).toHaveBeenCalledWith(99);
+        expect(store.selectedBookingId()).toBe(99);
+      } finally {
+        vi.clearAllTimers();
+        vi.useRealTimers();
+      }
+    });
+
+    it('reabre una sola vez por montaje: dos llamadas no duplican el pedido', () => {
+      vi.useFakeTimers();
+      try {
+        mockBookingsApi.getBooking.mockReturnValue(of({ ...bookingFixture('paid'), id: 77 }));
+
+        component.openBookingFromQuery(77, 'ficha');
+        component.openBookingFromQuery(77, 'ficha');
+
+        expect(mockBookingsApi.getBooking).toHaveBeenCalledTimes(1);
+      } finally {
+        vi.clearAllTimers();
+        vi.useRealTimers();
+      }
+    });
+
     it('Ver ficha se oculta sin el permiso clients.view (gating BE aprobado)', () => {
       specPerms.clientsView = false;
       const scope = openSheet(bookingFixture('partial', {
@@ -1142,6 +1190,64 @@ describe('FullCalendarComponent — calendar navigation integration', () => {
         'Ver pago',
         'Editar',
       ]);
+    });
+
+    // ── Origen: reserva tomada por el agente conversacional ──────────
+    it('marca la hoja cuando created_via es agent', () => {
+      mockSubscriptionStore.features.set({ conversational_agent: true });
+      const scope = openSheet({ ...bookingFixture('paid'), id: 21, created_via: 'agent' });
+
+      expect(scope.querySelector('.bw-sheet__fact--agent')).toBeTruthy();
+    });
+
+    it('no la marca cuando la reserva la cargó el calendario', () => {
+      mockSubscriptionStore.features.set({ conversational_agent: true });
+      const scope = openSheet({ ...bookingFixture('paid'), id: 22, created_via: 'admin_calendar' });
+
+      expect(scope.querySelector('.bw-sheet__fact--agent')).toBeNull();
+    });
+
+    it('no la marca si el plan no incluye la capacidad', () => {
+      mockSubscriptionStore.features.set({ conversational_agent: false });
+      const scope = openSheet({ ...bookingFixture('paid'), id: 23, created_via: 'agent' });
+
+      expect(scope.querySelector('.bw-sheet__fact--agent')).toBeNull();
+    });
+
+    it('muestra el id de conversación cuando el backend lo manda', () => {
+      mockSubscriptionStore.features.set({ conversational_agent: true });
+      const scope = openSheet({
+        ...bookingFixture('paid'),
+        id: 24,
+        created_via: 'agent',
+        conversation_id: 'conv-9f3a2b',
+      });
+
+      expect(scope.textContent).toContain('conv-9f3a2b');
+    });
+
+    it('sin id de conversación no inventa uno', () => {
+      mockSubscriptionStore.features.set({ conversational_agent: true });
+      const scope = openSheet({ ...bookingFixture('paid'), id: 25, created_via: 'agent' });
+
+      expect(scope.querySelector('.bw-sheet__fact--agent')?.textContent).not.toContain('Conversación');
+    });
+  });
+
+  // ── Leyenda del sello de origen en la agenda ──────────────────────────────
+  describe('leyenda del sello de origen', () => {
+    it('aparece sólo con la capacidad conversacional_agent activa', () => {
+      mockSubscriptionStore.features.set({ conversational_agent: true });
+      fixture.detectChanges();
+      expect(
+        (fixture.nativeElement as HTMLElement).querySelector('.calendar-agent-legend'),
+      ).toBeTruthy();
+
+      mockSubscriptionStore.features.set({ conversational_agent: false });
+      fixture.detectChanges();
+      expect(
+        (fixture.nativeElement as HTMLElement).querySelector('.calendar-agent-legend'),
+      ).toBeNull();
     });
   });
 

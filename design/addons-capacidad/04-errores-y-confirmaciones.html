@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Add-ons de capacidad — estados de error y confirmaciones</title>
+<style>
+  :root{
+    --bw-text-on-brand:#ffffff;
+    --bw-900:#012663; --bw-700:#0a2862; --bw-600:#083d96; --bw-500:#0b3d95; --bw-300:#046af4;
+    --bw-200:#60a7f0; --bw-100:#dbeafe; --bw-50:#f0f6ff;
+    --surface-ground:#f0f5ff; --surface-card:#ffffff; --surface-border:#e5e7eb; --bw-surface-muted:#f3f4f6;
+    --text-color:#1a2744; --text-color-secondary:#6b7280; --text-heading:#111827; --text-label:#374151;
+    --bw-tab-color:#0b3d95;
+    --bw-chip-text-success:#166534; --bw-chip-text-warning:#92400e; --bw-chip-text-danger:#991b1b;
+    --bw-chip-text-primary:#0b3d95; --bw-chip-text-secondary:#374151;
+    --bw-payment-paid:#1FB27C; --bw-payment-partial:#ECBE51; --bw-payment-unpaid:#FD8991;
+    --bw-radius-sm:4px; --bw-radius-md:6px; --bw-radius-lg:8px; --bw-radius-xl:12px; --bw-radius-pill:999px;
+    --bw-space-xs:.25rem; --bw-space-sm:.5rem; --bw-space-md:1rem; --bw-space-lg:1.5rem; --bw-space-xl:2rem;
+    --bw-text-2xs:.6875rem; --bw-text-xs:.75rem; --bw-text-sm:.875rem; --bw-text-base:1rem; --bw-text-lg:1.125rem;
+    --bw-text-xl:1.25rem; --bw-text-2xl:1.5rem;
+    --bw-weight-regular:400; --bw-weight-medium:500; --bw-weight-semibold:600; --bw-weight-bold:700;
+    --bw-tracking-overline:.06em; --bw-control-height:2.5rem;
+    --bw-shadow-card:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+    --bw-shadow-popover:0 4px 12px rgba(0,0,0,.15);
+    --bw-transition-fast:.15s;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--surface-ground);color:var(--text-color);padding:1.5rem 2rem 3rem;
+       font-family:Roboto,-apple-system,"Segoe UI",system-ui,sans-serif;font-size:var(--bw-text-base);line-height:1.5}
+  :focus-visible{outline:2px solid var(--bw-300);outline-offset:2px;border-radius:var(--bw-radius-sm)}
+  @media (prefers-reduced-motion:reduce){*{transition:none !important}}
+  h1{margin:0 0 .25rem;font-size:var(--bw-text-2xl);font-weight:var(--bw-weight-medium);color:var(--text-heading)}
+  .lede{margin:0 0 var(--bw-space-xl);font-size:var(--bw-text-sm);color:var(--text-label);max-width:78ch}
+  .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--bw-space-xl);align-items:start}
+  .overline{margin:0 0 .75rem;font-size:var(--bw-text-2xs);letter-spacing:var(--bw-tracking-overline);
+            text-transform:uppercase;color:var(--text-color-secondary);font-weight:var(--bw-weight-semibold)}
+  .stack{display:grid;gap:var(--bw-space-md)}
+
+  .card{background:var(--surface-card);border:1px solid var(--surface-border);border-radius:var(--bw-radius-lg);
+        box-shadow:var(--bw-shadow-card);padding:1rem 1.25rem}
+  .card h2{margin:0 0 .25rem;font-size:var(--bw-text-base);font-weight:var(--bw-weight-medium);color:var(--text-heading)}
+  .card p{margin:0;font-size:var(--bw-text-sm);color:var(--text-color-secondary)}
+  .card__why{margin-top:.5rem;font-size:var(--bw-text-xs);color:var(--text-color-secondary)}
+  .card__actions{display:flex;gap:.5rem;margin-top:.875rem;flex-wrap:wrap}
+
+  .inline{border-radius:var(--bw-radius-md);padding:.625rem .75rem;font-size:var(--bw-text-xs);display:flex;gap:.5rem;align-items:flex-start}
+  .inline--danger{background:color-mix(in srgb,var(--bw-payment-unpaid) 12%,transparent);color:var(--bw-chip-text-danger)}
+  .inline--warning{background:color-mix(in srgb,var(--bw-payment-partial) 18%,transparent);color:var(--bw-chip-text-warning)}
+  .inline--info{background:color-mix(in srgb,var(--bw-300) 10%,transparent);color:var(--bw-chip-text-primary)}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.375rem;height:var(--bw-control-height);
+       padding:0 1rem;border-radius:var(--bw-radius-md);font:inherit;font-size:var(--bw-text-sm);
+       font-weight:var(--bw-weight-medium);cursor:pointer;border:1px solid transparent;transition:background var(--bw-transition-fast)}
+  .btn--primary{background:var(--bw-300);color:var(--bw-text-on-brand)}
+  .btn--primary:hover{background:var(--bw-600)}
+  .btn--outline{background:transparent;border-color:var(--surface-border);color:var(--text-color)}
+  .btn--outline:hover{background:var(--bw-surface-muted)}
+  .btn--ghost{background:transparent;color:var(--text-color-secondary)}
+  .btn--danger{background:transparent;border-color:color-mix(in srgb,var(--bw-payment-unpaid) 55%,var(--surface-border));color:var(--bw-chip-text-danger)}
+  .btn[aria-disabled="true"]{opacity:.6;cursor:progress}
+
+  .spin{width:.875rem;height:.875rem;border:2px solid rgba(255,255,255,.5);border-top-color:var(--bw-text-on-brand);border-radius:50%;
+        animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.spin{animation:none;border-top-color:rgba(255,255,255,.9)}}
+
+  .toast{display:flex;gap:.625rem;align-items:flex-start;background:var(--surface-card);border:1px solid var(--surface-border);
+         border-left:3px solid var(--bw-300);border-radius:var(--bw-radius-md);box-shadow:var(--bw-shadow-popover);padding:.75rem 1rem;max-width:26rem}
+  .toast--danger{border-left-color:var(--bw-payment-unpaid)}
+  .toast--ok{border-left-color:var(--bw-payment-paid)}
+  .toast strong{display:block;font-size:var(--bw-text-sm);font-weight:var(--bw-weight-medium);color:var(--text-heading)}
+  .toast span{font-size:var(--bw-text-xs);color:var(--text-color-secondary)}
+
+  .dialog{background:var(--surface-card);border:1px solid var(--surface-border);border-radius:var(--bw-radius-xl);
+          box-shadow:var(--bw-shadow-popover);padding:1.25rem}
+  .dialog h2{margin:0 0 .5rem;font-size:var(--bw-text-lg);font-weight:var(--bw-weight-medium);color:var(--text-heading)}
+  .dialog p{margin:0;font-size:var(--bw-text-sm);color:var(--text-color-secondary)}
+  .dialog dl{margin:1rem 0 0;display:grid;grid-template-columns:auto 1fr;gap:.375rem .75rem;font-size:var(--bw-text-sm)}
+  .dialog dt{color:var(--text-color-secondary)}
+  .dialog dd{margin:0;text-align:right;font-weight:var(--bw-weight-medium);color:var(--text-heading)}
+  .dialog__actions{display:flex;justify-content:flex-end;gap:.5rem;margin-top:1.25rem}
+  .fine{margin-top:.75rem;font-size:var(--bw-text-2xs);color:var(--text-color-secondary)}
+</style>
+</head>
+<body>
+  <h1>Estados de error y confirmaciones</h1>
+  <p class="lede">Los cuatro errores reales del contrato y las dos confirmaciones. La regla de copy: se nombra lo que pasó y qué puede hacer la persona, sin códigos ni promesas de cobro.</p>
+
+  <div class="cols">
+    <div>
+      <p class="overline">Errores</p>
+      <div class="stack">
+
+        <article class="card">
+          <h2>El plan ya incluye la capacidad</h2>
+          <p>400 <code>feature_already_included</code> — pasa al contratar desde una pestaña vieja o con el plan cambiado en otra sesión.</p>
+          <div class="inline inline--info" role="status" style="margin-top:.75rem">
+            <span aria-hidden="true">i</span>
+            <span><strong>Tu plan Premium ya incluye el agente conversacional.</strong> No hace falta contratarlo ni pagarlo aparte.</span>
+          </div>
+          <div class="card__actions"><button class="btn btn--outline" type="button">Ver mi plan</button></div>
+          <p class="card__why">El botón desaparece: se recarga la suscripción y la capacidad queda como «Incluido».</p>
+        </article>
+
+        <article class="card">
+          <h2>El plan no es elegible</h2>
+          <p>409 <code>feature_addon_not_eligible</code> — el plan Individual no puede contratar el add-on.</p>
+          <div class="inline inline--warning" role="alert" style="margin-top:.75rem">
+            <span aria-hidden="true">!</span>
+            <span><strong>Tu plan actual no permite contratar este add-on.</strong> Se habilita desde el plan Básico.</span>
+          </div>
+          <div class="card__actions"><button class="btn btn--outline" type="button">Ver planes</button></div>
+        </article>
+
+        <article class="card">
+          <h2>No hay conexión</h2>
+          <p>Se corta la red en medio de la contratación. Nada quedó contratado.</p>
+          <div class="inline inline--danger" role="alert" style="margin-top:.75rem">
+            <span aria-hidden="true">×</span>
+            <span><strong>No pudimos conectar con el servidor.</strong> No se contrató nada. Revisá tu conexión y volvé a intentar.</span>
+          </div>
+          <div class="card__actions"><button class="btn btn--primary" type="button">Reintentar</button></div>
+        </article>
+
+        <article class="card">
+          <h2>Doble click / ya estaba contratado</h2>
+          <p>200 idempotente: el segundo POST devuelve el mismo estado. La UI no debe mostrar error.</p>
+          <div class="card__actions">
+            <button class="btn btn--primary" type="button" aria-disabled="true">
+              <span class="spin" aria-hidden="true"></span> Contratando…
+            </button>
+          </div>
+          <div class="toast toast--ok" role="status" style="margin-top:.875rem">
+            <span aria-hidden="true">✓</span>
+            <span><strong>El agente conversacional está activo</strong><span>Ya estaba contratado: no se cobró dos veces.</span></span>
+          </div>
+        </article>
+
+      </div>
+    </div>
+
+    <div>
+      <p class="overline">Confirmaciones</p>
+      <div class="stack">
+
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="buy">
+          <h2 id="buy">¿Contratar el agente conversacional?</h2>
+          <p>Se activa en tu cuenta apenas confirmes. Podés darlo de baja cuando quieras, sin llamar a soporte.</p>
+          <dl>
+            <dt>Precio del add-on</dt><dd>$19.990 / mes</dd>
+            <dt>Plan actual</dt><dd>Básico</dd>
+            <dt>Se activa</dt><dd>Al confirmar</dd>
+          </dl>
+          <p class="fine">El add-on todavía no aparece en el detalle de cobro de tu cuenta.</p>
+          <div class="dialog__actions">
+            <button class="btn btn--ghost" type="button">Cancelar</button>
+            <button class="btn btn--primary" type="button">Sí, contratar</button>
+          </div>
+        </div>
+
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="cancel">
+          <h2 id="cancel">¿Dar de baja los recordatorios por WhatsApp?</h2>
+          <p>La capacidad se apaga al confirmar. Las citas ya tomadas no cambian y los recordatorios pendientes de hoy no se envían.</p>
+          <dl>
+            <dt>Precio que dejás de pagar</dt><dd>$9.990 / mes</dd>
+            <dt>Contratado</dt><dd>14/11/2026</dd>
+          </dl>
+          <div class="dialog__actions">
+            <button class="btn btn--outline" type="button">Mantener activo</button>
+            <button class="btn btn--danger" type="button">Sí, dar de baja</button>
+          </div>
+        </div>
+
+        <div class="toast toast--danger" role="alert">
+          <span aria-hidden="true">×</span>
+          <span><strong>No se pudo dar de baja</strong><span>Seguimos intentando. La capacidad sigue activa hasta que la baja se confirme.</span></span>
+        </div>
+
+        <div class="toast toast--ok" role="status">
+          <span aria-hidden="true">✓</span>
+          <span><strong>Add-on dado de baja</strong><span>Los recordatorios por WhatsApp quedaron apagados. Ya no se cobra el add-on.</span></span>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</body>
+</html>

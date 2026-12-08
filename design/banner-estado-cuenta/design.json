@@ -1,0 +1,34 @@
+{
+  "title": "Estado de cuenta: aviso proactivo con acción de recuperación",
+  "brief": "Banner o barra que avisa cuando la cuenta no está activa (cobro fallido, cancelada, pausada, sin plan, o usuario sin permiso) y ofrece la acción concreta: actualizar tarjeta, reactivar o elegir plan.",
+  "artboards": [
+    {
+      "file": "01-banda-una-linea.html",
+      "title": "Banda de una línea",
+      "tradeoff": "Casi no ocupa alto y no tapa contenido; deja poco lugar para explicar el motivo y el plazo.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "02-barra-pegada.html",
+      "title": "Barra pegada a la cabecera",
+      "tradeoff": "Máxima visibilidad y jerarquía con detalle y plazo; ocupa alto fijo y se puede colapsar.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "03-tarjeta-contextual.html",
+      "title": "Tarjeta contextual con pasos",
+      "tradeoff": "Explica qué pasó, qué hacer y qué pasa si no lo hace; se pierde al scrollear y empuja el contenido.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "04-mobile-390.html",
+      "title": "Mobile 390 — banda apilada",
+      "tradeoff": "Acciones a lo ancho y texto corto; el detalle completo no entra.",
+      "width": 390,
+      "height": 844
+    }
+  ]
+}

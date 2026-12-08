@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sección de adicionales en 390 px</title>
+<style>
+  :root{
+    --bw-text-on-brand:#ffffff;
+    --bw-900:#012663; --bw-700:#0a2862; --bw-600:#083d96; --bw-500:#0b3d95; --bw-300:#046af4;
+    --bw-200:#60a7f0; --bw-100:#dbeafe; --bw-50:#f0f6ff;
+    --surface-ground:#f0f5ff; --surface-card:#ffffff; --surface-border:#e5e7eb; --bw-surface-muted:#f3f4f6;
+    --text-color:#1a2744; --text-color-secondary:#6b7280; --text-heading:#111827; --text-label:#374151;
+    --bw-tab-color:#0b3d95;
+    --bw-chip-text-success:#166534; --bw-chip-text-warning:#92400e; --bw-chip-text-danger:#991b1b;
+    --bw-chip-text-primary:#0b3d95; --bw-chip-text-secondary:#374151;
+    --bw-payment-paid:#1FB27C; --bw-payment-partial:#ECBE51; --bw-payment-unpaid:#FD8991;
+    --bw-radius-sm:4px; --bw-radius-md:6px; --bw-radius-lg:8px; --bw-radius-pill:999px;
+    --bw-space-xs:.25rem; --bw-space-sm:.5rem; --bw-space-md:1rem; --bw-space-lg:1.5rem; --bw-space-xl:2rem;
+    --bw-text-2xs:.6875rem; --bw-text-xs:.75rem; --bw-text-sm:.875rem; --bw-text-base:1rem;
+    --bw-weight-regular:400; --bw-weight-medium:500; --bw-weight-semibold:600;
+    --bw-tracking-overline:.06em; --bw-control-height:2.75rem; --bw-transition-fast:.15s;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--surface-ground);color:var(--text-color);width:390px;
+       font-family:Roboto,-apple-system,"Segoe UI",system-ui,sans-serif;font-size:var(--bw-text-base);line-height:1.5}
+  :focus-visible{outline:2px solid var(--bw-300);outline-offset:2px;border-radius:var(--bw-radius-sm)}
+  @media (prefers-reduced-motion:reduce){*{transition:none !important}}
+
+  .topbar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:.75rem;padding:.75rem 1rem;
+          background:linear-gradient(180deg,var(--bw-900),var(--bw-600));color:var(--bw-text-on-brand);
+          font-size:var(--bw-text-sm);font-weight:var(--bw-weight-medium)}
+  .topbar__burger{width:1.75rem;height:1.75rem;border-radius:var(--bw-radius-sm);border:1px solid rgba(255,255,255,.3);
+                  background:transparent;color:var(--bw-text-on-brand);font-size:1rem;line-height:1;cursor:pointer}
+  main{padding:1rem 1rem 2.5rem}
+  h1{margin:0;font-size:1.25rem;font-weight:var(--bw-weight-semibold);color:var(--text-heading)}
+  .lede{margin:.25rem 0 1rem;font-size:var(--bw-text-xs);color:var(--text-label)}
+  .tabs{display:flex;gap:1rem;border-bottom:1px solid var(--surface-border);margin-bottom:1.25rem}
+  .tabs a{color:var(--text-color-secondary);text-decoration:none;font-size:var(--bw-text-sm);padding:.5rem 0}
+  .tabs a[aria-current="page"]{color:var(--bw-tab-color);font-weight:var(--bw-weight-semibold);box-shadow:inset 0 -2px 0 var(--bw-300)}
+
+  .addons__title{margin:0 0 .75rem;font-size:1rem;font-weight:600;color:var(--text-heading)}
+  .addons__grid{display:grid;grid-template-columns:minmax(0,1fr);gap:.75rem}
+
+  .addon-card{display:flex;flex-direction:column;gap:.75rem;padding:1rem;
+              border:1px solid var(--surface-border);border-radius:10px;background:var(--surface-card)}
+  .addon-card__head{display:flex;align-items:flex-start;gap:.625rem}
+  .addon-card__icon{display:inline-flex;align-items:center;justify-content:center;width:2rem;height:2rem;border-radius:50%;
+                    flex-shrink:0;background:color-mix(in srgb,var(--bw-300) 10%,transparent);color:var(--bw-300);font-size:1rem}
+  .addon-card__headings{display:flex;flex-direction:column;gap:.2rem;min-width:0}
+  .addon-card__name{font-size:.9rem;font-weight:600;color:var(--text-color)}
+  .addon-card__desc{margin:0;font-size:.8rem;line-height:1.45;color:var(--text-color-secondary)}
+  .addon-card__offer{margin:0;font-size:.8rem;font-weight:600;color:var(--text-color)}
+  .addon-card__banner{padding:.5rem .625rem;border-radius:8px;font-size:.75rem;font-weight:500;text-align:center;
+                      background:color-mix(in srgb,var(--bw-300) 8%,transparent);color:var(--bw-600)}
+
+  .row-inline{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+  .chip{display:inline-flex;align-items:center;gap:.3125rem;padding:.125rem .4375rem;border-radius:var(--bw-radius-pill);
+        font-size:var(--bw-text-2xs);font-weight:var(--bw-weight-medium);white-space:nowrap}
+  .chip__dot{width:.3125rem;height:.3125rem;border-radius:50%;background:currentColor}
+  .chip--off{background:color-mix(in srgb,#E3E7ED 60%,transparent);color:var(--bw-chip-text-secondary)}
+  .chip--active{background:color-mix(in srgb,var(--bw-payment-partial) 18%,transparent);color:var(--bw-chip-text-warning)}
+
+  .btn{display:flex;align-items:center;justify-content:center;gap:.375rem;width:100%;height:var(--bw-control-height);
+       padding:0 1rem;border-radius:var(--bw-radius-md);font:inherit;font-size:var(--bw-text-sm);font-weight:var(--bw-weight-medium);
+       border:1px solid transparent;cursor:pointer;transition:background var(--bw-transition-fast)}
+  .btn--primary{background:var(--bw-300);color:var(--bw-text-on-brand)}
+  .btn--outline{background:transparent;border-color:var(--surface-border);color:var(--text-color)}
+  .addon-card__action{display:grid;gap:.5rem;margin-top:auto}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <button class="topbar__burger" type="button" aria-label="Abrir menú">☰</button>
+    <span>Facturación</span>
+  </header>
+
+  <main>
+    <h1>Administrar mi plan</h1>
+    <p class="lede">Ajusta tus adicionales sin salir de esta pantalla.</p>
+
+    <nav class="tabs" aria-label="Secciones de plan">
+      <a href="#">Mi plan</a>
+      <a href="#" aria-current="page">Administrar</a>
+    </nav>
+
+    <section aria-labelledby="addons-title">
+      <h2 class="addons__title" id="addons-title">Puedes ampliar tu plan con estos adicionales</h2>
+
+      <div class="addons__grid">
+
+        <article class="addon-card">
+          <div class="addon-card__head">
+            <span class="addon-card__icon" aria-hidden="true">✆</span>
+            <div class="addon-card__headings">
+              <span class="addon-card__name">Recordatorios de WhatsApp</span>
+              <p class="addon-card__desc">Envía recordatorios automáticos de tus citas por WhatsApp.</p>
+            </div>
+          </div>
+          <p class="addon-card__offer">Agrega de a 100 extras por $9.990</p>
+          <div class="row-inline">
+            <button class="btn btn--outline" type="button" aria-label="Quitar un pack" style="width:2.75rem;flex:none">−</button>
+            <span style="font-size:.85rem;font-weight:600">1 pack</span>
+            <button class="btn btn--outline" type="button" aria-label="Agregar un pack" style="width:2.75rem;flex:none">+</button>
+          </div>
+          <div class="addon-card__banner">Tu plan ahora cuenta con 200 mensajes de WhatsApp</div>
+        </article>
+
+        <!-- La tarjeta nueva, apilada: la acción baja a su fila y ocupa todo el ancho -->
+        <article class="addon-card">
+          <div class="addon-card__head">
+            <span class="addon-card__icon" aria-hidden="true">✦</span>
+            <div class="addon-card__headings">
+              <span class="addon-card__name">Agente conversacional</span>
+              <p class="addon-card__desc">Toma reservas por WhatsApp en tu agenda, con tus sucursales y profesionales.</p>
+            </div>
+          </div>
+          <div class="row-inline">
+            <p class="addon-card__offer">$19.990 al mes</p>
+            <span class="chip chip--off"><span class="chip__dot" aria-hidden="true"></span>No activo</span>
+          </div>
+          <p class="addon-card__desc">No es un pack: se mantiene activo hasta que lo des de baja.</p>
+          <div class="addon-card__action">
+            <button class="btn btn--primary" type="button">Activar el agente conversacional</button>
+          </div>
+          <div class="addon-card__banner">Se activa al confirmar</div>
+        </article>
+
+        <article class="addon-card">
+          <div class="addon-card__head">
+            <span class="addon-card__icon" aria-hidden="true">✦</span>
+            <div class="addon-card__headings">
+              <span class="addon-card__name">Agente conversacional</span>
+              <p class="addon-card__desc">Toma reservas por WhatsApp en tu agenda, con tus sucursales y profesionales.</p>
+            </div>
+          </div>
+          <div class="row-inline">
+            <p class="addon-card__offer">$19.990 al mes</p>
+            <span class="chip chip--active"><span class="chip__dot" aria-hidden="true"></span>Activo</span>
+          </div>
+          <p class="addon-card__desc">Activo desde el 14/11/2026. El precio queda congelado mientras lo mantengas.</p>
+          <div class="addon-card__action">
+            <button class="btn btn--outline" type="button">Dar de baja</button>
+          </div>
+          <div class="addon-card__banner">Tu plan cuenta con el agente conversacional</div>
+        </article>
+
+      </div>
+    </section>
+  </main>
+</body>
+</html>

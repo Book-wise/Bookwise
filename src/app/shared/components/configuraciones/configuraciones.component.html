@@ -12,6 +12,7 @@
         <p-tab value="business">{{ lang.t('settings.business') }}</p-tab>
         <p-tab value="holidays">{{ lang.t('settings.holidays') }}</p-tab>
         <p-tab value="clinical-types">{{ lang.t('settings.clinical_types.title') }}</p-tab>
+        <p-tab value="integrations">{{ lang.t('settings.integrations') }}</p-tab>
       }
     </p-tablist>
 
@@ -158,6 +159,48 @@
         <!-- ── Fichas médicas ───────────────────────────────────── -->
         <p-tabpanel value="clinical-types">
           <bw-clinical-record-types />
+        </p-tabpanel>
+
+        <!--
+          Integraciones: estado real de la capacidad en el plan. Sin CTA de
+          contratación: si el plan no la incluye, sólo se explica por qué la
+          agenda no recibe reservas del asistente.
+        -->
+        <p-tabpanel value="integrations">
+          <div class="settings-pane">
+            <p-card [header]="lang.t('settings.integrations')" class="settings-card">
+              <div
+                class="settings-integration"
+                [class.settings-integration--on]="agentFeature() === 'on'"
+                [class.settings-integration--off]="agentFeature() === 'off'"
+                [class.settings-integration--unknown]="agentFeature() === 'unknown'"
+              >
+                <div class="settings-integration__head">
+                  <span class="settings-integration__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="4" /><path d="M12 3v4" /><circle cx="9" cy="13" r="1.1" fill="currentColor" stroke="none" /><circle cx="15" cy="13" r="1.1" fill="currentColor" stroke="none" /></svg></span>
+                  <span class="settings-integration__title">
+                    {{ lang.t('settings.integrations.agent.title') }}
+                  </span>
+                  <span class="settings-integration__state">
+                    @if (agentFeature() === 'on') {
+                      {{ lang.t('settings.integrations.agent.in_plan') }}
+                    } @else if (agentFeature() === 'off') {
+                      {{ lang.t('settings.integrations.agent.not_in_plan') }}
+                    } @else {
+                      {{ lang.t('settings.integrations.agent.unknown') }}
+                    }
+                  </span>
+                </div>
+                <p class="settings-integration__desc">
+                  {{ lang.t('settings.integrations.agent.desc') }}
+                </p>
+                @if (agentFeature() !== 'on') {
+                  <p class="settings-integration__hint">
+                    {{ lang.t('settings.integrations.agent.hint') }}
+                  </p>
+                }
+              </div>
+            </p-card>
+          </div>
         </p-tabpanel>
       }
     </p-tabpanels>

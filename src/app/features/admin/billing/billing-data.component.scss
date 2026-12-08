@@ -223,7 +223,9 @@
 }
 
 .billing-data__step.is-active .billing-data__step-title {
-  color: var(--bw-500);
+  // Token de chip: `--bw-500` no tiene variante oscura y sobre la card oscura
+  // quedaba azul marino sobre azul marino. El hermano `is-partial` ya usa chip.
+  color: var(--bw-chip-text-primary);
   font-weight: var(--bw-weight-semibold);
 }
 
@@ -302,7 +304,8 @@
   border-radius: var(--bw-radius-sm);
   font-size: var(--bw-font-caption);
   font-family: inherit;
-  color: var(--bw-500);
+  // Enlace sobre la card: token de enlace, que sí cambia en tema oscuro.
+  color: var(--bw-tab-color, var(--bw-500));
   cursor: pointer;
 
   &:hover {
@@ -444,7 +447,12 @@
 
 // ── Responsive ────────────────────────────────────────────────────────────────
 
-@media (max-width: 767px) {
+// Hay DOS rails de 15rem en juego (el del shell de ajustes y el del asistente):
+// con los dos en dos columnas el panel se queda con ~450px a 1280 y recién vuelve
+// a ~710px cerca de 1540. Por debajo de 1440 se apila el rail del asistente: el
+// panel recupera todo el ancho y deja de recortar el contenido. Antes se apilaba
+// recién a 767px, así que todo el tramo 768–1279 estaba roto (panel de 206px).
+@media (max-width: 1439px) {
   .billing-data__wizard {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -452,7 +460,9 @@
   .billing-data__rail {
     position: static;
   }
+}
 
+@media (max-width: 767px) {
   .billing-data__grid {
     grid-template-columns: minmax(0, 1fr);
   }

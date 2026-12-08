@@ -39,8 +39,10 @@ import {
 } from '@features/admin/bookings/constants/booking-statuses';
 import { formatSpanishLongDate, personInitials } from '@core/utils/booking-sheet.util';
 import { BwCurrencyPipe } from '@shared/pipes/bw-currency.pipe';
+import { agentMarkHtml, shouldShowAgentMark } from '@shared/utils/agent-origin.util';
 import { LanguageService } from '@services/language.service';
 import { BookingStore } from '@core/stores/booking.store';
+import { SubscriptionStore } from '@core/stores/subscription.store';
 
 import { HttpErrorService } from '@services/http-error.service';
 import {
@@ -83,6 +85,8 @@ export class ProviderCalendarComponent implements OnInit, OnDestroy, AfterViewIn
   private ngZone         = inject(NgZone);
   readonly lang          = inject(LanguageService);
   readonly store         = inject(BookingStore);
+  /** Capacidades efectivas de la cuenta (features de GET /v1/subscription). */
+  private readonly subscriptionStore = inject(SubscriptionStore);
   private httpError      = inject(HttpErrorService);
   private tzService      = inject(TimezoneService);
   private route          = inject(ActivatedRoute);
@@ -283,6 +287,8 @@ export class ProviderCalendarComponent implements OnInit, OnDestroy, AfterViewIn
   ngOnInit(): void {
     this.checkViewport();
     this.loadHolidays();
+    // Capacidad del plan para el sello de origen (una vez por sesión: el store cachea).
+    if (!this.subscriptionStore.loaded().subscription) this.subscriptionStore.loadSubscription();
   }
 
   ngAfterViewInit(): void {
@@ -747,11 +753,16 @@ export class ProviderCalendarComponent implements OnInit, OnDestroy, AfterViewIn
       payment === 'paid'    ? '<span class="ev-pay-badge ev-pay-badge--paid">$</span>' :
       payment === 'partial' ? '<span class="ev-pay-badge ev-pay-badge--partial">A</span>' :
       '';
+    // Origen: reserva tomada por un agente conversacional (created_via = 'agent')
+    // y capacidad del plan activa; sin suscripción cargada manda el dato.
+    const agentMark = shouldShowAgentMark(booking?.created_via, this.subscriptionStore.features())
+      ? agentMarkHtml('ev-agent', this.lang.t('cal.agent_created'))
+      : '';
     const isMonthView = info.view.type.startsWith('dayGrid');
     if (isMonthView && statusColor) {
-      return { html: `<div class="ev-inner ev-inner--month" style="--ev-status-color:${statusColor}">${badge}<span class="ev-dot"></span><span class="ev-title">${title}</span></div>` };
+      return { html: `<div class="ev-inner ev-inner--month" style="--ev-status-color:${statusColor}">${badge}<span class="ev-dot"></span><span class="ev-title">${title}</span>${agentMark}</div>` };
     }
-    return { html: `<div class="ev-inner">${badge}<span class="ev-title">${title}</span></div>` };
+    return { html: `<div class="ev-inner">${badge}<span class="ev-title">${title}</span>${agentMark}</div>` };
   }
 
   private handleEventMove(info: EventDropArg | EventResizeDoneArg, newStart: string, newEnd: string): void {

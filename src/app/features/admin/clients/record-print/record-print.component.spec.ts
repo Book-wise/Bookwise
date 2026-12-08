@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZonelessChangeDetection } from '@angular/core';
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
+import { Location } from '@angular/common';
 import { of, throwError } from 'rxjs';
 import { RecordPrintComponent } from './record-print.component';
 import { ClientsApiService } from '@services/api/clients-api.service';
@@ -33,6 +34,7 @@ describe('RecordPrintComponent', () => {
   let clientsApi: { getClient: ReturnType<typeof vi.fn> };
   let recordsApi: { getRecords: ReturnType<typeof vi.fn>; getImageBlob: ReturnType<typeof vi.fn> };
   let typesStore: { load: ReturnType<typeof vi.fn>; types: () => unknown[] };
+  let router: { navigate: ReturnType<typeof vi.fn> };
   const fixturePart = () => TestBed.createComponent(RecordPrintComponent);
 
   beforeEach(async () => {
@@ -41,6 +43,7 @@ describe('RecordPrintComponent', () => {
       getRecords: vi.fn().mockReturnValue(of([record])),
       getImageBlob: vi.fn().mockReturnValue(of(new Blob(['x'], { type: 'image/jpeg' }))),
     };
+    router = { navigate: vi.fn() };
     typesStore = {
       load: vi.fn(),
       types: () => [{ id: 3, name: 'Evaluación', active: true, fields: [
@@ -58,8 +61,8 @@ describe('RecordPrintComponent', () => {
         { provide: ClinicalRecordTypesStore, useValue: typesStore },
         { provide: AuthService, useValue: { me: () => ({ business: { id: 1, name: 'Kinesilk', rut: '76.111.222-3', address: 'Av. Apoquindo 4700', phone: '+56 2 2345 6789', logo_url: null } }) } },
         { provide: HttpErrorService, useValue: { handle: vi.fn() } },
-        { provide: Router, useValue: { navigate: vi.fn() } },
-        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ clientId: '7' }) } } },
+        { provide: Router, useValue: router },
+        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ clientId: '7' }), queryParamMap: convertToParamMap({}) } } },
       ],
     }).compileComponents();
   });
@@ -74,6 +77,59 @@ describe('RecordPrintComponent', () => {
     expect(fixture.componentInstance.sortedRecords()[0].id).toBe(42);
     expect(fixture.componentInstance.valueFields(record as ClinicalRecord).map((f) => f.key)).toEqual(['diagnostico']);
     expect(fixture.componentInstance.imageFields(record as ClinicalRecord).map((f) => f.key)).toEqual(['foto_frontal']);
+  });
+
+  it('resolves the business logo to an absolute URL instead of a relative storage path', () => {
+    // La API devuelve /storage/... relativo: crudo, el navegador lo buscaría en el
+    // host del front y el logo no cargaría ni en pantalla ni al imprimir.
+    TestBed.overrideProvider(AuthService, {
+      useValue: { me: () => ({ business: { id: 1, name: 'Kinesilk', rut: '1-9', address: 'x', phone: null, logo_url: '/storage/logos/kinesilk.png' } }) },
+    });
+    const fixture = fixturePart();
+    fixture.detectChanges();
+
+    const logo = fixture.componentInstance.businessLogo();
+    expect(logo).toMatch(/^https?:\/\//);
+    expect(logo).toContain('/storage/logos/kinesilk.png');
+  });
+
+  it('keeps a null logo as null so the fallback monogram renders', () => {
+    const fixture = fixturePart();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.businessLogo()).toBeNull();
+  });
+
+  it('returns to the booking dialog when the print view was opened from it', () => {
+    TestBed.overrideProvider(ActivatedRoute, {
+      useValue: {
+        snapshot: {
+          paramMap: convertToParamMap({ clientId: '7' }),
+          queryParamMap: convertToParamMap({ booking: '42' }),
+        },
+      },
+    });
+    const fixture = fixturePart();
+    fixture.detectChanges();
+
+    fixture.componentInstance.goBack();
+
+    // Vuelve al calendario con la reserva y la pestaña, para reabrir el diálogo.
+    expect(router.navigate).toHaveBeenCalledWith(
+      ['/admin/calendar'],
+      { queryParams: { booking: 42, tab: 'ficha' } },
+    );
+  });
+
+  it('falls back to browser history when the print view has no booking', () => {
+    const location = { back: vi.fn() };
+    TestBed.overrideProvider(Location, { useValue: location });
+    const fixture = fixturePart();
+    fixture.detectChanges();
+
+    fixture.componentInstance.goBack();
+
+    expect(location.back).toHaveBeenCalled();
+    expect(router.navigate).not.toHaveBeenCalled();
   });
 
   it('downloads every referenced image blob as an object URL', () => {

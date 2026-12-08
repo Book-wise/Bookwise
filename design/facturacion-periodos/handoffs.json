@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "chosen": "01-periodo-cabecera.html",
+  "handoffs": {
+    "01-periodo-cabecera.html": {
+      "status": "in_progress",
+      "queued": true,
+      "sentAt": "2026-12-01T15:21:18.363Z",
+      "startedAt": "2026-12-01T15:22:53.392Z",
+      "implementedAt": null,
+      "note": "Retomo el artboard para cerrar el gap pendiente: reemplazar la grilla de 6 tarjetas de uso por la tarjeta unificada del diseño."
+    }
+  }
+}

@@ -123,4 +123,16 @@ describe('AccountMenuComponent — tenant switch delegation', () => {
     expect(tenantSwitch.switchTenant).not.toHaveBeenCalled();
     expect(toast.add).not.toHaveBeenCalled();
   });
+
+  it('prefers the refreshed /auth/me photo over the stale session user', () => {
+    const auth = TestBed.inject(AuthService) as unknown as {
+      me: ReturnType<typeof signal<AuthMeData | null>>;
+      user: ReturnType<typeof signal<User | null>>;
+    };
+    // `user()` sólo se reescribe en login y switch: tras quitar la foto queda vieja.
+    auth.user.set({ ...makeUser(), avatar_url: '/storage/avatars/vieja.png' });
+    auth.me.set({ ...makeMe(), avatar_url: null });
+
+    expect(component.userAvatar()).toBeNull();
+  });
 });

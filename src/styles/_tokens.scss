@@ -95,6 +95,19 @@
   --sidebar-control-shadow:        var(--bw-shadow-sidebar-tab);
   --sidebar-control-shadow-hover:  var(--bw-shadow-sidebar-tab-hover);
 
+  // Mini-calendario del sidebar (agenda-navigator). Vive como token porque el
+  // glass blanco al 12% se traslucía sobre el powder blue de Kinesilk; cada tema
+  // define su propia opacidad (y su color de texto, porque en Kinesilk la
+  // superficie es clara y el texto blanco desaparecía).
+  --agenda-nav-bg:          rgba(255, 255, 255, 0.12);
+  --agenda-nav-border:      rgba(255, 255, 255, 0.18);
+  --agenda-nav-fg:          #ffffff;
+  --agenda-nav-fg-muted:    rgba(255, 255, 255, 0.55);
+  --agenda-nav-hover:       rgba(255, 255, 255, 0.12);
+  --agenda-nav-today:       #93c5fd;
+  --agenda-nav-selected-bg: rgba(96, 167, 240, 0.32);
+  --agenda-nav-selected-fg: #dbeafe;
+
   // ── Surfaces (light mode) ─────────────────────
   --surface-ground: #f0f5ff;
   --surface-card:   #ffffff;

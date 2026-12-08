@@ -118,10 +118,19 @@ export class BookingDetailDialogComponent implements AfterViewInit, OnDestroy {
     this.router.navigate(['/admin/configuraciones']);
   }
 
-  /** «Imprimir ficha (historia completa)»: cierra el overlay y abre la vista de impresión. */
+  /**
+   * «Imprimir ficha (historia completa)»: cierra el overlay y abre la vista de
+   * impresión. El id de la reserva viaja en la URL para que «Volver» pueda
+   * reabrir este diálogo en la misma pestaña.
+   */
   printFichaHistory(clientId: number): void {
+    const bookingId = this.booking()?.id ?? null;
     this.close();
-    setTimeout(() => this.router.navigate(['/admin/clients', clientId, 'ficha-print']), 100);
+    setTimeout(() => {
+      this.router.navigate(['/admin/clients', clientId, 'ficha-print'], {
+        queryParams: bookingId ? { booking: bookingId } : {},
+      });
+    }, 100);
   }
 
   readonly fichaServiceLabel = computed(() => {

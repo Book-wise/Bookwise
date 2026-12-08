@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Facturación — el período es la cabecera</title>
+<style>
+  :root{
+    --bw-900:#012663; --bw-600:#083d96; --bw-500:#0b3d95; --bw-300:#046af4; --bw-200:#60a7f0; --bw-100:#dbeafe; --bw-50:#f0f6ff;
+    --surface-ground:#f0f5ff; --surface-card:var(--bw-text-on-brand); --surface-border:#e5e7eb; --bw-surface-muted:#f3f4f6;
+    --text-color:#1a2744; --text-color-secondary:#6b7280; --text-heading:#111827; --text-label:#374151;
+    --bw-payment-paid:#1FB27C; --bw-payment-partial:#ECBE51; --bw-payment-unpaid:#FD8991;
+    --bw-radius-sm:4px; --bw-radius-md:6px; --bw-radius-lg:8px; --bw-radius-xl:12px; --bw-radius-pill:999px;
+    --bw-text-2xs:.6875rem; --bw-text-xs:.75rem; --bw-text-sm:.875rem; --bw-text-base:1rem; --bw-text-lg:1.125rem;
+    --bw-text-xl:1.25rem; --bw-text-2xl:1.5rem; --bw-text-3xl:1.875rem; --bw-text-4xl:2.25rem;
+    --bw-weight-regular:400; --bw-weight-medium:500; --bw-weight-semibold:600; --bw-weight-bold:700;
+    --bw-space-xs:.25rem; --bw-space-sm:.5rem; --bw-space-md:1rem; --bw-space-lg:1.5rem; --bw-space-xl:2rem;
+    --bw-shadow-card:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+    --bw-shadow-popover:0 4px 12px rgba(0,0,0,.15);
+    --bw-transition-fast:.15s; --bw-transition-base:.2s; --bw-transition-slow:.3s;
+    --bw-control-height:2.5rem;
+  }
+  /* Tokens semánticos usados por estas direcciones (valores del design system). */
+  :root{
+    --bw-chip-text-success:var(--bw-chip-text-success); --bw-chip-text-warning:var(--bw-chip-text-warning); --bw-chip-text-danger:var(--bw-chip-text-danger);
+    --bw-danger:var(--bw-danger); --bw-danger-hover:var(--bw-chip-text-danger); --bw-danger-tint:#feeedf;
+    --bw-cta-hover:var(--bw-cta-hover); --bw-toolbar:var(--bw-toolbar);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    font-size:var(--bw-text-base); line-height:1.5; color:var(--text-color); background:var(--surface-ground);
+  }
+  button{font:inherit;color:inherit}
+  :focus-visible{outline:2px solid var(--bw-300); outline-offset:2px}
+
+  .app{display:grid; grid-template-columns:1fr; min-height:100vh}
+
+
+  .content{padding:1.5rem 2rem 3rem; display:grid; grid-template-columns:200px minmax(0,1fr); gap:1.5rem; align-items:start}
+  .subnav{background:var(--surface-card);border:1px solid var(--surface-border);border-radius:var(--bw-radius-lg);padding:1rem .75rem;display:flex;flex-direction:column;gap:1.25rem;box-shadow:var(--bw-shadow-card)}
+  .subnav h3{margin:0 0 .5rem;padding:0 .5rem;font-size:var(--bw-text-2xs);letter-spacing:.06em;text-transform:uppercase;color:var(--text-color-secondary)}
+  .subnav a{display:flex;align-items:center;gap:.5rem;padding:.5rem;border-radius:var(--bw-radius-md);text-decoration:none;color:var(--text-color);font-size:var(--bw-text-sm)}
+  .subnav a[aria-current]{background:var(--bw-danger-tint); color:var(--bw-danger); font-weight:var(--bw-weight-medium)}
+
+  /* ── DIRECCIÓN 01: el período ES la cabecera ───────────── */
+  .period-head{display:flex;align-items:flex-end;gap:1rem;margin-bottom:.25rem}
+  .period-head__nav{display:flex;align-items:center;gap:.25rem;padding-bottom:.35rem}
+  .arrow{
+    width:2.25rem;height:2.25rem;border-radius:var(--bw-radius-pill);border:1px solid var(--surface-border);
+    background:var(--surface-card);box-shadow:var(--bw-shadow-card);cursor:pointer;display:grid;place-items:center;
+    transition:background var(--bw-transition-fast),border-color var(--bw-transition-fast),opacity var(--bw-transition-fast)
+  }
+  .arrow:hover:not(:disabled){border-color:var(--bw-300);color:var(--bw-300)}
+  .arrow:disabled{opacity:.35;cursor:not-allowed}
+  .period-head__label{min-width:13.5rem}
+  .period-head__year{font-size:var(--bw-text-xs);letter-spacing:.06em;text-transform:uppercase;color:var(--text-color-secondary)}
+  .period-head__label h1{margin:0;font-size:var(--bw-text-4xl);line-height:1.05;font-weight:var(--bw-weight-medium);letter-spacing:-.01em;color:var(--text-heading)}
+  .chip{display:inline-flex;align-items:center;gap:.375rem;padding:.1875rem .5rem;border-radius:var(--bw-radius-pill);font-size:var(--bw-text-xs);font-weight:var(--bw-weight-medium);background:color-mix(in srgb,var(--bw-300) 12%,transparent);color:var(--bw-500)}
+  .chip--muted{background:var(--bw-surface-muted);color:var(--text-color-secondary)}
+
+  /* ── banda de estado (3 estados) ───────────────────────── */
+  .status{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;padding:.75rem 1rem;border-radius:var(--bw-radius-lg);border:1px solid;margin:.75rem 0 1.25rem}
+  .status__dot{width:.5rem;height:.5rem;border-radius:50%;flex:none}
+  .status__text{font-size:var(--bw-text-sm)}
+  .status__text strong{font-weight:var(--bw-weight-semibold)}
+  .status__note{margin-left:auto;font-size:var(--bw-text-xs);color:var(--text-color-secondary)}
+  .status__cta{border:1px solid currentColor;background:transparent;border-radius:var(--bw-radius-md);padding:.3125rem .625rem;font-size:var(--bw-text-xs);cursor:pointer;font-weight:var(--bw-weight-medium)}
+  .status[data-state="ok"]{background:color-mix(in srgb,var(--bw-payment-paid) 10%,var(--surface-card));border-color:color-mix(in srgb,var(--bw-payment-paid) 32%,var(--surface-border));color:var(--bw-chip-text-success)}
+  .status[data-state="ok"] .status__dot{background:var(--bw-payment-paid)}
+  .status[data-state="due"]{background:color-mix(in srgb,var(--bw-payment-partial) 12%,var(--surface-card));border-color:color-mix(in srgb,var(--bw-payment-partial) 40%,var(--surface-border));color:var(--bw-chip-text-warning)}
+  .status[data-state="due"] .status__dot{background:var(--bw-payment-partial)}
+  .status[data-state="failed"]{background:color-mix(in srgb,var(--bw-payment-unpaid) 12%,var(--surface-card));border-color:color-mix(in srgb,var(--bw-payment-unpaid) 45%,var(--surface-border));color:var(--bw-chip-text-danger)}
+
+  /* ── viewport con slide ────────────────────────────────── */
+  .viewport{overflow:hidden;position:relative}
+  .slide{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:1.25rem;align-items:start}
+  .slide.is-animating{animation:slide-in var(--bw-transition-slow) cubic-bezier(.2,.7,.3,1)}
+  @keyframes slide-in{from{opacity:.25;transform:translateX(var(--slide-from,28px))}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.slide.is-animating{animation:none} .arrow{transition:none}}
+
+  .card{background:var(--surface-card);border:1px solid var(--surface-border);border-radius:var(--bw-radius-xl);box-shadow:var(--bw-shadow-card);padding:1.25rem}
+  .card + .card{margin-top:1.25rem}
+  .card__head{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-bottom:.5rem}
+  .card__head h2{margin:0;font-size:var(--bw-text-lg);font-weight:var(--bw-weight-semibold);color:var(--text-heading)}
+  .muted{color:var(--text-color-secondary);font-size:var(--bw-text-sm);margin:0}
+  .plan__price{display:flex;align-items:baseline;gap:.375rem;margin:.75rem 0 1rem}
+  .plan__amount{font-size:var(--bw-text-3xl);font-weight:var(--bw-weight-medium);color:var(--text-heading)}
+  .plan__interval{color:var(--text-color-secondary);font-size:var(--bw-text-sm)}
+  .btn{border:none;border-radius:var(--bw-radius-md);padding:.625rem 1rem;font-size:var(--bw-text-sm);font-weight:var(--bw-weight-medium);cursor:pointer;transition:background var(--bw-transition-fast)}
+  .btn--primary{background:var(--bw-300);color:var(--bw-text-on-brand)}
+  .btn--primary:hover{background:var(--bw-cta-hover)}
+  .btn--outline{background:transparent;border:1px solid var(--surface-border);color:var(--text-color)}
+  .btn--outline:hover{border-color:var(--bw-300);color:var(--bw-300)}
+  .period-line{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin:.25rem 0 .5rem;font-size:var(--bw-text-sm);color:var(--text-color-secondary)}
+  .bar{height:8px;border-radius:var(--bw-radius-pill);background:var(--bw-surface-muted);overflow:hidden}
+  .bar > span{display:block;height:100%;background:var(--bw-300);border-radius:inherit}
+  .divider{height:1px;background:var(--surface-border);margin:1rem 0}
+  .checklist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.5rem;font-size:var(--bw-text-sm)}
+  .checklist li{display:flex;align-items:center;gap:.5rem}
+  .checklist i{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--bw-payment-paid) 16%,transparent);color:var(--bw-chip-text-success);font-style:normal;font-size:.625rem;flex:none}
+  .pm{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
+  .pm__card{display:flex;align-items:center;gap:.625rem;border:1px solid var(--surface-border);border-radius:var(--bw-radius-md);padding:.5rem .75rem;font-size:var(--bw-text-sm)}
+  .pm__brand{width:34px;height:22px;border-radius:3px;background:var(--bw-900);color:var(--bw-text-on-brand);display:grid;place-items:center;font-size:.5625rem;letter-spacing:.04em}
+  .empty{text-align:center;padding:1rem 0}
+  .empty__icon{width:44px;height:44px;margin:0 auto .625rem;border-radius:50%;background:var(--bw-50);color:var(--bw-500);display:grid;place-items:center;font-size:1.125rem}
+  .empty p{max-width:26rem;margin:0 auto .75rem;color:var(--text-color-secondary);font-size:var(--bw-text-sm)}
+  .consumption{display:flex;flex-direction:column;gap:.75rem}
+  .consumption__row{display:grid;grid-template-columns:6.5rem 1fr auto;align-items:center;gap:.75rem;font-size:var(--bw-text-sm)}
+  .consumption__row .bar{height:6px}
+  .legend{font-size:var(--bw-text-xs);color:var(--text-color-secondary)}
+  .state-switch{position:fixed;left:50%;transform:translateX(-50%);bottom:1rem;display:flex;gap:.25rem;background:var(--bw-toolbar);border-radius:var(--bw-radius-pill);padding:.25rem;box-shadow:var(--bw-shadow-popover);z-index:10}
+  .state-switch button{background:transparent;border:none;color:rgba(255,255,255,.7);font-size:var(--bw-text-xs);padding:.375rem .75rem;border-radius:var(--bw-radius-pill);cursor:pointer}
+  .state-switch button[aria-pressed="true"]{background:var(--bw-300);color:var(--bw-text-on-brand)}
+  .annot{font-size:var(--bw-text-xs);color:var(--text-color-secondary);border-left:2px solid var(--surface-border);padding-left:.5rem;margin-top:.75rem}
+</style>
+</head>
+<body>
+<div class="app">
+  <main>
+    <div class="content">
+      <nav class="subnav" aria-label="Secciones de facturación">
+        <div>
+          <h3>Pago</h3>
+          <a href="#" aria-current="page">Estado de cuenta</a>
+          <a href="#">Historial de pagos</a>
+          <a href="#">Datos de facturación</a>
+        </div>
+        <div>
+          <h3>Plan</h3>
+          <a href="#">Mi plan</a>
+          <a href="#">Administrar mi plan</a>
+        </div>
+      </nav>
+
+      <section aria-labelledby="periodo">
+        <!-- El período ocupa el lugar de la cabecera de página -->
+        <div class="period-head">
+          <div class="period-head__nav">
+            <button class="arrow" id="prev" aria-label="Período anterior">‹</button>
+            <button class="arrow" id="next" aria-label="Período siguiente" disabled>›</button>
+          </div>
+          <div class="period-head__label">
+            <div class="period-head__year" id="year">2026</div>
+            <h1 id="periodo">Noviembre</h1>
+          </div>
+          <span class="chip" id="currentChip">Período actual</span>
+        </div>
+
+        <!-- Banda de estado: una sola cosa que leer, la que importa -->
+        <div class="status" id="status" data-state="ok" role="status">
+          <span class="status__dot" aria-hidden="true"></span>
+          <span class="status__text" id="statusText"><strong>Cuenta al día.</strong> El próximo cobro automático es el <strong>17 de diciembre</strong>.</span>
+          <span class="status__note">Débito automático · Webpay OneClick</span>
+          <button class="status__cta" id="statusCta" hidden>Actualizar tarjeta</button>
+        </div>
+
+        <div class="viewport">
+          <div class="slide" id="slide">
+            <div>
+              <article class="card">
+                <div class="card__head">
+                  <h2>Plan actual</h2>
+                  <span class="chip">Activo</span>
+                </div>
+                <p class="muted">Premium · Cuenta #BW-ZA86KC · Renovación automática el 17 nov 2026</p>
+                <div class="plan__price"><span class="plan__amount">$51.990</span><span class="plan__interval">/mes</span></div>
+                <button class="btn btn--primary">Mejorar tu plan</button>
+                <div class="divider"></div>
+                <div class="period-line"><span>Período <span id="periodRange">17 oct – 17 nov</span></span><span id="daysLeft">0 días restantes</span></div>
+                <div class="bar" role="img" aria-label="Período completado"><span id="periodBar" style="width:100%"></span></div>
+              </article>
+
+              <article class="card">
+                <div class="card__head"><h2>Consumo del período</h2><span class="legend">sólo envíos cobrados</span></div>
+                <div class="consumption">
+                  <div class="consumption__row"><span>Email</span><div class="bar"><span style="width:47%"></span></div><span>1.180 / 2.500</span></div>
+                  <div class="consumption__row"><span>WhatsApp</span><div class="bar"><span style="width:67%"></span></div><span>540 / 800</span></div>
+                </div>
+              </article>
+
+              <article class="card">
+                <div class="card__head"><h2>Uso del plan</h2><span class="legend">cupos incluidos</span></div>
+                <div class="consumption">
+                  <div class="consumption__row"><span>Negocios</span><div class="bar"><span style="width:20%"></span></div><span>1 / 5</span></div>
+                  <div class="consumption__row"><span>Usuarios</span><div class="bar"><span style="width:58%"></span></div><span>7 / 12</span></div>
+                  <div class="consumption__row"><span>Profesionales</span><div class="bar"><span style="width:67%"></span></div><span>2 / 3</span></div>
+                  <div class="consumption__row"><span>Sucursales</span><div class="bar"><span style="width:67%"></span></div><span>2 / 3</span></div>
+                </div>
+                <p class="annot">Los cupos son del plan, no del período: muestran cuánto está en uso ahora mismo en la cuenta.</p>
+              </article>
+
+              <article class="card">
+                <div class="card__head"><h2>Medio de pago</h2></div>
+                <div class="pm" id="pmEnrolled">
+                  <div class="pm__card"><span class="pm__brand">VISA</span><span>•••• 4242</span><span class="chip chip--muted">Débito automático</span></div>
+                  <button class="btn btn--outline">Cambiar tarjeta</button>
+                </div>
+                <div class="empty" id="pmEmpty" hidden>
+                  <div class="empty__icon" aria-hidden="true">▭</div>
+                  <p>Todavía no registraste una tarjeta para el cobro de tu suscripción.</p>
+                  <button class="btn btn--primary">Agregar tarjeta</button>
+                </div>
+                <p class="annot">La inscripción la hace Webpay (Transbank): ingresás tu tarjeta una vez y la usamos para los cobros mensuales y add-ons de cada período.</p>
+              </article>
+            </div>
+
+            <aside>
+              <article class="card">
+                <div class="card__head"><h2>Detalles del plan</h2></div>
+                <ul class="checklist">
+                  <li><i>✓</i> 5 negocios</li>
+                  <li><i>✓</i> 3 profesionales</li>
+                  <li><i>✓</i> 3 sucursales</li>
+                  <li><i>✓</i> 12 usuarios</li>
+                  <li><i>✓</i> 2.500 confirmaciones por email/mes</li>
+                  <li><i>✓</i> 800 mensajes de WhatsApp/mes</li>
+                  <li><i>✓</i> +150 créditos WhatsApp adicionales</li>
+                </ul>
+                <div class="divider"></div>
+                <button class="btn btn--outline">Mejorar tu plan</button>
+              </article>
+            </aside>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div class="state-switch" role="group" aria-label="Previsualizar estado de cuenta">
+  <button data-state="ok" aria-pressed="true">Al día</button>
+  <button data-state="due" aria-pressed="false">Cobro programado</button>
+  <button data-state="failed" aria-pressed="false">Cobro fallido</button>
+</div>
+
+<script>
+  // ── Navegación de períodos con slide sutil ────────────────────────────────
+  const MONTHS = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  const now = { year: 2026, month: 10 };            // noviembre 2026 = período actual
+  const shown = { ...now };
+  const elYear = document.getElementById('year');
+  const elMonth = document.getElementById('periodo');
+  const elChip = document.getElementById('currentChip');
+  const prev = document.getElementById('prev');
+  const next = document.getElementById('next');
+  const slide = document.getElementById('slide');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+  function isCurrent(){ return shown.year === now.year && shown.month === now.month; }
+  function render(){
+    elYear.textContent = String(shown.year);
+    elMonth.textContent = MONTHS[shown.month];
+    elChip.hidden = !isCurrent();
+    next.disabled = isCurrent();
+  }
+  function step(delta){
+    const from = delta > 0 ? '-28px' : '28px';
+    shown.month += delta;
+    if (shown.month > 11){ shown.month = 0; shown.year++; }
+    if (shown.month < 0){ shown.month = 11; shown.year--; }
+    render();
+    if (reduce.matches) return;
+    slide.style.setProperty('--slide-from', from);
+    slide.classList.remove('is-animating');
+    void slide.offsetWidth;                          // reinicia la animación
+    slide.classList.add('is-animating');
+  }
+  prev.addEventListener('click', () => step(-1));
+  next.addEventListener('click', () => step(1));
+  render();
+
+  // ── Tres estados de cuenta ────────────────────────────────────────────────
+  const status = document.getElementById('status');
+  const statusText = document.getElementById('statusText');
+  const statusCta = document.getElementById('statusCta');
+  const pmEnrolled = document.getElementById('pmEnrolled');
+  const pmEmpty = document.getElementById('pmEmpty');
+
+  const STATES = {
+    ok: {
+      text: '<strong>Cuenta al día.</strong> El próximo cobro automático es el <strong>17 de diciembre</strong>.',
+      cta: null, enrolled: true
+    },
+    due: {
+      text: '<strong>Cobro programado.</strong> Se cobrará automáticamente el <strong>17 de noviembre</strong> en la tarjeta terminada en 4242.',
+      cta: null, enrolled: true
+    },
+    failed: {
+      text: '<strong>No pudimos cobrar el 17 de noviembre.</strong> Reintentamos el <strong>19</strong> y el <strong>21</strong>; tenés período de gracia hasta el <strong>24 de noviembre</strong>.',
+      cta: 'Actualizar tarjeta', enrolled: false
+    }
+  };
+  document.querySelectorAll('.state-switch button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.state-switch button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      const state = btn.dataset.state;
+      const cfg = STATES[state];
+      status.dataset.state = state;
+      statusText.innerHTML = cfg.text;
+      statusCta.hidden = !cfg.cta;
+      if (cfg.cta) statusCta.textContent = cfg.cta;
+      pmEnrolled.hidden = !cfg.enrolled;
+      pmEmpty.hidden = cfg.enrolled;
+    });
+  });
+</script>
+</body>
+</html>

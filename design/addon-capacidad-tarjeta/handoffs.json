@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "chosen": "01-seccion-con-la-tarjeta.html",
+  "handoffs": {
+    "01-seccion-con-la-tarjeta.html": {
+      "status": "implemented",
+      "queued": false,
+      "sentAt": "2026-12-05T23:49:23.613Z",
+      "startedAt": "2026-12-05T23:49:35.054Z",
+      "implementedAt": "2026-12-06T00:21:19.480Z",
+      "note": "Implementado y mergeado (#103, ee4e20e): la capacidad entra como tercera tarjeta de .addons__grid en /admin/planes/administrar, reusando .addon-card y sus modificadores, con los cinco estados derivados sólo de feature_addons[] y los chips/alertas de los artboards 02/03. Gap: el bloque feature_addons no llega hasta que se despliegue feat/feature-addons del API, así que la tarjeta todavía no se ve en la app.",
+      "previewUrl": "http://localhost:4200/admin/planes/administrar"
+    }
+  }
+}

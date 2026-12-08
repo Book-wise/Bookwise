@@ -57,6 +57,7 @@ describe('ProviderDialogComponent', () => {
     assignProviderRoles: ReturnType<typeof vi.fn>;
   };
   let messageAdd: ReturnType<typeof vi.fn>;
+  let httpError: { handle: ReturnType<typeof vi.fn>; toToastConfig: (err: unknown, action?: string) => unknown };
 
   async function setup(
     grantedKeys: string[] = [ABILITIES.providersManage, ABILITIES.providersRoles],
@@ -88,7 +89,7 @@ describe('ProviderDialogComponent', () => {
           useValue: { getServices: vi.fn(() => of([])), getPacks: vi.fn(() => of({ data: [] })) },
         },
         { provide: RolesApiService, useValue: rolesApi },
-        { provide: HttpErrorService, useValue: { handle: vi.fn() } },
+        { provide: HttpErrorService, useValue: httpError },
         { provide: MessageService, useValue: { add: messageAdd } },
         {
           provide: LanguageService,
@@ -104,6 +105,15 @@ describe('ProviderDialogComponent', () => {
 
   beforeEach(() => {
     messageAdd = vi.fn();
+    httpError = {
+      handle: vi.fn(),
+      toToastConfig: (_err: unknown, action?: string) => ({
+        severity: 'error',
+        summary: action ?? 'error',
+        detail: 'detalle',
+        key: 'global',
+      }),
+    };
     providersApi = {
       getProviders: vi.fn(() => of([])),
       createProvider: vi.fn(() => of({ message: 'ok', data: makeProvider() })),
@@ -206,7 +216,12 @@ describe('ProviderDialogComponent', () => {
       control.setValue(['staff']);
       component.onSave();
 
-      expect(rolesApi.assignProviderRoles).toHaveBeenCalledWith(1, ['staff', 'admin_general']);
+      // Con las dos keys, datos + roles van en UN solo PATCH.
+      expect(providersApi.updateProvider).toHaveBeenCalledWith(
+        1,
+        expect.objectContaining({ roles: ['staff', 'admin_general'] }),
+      );
+      expect(rolesApi.assignProviderRoles).not.toHaveBeenCalled();
     });
 
     it('drops admin_general when a non-holder tries to save it', () => {
@@ -214,10 +229,14 @@ describe('ProviderDialogComponent', () => {
       open('edit', makeProvider({ roles: [role('staff')] }));
       const control = component.form.controls.roleSlugs;
 
-      control.setValue(['staff', 'admin_general']);
+      control.setValue(['staff', 'admin_general', 'recepcionista']);
       component.onSave();
 
-      expect(rolesApi.assignProviderRoles).toHaveBeenCalledWith(1, ['staff']);
+      // admin_general se cae del set enviado; recepcionista sí viaja (un solo PATCH).
+      expect(providersApi.updateProvider).toHaveBeenCalledWith(
+        1,
+        expect.objectContaining({ roles: ['staff', 'recepcionista'] }),
+      );
     });
   });
 
@@ -228,6 +247,9 @@ describe('ProviderDialogComponent', () => {
       await setup([ABILITIES.providersRoles]);
       rolesApi.assignProviderRoles.mockReturnValue(of({ data: [role('staff')] }));
       open('edit', makeProvider({ roles: [role('staff')] }));
+      // El PATCH de roles sólo se manda si el set cambia (si no, es un no-op que
+      // puede fallar por autoridad sin motivo).
+      component.form.controls.roleSlugs.setValue(['staff', 'recepcionista']);
       const savedSpy = vi.spyOn(component.saved, 'emit');
 
       component.onSave();
@@ -245,11 +267,45 @@ describe('ProviderDialogComponent', () => {
         throwError(() => new HttpErrorResponse({ status: 500 })),
       );
       open('edit', makeProvider({ roles: [role('staff')] }));
+      component.form.controls.roleSlugs.setValue(['staff', 'recepcionista']);
 
       component.onSave();
 
       expect(messageAdd).toHaveBeenCalledWith(
-        expect.objectContaining({ severity: 'error', summary: 'providers.save_roles_failed' }),
+        expect.objectContaining({ severity: 'error' }),
+      );
+    });
+
+    it('no reenvía los roles cuando el set no cambió (mover de sucursal no los toca)', async () => {
+      await setup([ABILITIES.providersManage, ABILITIES.providersRoles]);
+      open('edit', makeProvider({ roles: [role('staff')] }));
+
+      component.onSave();
+
+      // El cambio de sucursal no toca roles: mandar el mismo set es un PATCH
+      // inútil que además puede fallar por autoridad (A2).
+      expect(providersApi.updateProvider).toHaveBeenCalled();
+      expect(rolesApi.assignProviderRoles).not.toHaveBeenCalled();
+    });
+
+    it('un rechazo de autoridad en el PATCH atómico no escribe nada', async () => {
+      await setup([ABILITIES.providersManage, ABILITIES.providersRoles]);
+      providersApi.updateProvider.mockReturnValue(
+        throwError(() => new HttpErrorResponse({
+          status: 403,
+          error: { error: 'authority_target_forbidden', rule: 'A2', detail: 'El usuario destino no pertenece a este negocio.' },
+        })),
+      );
+      open('edit', makeProvider({ roles: [role('staff')] }));
+      component.form.controls.roleSlugs.setValue(['staff', 'recepcionista']);
+
+      component.onSave();
+
+      // Atómico: el guard corre antes de escribir, así que no hay media edición.
+      expect(rolesApi.assignProviderRoles).not.toHaveBeenCalled();
+      expect(httpError.handle).toHaveBeenCalledWith(
+        expect.objectContaining({ status: 403 }),
+        'guardar profesional',
       );
     });
 
@@ -291,10 +347,8 @@ describe('ProviderDialogComponent', () => {
       await setup();
     });
 
-    it('saves basics first, then assigns the full roles set via the store', () => {
+    it('guarda datos y roles en UN solo PATCH cuando tiene las dos keys', () => {
       const provider = makeProvider({ roles: [role('staff')] });
-      rolesApi.assignProviderRoles.mockReturnValue(of({ data: [role('staff'), role('staff_readonly')] }));
-      // Preload the store so the canonical-merge assertions have a target.
       providersApi.getProviders.mockReturnValue(of([provider]));
       store.invalidateProviders();
       open('edit', provider);
@@ -304,16 +358,13 @@ describe('ProviderDialogComponent', () => {
       control.setValue(['staff', 'staff_readonly']);
       component.onSave();
 
-      expect(providersApi.updateProvider).toHaveBeenCalledWith(1, payloadFor(provider));
-      expect(rolesApi.assignProviderRoles).toHaveBeenCalledWith(1, ['staff', 'staff_readonly']);
-      // Basics PATCH completes before the roles PATCH starts.
-      const basicsOrder = providersApi.updateProvider.mock.invocationCallOrder[0];
-      const rolesOrder = rolesApi.assignProviderRoles.mock.invocationCallOrder[0];
-      expect(basicsOrder).toBeLessThan(rolesOrder);
-      // Store owns the write: canonical roles land in the store state.
-      expect(store.providers()[0].roles).toEqual([role('staff'), role('staff_readonly')]);
+      // Atómico: un único request, sin segunda llamada al endpoint de roles.
+      expect(providersApi.updateProvider).toHaveBeenCalledWith(
+        1,
+        expect.objectContaining({ roles: ['staff', 'staff_readonly'] }),
+      );
+      expect(rolesApi.assignProviderRoles).not.toHaveBeenCalled();
       expect(savedSpy).toHaveBeenCalledTimes(1);
-      expect(messageAdd).toHaveBeenCalled();
     });
 
     it('aborts before roles when basics fail (httpError)', () => {
@@ -330,26 +381,6 @@ describe('ProviderDialogComponent', () => {
       expect(component.saving()).toBe(false);
     });
 
-    it('informa escritura parcial cuando los datos se guardaron y los roles fallaron', () => {
-      const provider = makeProvider({ roles: [role('staff')] });
-      rolesApi.assignProviderRoles.mockReturnValue(
-        throwError(() => new HttpErrorResponse({ status: 500 })),
-      );
-      open('edit', provider);
-      const savedSpy = vi.spyOn(component.saved, 'emit');
-
-      component.onSave();
-
-      expect(providersApi.updateProvider).toHaveBeenCalled();
-      expect(savedSpy).not.toHaveBeenCalled();
-      expect(component.saving()).toBe(false);
-      expect(messageAdd).toHaveBeenCalledWith(
-        expect.objectContaining({
-          severity: 'error',
-          summary: 'providers.save_roles_failed_partial',
-        }),
-      );
-    });
 
     it('blocks saving when the roles set is empty (no requests)', () => {
       const provider = makeProvider({ roles: [role('staff')] });

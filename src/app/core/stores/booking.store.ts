@@ -41,6 +41,8 @@ interface FilterState {
   selectedLocationId: number | null;
   selectedProviderId: number | null;
   selectedStatusIds: number[];
+  /** Sólo reservas tomadas por el agente conversacional (filtro local). */
+  createdByAgent: boolean;
 }
 
 interface BookingStoreState {
@@ -104,6 +106,7 @@ const initialFilters: FilterState = {
   selectedLocationId: null,
   selectedProviderId: null,
   selectedStatusIds: [],
+  createdByAgent: false,
 };
 
 const initialState: BookingStoreState = {
@@ -147,9 +150,12 @@ export const BookingStore = signalStore(
       eventsForCalendar: computed<CalendarEvent[]>(() => {
         const events: CalendarEvent[] = [];
         const statusIds = store.filters().selectedStatusIds;
-        const visibleBookings = statusIds.length > 0
-          ? store.bookings().filter((b) => statusIds.includes(b.status_id))
-          : store.bookings();
+        const onlyAgent = store.filters().createdByAgent;
+        const visibleBookings = store.bookings().filter(
+          (b) =>
+            (statusIds.length === 0 || statusIds.includes(b.status_id)) &&
+            (!onlyAgent || b.created_via === 'agent'),
+        );
 
         for (const b of visibleBookings) {
           events.push({
@@ -526,6 +532,15 @@ export const BookingStore = signalStore(
       setFilters(partial: Partial<FilterState>) {
         patchState(store, { filters: { ...store.filters(), ...partial } });
         refetchTrigger$.next();
+      },
+
+      /**
+       * Filtro por origen: puramente local. Las reservas del rango visible ya
+       * están en memoria, así que no dispara otro round-trip; el componente
+       * refresca FullCalendar y el fetch reusa la caché de rango.
+       */
+      setAgentOriginFilter(enabled: boolean): void {
+        patchState(store, { filters: { ...store.filters(), createdByAgent: enabled } });
       },
 
       // Tenant switch — drop the previous tenant's data and selection. The

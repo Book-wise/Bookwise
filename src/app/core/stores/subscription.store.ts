@@ -8,15 +8,15 @@ import {
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { inject, computed } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { EMPTY, catchError, of, pipe, switchMap, tap } from 'rxjs';
+import { EMPTY, catchError, mergeMap, of, pipe, tap } from 'rxjs';
 import { SubscriptionApiService } from '@services/api/subscription-api.service';
-import { LastPayment, PlanCatalogGroup, Subscription, UsageData } from '@models';
+import { LastPayment, PlanCatalogGroup, Subscription, UsageData, UsageHistoryData } from '@models';
 
 // ---------------------------------------------------------------------------
 // Types
 // ---------------------------------------------------------------------------
 
-type EntityName = 'plans' | 'subscription' | 'usage';
+type EntityName = 'plans' | 'subscription' | 'usage' | 'usageHistory';
 
 interface SubscriptionState {
   /** Catálogo público de planes (GET /v1/plans), estático por sesión. */
@@ -27,6 +27,9 @@ interface SubscriptionState {
   lastPayment: LastPayment | null;
   /** Uso vs límite de la cuenta activa (GET /v1/subscription/usage). */
   usage: UsageData | null;
+  /** Serie mensual de confirmaciones cobradas (GET /v1/subscription/usage/history).
+   *  `null` mientras no se haya cargado; `{ series: [] }` si el API respondió sin puntos. */
+  usageHistory: UsageHistoryData | null;
   // Meta-state por entidad
   loading: Record<EntityName, boolean>;
   loaded: Record<EntityName, boolean>;
@@ -38,16 +41,19 @@ const initialLoading: Record<EntityName, boolean> = {
   plans: false,
   subscription: false,
   usage: false,
+  usageHistory: false,
 };
 const initialLoaded: Record<EntityName, boolean> = {
   plans: false,
   subscription: false,
   usage: false,
+  usageHistory: false,
 };
 const initialError: Record<EntityName, HttpErrorResponse | null> = {
   plans: null,
   subscription: null,
   usage: null,
+  usageHistory: null,
 };
 
 const initialState: SubscriptionState = {
@@ -55,6 +61,7 @@ const initialState: SubscriptionState = {
   subscription: null,
   lastPayment: null,
   usage: null,
+  usageHistory: null,
   loading: initialLoading,
   loaded: initialLoaded,
   error: initialError,
@@ -81,13 +88,28 @@ export const SubscriptionStore = signalStore(
 
   withComputed((store) => ({
     anyLoading: computed(() => Object.values(store.loading()).some(Boolean)),
+
+    /**
+     * Capacidades efectivas (`features` de GET /v1/subscription).
+     *
+     * `null` mientras la suscripción no cargó: quien consume decide qué hacer
+     * con la ausencia, en vez de asumir que la capacidad está apagada.
+     */
+    features: computed<Record<string, boolean> | null>(
+      () => store.subscription()?.features ?? null,
+    ),
   })),
 
   withMethods((store, subscriptionApi = inject(SubscriptionApiService)) => {
     /** GET /v1/plans — lazy, cacheado de por vida (catálogo público). */
     const loadPlans = rxMethod<void>(
       pipe(
-        switchMap(() => {
+        // `mergeMap` (no `switchMap`), igual que en `usageHistory`: el layout y la
+        // pantalla piden la misma entidad al navegar, y con `switchMap` el segundo
+        // disparo cancelaba el HTTP en vuelo mientras el nuevo inner caía en el
+        // guard `loading` devolviendo EMPTY. Resultado: `loading` quedaba `true`
+        // para toda la sesión y la vista mostraba su esqueleto para siempre.
+        mergeMap(() => {
           if (store.loaded().plans || store.loading().plans) return EMPTY;
           patchState(store, {
             loading: { ...store.loading(), plans: true },
@@ -116,7 +138,12 @@ export const SubscriptionStore = signalStore(
     /** GET /v1/subscription — lazy, cacheado hasta invalidación. */
     const loadSubscription = rxMethod<void>(
       pipe(
-        switchMap(() => {
+        // `mergeMap` (no `switchMap`), igual que en `usageHistory`: el layout y la
+        // pantalla piden la misma entidad al navegar, y con `switchMap` el segundo
+        // disparo cancelaba el HTTP en vuelo mientras el nuevo inner caía en el
+        // guard `loading` devolviendo EMPTY. Resultado: `loading` quedaba `true`
+        // para toda la sesión y la vista mostraba su esqueleto para siempre.
+        mergeMap(() => {
           if (store.loaded().subscription || store.loading().subscription) return EMPTY;
           patchState(store, {
             loading: { ...store.loading(), subscription: true },
@@ -149,7 +176,12 @@ export const SubscriptionStore = signalStore(
     /** GET /v1/subscription/usage — lazy, cacheado hasta invalidación. */
     const loadUsage = rxMethod<void>(
       pipe(
-        switchMap(() => {
+        // `mergeMap` (no `switchMap`), igual que en `usageHistory`: el layout y la
+        // pantalla piden la misma entidad al navegar, y con `switchMap` el segundo
+        // disparo cancelaba el HTTP en vuelo mientras el nuevo inner caía en el
+        // guard `loading` devolviendo EMPTY. Resultado: `loading` quedaba `true`
+        // para toda la sesión y la vista mostraba su esqueleto para siempre.
+        mergeMap(() => {
           if (store.loaded().usage || store.loading().usage) return EMPTY;
           patchState(store, {
             loading: { ...store.loading(), usage: true },
@@ -177,10 +209,64 @@ export const SubscriptionStore = signalStore(
       ),
     );
 
+    /** GET /v1/subscription/usage/history — lazy, cacheado hasta invalidación.
+     *
+     *  El backend devuelve SIEMPRE `months` puntos ascendentes y rellena con `0`
+     *  los meses sin envíos cobrados: el front no sintetiza ni completa nada. Si el
+     *  endpoint no está disponible (404/503) la serie queda `null` y
+     *  `error().usageHistory` guarda la causa para que la vista degrade a su
+     *  estado vacío explícito en vez de inventar datos.
+     *
+     *  `mergeMap` (no `switchMap`) es deliberado: el router recrea billing y su
+     *  `ngOnInit` vuelve a pedir la serie mientras la primera petición sigue en
+     *  vuelo. Con `switchMap` ese segundo disparo cancelaba el HTTP, y el nuevo
+     *  inner caía en el guard `loading` devolviendo EMPTY → `loading` quedaba
+     *  `true` para toda la sesión. Con `mergeMap` el guard es un no-op y la
+     *  petición en vuelo termina normalmente.
+     *
+     *  El camino de error NO marca `loaded`: un fallo no es una carga exitosa,
+     *  así que un montaje posterior reintenta (el 404 de hoy no envenena la
+     *  caché cuando el endpoint se despliegue).
+     */
+    const loadUsageHistoryRequest = rxMethod<number>(
+      pipe(
+        mergeMap((months) => {
+          if (store.loaded().usageHistory || store.loading().usageHistory) return EMPTY;
+          patchState(store, {
+            loading: { ...store.loading(), usageHistory: true },
+            error: { ...store.error(), usageHistory: null },
+          });
+          return subscriptionApi.getUsageHistory(months).pipe(
+            tap({
+              next: (res) =>
+                patchState(store, {
+                  usageHistory: res.data ?? null,
+                  loading: { ...store.loading(), usageHistory: false },
+                  loaded: { ...store.loaded(), usageHistory: true },
+                }),
+              error: (err: HttpErrorResponse) =>
+                patchState(store, {
+                  usageHistory: null,
+                  loading: { ...store.loading(), usageHistory: false },
+                  error: { ...store.error(), usageHistory: err },
+                }),
+            }),
+            catchError(() => of(undefined)),
+          );
+        }),
+      ),
+    );
+
     return {
       loadPlans,
       loadSubscription,
       loadUsage,
+
+      /** GET /v1/subscription/usage/history — cacheado hasta invalidación.
+       *  `months` solo aplica a la primera carga (1..12, default 6). */
+      loadUsageHistory(months = 6): void {
+        loadUsageHistoryRequest(months);
+      },
 
       /**
        * PUT /subscription/addons — upsert de la cantidad de packs de un canal.
@@ -229,13 +315,14 @@ export const SubscriptionStore = signalStore(
         loadUsage();
       },
 
-      /** Re-consulta suscripción + uso (p. ej. tras cambiar de cuenta activa). */
+      /** Re-consulta suscripción + uso + serie histórica (p. ej. tras cambiar de cuenta activa). */
       invalidateAccountData(): void {
         patchState(store, {
-          loaded: { ...store.loaded(), subscription: false, usage: false },
+          loaded: { ...store.loaded(), subscription: false, usage: false, usageHistory: false },
         });
         loadSubscription();
         loadUsage();
+        loadUsageHistoryRequest(6);
       },
     };
   }),

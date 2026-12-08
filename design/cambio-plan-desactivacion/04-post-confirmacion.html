@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Cambio de plan confirmado — nada se borró</title>
+<style>
+  :root{
+    --bw-900:#012663; --bw-600:#083d96; --bw-500:#0b3d95; --bw-300:#046af4; --bw-100:#dbeafe; --bw-50:#f0f6ff;
+    --surface-ground:#f0f5ff; --surface-card:#ffffff; --surface-border:#e5e7eb; --bw-surface-muted:#f3f4f6;
+    --text-color:#1a2744; --text-color-secondary:#6b7280; --text-heading:#111827;
+    --bw-payment-paid:#1FB27C; --bw-chip-text-success:#166534; --bw-chip-text-warning:#92400e;
+    --bw-radius-sm:4px; --bw-radius-md:6px; --bw-radius-lg:8px; --bw-radius-xl:12px; --bw-radius-pill:999px;
+    --bw-text-2xs:.6875rem; --bw-text-xs:.75rem; --bw-text-sm:.875rem; --bw-text-base:1rem; --bw-text-lg:1.125rem; --bw-text-xl:1.25rem;
+    --bw-weight-regular:400; --bw-weight-medium:500; --bw-weight-semibold:600; --bw-weight-bold:700;
+    --bw-space-sm:.5rem; --bw-space-md:1rem; --bw-space-lg:1.5rem;
+    --bw-shadow-card:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+    --bw-shadow-popover:0 4px 12px rgba(0,0,0,.15);
+    --bw-transition-fast:.15s;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:var(--bw-text-base);line-height:1.5;color:var(--text-color);background:var(--surface-ground)}
+  :focus-visible{outline:2px solid var(--bw-300);outline-offset:2px}
+  button{font:inherit;color:inherit}
+
+  .page{padding:2rem;filter:saturate(.9)}
+  .page h1{margin:0 0 .25rem;font-size:var(--bw-text-xl);font-weight:var(--bw-weight-medium);color:var(--text-heading)}
+  .page p{margin:0;color:var(--text-color-secondary);font-size:var(--bw-text-sm)}
+  .ghost{margin-top:1.5rem;height:200px;border:1px dashed var(--surface-border);border-radius:var(--bw-radius-xl);background:var(--surface-card)}
+
+  .backdrop{position:fixed;inset:0;background:rgba(1,38,99,.35);display:grid;place-items:center;padding:1.5rem}
+
+  .dialog{width:100%;max-width:32rem;background:var(--surface-card);border-radius:var(--bw-radius-xl);box-shadow:var(--bw-shadow-popover);overflow:hidden}
+  .dialog__header{display:flex;align-items:flex-start;gap:.875rem;padding:1.25rem 1.25rem .75rem}
+  .dialog__icon{width:2.5rem;height:2.5rem;border-radius:var(--bw-radius-pill);flex:none;display:grid;place-items:center;font-size:1.125rem;background:color-mix(in srgb,var(--bw-payment-paid) 18%,transparent);color:var(--bw-chip-text-success)}
+  .dialog__title{margin:0;font-size:var(--bw-text-lg);font-weight:var(--bw-weight-semibold);color:var(--text-heading)}
+  .dialog__sub{margin:.125rem 0 0;font-size:var(--bw-text-sm);color:var(--text-color-secondary)}
+
+  .dialog__body{padding:0 1.25rem 1.25rem;display:flex;flex-direction:column;gap:1rem}
+
+  /* Lo que se desactivó: se nombra, no se esconde */
+  .deactivated{border:1px solid var(--surface-border);border-radius:var(--bw-radius-lg);padding:.75rem .875rem;display:flex;flex-direction:column;gap:.375rem}
+  .deactivated h3{margin:0;font-size:var(--bw-text-2xs);letter-spacing:.06em;text-transform:uppercase;font-weight:var(--bw-weight-semibold);color:var(--text-color-secondary)}
+  .deactivated ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.25rem}
+  .deactivated li{display:flex;align-items:center;gap:.5rem;font-size:var(--bw-text-sm);color:var(--text-color)}
+  .deactivated li span.tag{margin-left:auto;font-size:var(--bw-text-2xs);color:var(--text-color-secondary)}
+
+  /* El mensaje central: nada se borra */
+  .kept{display:flex;gap:.75rem;padding:.75rem .875rem;border-radius:var(--bw-radius-lg);border:1px solid color-mix(in srgb,var(--bw-payment-paid) 34%,var(--surface-border));background:color-mix(in srgb,var(--bw-payment-paid) 10%,var(--surface-card))}
+  .kept__icon{font-size:1rem;color:var(--bw-chip-text-success);flex:none;line-height:1.4}
+  .kept p{margin:0;font-size:var(--bw-text-sm);color:var(--text-color)}
+  .kept p + p{margin-top:.375rem;color:var(--text-color-secondary);font-size:var(--bw-text-xs)}
+
+  .dialog__footer{display:flex;justify-content:flex-end;gap:.5rem;padding:0 1.25rem 1.25rem}
+  .btn{border:none;border-radius:var(--bw-radius-md);padding:.625rem 1rem;font-size:var(--bw-text-sm);font-weight:var(--bw-weight-medium);cursor:pointer;transition:background var(--bw-transition-fast)}
+  .btn--primary{background:var(--bw-300);color:#fff}
+  .btn--text{background:transparent;color:var(--text-color)}
+  .btn--text:hover{color:var(--bw-300)}
+</style>
+</head>
+<body>
+  <div class="page" aria-hidden="true">
+    <h1>Administrar mi plan</h1>
+    <p>Elige el plan que mejor se adapta a tu negocio.</p>
+    <div class="ghost"></div>
+  </div>
+
+  <div class="backdrop">
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="ok-title">
+      <header class="dialog__header">
+        <span class="dialog__icon" aria-hidden="true">✓</span>
+        <div>
+          <h2 class="dialog__title" id="ok-title">Tu plan ahora es Básico</h2>
+          <p class="dialog__sub">Se aplicó el cambio y el cobro pasa a $31.990 al mes.</p>
+        </div>
+      </header>
+
+      <div class="dialog__body">
+        <div class="deactivated">
+          <h3>Desactivamos para entrar en el plan</h3>
+          <ul>
+            <li>Bruno Díaz <span class="tag">recepción</span></li>
+            <li>Carla Soto <span class="tag">recepción</span></li>
+            <li>Diego Fuentes <span class="tag">recepción</span></li>
+            <li>Elena Ruiz <span class="tag">recepción</span></li>
+            <li>Dr. Soto <span class="tag">12 reservas conservadas</span></li>
+            <li>Dra. Rojas <span class="tag">sin reservas futuras</span></li>
+          </ul>
+        </div>
+
+        <div class="kept">
+          <span class="kept__icon" aria-hidden="true">●</span>
+          <div>
+            <p><strong>No se borró nada.</strong> Su historial, sus roles y sus reservas siguen guardados tal como estaban.</p>
+            <p>Si más adelante mejoras tu plan, puedes reactivarlos y vuelven con toda su información intacta.</p>
+          </div>
+        </div>
+      </div>
+
+      <footer class="dialog__footer">
+        <button class="btn btn--text">Ver mi plan</button>
+        <button class="btn btn--primary">Entendido</button>
+      </footer>
+    </div>
+  </div>
+</body>
+</html>

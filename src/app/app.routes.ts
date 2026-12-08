@@ -43,6 +43,14 @@ export const routes: Routes = [
     loadComponent: () => import('./features/admin/onboarding/onboarding.component').then(m => m.OnboardingComponent)
   },
   {
+    // Vista de impresión de la ficha: FUERA del layout admin a propósito. El
+    // chrome (sidebar + cabecera) se imprimía junto al documento y ensuciaba el
+    // PDF; acá la página es sólo el A4. Conserva los mismos guards de acceso.
+    path: 'admin/clients/:clientId/ficha-print',
+    canActivate: [roleGuard(['admin']), onboardingGuard, abilityGuard(ABILITIES.clientsView)],
+    loadComponent: () => import('./features/admin/clients/record-print/record-print.component').then(m => m.RecordPrintComponent)
+  },
+  {
     path: 'admin',
     canActivate: [roleGuard(['admin']), onboardingGuard],
     loadComponent: () => import('./layouts/admin-layout/admin-layout.component').then(m => m.AdminLayoutComponent),
@@ -70,11 +78,6 @@ export const routes: Routes = [
         path: 'clients',
         canActivate: [abilityGuard(ABILITIES.clientsView)],
         loadComponent: () => import('./features/admin/clients/clients-list.component').then(m => m.ClientsListComponent)
-      },
-      {
-        path: 'clients/:clientId/ficha-print',
-        canActivate: [abilityGuard(ABILITIES.clientsView)],
-        loadComponent: () => import('./features/admin/clients/record-print/record-print.component').then(m => m.RecordPrintComponent)
       },
       {
         path: 'packs',

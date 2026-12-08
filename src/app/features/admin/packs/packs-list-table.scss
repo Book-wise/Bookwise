@@ -95,8 +95,10 @@
   flex-shrink: 0;
   border-radius: var(--bw-radius-md);
   background: linear-gradient(135deg, var(--bw-100), var(--bw-50));
+  // Iniciales sobre el tinte de marca: en oscuro el azul de marca desaparece,
+  // el token de chip es el que mantiene contraste.
   border: 1px solid var(--bw-100);
-  color: var(--bw-500);
+  color: var(--bw-chip-text-primary, var(--bw-500));
   font-size: var(--bw-font-table);
   font-weight: var(--bw-weight-bold);
 }
@@ -160,7 +162,7 @@
   font-weight: var(--bw-weight-bold);
   text-transform: uppercase;
   letter-spacing: var(--bw-tracking-overline);
-  color: var(--bw-500);
+  color: var(--bw-tab-color, var(--bw-500));
 }
 
 .sp-subtable {

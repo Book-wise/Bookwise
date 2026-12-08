@@ -265,6 +265,10 @@ export interface Booking {
   internal_notes?: string | null;
   wc_order_id?: number | null;
   created_via?: 'admin_calendar' | 'agent' | 'online_webhook' | null;
+  /** Id de la conversación del agente que creó la reserva (aditivo, contrato v1). */
+  conversation_id?: string | null;
+  /** Integración de origen cuando la reserva la tomó un agente, p. ej. 'converxia' (aditivo). */
+  agent_integration?: string | null;
   last_modified_via?: 'admin_calendar' | 'agent' | null;
   created_at?: string;
   updated_at?: string;
@@ -670,6 +674,44 @@ export interface UsageResponse {
   data: UsageData;
 }
 
+// ── Consumo histórico (GET /subscription/usage/history?months=N) ─────────────
+/** Un bucket mensual de la serie. `month` es ISO year-month (`2026-05`); el API
+ *  entrega siempre `months` buckets ascendentes y rellena con `0` los meses sin
+ *  envíos. `email`/`whatsapp` son envíos COBRADOS (filas del ledger): un envío
+ *  bloqueado por cupo no deja fila, así que la serie mide confirmaciones
+ *  facturadas, no intentos. El bucket es el mes calendario de `created_at` en
+ *  America/Santiago y lo resuelve el API: el front solo lee `YYYY-MM`. */
+export interface UsageHistoryPoint {
+  month: string;
+  email: number;
+  whatsapp: number;
+}
+
+/** Payload de `GET /subscription/usage/history` (dentro del envoltorio `data`). */
+export interface UsageHistoryData {
+  account_id: number;
+  /** Ventana pedida (1..12, default 6): la serie trae exactamente ese largo. */
+  months: number;
+  /**
+   * Límite efectivo VIGENTE por canal (plan + packs), para la línea de referencia
+   * del gráfico. NO es un valor histórico por bucket.
+   */
+  limit?: { email: number; whatsapp: number };
+  /**
+   * Primer mes CON MEDICIÓN ("YYYY-MM") = MAX(arranque del ledger, mes de creación de
+   * la cuenta). Antes de eso no hay dato: los meses previos vuelven en 0 por falta de
+   * medición, no porque el consumo haya sido cero, así que se dibujan como hueco.
+   * Desde ese mes en adelante un 0 SÍ es cero envíos cobrados.
+   */
+  coverage_start?: string;
+  series: UsageHistoryPoint[];
+}
+
+/** Respuesta de `GET /subscription/usage/history?months=N`. */
+export interface UsageHistoryResponse {
+  data: UsageHistoryData;
+}
+
 // ── Plan catalog & subscription (GET /v1/plans · GET /v1/subscription) ────────
 /** Límites de entitlement de un plan (eje-b). `null` = cupo sin definir aún. */
 export interface PlanLimits {
@@ -687,7 +729,14 @@ export interface Plan extends PlanLimits {
   slug: string;
   name: string;
   billing_interval: 'month' | 'year';
+  /** Precio bruto (contractual): lo que se cobra. */
   price_clp: number;
+  /** Neto del plan (aditivo, `PlanResource.net_clp`). */
+  net_clp?: number;
+  /** IVA del plan (aditivo, `PlanResource.tax_clp`). */
+  tax_clp?: number;
+  /** Tasa de IVA vigente (aditivo, `PlanResource.tax_rate`; ej. `0.19`). */
+  tax_rate?: number;
 }
 
 /** Intervalo de un plan dentro del catálogo agrupado (GET /v1/plans). */
@@ -714,8 +763,12 @@ export interface SubscriptionAddon {
   type: 'email' | 'whatsapp';
   quantity: number;
   credits_per_pack: number;
-  /** Costo del add-on para el período (unitario × quantity). */
+  /** Costo del add-on para el período (unitario × quantity), bruto. */
   price_clp: number;
+  /** Neto del add-on (aditivo). */
+  net_clp?: number;
+  /** IVA del add-on (aditivo). */
+  tax_clp?: number;
 }
 
 /** Pack de confirmaciones ofrecido (catálogo de add-ons). */
@@ -723,6 +776,74 @@ export interface AddonCatalogItem {
   type: 'email' | 'whatsapp';
   credits_per_pack: number;
   price_clp: number;
+}
+
+// ── Feature add-ons: capacidades fuera del plan (GET /v1/subscription) ──────
+
+/** De dónde sale la capacidad: del plan, de un add-on contratado, o de ninguno. */
+export type FeatureAddonSource = 'included' | 'addon' | 'none';
+
+/**
+ * Override de soporte sobre la capacidad. El contrato manda `null` cuando no
+ * hay gestión; cuando la hay, la UI sólo lee su PRESENCIA (`true` u objeto),
+ * nunca su forma interna.
+ */
+export type FeatureAddonOverride = boolean | Record<string, unknown> | null;
+
+/** Add-on contratable que expone una capacidad (`addon` de `feature_addons[]`). */
+export interface FeatureAddonOffer {
+  key: string;
+  name: string;
+  /** Precio mensual del add-on. Es la ÚNICA fuente de precio del FE. */
+  price_clp: number;
+  status: string;
+  /** True sólo en los planes donde el add-on se puede contratar. */
+  purchasable: boolean;
+  /** Motivo legible de no elegibilidad (`null` si es contratable). */
+  reason: string | null;
+  /**
+   * Inicio del add-on activo (ISO 8601). Sólo viene con `source === 'addon'`.
+   * Aditivo: si falta o es `null`, la tarjeta no muestra fecha.
+   */
+  contracted_at?: string | null;
+  /**
+   * Baja programada (ISO 8601): cuando el add-on se apaga en una fecha futura
+   * (p. ej. al subir a un plan que ya incluye la capacidad). `null` si no hay.
+   */
+  cancel_at?: string | null;
+}
+
+/**
+ * Un ítem de `feature_addons[]` en `GET /v1/subscription` (bloque aditivo, S1).
+ * `features` (`{ "<key>": bool }`) NO cambia: este bloque agrega elegibilidad y
+ * precio, que el FE nunca deduce del slug del plan.
+ */
+export interface FeatureAddon {
+  feature_key: string;
+  source: FeatureAddonSource;
+  enabled: boolean;
+  override: FeatureAddonOverride;
+  addon: FeatureAddonOffer | null;
+}
+
+/** Fuente del día de cobro configurada por el cliente (contrato del API). */
+export type BillingDayMode = 'activation' | 'last_of_month' | 'fixed';
+
+/**
+ * Día de cobro de la suscripción (`billing_day` del recurso).
+ *
+ * `mode` es la AUTORIDAD (qué configuró el cliente) y `resolved` es el día del
+ * cobro que YA usa ese modo, clampeado: la UI pinta el selector con `mode` y el
+ * texto con `resolved`, sin calcular nada.
+ */
+export interface BillingDay {
+  mode: BillingDayMode;
+  /** Sólo con `mode = 'fixed'`. */
+  day: number | null;
+  /** Día del cobro de `effective_from`, clampeado a fin de mes. */
+  resolved: number;
+  /** Primer cobro que usa este modo (ISO 8601). */
+  effective_from: string;
 }
 
 /** Suscripción de la cuenta activa (GET /v1/subscription). */
@@ -735,17 +856,44 @@ export interface Subscription {
   current_period_start: string | null;
   current_period_end: string | null;
   next_billing_at: string | null;
+  /** Día de cobro configurado (aditivo). Ausente hasta que el API lo exponga. */
+  billing_day?: BillingDay | null;
+  /**
+   * Fecha límite del período de gracia (7 días desde el cobro rechazado), si el
+   * API la expone. El front NO la calcula: la política de cobro es del backend.
+   */
+  grace_until?: string | null;
   activated_at: string | null;
   paused_at: string | null;
   cancelled_at: string | null;
+  /**
+   * Capacidades efectivas de la cuenta (aditivo, contrato v1 del agente
+   * conversacional): `{ "conversational_agent": true }`. Se derivan del plan
+   * más los overrides de cuenta; el FE no las deduce del slug del plan.
+   */
+  features?: Record<string, boolean>;
   /** Packs de confirmaciones contratados (aditivo). */
   addons?: SubscriptionAddon[];
-  /** Costo total de los add-ons del período. */
+  /** Costo total de los add-ons del período (bruto). */
   addons_total_clp?: number;
-  /** Precio del plan + add-ons del período. */
+  /** Neto total de los add-ons del período (aditivo). */
+  addons_total_net_clp?: number;
+  /** IVA total de los add-ons del período (aditivo). */
+  addons_total_tax_clp?: number;
+  /** Precio del plan + add-ons del período (bruto). */
   total_price_clp?: number;
+  /** Neto del plan + add-ons del período (aditivo). */
+  total_net_clp?: number;
+  /** IVA del plan + add-ons del período (aditivo). */
+  total_tax_clp?: number;
   /** Catálogo de packs disponibles para contratar (aditivo). */
   addon_catalog?: AddonCatalogItem[];
+  /**
+   * Capacidades fuera del plan (aditivo): origen, elegibilidad y precio de cada
+   * add-on de capacidad. Ausente hasta que el API lo despliegue → la UI no
+   * pinta la tarjeta en vez de inventar precio o elegibilidad.
+   */
+  feature_addons?: FeatureAddon[];
 }
 
 /**
@@ -776,6 +924,98 @@ export interface SubscriptionResponse {
    * - `status: 'succeeded'` → el cobro se acreditó.
    */
   last_payment?: LastPayment | null;
+}
+
+// ── Cambio de plan con desactivación (POST /v1/subscription/plan) ───────────
+/**
+ * Destino de un cambio de plan: el slug del catálogo y la modalidad de pago.
+ * `POST /v1/subscription/plan` (owner|billing) recibe esto solo en el paso 1.
+ */
+export interface PlanChangeTarget {
+  slug: string;
+  billing_interval: 'month' | 'year';
+}
+
+/**
+ * Usuario de gestión que el plan nuevo NO admite si se cambia sin desactivar a
+ * nadie (`candidates` del eje `users` en el 409).
+ */
+export interface PlanDeactivationCandidateUser {
+  user_id: number;
+  name: string;
+  email: string;
+  roles: string[];
+  /** El API nunca lo manda como candidato; el diálogo lo filtra igual. */
+  is_owner: boolean;
+  active: boolean;
+  /** Hoy siempre `null`: no se muestra como fecha. */
+  last_activity: string | null;
+}
+
+/**
+ * Profesional que excede el cupo del plan nuevo. `tenant_name` es obligatorio en
+ * la UI: el mismo nombre puede existir en dos negocios de la cuenta.
+ */
+export interface PlanDeactivationCandidateProfessional {
+  professional_id: number;
+  tenant_id: number;
+  tenant_name: string;
+  name: string;
+  active: boolean;
+  /** Reservas futuras que se MANTIENEN (la desactivación es blanda). */
+  upcoming_bookings: number;
+}
+
+/** Un eje de cupo que excede el plan nuevo: límite, uso actual y candidatos. */
+export interface PlanAxisRequirement<TCandidate> {
+  limit: number;
+  current: number;
+  /** Cuántos hay que desactivar como mínimo: `current - limit`. */
+  excess: number;
+  candidates: TCandidate[];
+}
+
+/** Selección del paso 2: a quién se mantiene inactivo tras el cambio. */
+export interface PlanDeactivationSelection {
+  user_ids: number[];
+  professional_ids: number[];
+}
+
+/** Cuerpo de `POST /v1/subscription/plan`: paso 1 sin `deactivate`, paso 2 con él. */
+export interface PlanChangeBody extends PlanChangeTarget {
+  deactivate?: PlanDeactivationSelection;
+}
+
+/**
+ * Cuerpo del `409 plan_change_requires_deactivation`: el cambio NO se aplicó
+ * (no escribe nada) y describe qué ejes exceden el plan destino y a los
+ * candidatos desactivables.
+ */
+export interface PlanChangeRequiresDeactivation {
+  error: 'plan_change_requires_deactivation';
+  detail: string;
+  target: PlanChangeTarget;
+  requires: {
+    users: PlanAxisRequirement<PlanDeactivationCandidateUser>;
+    professionals: PlanAxisRequirement<PlanDeactivationCandidateProfessional>;
+  };
+}
+
+/** Resultado de las desactivaciones aplicadas por el cambio de plan (200). */
+export interface PlanDeactivationResult {
+  users: PlanDeactivationCandidateUser[];
+  professionals: PlanDeactivationCandidateProfessional[];
+}
+
+/** Suscripción devuelta por `POST /v1/subscription/plan`, con lo desactivado. */
+export interface PlanChangeSubscription extends Subscription {
+  deactivated?: PlanDeactivationResult;
+}
+
+/** Respuesta de `POST /v1/subscription/plan` (envoltorio `data`, como addons). */
+export interface PlanChangeResponse {
+  message?: string;
+  data: PlanChangeSubscription;
 }
 
 // ── Payment methods (P1 Transbank Oneclick Mall) ─────────────────────────────

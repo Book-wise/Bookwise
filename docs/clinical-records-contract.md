@@ -117,3 +117,34 @@ usa la pestaña Ficha para «fichas asociadas a la reserva».
 | `admin_general`, `admin_local`, `admin_location` | `clinical.view`, `clinical.manage`, `clinical_types.manage` |
 | `staff` | `clinical.view`, `clinical.manage` (sin `clinical_types.manage`) |
 | Recepción | ninguna por defecto (asignable a mano) |
+
+## Almacenamiento de imágenes (estado real, verificado el 2026-12-08)
+
+Esta sección no es contrato de la API, es el estado dónde vive cada imagen hoy. Existe porque el
+frontend no recibe ni construye URLs de storage: las consume o las deduce, y confundir los dos
+mundos termina en imágenes rotas o en un dato de salud expuesto.
+
+**Imágenes de ficha clínica → Backblaze B2, bucket privado.**
+
+- Bucket `bookwise` (región `us-east-005`, tipo **Private**, cifrado). Único prefijo: `clinical/`.
+- La imagen **nunca** se sirve por URL pública ni el front recibe una URL de B2.
+- Lectura sólo por endpoint autenticado: `GET /clinical-records/{id}/image/{key}` (binario) y dentro
+  del PDF (`GET /clinical-records/{id}/pdf`).
+- El backend resuelve el disco por configuración (`FILESYSTEM_CLINICAL_DISK`); verificado en el
+  entorno de dev: las escrituras ya caen en B2. Si una imagen devuelve 404 y el objeto sí está en el
+  bucket, el problema es del entorno (faltó reoptimizar la config o recargar PHP-FPM), no del cliente.
+
+**Avatares de usuario y logos de negocio → disco local del API (droplet).**
+
+- Guardados en `storage/app/public` y servidos por el propio dominio como `/storage/<path>`
+  (`/storage/user-avatars/{user_id}/{uuid}.webp`, `/storage/tenants/{uuid}/logos/…`).
+- El server genera un thumbnail WebP (~256 px) y no persiste el original.
+- Se evaluó moverlos a B2 y **se decidió no hacerlo**: son pocos archivos y chicos (medido: ~104 KB
+  totales), no crecen, y B2 agrega ~150 ms por request contra ~4 ms del disco local sin CDN delante.
+  Se revisa sólo si el volumen de `/storage/` lo justifica **y** hay CDN por delante.
+- `resolveApiUrl()` (`src/app/shared/utils/api-url.util.ts`) acepta tanto la ruta relativa
+  `/storage/…` como una URL absoluta: si algún día se migra, el cliente no necesita cambios.
+
+Regla para futuras pantallas: para la ficha se pide el endpoint de imagen (nunca se arma la URL de
+B2), y para avatares/logos se usa el valor que devuelve la API tal cual, pasado por `resolveApiUrl`.
+

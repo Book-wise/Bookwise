@@ -18,6 +18,7 @@ import { Business, ChangePasswordData } from '@models';
 import { checkPasswordStrength, isPasswordStrong } from '@shared/validators/password-strength.validator';
 import { PhoneInputComponent } from '@shared/components/phone-input/phone-input.component';
 import { UserAvatarComponent } from '@shared/components/user-avatar/user-avatar.component';
+import { ImageCropDialogComponent } from '@shared/components/image-crop-dialog/image-crop-dialog.component';
 import { switchTenantErrorKey } from '@shared/utils/switch-tenant-error.util';
 
 @Component({
@@ -25,7 +26,7 @@ import { switchTenantErrorKey } from '@shared/utils/switch-tenant-error.util';
   standalone: true,
   imports: [
     CommonModule, FormsModule, CardModule, InputTextModule, PasswordModule, ButtonModule,
-    MessageModule, PhoneInputComponent, UserAvatarComponent,
+    MessageModule, PhoneInputComponent, UserAvatarComponent, ImageCropDialogComponent,
   ],
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.scss'],
@@ -55,9 +56,20 @@ export class ProfileComponent implements OnInit {
   // ── Identidad del usuario autenticado (avatar + nombre + rol de sesión) ─────
   readonly userName = computed(() => this.auth.user()?.name ?? this.me()?.name ?? '');
   readonly userEmail = computed(() => this.auth.user()?.email ?? this.me()?.email ?? '');
-  /** URL del avatar del usuario autenticado (fallback → iniciales en el componente). */
-  readonly userAvatar = computed(() => this.auth.user()?.avatar_url ?? this.me()?.avatar_url ?? null);
+  /**
+   * URL del avatar del usuario autenticado (fallback → iniciales en el componente).
+   * Manda `/auth/me`: es la única fuente que se refresca tras subir o quitar la
+   * foto. `user()` sólo se reescribe en login y en el switch de negocio, así que
+   * preferirlo dejaría visible la foto recién borrada.
+   */
+  readonly userAvatar = computed(() => {
+    const me = this.me();
+    if (me) return me.avatar_url ?? null;
+    return this.auth.user()?.avatar_url ?? null;
+  });
   readonly avatarSaving = signal(false);
+  /** Archivo elegido por el usuario, pendiente de recorte (null = diálogo cerrado). */
+  readonly avatarFile = signal<File | null>(null);
   readonly userRoleLabel = computed(() => {
     const role = this.auth.userRole();
     if (role === 'admin') return this.lang.t('ui.role.admin');
@@ -112,12 +124,51 @@ export class ProfileComponent implements OnInit {
     return biz.logo_url ?? null;
   }
 
-  /** Handler del input file del avatar: valida imagen y sube vía /auth/me/avatar. */
+  /** Handler del input file del avatar: abre el recorte antes de subir nada. */
   onAvatarInput(event: Event): void {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0] ?? null;
     input.value = '';
-    if (file) this.changeAvatar(file);
+    if (file) this.avatarFile.set(file);
+  }
+
+  /** El diálogo de recorte confirmó: sube el archivo ya recortado. */
+  onAvatarCropped(file: File): void {
+    this.avatarFile.set(null);
+    this.changeAvatar(file);
+  }
+
+  /**
+   * DELETE /auth/me/avatar — quita la foto y vuelve al fallback de iniciales.
+   * Sin foto (o con otra operación en curso) no hay nada que borrar: la acción
+   * tampoco se renderiza, así que este guardia es defensivo.
+   */
+  removeAvatar(): void {
+    if (!this.userAvatar() || this.avatarSaving()) return;
+    this.avatarSaving.set(true);
+    this.authApi.removeAvatar().subscribe({
+      next: () => {
+        this.avatarSaving.set(false);
+        this.auth.loadMe(true).subscribe();
+        this.messageService.add({
+          severity: 'success',
+          summary: this.lang.t('profile.avatar.remove'),
+          detail: this.lang.t('profile.avatar.removed'),
+          key: 'global',
+          life: 4000,
+        });
+      },
+      error: () => {
+        this.avatarSaving.set(false);
+        this.messageService.add({
+          severity: 'error',
+          summary: this.lang.t('ui.error'),
+          detail: this.lang.t('profile.avatar.error'),
+          key: 'global',
+          life: 4000,
+        });
+      },
+    });
   }
 
   /** POST /auth/me/avatar — sube el avatar, refresca /auth/me y notifica. */

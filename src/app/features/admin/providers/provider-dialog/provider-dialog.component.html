@@ -54,6 +54,9 @@
         class="w-full"
         [showClear]="true"
       />
+      <!-- La autoridad es por NEGOCIO, no por sucursal: mover a alguien de local
+           no toca sus roles ni sus permisos puntuales. -->
+      <p class="field-hint">{{ lang.t('providers.location_keeps_authority') }}</p>
     </div>
 
     <div class="field">

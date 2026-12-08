@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "comments": [
+    {
+      "id": "lt6x9d5b",
+      "file": "01-seccion-con-la-tarjeta.html",
+      "selector": "body > div > main",
+      "excerpt": "Administrar mi plan Cambia de plan y ajusta tus adicionales sin salir de esta pantalla. Mi plan Administrar mi plan Puedes ampliar tu plan con estos adicionales ✉ Confirmaciones por email Envía confirmaciones y recordatorios de citas por correo electrónico. Agrega de a 500 extras por $3.990 − 0 pack",
+      "comment": "traete los elementos de la pantalla tal cual es ahora a este diseño para no generar confusion",
+      "createdAt": "2026-12-05T23:44:29.981Z",
+      "status": "resolved",
+      "sentAt": "2026-12-05T23:44:30.271Z",
+      "resolvedAt": "2026-12-05T23:45:17.853Z",
+      "resolution": "Traje la pantalla real completa: sidebar de la app, nav del shell (PAGO/PLAN), header «Cambia a un plan mejor» con toggle Mensual/Anual, los 4 planes reales con sus features y precios, el panel de resumen ($51.990 + extras + total $59.990) y la sección de adicionales con los packs reales. La tarjeta nueva queda como tercera tarjeta de esa misma grilla."
+    },
+    {
+      "id": "lfaocw28",
+      "file": "01-seccion-con-la-tarjeta.html",
+      "selector": "body > div > div > main > div > section > div > article:nth-of-type(3)",
+      "excerpt": "✦ Agente conversacional Toma reservas por WhatsApp en tu agenda, con tus sucursales y profesionales. Actívalo por $19.990 al mes No activo No es un pack: se mantiene activo hasta que lo des de baja. Activar el agente conversacional Se activa al confirmar",
+      "comment": "puedes implementar los colores y mensajes de error en esta como aparecen en el segundo canvas",
+      "createdAt": "2026-12-05T23:45:47.770Z",
+      "status": "resolved",
+      "sentAt": "2026-12-05T23:45:47.810Z",
+      "resolvedAt": "2026-12-05T23:48:07.626Z",
+      "resolution": "La tarjeta de capacidad ahora usa los mismos chips y bordes por estado del artboard 02 (off/activo/incluido/soporte, con sus tintes 18%/14%) y agregué una franja con los cuatro errores del contrato usando el copy y los colores del artboard 03: 409 no elegible, 400 ya incluido, red caída y cortesía de soporte."
+    },
+    {
+      "id": "eh2s1302",
+      "file": "01-seccion-con-la-tarjeta.html",
+      "selector": "body > div > div > main > div > section > div:nth-of-type(2) > div > article:nth-of-type(4) > div:nth-of-type(1) > div > span",
+      "excerpt": "Ya incluido (400)",
+      "comment": "quita los errores numericos como 400 o 409, solo indicaciones user-friendly",
+      "createdAt": "2026-12-05T23:47:59.079Z",
+      "status": "resolved",
+      "sentAt": "2026-12-05T23:47:59.106Z",
+      "resolvedAt": "2026-12-05T23:48:21.630Z",
+      "resolution": "Saqué los códigos numéricos del copy: «No elegible (409)» pasó a «No disponible en tu plan» y «Ya incluido (400)» a «Ya está en tu plan». Los títulos de las seis tarjetas quedaron en lenguaje de usuario, sin códigos ni nombres técnicos."
+    }
+  ]
+}

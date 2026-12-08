@@ -4,7 +4,6 @@ import { Router } from '@angular/router';
 import { CardModule } from 'primeng/card';
 import { ButtonModule } from 'primeng/button';
 import { SkeletonModule } from 'primeng/skeleton';
-import { PopoverModule } from 'primeng/popover';
 import { LanguageService } from '@services/language.service';
 import { SubscriptionStore } from '@core/stores/subscription.store';
 import { SubscriptionAddon } from '@models';
@@ -34,9 +33,10 @@ const KEY_BY_FAILURE_CODE: Record<string, string> = {
  * Muestra el plan vigente, los add-ons contratados y el total, con:
  *  - una caja azul informativa (#19): total + próxima fecha de facturación
  *    (`next_billing_at`) + aviso de cobro;
- *  - un popover de desglose (#17): Plan / Add-ons / Impuestos / Total con
- *    "Ver más detalles" (los impuestos son un placeholder hasta que el backend
- *    exponga neto+IVA, ver `billing-plans-addons.md` #16).
+ *  - un totalizador: el bruto real (plan + add-ons), su intervalo y «CLP + IVA»;
+ *  - el recibo «Detalle del plan» (#16): filas en NETO (plan, un add-on por fila)
+ *    más el IVA real del período. El desglose en popover vive en «Administrar
+ *    plan», detrás del «?» junto al nombre («Ver más detalles» vuelve acá).
  *
  * La edición (cambio de plan / add-ons) vive en `/admin/planes/administrar`.
  */
@@ -44,7 +44,7 @@ const KEY_BY_FAILURE_CODE: Record<string, string> = {
   selector: 'bw-my-plan',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, CardModule, ButtonModule, SkeletonModule, PopoverModule],
+  imports: [CommonModule, CardModule, ButtonModule, SkeletonModule],
   templateUrl: './my-plan.component.html',
   styleUrls: ['./my-plan.component.scss'],
 })
@@ -60,6 +60,14 @@ export class MyPlanComponent implements OnInit {
   readonly totalPrice = computed(() => this.store.subscription()?.total_price_clp ?? 0);
   readonly planPrice = computed(() => this.currentPlan()?.price_clp ?? 0);
   readonly nextBillingAt = computed(() => this.store.subscription()?.next_billing_at ?? null);
+
+  /**
+   * Desglose neto/IVA del período (#16). Los netos caen al bruto cuando el payload
+   * no trae el desglose aditivo, para no mostrar ceros ni inventar impuestos.
+   */
+  readonly planNet = computed(() => this.currentPlan()?.net_clp ?? this.planPrice());
+  readonly addonsNet = computed(() => this.store.subscription()?.addons_total_net_clp ?? this.addonsTotal());
+  readonly totalTax = computed(() => this.store.subscription()?.total_tax_clp ?? 0);
 
   /**
    * Primer cobro pendiente (S15): el BE deja la suscripción en `pending` mientras
@@ -143,6 +151,11 @@ export class MyPlanComponent implements OnInit {
     return `${channel} · ${this.lang.t('plans.addon_credits', { n: String(credits) })}`;
   }
 
+  /** Neto de un add-on contratado, con caída al bruto. */
+  addonNet(addon: SubscriptionAddon): number {
+    return addon.net_clp ?? addon.price_clp;
+  }
+
   price(value: number | null | undefined): string {
     return formatCLP(value);
   }
@@ -151,13 +164,17 @@ export class MyPlanComponent implements OnInit {
     this.router.navigate(['/admin/planes/administrar']);
   }
 
-  goToBilling(): void {
-    this.router.navigate(['/admin/facturacion']);
-  }
-
   /** Lleva al historial de cargos, donde el código del proveedor explica el rechazo. */
   goToHistory(): void {
     this.router.navigate(['/admin/facturacion/historial']);
+  }
+
+  /**
+   * Salvida del estado «sin plan»: la pantalla que sí puede resolverlo es el
+   * catálogo, no esta vista de sólo lectura.
+   */
+  goToCatalog(): void {
+    this.router.navigate(['/admin/planes/administrar']);
   }
 
   /**

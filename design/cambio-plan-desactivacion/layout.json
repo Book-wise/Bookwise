@@ -1,0 +1,21 @@
+{
+  "arrangement": "column",
+  "positions": {
+    "system": {
+      "x": 0,
+      "y": 0
+    },
+    "01-dialogo-dos-ejes.html": {
+      "x": 0,
+      "y": 1350
+    },
+    "02-estados-bloqueados.html": {
+      "x": 0,
+      "y": 2380
+    },
+    "03-mobile-390.html": {
+      "x": 0,
+      "y": 3410
+    }
+  }
+}

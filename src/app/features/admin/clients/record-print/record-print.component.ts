@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { CommonModule, Location } from '@angular/common';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { LanguageService } from '@services/language.service';
 import { AuthService } from '@services/auth.service';
@@ -10,6 +10,7 @@ import { ClinicalRecordsApiService } from '@services/api/clinical-records-api.se
 import { ClinicalRecordTypesStore } from '@core/stores/clinical-record-types.store';
 import { HttpErrorService } from '@services/http-error.service';
 import { formatDate } from '@features/admin/bookings/booking-detail-dialog/tabs/ficha/record-format';
+import { resolveApiUrl } from '@shared/utils/api-url.util';
 
 /**
  * Vista de impresión de la ficha del paciente (artboard
@@ -38,6 +39,7 @@ export class RecordPrintComponent implements OnInit {
   private readonly typesStore = inject(ClinicalRecordTypesStore);
   private readonly httpError = inject(HttpErrorService);
   private readonly location = inject(Location);
+  private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   readonly lang = inject(LanguageService);
   private readonly auth = inject(AuthService);
@@ -52,6 +54,13 @@ export class RecordPrintComponent implements OnInit {
   readonly loading = signal(true);
 
   readonly business = computed<Business | null>(() => this.auth.me()?.business ?? null);
+
+  /**
+   * Logo del negocio ya resuelto a URL absoluta. La API devuelve rutas relativas
+   * (`/storage/...`), así que usarlas crudas hace que el navegador las busque en el
+   * host del front y la imagen no cargue — ni en pantalla ni al imprimir.
+   */
+  readonly businessLogo = computed(() => resolveApiUrl(this.business()?.logo_url));
 
   /** Atenciones de la historia en orden cronológico ascendente. */
   readonly sortedRecords = computed(() =>
@@ -146,7 +155,19 @@ export class RecordPrintComponent implements OnInit {
     return (path ?? '').split('/').pop() ?? '';
   }
 
+  /**
+   * «Volver» devuelve al lugar de origen. Si la impresión se abrió desde el
+   * diálogo de una reserva, vuelve al calendario con esa reserva para reabrirla
+   * en la pestaña Ficha; si no, usa el historial del navegador.
+   */
   goBack(): void {
+    const bookingId = Number(this.route.snapshot.queryParamMap.get('booking'));
+    if (Number.isFinite(bookingId) && bookingId > 0) {
+      this.router.navigate(['/admin/calendar'], {
+        queryParams: { booking: bookingId, tab: 'ficha' },
+      });
+      return;
+    }
     this.location.back();
   }
 

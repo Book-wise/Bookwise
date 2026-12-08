@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Día de cobro — fila de lectura + diálogo</title>
+<style>
+  :root{
+    --bw-900:#012663; --bw-600:#083d96; --bw-500:#0b3d95; --bw-300:#046af4; --bw-100:#dbeafe; --bw-50:#f0f6ff;
+    --surface-ground:#f0f5ff; --surface-card:#ffffff; --surface-border:#e5e7eb; --bw-surface-muted:#f3f4f6;
+    --text-color:#1a2744; --text-color-secondary:#6b7280; --text-heading:#111827;
+    --bw-payment-paid:#1FB27C; --bw-chip-text-success:#166534;
+    --bw-radius-md:6px; --bw-radius-lg:8px; --bw-radius-xl:12px; --bw-radius-pill:999px;
+    --bw-text-2xs:.6875rem; --bw-text-xs:.75rem; --bw-text-sm:.875rem; --bw-text-base:1rem; --bw-text-lg:1.125rem; --bw-text-xl:1.25rem;
+    --bw-weight-medium:500; --bw-weight-semibold:600;
+    --bw-shadow-card:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+    --bw-shadow-popover:0 4px 12px rgba(0,0,0,.15);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:var(--bw-text-base);line-height:1.5;color:var(--text-color);background:var(--surface-ground)}
+  button{font:inherit;color:inherit}
+  :focus-visible{outline:2px solid var(--bw-300);outline-offset:2px}
+
+  .app{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+  .sidebar{background:linear-gradient(180deg,var(--bw-900),var(--bw-600));color:rgba(255,255,255,.68);padding:1.25rem .75rem;display:flex;flex-direction:column;gap:1rem}
+  .sidebar__brand{display:flex;align-items:center;gap:.5rem;color:#fff;font-weight:var(--bw-weight-semibold);padding:0 .5rem}
+  .sidebar__brand span{width:26px;height:26px;border-radius:var(--bw-radius-md);background:var(--bw-300);display:grid;place-items:center;font-size:.75rem}
+  .sidebar__item{display:block;padding:.5rem .625rem;border-radius:var(--bw-radius-md);font-size:var(--bw-text-sm);color:inherit;text-decoration:none}
+  .sidebar__item[aria-current]{background:rgba(255,255,255,.14);color:#fff}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:1rem;background:var(--surface-card);border-bottom:1px solid var(--surface-border);padding:.75rem 1.5rem;font-size:var(--bw-text-sm)}
+  .content{padding:1.5rem 2rem;display:flex;flex-direction:column;gap:1.25rem}
+  .content h1{margin:0;font-size:var(--bw-text-xl);font-weight:var(--bw-weight-medium);color:var(--text-heading)}
+
+  /* Fila de lectura: el dato y su acción, sin formulario permanente */
+  .row{display:flex;align-items:center;justify-content:space-between;gap:1rem;background:var(--surface-card);border:1px solid var(--surface-border);border-radius:var(--bw-radius-xl);box-shadow:var(--bw-shadow-card);padding:1rem 1.25rem}
+  .row__label{font-size:var(--bw-text-sm);color:var(--text-color-secondary)}
+  .row__value{font-size:var(--bw-text-base);font-weight:var(--bw-weight-semibold);color:var(--text-heading)}
+  .row__meta{font-size:var(--bw-text-xs);color:var(--text-color-secondary);margin-top:.125rem}
+  .btn{border:none;border-radius:var(--bw-radius-md);padding:.5rem .875rem;font-size:var(--bw-text-sm);font-weight:var(--bw-weight-medium);cursor:pointer}
+  .btn--primary{background:var(--bw-300);color:#fff}
+  .btn--outline{background:transparent;border:1px solid var(--surface-border);color:var(--text-color)}
+  .btn--text{background:transparent;color:var(--text-color-secondary)}
+
+  .backdrop{position:fixed;inset:0;background:rgba(1,38,99,.35);display:grid;place-items:center;padding:1.5rem}
+  .dialog{width:100%;max-width:30rem;background:var(--surface-card);border-radius:var(--bw-radius-xl);box-shadow:var(--bw-shadow-popover);overflow:hidden}
+  .dialog__header{padding:1.125rem 1.25rem .5rem}
+  .dialog__title{margin:0;font-size:var(--bw-text-lg);font-weight:var(--bw-weight-semibold);color:var(--text-heading)}
+  .dialog__sub{margin:.25rem 0 0;font-size:var(--bw-text-sm);color:var(--text-color-secondary)}
+  .dialog__body{padding:.75rem 1.25rem 1rem;display:flex;flex-direction:column;gap:.5rem}
+  .dialog__footer{display:flex;justify-content:flex-end;gap:.5rem;padding:.875rem 1.25rem;border-top:1px solid var(--surface-border)}
+
+  .opt{display:grid;grid-template-columns:auto 1fr;gap:.625rem;padding:.625rem .75rem;border:1px solid var(--surface-border);border-radius:var(--bw-radius-lg);cursor:pointer}
+  .opt--selected{border-color:var(--bw-300);background:color-mix(in srgb,var(--bw-300) 6%,var(--surface-card))}
+  .opt input{margin:.2rem 0 0;accent-color:var(--bw-300);width:1rem;height:1rem}
+  .opt__name{font-size:var(--bw-text-sm);font-weight:var(--bw-weight-medium)}
+  .opt__desc{margin:.125rem 0 0;font-size:var(--bw-text-xs);color:var(--text-color-secondary)}
+  .preview{margin:.25rem 0 0;padding:.75rem .875rem;border-radius:var(--bw-radius-lg);background:var(--bw-surface-muted);font-size:var(--bw-text-xs);display:flex;flex-direction:column;gap:.25rem}
+  .preview strong{font-weight:var(--bw-weight-semibold)}
+
+  .ghost{height:120px;border:1px dashed var(--surface-border);border-radius:var(--bw-radius-xl);background:var(--surface-card)}
+  .switch{position:fixed;left:50%;transform:translateX(-50%);bottom:1rem;display:flex;gap:.25rem;background:#111827;border-radius:var(--bw-radius-pill);padding:.25rem;box-shadow:var(--bw-shadow-popover);z-index:10}
+  .switch button{background:transparent;border:none;color:rgba(255,255,255,.7);font-size:var(--bw-text-xs);padding:.375rem .75rem;border-radius:var(--bw-radius-pill);cursor:pointer}
+  .switch button[aria-pressed="true"]{background:var(--bw-300);color:#fff}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="sidebar__brand"><span>BW</span> Bookwise</div>
+    <nav>
+      <a class="sidebar__item" href="#">Agenda</a>
+      <a class="sidebar__item" aria-current="page" href="#">Facturación</a>
+    </nav>
+  </aside>
+
+  <main>
+    <header class="topbar"><span>Kinesilk SPA · RUT 76.123.456-K</span><span>Admin</span></header>
+    <div class="content">
+      <h1>Facturación</h1>
+
+      <!-- Fila de sólo lectura con la acción a la derecha -->
+      <div class="row">
+        <div>
+          <div class="row__label">Día de cobro</div>
+          <div class="row__value" id="rowValue">Un día específico · 15</div>
+          <div class="row__meta" id="rowMeta">Próximo cobro el 5 de febrero · a partir del 5 de marzo se cobra el día 15</div>
+        </div>
+        <button class="btn btn--outline" id="openBtn">Cambiar</button>
+      </div>
+
+      <div class="ghost"></div>
+    </div>
+  </main>
+</div>
+
+<!-- Diálogo con la consecuencia explicada antes de confirmar -->
+<div class="backdrop" id="backdrop">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
+    <header class="dialog__header">
+      <h2 class="dialog__title" id="dlg-title">Día de cobro</h2>
+      <p class="dialog__sub">El cambio rige desde el próximo vencimiento. El cobro ya comprometido no se mueve.</p>
+    </header>
+
+    <div class="dialog__body">
+      <label class="opt opt--selected" id="dlg-last">
+        <input type="radio" name="dlg" value="last_of_month" />
+        <span><span class="opt__name">Último día del mes <em style="font-style:normal;color:var(--bw-chip-text-success);font-size:var(--bw-text-2xs);">· recomendado</em></span>
+        <span class="opt__desc">En meses cortos, el último día disponible.</span></span>
+      </label>
+      <label class="opt" id="dlg-fixed">
+        <input type="radio" name="dlg" value="fixed" checked />
+        <span><span class="opt__name">Un día específico (15)</span>
+        <span class="opt__desc">Si el mes no tiene ese día, cobramos el último.</span></span>
+      </label>
+      <label class="opt" id="dlg-activation">
+        <input type="radio" name="dlg" value="activation" />
+        <span><span class="opt__name">El día en que empezó tu plan (17)</span>
+        <span class="opt__desc">Se mantiene el del alta de la suscripción.</span></span>
+      </label>
+
+      <div class="preview" id="preview">
+        <span><strong>Próximo cobro:</strong> 5 de febrero (sin cambios)</span>
+        <span><strong>A partir del 5 de marzo:</strong> se cobra el día 15</span>
+      </div>
+    </div>
+
+    <footer class="dialog__footer">
+      <button class="btn btn--text">Cancelar</button>
+      <button class="btn btn--primary">Guardar</button>
+    </footer>
+  </div>
+</div>
+
+<div class="switch" role="group" aria-label="Modo de cobro">
+  <button data-mode="last_of_month" aria-pressed="false">Último día</button>
+  <button data-mode="fixed" aria-pressed="true">Día específico</button>
+  <button data-mode="activation" aria-pressed="false">Día del alta</button>
+</div>
+
+<script>
+  const DATA = {
+    last_of_month: { row: 'Último día del mes', meta: 'Próximo cobro el 5 de febrero · a partir del 28 de febrero se cobra el cierre de mes',
+                     preview: '<span><strong>Próximo cobro:</strong> 5 de febrero (sin cambios)</span><span><strong>A partir del 28 de febrero:</strong> se cobra el último día del mes</span>' },
+    fixed:         { row: 'Un día específico · 15', meta: 'Próximo cobro el 5 de febrero · a partir del 5 de marzo se cobra el día 15',
+                     preview: '<span><strong>Próximo cobro:</strong> 5 de febrero (sin cambios)</span><span><strong>A partir del 5 de marzo:</strong> se cobra el día 15</span>' },
+    activation:    { row: 'El día en que empezó tu plan · 17', meta: 'Próximo cobro el 5 de febrero · vuelve al día 17 desde el 5 de febrero',
+                     preview: '<span><strong>Próximo cobro:</strong> 5 de febrero</span><span><strong>Se cobra el día 17</strong> (el del alta de la suscripción)</span>' },
+  };
+
+  function render(mode) {
+    document.querySelectorAll('.opt').forEach((el) => el.classList.remove('opt--selected'));
+    document.getElementById('dlg-' + (mode === 'last_of_month' ? 'last' : mode)).classList.add('opt--selected');
+    document.querySelectorAll('input[name="dlg"]').forEach((i) => { i.checked = i.value === mode; });
+    document.querySelectorAll('.switch button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
+    document.getElementById('rowValue').textContent = DATA[mode].row;
+    document.getElementById('rowMeta').textContent = DATA[mode].meta;
+    document.getElementById('preview').innerHTML = DATA[mode].preview;
+  }
+
+  document.querySelectorAll('input[name="dlg"]').forEach((i) => i.addEventListener('change', () => render(i.value)));
+  document.querySelectorAll('.switch button').forEach((b) => b.addEventListener('click', () => render(b.dataset.mode)));
+  document.getElementById('openBtn').addEventListener('click', () => { document.getElementById('backdrop').style.display = 'grid'; });
+  render('fixed');
+</script>
+</body>
+</html>

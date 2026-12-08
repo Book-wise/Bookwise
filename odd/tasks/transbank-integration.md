@@ -52,6 +52,35 @@ Branch `feat/transbank-integration` (worktree Bookwise-transbank). El backend ya
 - S16 (BE, corrección del contrato S15): (1) el checkout pasa a **`POST /v1/subscription/checkout`** (SINGULAR, sin id): opera sobre la suscripción viva de la cuenta activa, como `/subscription` y `/subscription/addons`; `/subscriptions/{subscription}/checkout` ya NO existe. Respuestas: 200 sub `active` + `data.payment.status = succeeded`; 402 `first_month_charge_rejected` (sub sigue `pending`, reintentable); 404 `subscription_not_found` (no hay sub viva, p. ej. cancelled → upsell de reactivación); 403 `insufficient_account_role`; 503 `payment_provider_unavailable`. (2) `GET /v1/subscription` agrega **`last_payment`** como HERMANO de `data` (`{ data: {...}, last_payment: { id, kind, status, failure_code, paid_at, amount_clp, ... } }`): `last_payment = null` → sub pending pero el cobro aún NO se intentó; `last_payment.status = 'failed'` → cobro rechazado, `failure_code` trae el motivo; tras retry exitoso → `data.status = active` y `last_payment.status = succeeded`. El FE ya no adivina por `status === 'pending'` a secas.
 - T6 [S15,S16] FE checkout P2: consumir `POST /v1/subscriptions/{id}/checkout` (Sanctum); pantalla "tarjeta activa / cobro fallido: reintentá" con CTA reintentar cobro idempotente para la sub `pending` + payment `recurring/failed`; reflejar pending→active en "Mi plan". T6a (checkout client + modelo + spec) DONE en `9bc0cd6`. T6b (store.checkout + banner pending + CTA reintento + i18n + specs) DONE en `ac11a16`. Detección: `Subscription.status === 'pending'` es el único trigger.
 
+## Enroll en dev — 503 `payment_provider_unavailable` (diagnóstico verificado 2026-11-30)
+
+El gate del **enroll** NO es `TRANSBANK_ENABLED`: es `TransbankConfig::enrollmentAvailable()`
+(`app/Services/Billing/Transbank/TransbankConfig.php:81-84`) = `isConfigured() && (isIntegration() || enabled)`.
+En integración, el flag es irrelevante para inscribir; el 503 sale porque `isConfigured()` (:59-64) exige
+**commerce_code + store_code + api_key_secret**.
+
+Variables para habilitarlo (config/services.php, bloque `transbank`):
+
+    TRANSBANK_ENVIRONMENT=integration
+    TRANSBANK_COMMERCE_CODE=<commerce code Mall>
+    TRANSBANK_CHILD_COMMERCE_CODE=<commerce code Tienda>   # mapea a store_code (NO es TRANSBANK_STORE_CODE)
+    TRANSBANK_API_KEY_SECRET=<api key secret>
+    TRANSBANK_RETURN_URL=https://dev.bookwise.cl/v1/billing/transbank/return
+    TRANSBANK_FRONTEND_RESULT_URL=https://<host-front>/<pantalla-resultado>
+    TRANSBANK_ENABLED=true          # solo para COBRAR, no para inscribir
+    TRANSBANK_CONTRACT_CONFIRMED=false   # solo importa en producción
+
+Después de tocar el entorno: `config:clear` / `config:cache`.
+
+- **Vuelta del navegador**: `Route::match(['get','post'], '/billing/transbank/return')` (`routes/api.php:85`) es
+  **pública, sin auth**, y resuelve por el hash del token, no por sesión. El `response_url` sale de
+  `TRANSBANK_RETURN_URL` y, si está vacío, cae a `APP_URL` ⇒ si apuntan a localhost el flujo se corta
+  aunque las credenciales estén bien.
+- **Front**: `enrollment-result.component.ts` ya hace lo correcto — lee `?n=<nonce>` y consulta
+  `GET /v1/payment-methods/enrollment-result`; el `status` del redirect es sólo hint de UX.
+- **Fail-closed**: `chargingEnabled()` (:90-95) = `isConfigured() && enabled && (!isProduction() || contractConfirmed)`
+  ⇒ el contrato sólo bloquea el cobro en producción; `TRANSBANK_ENABLED` bloquea el cobro en todos los entornos.
+
 ## Log
 
 - L1 (2026-02-12): "puedes moverte a otra branch desde develop... quiero que completemos la integracion de transbank, para que ejecutemos las pruebas". Creado worktree + branch desde origin/develop.

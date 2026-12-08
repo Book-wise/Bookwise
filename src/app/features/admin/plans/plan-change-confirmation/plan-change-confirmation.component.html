@@ -1,0 +1,61 @@
+<bw-dialog
+  [visible]="visible()"
+  [header]="lang.t('plans.confirmation.title')"
+  [footer]="actions"
+  width="32rem"
+  (dismissed)="close()">
+  <div class="confirmation">
+    <p class="confirmation__lead">
+      {{ lang.t('plans.confirmation.lead', { plan: planName() }) }}
+    </p>
+    @if (priceLabel()) {
+      <p class="confirmation__price">{{ lang.t('plans.confirmation.price_line', { price: priceLabel() }) }}</p>
+    }
+
+    @if (hasDeactivations()) {
+      <section class="confirmation__deactivated">
+        <h3 class="confirmation__section-title">{{ lang.t('plans.confirmation.deactivated_title') }}</h3>
+        <ul class="confirmation__list">
+          @for (user of deactivatedUsers(); track user.user_id) {
+            <li class="confirmation__item">
+              <span class="confirmation__name">{{ user.name }}</span>
+              <span class="confirmation__tag">{{ user.email }}</span>
+            </li>
+          }
+          @for (professional of deactivatedProfessionals(); track professional.professional_id) {
+            <li class="confirmation__item">
+              <span class="confirmation__name">{{ professional.name }}</span>
+              <span class="confirmation__tag">{{ professional.tenant_name }}</span>
+              <span class="confirmation__tag confirmation__tag--kept">{{ professionalHint(professional) }}</span>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    @if (hasDeactivations()) {
+      <div class="confirmation__kept">
+        <i class="pi pi-check-circle confirmation__kept-icon" aria-hidden="true"></i>
+        <div>
+          <p class="confirmation__kept-title">{{ lang.t('plans.confirmation.kept_title') }}</p>
+          <p class="confirmation__kept-body">{{ lang.t('plans.confirmation.kept_body') }}</p>
+        </div>
+      </div>
+    } @else {
+      <!-- Sin desactivaciones no corresponde hablar de datos conservados. -->
+      <div class="confirmation__kept">
+        <i class="pi pi-check-circle confirmation__kept-icon" aria-hidden="true"></i>
+        <div>
+          <p class="confirmation__kept-title">{{ lang.t('plans.confirmation.no_deactivations_title') }}</p>
+          <p class="confirmation__kept-body">{{ lang.t('plans.confirmation.no_deactivations_body') }}</p>
+        </div>
+      </div>
+    }
+  </div>
+
+  <ng-template #actions>
+    <p-button
+      [label]="lang.t('plans.confirmation.accept')"
+      (onClick)="close()" />
+  </ng-template>
+</bw-dialog>

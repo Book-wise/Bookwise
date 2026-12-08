@@ -49,7 +49,7 @@
   font-weight: var(--bw-weight-bold);
   text-transform: uppercase;
   letter-spacing: var(--bw-tracking-overline);
-  color: var(--bw-500);
+  color: var(--bw-tab-color, var(--bw-500));
 }
 
 .sfd-attr {

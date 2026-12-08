@@ -14,7 +14,7 @@
     <article class="print-page">
       <header class="doc-head">
         <div class="doc-head__brand">
-          @if (business()?.logo_url; as logo) {
+          @if (businessLogo(); as logo) {
             <img class="doc-head__logo" [src]="logo" [alt]="business()?.name ?? ''" />
           } @else {
             <span class="doc-head__logo doc-head__logo--fallback" aria-hidden="true">BW</span>

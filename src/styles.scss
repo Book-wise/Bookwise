@@ -92,6 +92,11 @@ body.dark-theme {
   // (#1e293b) para que el hover se note. Sin esto el token queda claro (#f3f4f6)
   // y produce fondos blancos dentro del tema oscuro.
   --bw-surface-muted: #263449;
+  // Mini-calendario del sidebar: un poco más de cuerpo que el glass base, que en
+  // oscuro se perdía contra el gradiente del sidebar.
+  --agenda-nav-bg:     rgba(255, 255, 255, 0.18);
+  --agenda-nav-border: rgba(255, 255, 255, 0.26);
+  --agenda-nav-hover:  rgba(255, 255, 255, 0.2);
   --text-color:           #e4e4e7;
   --text-color-secondary: #94a3b8;
   --text-heading:         var(--text-color);
@@ -242,6 +247,16 @@ body.theme-kinesilk {
   --sidebar-active-bg:   rgba(47, 47, 38, 0.12);
   --sidebar-active-border: #2f5d5a;
   --sidebar-divider:     rgba(47, 47, 38, 0.12);
+  // Mini-calendario: superficie casi blanca (antes se traslucía el powder blue)
+  // con texto oscuro, coherente con el sidebar de este tema.
+  --agenda-nav-bg:          rgba(255, 255, 255, 0.68);
+  --agenda-nav-border:      rgba(255, 255, 255, 0.9);
+  --agenda-nav-fg:          #2f2f26;
+  --agenda-nav-fg-muted:    rgba(47, 47, 38, 0.6);
+  --agenda-nav-hover:       rgba(47, 47, 38, 0.1);
+  --agenda-nav-today:       #2f5d5a;
+  --agenda-nav-selected-bg: rgba(186, 222, 218, 0.9);
+  --agenda-nav-selected-fg: #2f2f26;
   // El sidebar de este tema es powder blue con texto oscuro: el círculo del
   // control no puede ser navy con icono blanco ni llevar un borde blanco.
   --sidebar-control-bg:            rgba(47, 47, 38, 0.08);

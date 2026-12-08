@@ -1,0 +1,48 @@
+{
+  "title": "Add-ons de capacidad: agente conversacional fuera del plan",
+  "brief": "Vista que gestiona las capacidades de la cuenta: qué incluye el plan, qué se contrata aparte y a cuánto, y cómo se da de baja sin llamar a soporte. La capacidad conversational_agent se vende como add-on de $19.990/mes, sólo en el plan Básico; Premium y Pro lo incluyen y el plan Individual no es elegible. El add-on todavía no se factura por pasarela, así que la UI no promete cobro inmediato.",
+  "artboards": [
+    {
+      "file": "01-ficha-en-mi-plan.html",
+      "title": "A · Ficha dentro de «Mi plan»",
+      "tradeoff": "Una ficha por capacidad con estado, precio y acción en la misma línea: se lee de un tirón y encaja en la vista que ya existe. A cambio, cinco estados apilados piden scroll, y la confirmación vive en un diálogo aparte del contexto.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "02-lista-de-ajustes.html",
+      "title": "B · Lista de ajustes con panel lateral",
+      "tradeoff": "Filas densas al estilo de Configuraciones y la contratación en un panel lateral con el total a la vista: escala bien y separa catálogo de capacidad del de consumo. Cuesta ancho: el panel se lleva 380 px y en 1024 obliga a apilarlo abajo.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "03-estante-catalogo.html",
+      "title": "C · Estante de capacidades",
+      "tradeoff": "Grilla de tarjetas con el precio grande y dos bloques separados (incluido vs contratable): se entiende qué se paga y qué no. A cambio, es la más vendedora de las tres, y con una sola capacidad disponible la grilla queda vacía de más.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "04-errores-y-confirmaciones.html",
+      "title": "Estados de error y confirmaciones",
+      "tradeoff": "Los cuatro errores del contrato (ya incluido, no elegible, red caída, doble click) y las dos confirmaciones. Copy que nombra el hecho y la salida, sin códigos ni promesas de cobro; el doble click se resuelve con botón en progreso y el 200 idempotente se cuenta como éxito.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "05-mobile-390.html",
+      "title": "Mobile 390 · ficha apilada y hoja de confirmación",
+      "tradeoff": "La acción baja a su propia fila, el precio queda a la izquierda y la confirmación se resuelve en una hoja inferior con objetivos de 44 px. A cambio, cada capacidad ocupa media pantalla y el estado «incluido» no necesita acción visible.",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "file": "06-tablet-1024.html",
+      "title": "Tablet 1024 · ficha con rail de iconos",
+      "tradeoff": "Mismo patrón que A pero con el sidebar convertido en rail de 72 px y la columna de acción en 11 rem: el precio se separa de la acción y no hay desborde. Es el ancho donde la vista fiscal se rompía con dos rails de 15 rem.",
+      "width": 1024,
+      "height": 900
+    }
+  ]
+}

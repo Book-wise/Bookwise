@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=1440" />
+<title>Agenda y agente conversacional — 01 · El sello en la card</title>
+<style>
+  /* Tokens reales del proyecto (src/styles/_tokens.scss, styles.scss). */
+  :root {
+    --bw-900:#012663; --bw-600:#083d96; --bw-500:#0b3d95; --bw-300:#046af4; --bw-200:#60a7f0;
+    --bw-100:#dbeafe; --bw-50:#f0f6ff;
+    --bw-success:#22c55e; --bw-warning:#f59e0b;
+    --bw-status-reservado:#77D0FA; --bw-status-confirmado:#ECBE51; --bw-status-asiste:#1FB27C;
+    --bw-status-pendiente:#FD8991; --bw-status-cancelado:#E3E7ED;
+    --bw-payment-paid:#1FB27C; --bw-payment-partial:#ECBE51;
+    --ev-pay-partial:#65a30d;
+    --bw-chip-text-primary:#0b3d95; --bw-chip-text-secondary:#374151; --bw-chip-text-warning:#92400e;
+    --surface-ground:#f0f5ff; --surface-card:#ffffff; --surface-border:#e5e7eb;
+    --bw-surface-muted:#f3f4f6; --text-color:#1a2744; --text-color-secondary:#6b7280;
+    --text-heading:#111827; --bw-tab-color:#0b3d95;
+    --font-family:'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --bw-text-2xs:0.6875rem; --bw-text-xs:0.75rem; --bw-text-sm:0.875rem;
+    --bw-font-caption:var(--bw-text-xs); --bw-font-table:var(--bw-text-sm);
+    --bw-weight-regular:400; --bw-weight-medium:500; --bw-weight-semibold:600; --bw-weight-bold:700;
+    --bw-radius-sm:4px; --bw-radius-md:6px; --bw-radius-lg:8px;
+    --bw-shadow-card:0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+  }
+  * { box-sizing:border-box; }
+  html,body { margin:0; padding:0; }
+  body {
+    width:1440px; min-height:900px; padding:1.5rem 2rem 2.5rem;
+    font-family:var(--font-family); font-size:16px; line-height:1.5; color:var(--text-color);
+    background:var(--surface-ground); -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3 { margin:0; font-weight:var(--bw-weight-medium); }
+  code { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:.92em; }
+  .board { display:grid; gap:1.25rem; }
+
+  .board__head { display:flex; align-items:flex-start; gap:1rem; }
+  .board__head h1 { font-size:1.5rem; font-weight:var(--bw-weight-semibold); color:var(--text-heading); }
+  .board__head p { margin:.25rem 0 0; font-size:var(--bw-font-table); color:var(--text-color-secondary); max-width:62rem; }
+  .board__tag {
+    margin-left:auto; flex-shrink:0; padding:.25rem .625rem; border-radius:var(--bw-radius-sm);
+    border:1px solid color-mix(in srgb, var(--bw-300) 35%, transparent);
+    background:color-mix(in srgb, var(--bw-300) 10%, transparent);
+    color:var(--bw-tab-color); font-size:var(--bw-font-caption); font-weight:var(--bw-weight-medium);
+  }
+  .constraint {
+    display:flex; gap:.625rem; padding:.75rem 1rem; font-size:var(--bw-font-caption);
+    color:var(--text-color-secondary); background:var(--surface-card);
+    border:1px solid var(--surface-border); border-left:3px solid var(--bw-200);
+    border-radius:var(--bw-radius-md);
+  }
+  .constraint strong { color:var(--text-color); font-weight:var(--bw-weight-semibold); }
+
+  .cols { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:1.25rem; align-items:start; }
+  .panel {
+    background:var(--surface-card); border:1px solid var(--surface-border);
+    border-radius:var(--bw-radius-lg); box-shadow:var(--bw-shadow-card); overflow:hidden;
+  }
+  .panel__head {
+    display:flex; align-items:baseline; gap:.5rem; padding:.625rem .875rem;
+    border-bottom:1px solid var(--surface-border);
+  }
+  .panel__head h2 { font-size:var(--bw-font-table); font-weight:var(--bw-weight-semibold); }
+  .panel__head small { margin-left:auto; font-size:var(--bw-font-caption); color:var(--text-color-secondary); }
+  .panel__body { padding:.75rem; display:grid; gap:.375rem; background:var(--surface-ground); }
+
+  /* ══ CARD REAL del calendario admin (calendar-event-content.ts + _calendar.scss) ══ */
+  .ev {
+    position:relative; display:flex; align-items:stretch; gap:0;
+    height:48px; padding:0 .4375rem 0 0; overflow:hidden;
+    border-radius:var(--bw-radius-sm); background:var(--st); color:var(--text-color); cursor:pointer;
+  }
+  .ev__pay {
+    align-self:stretch; width:20px; flex-shrink:0; display:inline-flex; align-items:center;
+    justify-content:center; font-size:var(--bw-text-sm); font-weight:var(--bw-weight-bold); color:#fff;
+  }
+  .ev__pay--paid { background:var(--bw-payment-paid); }
+  .ev__pay--partial { background:var(--ev-pay-partial); }
+  .ev__pay--none { display:none; }
+  .ev__main { min-width:0; flex:1; display:flex; flex-direction:column; justify-content:flex-start; gap:0; padding:.0625rem 0 0 .4375rem; overflow:hidden; }
+  .ev__row1 { display:flex; align-items:baseline; gap:.3125rem; min-width:0; flex:0 0 auto; }
+  .ev__name {
+    min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+    font-size:var(--bw-font-table); font-weight:var(--bw-weight-medium);
+  }
+  .ev__time {
+    flex-shrink:0; font-size:var(--bw-text-2xs); font-weight:var(--bw-weight-bold);
+    font-variant-numeric:tabular-nums;
+  }
+  .ev__row2 { display:flex; align-items:center; gap:.3125rem; min-width:0; }
+  .ev__ctx {
+    min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+    font-size:var(--bw-text-2xs); color:color-mix(in srgb, var(--text-color) 72%, transparent);
+  }
+  .ev__marks { margin-left:auto; display:flex; align-items:center; gap:.1875rem; flex-shrink:0; }
+  .ev__sessions {
+    font-size:var(--bw-text-2xs); font-weight:var(--bw-weight-bold); font-variant-numeric:tabular-nums;
+    padding:0 .1875rem; border-radius:3px; background:color-mix(in srgb, var(--text-color) 16%, transparent);
+  }
+  .ev--short { height:22px; }
+  .ev--short .ev__row2 { display:none; }
+
+  .st-reservado  { --st:var(--bw-status-reservado); }
+  .st-confirmado { --st:var(--bw-status-confirmado); }
+  .st-pendiente  { --st:var(--bw-status-pendiente); }
+  .st-asiste     { --st:var(--bw-status-asiste); }
+
+  /* ══ PROPUESTA 01: el sello del agente, dentro de la card ══════════
+     Un solo glifo de 13 px al final de la fila 1, después de la hora.
+     Es el único lugar que sobrevive a 22 px, a la vista mes y al recorte
+     vertical: la fila 1 nunca se recorta. */
+  .ev__agent {
+    flex-shrink:0; width:13px; height:13px; margin-left:auto;
+    display:inline-flex; align-items:center; justify-content:center;
+    border-radius:3px;
+    background:color-mix(in srgb, var(--text-color) 16%, transparent);
+    color:color-mix(in srgb, var(--text-color) 88%, transparent);
+  }
+  .ev__agent svg { width:9px; height:9px; display:block; }
+  /* variante con palabra: sólo cuando el alto permite la fila 2 */
+  .ev__agent--label {
+    width:auto; height:13px; padding:0 .25rem 0 .1875rem; gap:.1875rem; border-radius:3px;
+    font-size:.5625rem; font-weight:var(--bw-weight-bold); letter-spacing:.02em; text-transform:uppercase;
+  }
+  .ev__agent--label svg { width:8px; height:8px; }
+  /* en cards de una línea el sello no puede crecer: se queda glifo solo */
+  .ev--short .ev__agent--label { width:13px; padding:0; }
+  .ev--short .ev__agent--label span { display:none; }
+
+  .demo-row { display:flex; align-items:center; gap:.5rem; }
+  .demo-row small { font-size:var(--bw-font-caption); color:var(--text-color-secondary); white-space:nowrap; }
+
+  /* vista mes: la celda de FullCalendar se queda con un punto de color */
+  .month { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:.375rem; }
+  .mcell {
+    background:var(--surface-card); border:1px solid var(--surface-border);
+    border-radius:var(--bw-radius-md); padding:.375rem; min-height:76px;
+  }
+  .mcell b { display:block; font-size:.625rem; color:var(--text-color-secondary); font-weight:var(--bw-weight-medium); margin-bottom:.25rem; }
+  .mchip {
+    display:flex; align-items:center; gap:.1875rem; font-size:.625rem; line-height:1.35;
+    padding:0 .1875rem; border-radius:2px; background:var(--st); margin-bottom:2px;
+  }
+  .mchip i { width:5px; height:5px; border-radius:1px; background:color-mix(in srgb, var(--text-color) 70%, transparent); flex-shrink:0; }
+
+  .legend { display:flex; flex-wrap:wrap; gap:.75rem; font-size:var(--bw-font-caption); color:var(--text-color-secondary); padding:0 .875rem .75rem; }
+  .legend span { display:inline-flex; align-items:center; gap:.3125rem; }
+
+  .notes { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:1.25rem; }
+  .note { background:var(--surface-card); border:1px solid var(--surface-border); border-radius:var(--bw-radius-lg); padding:1rem 1.125rem; }
+  .note h3 { font-size:var(--bw-font-table); font-weight:var(--bw-weight-semibold); margin-bottom:.5rem; }
+  .note ul { margin:0; padding-left:1.125rem; font-size:var(--bw-font-caption); color:var(--text-color-secondary); }
+  .note li { margin-bottom:.375rem; }
+  .note li b { color:var(--text-color); font-weight:var(--bw-weight-medium); }
+  .note p { margin:0; font-size:var(--bw-font-caption); color:var(--text-color-secondary); }
+  .tradeoff {
+    border-left:3px solid var(--bw-warning); background:color-mix(in srgb, var(--bw-warning) 8%, transparent);
+    border-radius:var(--bw-radius-md); padding:.75rem 1rem; font-size:var(--bw-font-caption); margin-top:.5rem;
+  }
+  .tradeoff strong { color:var(--bw-chip-text-warning); }
+  .dark-strip { background:#1e293b; border-radius:var(--bw-radius-md); padding:.75rem; display:grid; gap:.375rem; }
+  .dark-strip .ev { color:#e4e4e7; }
+  .dark-strip .ev__ctx { color:color-mix(in srgb, #e4e4e7 72%, transparent); }
+  .dark-strip .ev__agent { background:color-mix(in srgb, #e4e4e7 18%, transparent); color:#f8fafc; }
+</style>
+</head>
+<body>
+<div class="board">
+
+  <div class="board__head">
+    <div>
+      <h1>Agenda · 01 — el sello del agente conversacional dentro de la card</h1>
+      <p>La reserva llega creada por el asistente (<code>booking.created_via === 'agent'</code>) y la card lo dice
+        con un glifo de 13 px al final de la fila 1. Es la dirección más barata de implementar y la única que
+        sobrevive a la card de 22 px, a la vista mes y al recorte vertical.</p>
+    </div>
+    <span class="board__tag">Sobre la card que ya existe</span>
+  </div>
+
+  <div class="constraint">
+    <span aria-hidden="true">ⓘ</span>
+    <span>
+      <strong>La card la dibuja FullCalendar, no Angular.</strong> El HTML sale de
+      <code>eventCardHtml()</code> como string y se estiliza en <code>src/styles/_calendar.scss</code>.
+      El sello tiene que ser markup + CSS global: SVG inline (nada de <code>lucide-icon</code> ni PrimeNG
+      adentro) y el texto escapado con <code>escapeHtml()</code>. La card va de 22 px (bloque de 15–30 min)
+      a 48 px (30–60 min), y la fila 2 se recorta cuando no entra.
+    </span>
+  </div>
+
+  <div class="cols">
+
+    <!-- ── ANTES ─────────────────────────────────────────────────────── -->
+    <section class="panel" aria-labelledby="antes">
+      <div class="panel__head">
+        <h2 id="antes">Hoy</h2>
+        <small>el origen no se ve en la agenda</small>
+      </div>
+      <div class="panel__body">
+        <div class="ev st-reservado">
+          <span class="ev__pay ev__pay--none"></span>
+          <span class="ev__main">
+            <span class="ev__row1"><span class="ev__name">Matías Díaz</span><span class="ev__time">09:00</span></span>
+            <span class="ev__row2"><span class="ev__ctx">Kinesiología general</span></span>
+          </span>
+        </div>
+        <div class="ev st-confirmado">
+          <span class="ev__pay ev__pay--paid" aria-label="pagado">$</span>
+          <span class="ev__main">
+            <span class="ev__row1"><span class="ev__name">Isadora Muñoz</span><span class="ev__time">10:00</span></span>
+            <span class="ev__row2"><span class="ev__ctx">Masaje deportivo</span></span>
+          </span>
+        </div>
+        <div class="ev st-pendiente">
+          <span class="ev__pay ev__pay--partial" aria-label="pago parcial">A</span>
+          <span class="ev__main">
+            <span class="ev__row1"><span class="ev__name">Felipe Castro</span><span class="ev__time">11:30</span></span>
+            <span class="ev__row2"><span class="ev__ctx">Kinesiología general</span></span>
+          </span>
+        </div>
+        <div class="ev st-reservado">
+          <span class="ev__pay ev__pay--none"></span>
+          <span class="ev__main">
+            <span class="ev__row1"><span class="ev__name">Camila Torres</span><span class="ev__time">12:00</span></span>
+            <span class="ev__row2"><span class="ev__ctx">Pack · sesión 3/6</span><span class="ev__marks"><span class="ev__sessions">3/6</span></span></span>
+          </span>
+        </div>
+      </div>
+      <div class="legend">
+        <span>Quien mira la agenda no puede distinguir una reserva tomada por el asistente de una cargada a mano.</span>
+      </div>
+    </section>
+
+    <!-- ── PROPUESTA ─────────────────────────────────────────────────── -->
+    <section class="panel" aria-labelledby="prop">
+      <div class="panel__head">
+        <h2 id="prop">Propuesta</h2>
+        <small>glifo al final de la fila 1</small>
+      </div>
+      <div class="panel__body">
+        <div class="ev st-reservado">
+          <span class="ev__pay ev__pay--none"></span>
+          <span class="ev__main">
+            <span class="ev__row1"><span class="ev__name">Matías Díaz</span><span class="ev__time">09:00</span>
+              <span class="ev__agent" role="img" aria-label="Reserva creada por el asistente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="4"/><path d="M12 3v4"/><circle cx="9" cy="13" r="1.1" fill="currentColor" stroke="none"/><circle cx="15" cy="13" r="1.1" fill="currentColor" stroke="none"/></svg></span>
+            </span>
+            <span class="ev__row2"><span class="ev__ctx">Kinesiología general</span></span>
+          </span>
+        </div>
+        <div class="ev st-confirmado">
+          <span class="ev__pay ev__pay--paid" aria-label="pagado">$</span>
+          <span class="ev__main">
+            <span class="ev__row1"><span class="ev__name">Isadora Muñoz</span><span class="ev__time">10:00</span></span>
+            <span class="ev__row2"><span class="ev__ctx">Masaje deportivo</span></span>
+          </span>
+        </div>
+        <div class="ev st-pendiente">
+          <span class="ev__pay ev__pay--partial" aria-label="pago parcial">A</span>
+          <span class="ev__main">
+            <span class="ev__row1"><span class="ev__name">Felipe Castro</span><span class="ev__time">11:30</span>
+              <span class="ev__agent" role="img" aria-label="Reserva creada por el asistente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="4"/><path d="M12 3v4"/><circle cx="9" cy="13" r="1.1" fill="currentColor" stroke="none"/><circle cx="15" cy="13" r="1.1" fill="currentColor" stroke="none"/></svg></span>
+            </span>
+            <span class="ev__row2"><span class="ev__ctx">Kinesiología general</span></span>
+          </span>
+        </div>
+        <div class="ev st-reservado">
+          <span class="ev__pay ev__pay--none"></span>
+          <span class="ev__main">
+            <span class="ev__row1"><span class="ev__name">Camila Torres</span><span class="ev__time">12:00</span>
+              <span class="ev__agent" role="img" aria-label="Reserva creada por el asistente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="4"/><path d="M12 3v4"/><circle cx="9" cy="13" r="1.1" fill="currentColor" stroke="none"/><circle cx="15" cy="13" r="1.1" fill="currentColor" stroke="none"/></svg></span>
+            </span>
+            <span class="ev__row2"><span class="ev__ctx">Pack · sesión 3/6</span><span class="ev__marks"><span class="ev__sessions">3/6</span></span></span>
+          </span>
+        </div>
+      </div>
+      <div class="legend">
+        <span><span class="ev__agent" style="margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="4"/><path d="M12 3v4"/><circle cx="9" cy="13" r="1.1" fill="currentColor" stroke="none"/><circle cx="15" cy="13" r="1.1" fill="currentColor" stroke="none"/></svg></span> la tomó el asistente · sin el glifo, la cargó una persona</span>
+      </div>
+    </section>
+  </div>
+
+  <!-- ── Altos y vista mes ──────────────────────────────────────────── -->
+  <section class="panel" aria-labelledby="altos">
+    <div class="panel__head">
+      <h2 id="altos">El sello no depende del alto</h2>
+      <small>22 px · 48 px · vista mes · tema oscuro</small>
+    </div>
+    <div class="panel__body" style="display:grid; grid-template-columns:1.15fr 1.15fr 1fr .9fr; gap:.875rem; align-items:start">
+
+      <div>
+        <div class="demo-row">
+          <div class="ev ev--short st-reservado" style="flex:1">
+            <span class="ev__pay ev__pay--paid" aria-label="pagado">$</span>
+            <span class="ev__main">
+              <span class="ev__row1"><span class="ev__name">Matías Díaz</span><span class="ev__time">09:00</span>
+                <span class="ev__agent ev__agent--label" role="img" aria-label="Reserva creada por el asistente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="4"/><path d="M12 3v4"/></svg><span>agente</span></span>
+              </span>
+            </span>
+          </div>
+        </div>
+        <p style="margin:.5rem 0 0; font-size:var(--bw-font-caption); color:var(--text-color-secondary)">
+          <b style="color:var(--text-color); font-weight:500">22 px (bloque de 15 min):</b> la palabra desaparece
+          y queda el glifo de 13 px. Nada se recorta.
+        </p>
+      </div>
+
+      <div>
+        <div class="demo-row">
+          <div class="ev st-confirmado" style="flex:1">
+            <span class="ev__pay ev__pay--paid" aria-label="pagado">$</span>
+            <span class="ev__main">
+              <span class="ev__row1"><span class="ev__name">Isadora Muñoz</span><span class="ev__time">10:00</span>
+                <span class="ev__agent ev__agent--label" role="img" aria-label="Reserva creada por el asistente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="4"/><path d="M12 3v4"/></svg><span>agente</span></span>
+              </span>
+              <span class="ev__row2"><span class="ev__ctx">Masaje deportivo</span></span>
+            </span>
+          </div>
+        </div>
+        <p style="margin:.5rem 0 0; font-size:var(--bw-font-caption); color:var(--text-color-secondary)">
+          <b style="color:var(--text-color); font-weight:500">48 px:</b> el sello puede decir «agente» sin
+          sacarle ancho al nombre, porque la hora y el sello comparten el borde derecho.
+        </p>
+      </div>
+
+      <div>
+        <div class="month">
+          <div class="mcell"><b>lun 2</b>
+            <div class="mchip st-reservado"><i></i>Matías 09:00</div>
+            <div class="mchip st-confirmado"><i></i>Isadora 10:00</div>
+          </div>
+          <div class="mcell"><b>mar 3</b>
+            <div class="mchip st-pendiente"><i></i>Felipe 11:30</div>
+          </div>
+          <div class="mcell"><b>mié 4</b>
+            <div class="mchip st-reservado"><i></i>Camila 12:00</div>
+            <div class="mchip st-asiste"><i></i>Sofía 12:15</div>
+          </div>
+        </div>
+        <p style="margin:.5rem 0 0; font-size:var(--bw-font-caption); color:var(--text-color-secondary)">
+          <b style="color:var(--text-color); font-weight:500">Vista mes:</b> el chip de FullCalendar pierde el
+          lugar. Ahí el sello no se dibuja: el origen se lee en la hoja de detalle y en el historial.
+        </p>
+      </div>
+
+      <div>
+        <div class="dark-strip">
+          <div class="ev st-reservado">
+            <span class="ev__pay ev__pay--paid" aria-label="pagado">$</span>
+            <span class="ev__main">
+              <span class="ev__row1"><span class="ev__name">Sofía Herrera</span><span class="ev__time">12:15</span>
+                <span class="ev__agent" role="img" aria-label="Reserva creada por el asistente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="4"/><path d="M12 3v4"/></svg></span>
+              </span>
+              <span class="ev__row2"><span class="ev__ctx">Kinesiología general</span></span>
+            </span>
+          </div>
+        </div>
+        <p style="margin:.5rem 0 0; font-size:var(--bw-font-caption); color:var(--text-color-secondary)">
+          <b style="color:var(--text-color); font-weight:500">Tema oscuro:</b> el sello usa
+          <code>color-mix</code> sobre <code>--text-color</code>, no un hex fijo.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Notas ──────────────────────────────────────────────────────── -->
+  <div class="notes">
+    <section class="note">
+      <h3>Qué entra y de dónde sale</h3>
+      <ul>
+        <li><b>Dato:</b> <code>booking.created_via === 'agent'</code>. Ya existe en el modelo
+          (<code>src/app/core/models/index.ts:267</code>); hoy nadie lo escribe ni lo lee salvo el historial.</li>
+        <li><b>Markup:</b> un <code>&lt;span class="ev__agent"&gt;</code> con SVG inline dentro de
+          <code>.ev__row1</code>, después de <code>.ev__time</code>, con
+          <code>margin-left:auto</code> para pegarse al borde derecho.</li>
+        <li><b>Accesible:</b> <code>role="img"</code> + <code>aria-label="Reserva creada por el asistente"</code>
+          en el span; el SVG va <code>aria-hidden="true"</code>. El texto sigue saliendo de <code>t()</code>,
+          no hardcodeado.</li>
+        <li><b>Por qué la fila 1:</b> es la única que nunca se recorta. En la fila 2 compartiría lugar con la
+          píldora de sesión (3/6) y desaparecería en los bloques cortos.</li>
+      </ul>
+    </section>
+
+    <section class="note">
+      <h3>Qué cuesta implementarlo</h3>
+      <ul>
+        <li><code>calendar-event-content.ts</code>: campo nuevo <code>createdByAgent: boolean</code> en
+          <code>EventCardInput</code> y el span en <code>eventCardHtml()</code>.</li>
+        <li><code>full-calendar.component.ts</code>: leer <code>booking.created_via</code> en
+          <code>buildEventContent()</code>.</li>
+        <li><code>_calendar.scss</code>: ~15 líneas nuevas (<code>.fc .ev__agent</code>); no se toca ninguna
+          regla existente.</li>
+        <li>Test: extender <code>calendar-event-content.spec.ts</code> (función pura) con dos casos —con y sin
+          agente— y <code>buildEventContent</code> en <code>full-calendar.component.spec.ts</code>.</li>
+        <li>El sello convive con la píldora de sesión y con la banda de pago sin mover nada de lugar.</li>
+      </ul>
+    </section>
+
+    <section class="note">
+      <h3>Lo que la card no resuelve</h3>
+      <p>El glifo dice «lo tomó el asistente», no <em>cuál</em> conversación. Eso va en la hoja de detalle
+        (origen + profesional + sucursal) y en el historial, que ya traduce el evento a «Creada por Asistente».</p>
+      <div class="tradeoff">
+        <strong>Tradeoff:</strong> 13 px de glifo monocromo es discreto y no compite con el color de estado,
+        pero se pierde en una pantalla compartida y no se entiende sin leyenda. La alternativa —una banda de
+        origen a la izquierda— se lee de lejos, pero come 20 px de ancho de texto en cada reserva del día.
+      </div>
+    </section>
+  </div>
+
+</div>
+</body>
+</html>

@@ -141,14 +141,11 @@ describe('MyPlanComponent — Mi plan (read-only)', () => {
     expect(label).toContain('100');
   });
 
-  it('navigates to manage and billing routes', () => {
+  it('navigates to the manage route', () => {
     setup(makeSubscription());
 
     component.goToManage();
     expect(router.navigate).toHaveBeenCalledWith(['/admin/planes/administrar']);
-
-    component.goToBilling();
-    expect(router.navigate).toHaveBeenCalledWith(['/admin/facturacion']);
   });
 
   it('reports no current plan when there is no live subscription', () => {
@@ -288,5 +285,86 @@ describe('MyPlanComponent — Mi plan (read-only)', () => {
 
     expect(component.isPending()).toBe(true);
     expect((fixture.nativeElement as HTMLElement).querySelector('.pending-charge')).toBeTruthy();
+  });
+
+  // ── Desglose neto + IVA (#16) ──────────────────────────────────────────────
+
+  /** Suscripción con el desglose aditivo que exponen `PlanResource`/`SubscriptionResource`. */
+  function withTaxBreakdown(): Subscription {
+    const sub = makeSubscription();
+    sub.plan = { ...sub.plan!, net_clp: 43_689, tax_clp: 8_301, tax_rate: 0.19 };
+    sub.addons = [
+      { type: 'whatsapp', quantity: 2, credits_per_pack: 50, price_clp: 10_000, net_clp: 8_403, tax_clp: 1_597 },
+    ];
+    sub.addons_total_clp = 10_000;
+    sub.addons_total_net_clp = 8_403;
+    sub.addons_total_tax_clp = 1_597;
+    sub.total_price_clp = 61_990;
+    sub.total_net_clp = 52_092;
+    sub.total_tax_clp = 9_898;
+    return sub;
+  }
+
+  it('exposes the net amounts and the real IVA from the contract fields', () => {
+    setup(withTaxBreakdown());
+
+    expect(component.planNet()).toBe(43_689);
+    expect(component.addonsNet()).toBe(8_403);
+    expect(component.totalTax()).toBe(9_898);
+    expect(component.addonNet(component.addons()[0])).toBe(8_403);
+  });
+
+  it('renders the plan receipt with one net row per add-on and the IVA row', () => {
+    setup(withTaxBreakdown());
+    const el = fixture.nativeElement as HTMLElement;
+    const receipt = el.querySelector('.plan-detail');
+
+    expect(receipt).toBeTruthy();
+    expect(el.textContent).toContain(component.lang.t('plans.detail_title'));
+    // Plan + un add-on + impuestos: una fila por concepto, nunca un agregado.
+    expect(el.querySelectorAll('.plan-detail__row')).toHaveLength(3);
+    expect(receipt!.textContent).toContain(component.price(43_689));
+    expect(receipt!.textContent).toContain(component.price(8_403));
+    expect(receipt!.textContent).toContain(component.lang.t('plans.breakdown.taxes'));
+    expect(receipt!.textContent).toContain(component.price(9_898));
+  });
+
+  it('keeps the gross total as the big amount and inside the blue box', () => {
+    setup(withTaxBreakdown());
+    const el = fixture.nativeElement as HTMLElement;
+
+    expect(component.totalPrice()).toBe(61_990);
+    expect(el.querySelector('.plan-card__amount')!.textContent).toContain(component.price(61_990));
+    expect(el.querySelector('.next-billing__total')!.textContent).toContain(component.price(61_990));
+  });
+
+  it('falls back to the gross amounts when the payload has no tax breakdown', () => {
+    setup(makeSubscription());
+
+    expect(component.planNet()).toBe(51_990);
+    expect(component.addonsNet()).toBe(10_000);
+    expect(component.addonNet(component.addons()[0])).toBe(10_000);
+    expect(component.totalTax()).toBe(0);
+  });
+
+  /**
+   * Sin plan no hay nada que leer: el estado vacío tiene que ofrecer la salida
+   * real (el catálogo), porque la pantalla de sólo lectura no resuelve nada y
+   * antes se quedaba con el esqueleto para siempre.
+   */
+  it('offers the catalog as the way out when the account has no plan', () => {
+    setup(null);
+    const el = fixture.nativeElement as HTMLElement;
+
+    expect(el.querySelector('.my-plan__empty')).toBeTruthy();
+    expect(el.querySelector('.my-plan__skeleton')).toBeNull();
+    expect(el.textContent).toContain(component.lang.t('plans.no_current'));
+
+    const cta = el.querySelector('.my-plan__empty button') as HTMLButtonElement;
+    expect(cta).toBeTruthy();
+    expect(cta.textContent).toContain(component.lang.t('plans.no_current_cta'));
+
+    cta.click();
+    expect(router.navigate).toHaveBeenCalledWith(['/admin/planes/administrar']);
   });
 });

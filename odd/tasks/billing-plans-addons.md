@@ -135,14 +135,20 @@ Verificación: `npx ng build` verde + **20/20 tests** (billing, negocios, planes
 - ~~**#19 Caja azul informativa**: total + `next_billing_at` + aviso de cobro~~ ✅ cerrada (`ebed53e`, `MyPlanComponent`).
 - ~~**#22 Reestructurar pantallas (separar Pago de Plan)**~~ ✅ cerrada (`ebed53e`):
   `/admin/facturacion` (+ `/historial`) · `/admin/planes` = Mi plan (lectura) ·
-  `/admin/planes/administrar` = edición. `/datos` sigue bloqueado por #21.
-- **#21 Datos de facturación**: `billing_profiles` (`taxpayer_type: company|person`,
-  `legal_name`, `tax_id`, `giro`, dirección, `billing_email`). Requiere backend.
+  `/admin/planes/administrar` = edición. `/datos` está implementado (`billing-data`) — ver #21.
+- ~~**#21 Datos de facturación**~~ ✅ **CERRADO (2026-11-30)**: el backend resolvió los campos
+  **sobre `accounts`** (`taxpayer_type: company|person`, `legal_name`, `tax_id`, `giro`, dirección,
+  `billing_email`) en `feat/account-billing-data` (BE `develop @ 8a76c94`); **no existe tabla
+  `billing_profiles`**. El frontend entregó `billing-data` completo (T1–T7) — ver
+  `odd/tasks/billing-datos-facturacion.md`.
 
 ### Bloqueadas (esperando al backend o material externo)
-- **#16 Impuestos (neto + IVA)**: pedido enviado para exponer `net_clp` / `tax_clp` / `tax_rate`
-  en `PlanResource` y `addons_total_net_clp` / `addons_total_tax_clp` / `total_net_clp` /
-  `total_tax_clp` en `SubscriptionResource`. **No se omiten del desglose.**
+- ~~**#16 Impuestos (neto + IVA)**~~ ✅ **CERRADO (2026-11-30)**: el BE expone `net_clp`/`tax_clp`/
+  `tax_rate` en `PlanResource` y `net_clp`/`tax_clp` por add-on más `addons_total_net_clp`,
+  `addons_total_tax_clp`, `total_net_clp` y `total_tax_clp` en `SubscriptionResource`. El front los
+  consume en «Mi plan» (recibo neto + IVA) y en el «?» de «Administrar mi plan» (Plan / cada add-on /
+  Impuestos / Total a pagar). Nada se omite del desglose. **Caveat**: los bullets de límites que
+  muestra la referencia en el recibo no entraron en esta entrega.
 - **#20 Reacción post pre-check**: ✅ **CERRADO (2026-11-29)**. La imagen `confirmacion de cambio
   luego del pre-checkeo` resultó ser el mismo contenido que la caja azul `#19` que ya vive en
   `my-plan.component.html`: total (`total_price_clp`) + próxima fecha (`next_billing_at`) + aviso de

@@ -39,15 +39,28 @@ cuando un admin toca la matriz.
 **Hide vs. disable:** ocultar en nav/secciones/páginas enteras; deshabilitar con tooltip en
 acciones inline dentro de una página visible. Tooltip/toast: S2.
 
-## Tasks (pendientes)
+## Tasks
 
-- **T1** — `AuthService`: `hasAny`/`hasAll` + catálogo `ABILITIES`.
-- **T2** — Directiva `*bwIfAbility` (+ `bwDisableAbility`).
-- **T3** — Guard `abilityGuard` + rutas.
-- **T4** — Menú/sidebar config-driven (ítem → `ability`).
-- **T5** — Migrar gates `is_admin_general`/`is_admin_local` a `hasAbility(...)`.
-- **T6** — (backend, aditivo) exponer `business_roles[]` en `/auth/me` para fidelidad total de
-  rol (ver hallazgo de S6 de Fase A).
+> Estado reconciliado el 2026-11-30 contra el código de `develop`: T1–T5 están implementadas.
+> Único abierto: T6 (backend).
+
+- ✅ **T1** — `AuthService.hasAbility(ability)` + catálogo `ABILITIES` en
+  `src/app/shared/config/abilities.config.ts:14` (claves dot-notation idénticas al
+  `RolePermissionService::CATALOG` del backend). Las variantes any/all existen como
+  `hasAnyPermission`/`hasAllPermissions` (`auth.service.ts:203,209`), sobre el eje
+  `permissions`, que es el source of truth del RBAC fino.
+- ✅ **T2** — Directiva `*bwIfAbility` (+ `bwDisableAbility`):
+  `src/app/shared/directives/bw-if-ability.directive.ts` + spec.
+- ✅ **T3** — Guard `abilityGuard` en `src/app/core/guards/ability.guard.ts`, cableado en
+  `src/app/app.routes.ts:56,61` (locations, providers, …) + `app.routes.spec.ts`.
+- ✅ **T4** — Menú/sidebar gateado por `ABILITIES` en
+  `src/app/layouts/admin-layout/admin-layout.component.ts`.
+- ✅ **T5** — Gates `is_admin_general`/`is_admin_local` migrados a `hasAbility(...)`: cerrado por
+  `odd/tasks/fase-b-rbac-cierre.md` (T5 de ese doc). **Caveat**: quedan 37 ocurrencias de
+  `isAdminGeneral`/`is_admin_general` usadas para routing y labels (no como gate de
+  autorización); auditarlas si se busca fidelidad total.
+- **T6** (abierto, backend) — (backend, aditivo) exponer `business_roles[]` en `/auth/me` para
+  fidelidad total de rol (ver hallazgo de S6 de Fase A).
 
 ## Log
 

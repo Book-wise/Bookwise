@@ -14,16 +14,33 @@
     gap: 1rem;
   }
 
+  // Estado «sin plan»: no es un callejón, así que lleva su salida (el catálogo).
   &__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 1.5rem 0;
+  }
+
+  &__empty-text {
     margin: 0;
     color: var(--text-color-secondary, #888);
     font-size: 0.9rem;
   }
 
   &__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 1.5rem;
+  }
+
+  &__main {
     display: flex;
     flex-direction: column;
     gap: 1.5rem;
+    min-width: 0;
   }
 }
 
@@ -117,6 +134,14 @@
     font-size: 0.9rem;
   }
 
+  // «CLP + IVA»: el monto grande es BRUTO; el neto y el IVA viven en el recibo.
+  &__note {
+    color: var(--text-color-secondary, #888);
+    font-size: 0.75rem;
+    font-weight: var(--bw-weight-medium, 500);
+    white-space: nowrap;
+  }
+
   &__actions {
     margin-top: 1.5rem;
     padding-top: 1.25rem;
@@ -125,26 +150,6 @@
     align-items: center;
     gap: 0.75rem;
     flex-wrap: wrap;
-  }
-
-  &__breakdown {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.625rem 0.875rem;
-    border: 1px solid var(--surface-border, #e2e8f0);
-    border-radius: var(--bw-radius-md, 6px);
-    background: var(--surface-0, #fff);
-    color: var(--bw-300, #046af4);
-    font-size: 0.9rem;
-    font-weight: var(--bw-weight-medium, 500);
-    cursor: pointer;
-    transition: background-color 0.15s ease, border-color 0.15s ease;
-
-    &:hover {
-      background: color-mix(in srgb, var(--bw-300, #046af4) 6%, transparent);
-      border-color: var(--bw-300, #046af4);
-    }
   }
 }
 
@@ -256,71 +261,18 @@
   }
 }
 
-// ── Add-ons contratados (solo lectura) ───────────────────────────────────────
+// ── Recibo «Detalle del plan» (#16) ────────────────────────────────────────
 
-.my-addons {
+.plan-detail {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
+  min-width: 0;
 
   &__title {
     margin: 0;
     color: var(--text-heading, #333);
     font-size: var(--bw-font-title, 1.25rem);
-    font-weight: var(--bw-weight-semibold, 600);
-  }
-
-  &__empty {
-    margin: 0;
-    color: var(--text-color-secondary, #888);
-    font-size: 0.875rem;
-  }
-
-  &__list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-
-  &__item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 0.875rem 1rem;
-    border: 1px solid var(--surface-border, #e2e8f0);
-    border-radius: var(--bw-radius-md, 6px);
-    background: var(--surface-card, #fff);
-    color: var(--text-color, #333);
-    font-size: 0.9rem;
-  }
-
-  &__price {
-    font-weight: var(--bw-weight-medium, 500);
-    white-space: nowrap;
-  }
-}
-
-// ── Popover de desglose (#17) ────────────────────────────────────────────────
-
-:host ::ng-deep .breakdown-popover .p-popover-content {
-  padding: 0;
-}
-
-.breakdown {
-  min-width: 18rem;
-  padding: 1.25rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-
-  &__title {
-    margin: 0;
-    color: var(--text-heading, #333);
-    font-size: 0.95rem;
     font-weight: var(--bw-weight-semibold, 600);
   }
 
@@ -335,48 +287,38 @@
 
   &__row {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    font-size: 0.875rem;
+    padding: 0.875rem 1rem;
+    border: 1px solid var(--surface-border, #e2e8f0);
+    border-radius: var(--bw-radius-md, 6px);
+    background: var(--surface-card, #fff);
     color: var(--text-color, #333);
+    font-size: 0.9rem;
 
-    &--muted {
+    // El IVA no es un concepto contratado: se distingue del plan y los add-ons.
+    &--tax {
+      border-top-style: dashed;
+      background: color-mix(in srgb, var(--bw-300, #046af4) 4%, var(--surface-card, #fff));
       color: var(--text-color-secondary, #888);
-    }
-
-    &--total {
-      margin-top: 0.25rem;
-      padding-top: 0.625rem;
-      border-top: 1px solid var(--surface-border, #e2e8f0);
-      font-weight: var(--bw-weight-bold, 700);
-      color: var(--text-heading, #333);
     }
   }
 
-  &__more {
-    display: inline-flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    width: 100%;
-    padding: 0.625rem 0.875rem;
-    border: none;
-    border-radius: var(--bw-radius-md, 6px);
-    background: color-mix(in srgb, var(--bw-300, #046af4) 8%, transparent);
-    color: var(--bw-300, #046af4);
-    font-size: 0.875rem;
+  &__amount {
     font-weight: var(--bw-weight-medium, 500);
-    cursor: pointer;
-    transition: background-color 0.15s ease;
-
-    &:hover {
-      background: color-mix(in srgb, var(--bw-300, #046af4) 14%, transparent);
-    }
+    white-space: nowrap;
   }
 }
 
 // ── Responsive ───────────────────────────────────────────────────────────────
+
+// Una columna por defecto (DOM único): el recibo baja debajo del plan.
+@media (min-width: 900px) {
+  .my-plan__layout {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+}
 
 @media (max-width: 768px) {
   .my-plan {

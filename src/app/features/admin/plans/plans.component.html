@@ -34,7 +34,7 @@
     <p class="plans__empty">{{ lang.t('billing.usage.empty') }}</p>
   } @else {
     <div class="plans__layout">
-      <section class="plan-list">
+      <section class="plan-list" #planList>
         <h2 class="plan-list__title">{{ lang.t('plans.choose') }}</h2>
 
         @for (group of catalog(); track group.slug) {
@@ -71,7 +71,16 @@
       <aside class="summary">
         <h3 class="summary__title">{{ lang.t('billing.current_plan') }}</h3>
         @if (currentPlan(); as plan) {
-          <p class="summary__plan">{{ plan.name }}</p>
+          <p class="summary__plan">
+            {{ plan.name }}
+            <button
+              type="button"
+              class="summary__help"
+              [attr.aria-label]="lang.t('plans.breakdown')"
+              (click)="breakdown.toggle($event)">
+              <i class="pi pi-question-circle"></i>
+            </button>
+          </p>
           <p class="summary__price">{{ price(plan.price_clp) }}</p>
         } @else {
           <p class="summary__muted">{{ lang.t('plans.no_current') }}</p>
@@ -105,7 +114,9 @@
           [label]="lang.t('plans.continue')"
           icon="pi pi-arrow-right"
           iconPos="right"
-          (onClick)="goToBilling()" />
+          [loading]="deactivating()"
+          [disabled]="deactivating()"
+          (onClick)="startPlanChange()" />
       </div>
     }
 
@@ -162,6 +173,162 @@
               </div>
             </article>
           }
+
+          <!-- Capacidad fuera del plan: misma anatomía de card, cuerpo propio (S4, S6). -->
+          @if (capability(); as cap) {
+            <article
+              class="addon-card addon-card--capability"
+              [class.addon-card--active]="cap.state === 'activo'"
+              [class.addon-card--included]="cap.state === 'incluido'"
+              [class.addon-card--muted]="cap.state === 'no_elegible' || cap.state === 'soporte' || capabilityAlert() !== null">
+              <div class="addon-card__head">
+                <span class="addon-card__icon">
+                  <i class="pi pi-sparkles"></i>
+                </span>
+                <div class="addon-card__headings">
+                  <span class="addon-card__name">{{ lang.t('plans.capability.title') }}</span>
+                  <p class="addon-card__desc">{{ lang.t('plans.capability.desc') }}</p>
+                </div>
+              </div>
+
+              <div class="addon-card__row">
+                @if (capabilityOfferLabel(); as offer) {
+                  <p class="addon-card__offer">{{ offer }}</p>
+                }
+                @if (capabilityChip(); as chip) {
+                  <span class="cap-state" [ngClass]="'cap-state--' + chip.modifier">
+                    <span class="cap-state__dot" aria-hidden="true"></span>{{ chip.label }}
+                  </span>
+                }
+              </div>
+
+              <p class="addon-card__desc">{{ capabilityBody() }}</p>
+
+              @if (capabilitySince(); as since) {
+                <p class="addon-card__desc">{{ since }}</p>
+              }
+
+              @if (capabilityAlert(); as alert) {
+                <div
+                  class="alert"
+                  [ngClass]="'alert--' + alert.tone"
+                  [attr.role]="alert.kind === 'included' ? 'status' : 'alert'">
+                  {{ lang.t(alert.labelKey) }}
+                </div>
+              }
+
+              @switch (cap.state) {
+                @case ('sin_contratar') {
+                  @if (capabilityBlockedAction() === 'view_my_plan') {
+                    <div class="addon-card__action">
+                      <button
+                        type="button"
+                        class="addon-card__btn addon-card__btn--link"
+                        (click)="goToMyPlan()">
+                        {{ lang.t('plans.capability.cta.view_my_plan') }}
+                      </button>
+                    </div>
+                  } @else if (capabilityBlockedAction() === 'view_plans') {
+                    <div class="addon-card__action">
+                      <button
+                        type="button"
+                        class="addon-card__btn addon-card__btn--link"
+                        (click)="showPlans()">
+                        {{ lang.t('plans.capability.cta.view_plans') }}
+                      </button>
+                    </div>
+                  } @else if (capabilityConfirming() === 'purchase') {
+                    <div class="alert alert--info" role="status">
+                      {{ capabilityPurchaseConfirmText() }}
+                    </div>
+                    <div class="addon-card__action">
+                      <button
+                        type="button"
+                        class="addon-card__btn addon-card__btn--primary"
+                        [disabled]="capabilityPending() !== null"
+                        (click)="confirmPurchaseCapability()">
+                        {{ lang.t('plans.capability.confirm.purchase_yes') }}
+                      </button>
+                      <button
+                        type="button"
+                        class="addon-card__btn addon-card__btn--outline"
+                        [disabled]="capabilityPending() !== null"
+                        (click)="cancelCapabilityAction()">
+                        {{ lang.t('plans.capability.confirm.cancel') }}
+                      </button>
+                    </div>
+                  } @else {
+                    <div class="addon-card__action">
+                      <button
+                        type="button"
+                        class="addon-card__btn addon-card__btn--primary"
+                        [disabled]="capabilityPending() !== null"
+                        (click)="askPurchaseCapability()">
+                        {{ lang.t('plans.capability.cta.purchase') }}
+                      </button>
+                    </div>
+                  }
+                }
+                @case ('activo') {
+                  @if (capabilityConfirming() === 'remove') {
+                    <div class="alert alert--info" role="status">
+                      {{ lang.t('plans.capability.confirm.remove') }}
+                    </div>
+                    <div class="addon-card__action">
+                      <button
+                        type="button"
+                        class="addon-card__btn addon-card__btn--primary"
+                        [disabled]="capabilityPending() !== null"
+                        (click)="confirmRemoveCapability()">
+                        {{ lang.t('plans.capability.confirm.remove_yes') }}
+                      </button>
+                      <button
+                        type="button"
+                        class="addon-card__btn addon-card__btn--outline"
+                        [disabled]="capabilityPending() !== null"
+                        (click)="cancelCapabilityAction()">
+                        {{ lang.t('plans.capability.confirm.cancel') }}
+                      </button>
+                    </div>
+                  } @else {
+                    <div class="addon-card__action">
+                      <button
+                        type="button"
+                        class="addon-card__btn addon-card__btn--outline"
+                        [disabled]="capabilityPending() !== null"
+                        (click)="askRemoveCapability()">
+                        {{ lang.t('plans.capability.cta.remove') }}
+                      </button>
+                    </div>
+                  }
+                }
+                @case ('no_elegible') {
+                  <div class="addon-card__action">
+                    <button
+                      type="button"
+                      class="addon-card__btn addon-card__btn--link"
+                      (click)="showPlans()">
+                      {{ lang.t('plans.capability.cta.view_plans') }}
+                    </button>
+                  </div>
+                }
+                @case ('incluido') {
+                  <p class="addon-card__muted">{{ lang.t('plans.capability.included_note') }}</p>
+                }
+                @case ('soporte') {
+                  <p class="addon-card__muted">{{ lang.t('plans.capability.support_note') }}</p>
+                }
+              }
+
+              @if (capabilityBanner(); as banner) {
+                <div
+                  class="addon-card__banner"
+                  [ngClass]="banner.modifier ? 'addon-card__banner--' + banner.modifier : ''">
+                  {{ banner.label }}
+                </div>
+              }
+            </article>
+          }
         </div>
       </section>
     }
@@ -187,3 +354,66 @@
     }
   }
 </div>
+
+<!-- Desglose neto + IVA del plan actual (#16): el recibo completo vive en «Mi plan». -->
+<p-popover #breakdown class="breakdown-popover" [dismissable]="true">
+  <div class="breakdown">
+    <ul class="breakdown__rows">
+      <li class="breakdown__row">
+        <span>{{ currentPlan()?.name }}</span>
+        <span>{{ price(breakdownPlanNet()) }}</span>
+      </li>
+      @for (line of breakdownAddons(); track line.type) {
+        <li class="breakdown__row">
+          <span>{{ addonLabel(line) }}</span>
+          <span>{{ price(line.net) }}</span>
+        </li>
+      }
+      <li class="breakdown__row breakdown__row--muted">
+        <span>{{ lang.t('plans.breakdown.taxes') }}</span>
+        <span>{{ price(breakdownTax()) }}</span>
+      </li>
+      <li class="breakdown__row breakdown__row--total">
+        <span>{{ lang.t('plans.breakdown.total_due') }}</span>
+        <span>{{ price(breakdownTotal()) }}</span>
+      </li>
+    </ul>
+    <button type="button" class="breakdown__more" (click)="breakdown.hide(); goToMyPlan()">
+      <span>{{ lang.t('plans.breakdown.more') }}</span>
+      <i class="pi pi-arrow-right"></i>
+    </button>
+  </div>
+</p-popover>
+
+<!-- Paso 2 del cambio de plan: el API pidió elegir a quién desactivar (409). -->
+@if (deactivation(); as payload) {
+  <bw-plan-deactivation-dialog
+    [visible]="true"
+    [requires]="payload.requires"
+    [target]="payload.target"
+    [errorMessage]="deactivateError()"
+    [singleBusiness]="singleBusiness()"
+    (confirmed)="onDeactivationConfirmed($event)"
+    (closed)="closeDeactivation()" />
+}
+
+<!-- Cambio aplicado: qué se desactivó y que nada se borró. -->
+@if (confirmation(); as done) {
+  <bw-plan-change-confirmation
+    [visible]="true"
+    [planName]="done.planName"
+    [priceLabel]="done.priceLabel"
+    [deactivatedUsers]="done.users"
+    [deactivatedProfessionals]="done.professionals"
+    (closed)="closeConfirmation()" />
+}
+
+<!-- El cambio no se puede completar: se explica y se ofrece reintentar limpio. -->
+@if (changeBlocked(); as blocked) {
+  <div class="plans__blocked" role="alert">
+    <p class="plans__blocked-text">{{ blocked }}</p>
+    <button type="button" class="plans__blocked-retry" (click)="clearChangeBlocked()">
+      {{ lang.t('plans.deactivation.retry') }}
+    </button>
+  </div>
+}

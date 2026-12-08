@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Estado de cuenta — banda de una línea</title>
+<style>
+  :root{
+    --bw-900:#012663; --bw-600:#083d96; --bw-500:#0b3d95; --bw-300:#046af4; --bw-100:#dbeafe; --bw-50:#f0f6ff;
+    --surface-ground:#f0f5ff; --surface-card:#ffffff; --surface-border:#e5e7eb; --bw-surface-muted:#f3f4f6;
+    --text-color:#1a2744; --text-color-secondary:#6b7280; --text-heading:#111827;
+    --bw-payment-paid:#1FB27C; --bw-payment-partial:#ECBE51; --bw-payment-unpaid:#FD8991;
+    --bw-chip-text-danger:#991b1b; --bw-chip-text-warning:#92400e; --bw-chip-text-success:#166534;
+    --bw-radius-md:6px; --bw-radius-lg:8px; --bw-radius-xl:12px; --bw-radius-pill:999px;
+    --bw-text-2xs:.6875rem; --bw-text-xs:.75rem; --bw-text-sm:.875rem; --bw-text-base:1rem; --bw-text-lg:1.125rem; --bw-text-xl:1.25rem;
+    --bw-weight-medium:500; --bw-weight-semibold:600;
+    --bw-space-sm:.5rem; --bw-space-md:1rem; --bw-space-lg:1.5rem;
+    --bw-shadow-card:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+    --bw-shadow-popover:0 4px 12px rgba(0,0,0,.15);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:var(--bw-text-base);line-height:1.5;color:var(--text-color);background:var(--surface-ground)}
+  button{font:inherit;color:inherit}
+  :focus-visible{outline:2px solid var(--bw-300);outline-offset:2px}
+
+  .app{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+  .sidebar{background:linear-gradient(180deg,var(--bw-900),var(--bw-600));color:rgba(255,255,255,.68);padding:1.25rem .75rem;display:flex;flex-direction:column;gap:1.25rem}
+  .sidebar__brand{display:flex;align-items:center;gap:.5rem;color:#fff;font-weight:var(--bw-weight-semibold);padding:0 .5rem}
+  .sidebar__brand span{width:26px;height:26px;border-radius:var(--bw-radius-md);background:var(--bw-300);display:grid;place-items:center;font-size:.75rem}
+  .sidebar__item{display:flex;align-items:center;gap:.5rem;padding:.5rem .625rem;border-radius:var(--bw-radius-md);border-left:2px solid transparent;font-size:var(--bw-text-sm);color:inherit;text-decoration:none}
+  .sidebar__item[aria-current]{background:rgba(255,255,255,.14);color:#fff;border-left-color:var(--bw-300)}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:1rem;background:var(--surface-card);border-bottom:1px solid var(--surface-border);padding:.75rem 1.5rem;font-size:var(--bw-text-sm)}
+  .tenant{display:flex;align-items:center;gap:.625rem}
+  .tenant small{color:var(--text-color-secondary);display:block}
+
+  /* ── Banda de una línea: el estado sin robar espacio ───────────────────── */
+  .band{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;padding:.625rem 1.5rem;border-bottom:1px solid;font-size:var(--bw-text-sm)}
+  .band__icon{width:1.5rem;height:1.5rem;border-radius:var(--bw-radius-pill);display:grid;place-items:center;font-size:.8125rem;flex:none}
+  .band__text{min-width:0;flex:1}
+  .band__text strong{font-weight:var(--bw-weight-semibold)}
+  .band__detail{color:inherit;opacity:.85}
+  .band__actions{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+  .band[data-state="failed"]{background:color-mix(in srgb,var(--bw-payment-unpaid) 12%,var(--surface-card));border-color:color-mix(in srgb,var(--bw-payment-unpaid) 40%,var(--surface-border));color:var(--bw-chip-text-danger)}
+  .band[data-state="failed"] .band__icon{background:color-mix(in srgb,var(--bw-payment-unpaid) 28%,transparent)}
+  .band[data-state="cancelled"]{background:color-mix(in srgb,var(--bw-payment-unpaid) 8%,var(--surface-card));border-color:color-mix(in srgb,var(--bw-payment-unpaid) 32%,var(--surface-border));color:var(--bw-chip-text-danger)}
+  .band[data-state="cancelled"] .band__icon{background:color-mix(in srgb,var(--bw-payment-unpaid) 22%,transparent)}
+  .band[data-state="paused"]{background:color-mix(in srgb,var(--bw-payment-partial) 14%,var(--surface-card));border-color:color-mix(in srgb,var(--bw-payment-partial) 40%,var(--surface-border));color:var(--bw-chip-text-warning)}
+  .band[data-state="paused"] .band__icon{background:color-mix(in srgb,var(--bw-payment-partial) 28%,transparent)}
+  .band[data-state="none"]{background:color-mix(in srgb,var(--bw-300) 8%,var(--surface-card));border-color:color-mix(in srgb,var(--bw-300) 30%,var(--surface-border));color:var(--bw-500)}
+  .band[data-state="none"] .band__icon{background:color-mix(in srgb,var(--bw-300) 20%,transparent)}
+  .band[data-state="member"]{background:color-mix(in srgb,var(--bw-payment-partial) 10%,var(--surface-card));border-color:color-mix(in srgb,var(--bw-payment-partial) 32%,var(--surface-border));color:var(--bw-chip-text-warning)}
+  .band[data-state="member"] .band__icon{background:color-mix(in srgb,var(--bw-payment-partial) 22%,transparent)}
+
+  .btn{border:none;border-radius:var(--bw-radius-md);padding:.375rem .75rem;font-size:var(--bw-text-xs);font-weight:var(--bw-weight-medium);cursor:pointer;white-space:nowrap}
+  .btn--primary{background:var(--bw-300);color:#fff}
+  .btn--ghost{background:transparent;color:inherit;text-decoration:underline;padding:.375rem .25rem}
+  .btn--danger{background:var(--bw-chip-text-danger);color:#fff}
+
+  .content{padding:1.5rem 2rem}
+  .content h1{margin:0 0 .25rem;font-size:var(--bw-text-xl);font-weight:var(--bw-weight-medium);color:var(--text-heading)}
+  .content p{margin:0;color:var(--text-color-secondary);font-size:var(--bw-text-sm)}
+  .ghost{margin-top:1.5rem;height:260px;border:1px dashed var(--surface-border);border-radius:var(--bw-radius-xl);background:var(--surface-card)}
+
+  .switch{position:fixed;left:50%;transform:translateX(-50%);bottom:1rem;display:flex;gap:.25rem;background:#111827;border-radius:var(--bw-radius-pill);padding:.25rem;box-shadow:var(--bw-shadow-popover);z-index:10;flex-wrap:wrap;justify-content:center;max-width:95vw}
+  .switch button{background:transparent;border:none;color:rgba(255,255,255,.7);font-size:var(--bw-text-xs);padding:.375rem .75rem;border-radius:var(--bw-radius-pill);cursor:pointer}
+  .switch button[aria-pressed="true"]{background:var(--bw-300);color:#fff}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="sidebar__brand"><span>BW</span> Bookwise</div>
+    <nav>
+      <a class="sidebar__item" href="#">Agenda</a>
+      <a class="sidebar__item" href="#">Clientes</a>
+      <a class="sidebar__item" href="#">Profesionales</a>
+      <a class="sidebar__item" aria-current="page" href="#">Facturación</a>
+    </nav>
+  </aside>
+
+  <main>
+    <header class="topbar">
+      <div class="tenant"><span>Kinesilk SPA · RUT 76.123.456-K</span></div>
+      <div class="tenant">Admin · admin@kinesilk.cl</div>
+    </header>
+
+    <!-- Banda: una línea, siempre sobre el contenido, se va sola cuando la cuenta sana -->
+    <div class="band" id="band" data-state="failed" role="status">
+      <span class="band__icon" aria-hidden="true" id="icon">!</span>
+      <p class="band__text">
+        <strong id="title">No pudimos cobrar tu suscripción</strong>
+        <span class="band__detail" id="detail"> · El cobro del 17 de noviembre fue rechazado. Actualizá tu tarjeta para no perder el acceso.</span>
+      </p>
+      <span class="band__actions" id="actions">
+        <button class="btn btn--danger" id="cta">Actualizar tarjeta</button>
+        <button class="btn btn--ghost">Ver facturación</button>
+      </span>
+    </div>
+
+    <div class="content">
+      <h1>Agenda</h1>
+      <p>Tu semana de un vistazo.</p>
+      <div class="ghost"></div>
+    </div>
+  </main>
+</div>
+
+<div class="switch" role="group" aria-label="Estado de la cuenta">
+  <button data-state="failed" aria-pressed="true">Cobro fallido</button>
+  <button data-state="cancelled" aria-pressed="false">Cancelada</button>
+  <button data-state="paused" aria-pressed="false">Pausada</button>
+  <button data-state="none" aria-pressed="false">Sin plan</button>
+  <button data-state="member" aria-pressed="false">No-owner</button>
+</div>
+
+<script>
+  const STATES = {
+    failed:   { icon:'!', title:'No pudimos cobrar tu suscripción', detail:' · El cobro del 17 de noviembre fue rechazado. Actualizá tu tarjeta para no perder el acceso.', cta:'Actualizar tarjeta', ctaClass:'btn btn--danger', extra:'Ver facturación' },
+    cancelled:{ icon:'×', title:'Tu suscripción está cancelada', detail:' · Reactivá tu plan para volver a usar Bookwise.', cta:'Reactivar plan', ctaClass:'btn btn--primary', extra:null },
+    paused:   { icon:'‖', title:'Tu suscripción está pausada', detail:' · Reactivá el cobro para retomar el servicio.', cta:'Reactivar', ctaClass:'btn btn--primary', extra:null },
+    none:     { icon:'+', title:'No tenés un plan activo', detail:' · Elegí un plan para empezar a usar Bookwise.', cta:'Elegir plan', ctaClass:'btn btn--primary', extra:null },
+    member:   { icon:'!', title:'Tu cuenta está inactiva', detail:' · Pedile al administrador de la cuenta que la reactive.', cta:null, ctaClass:'', extra:null },
+  };
+
+  function render(state) {
+    const cfg = STATES[state];
+    const band = document.getElementById('band');
+    band.dataset.state = state;
+    document.getElementById('icon').textContent = cfg.icon;
+    document.getElementById('title').textContent = cfg.title;
+    document.getElementById('detail').textContent = cfg.detail;
+
+    const actions = document.getElementById('actions');
+    actions.innerHTML = '';
+    if (cfg.cta) {
+      const cta = document.createElement('button');
+      cta.className = cfg.ctaClass;
+      cta.textContent = cfg.cta;
+      actions.appendChild(cta);
+    }
+    if (cfg.extra) {
+      const extra = document.createElement('button');
+      extra.className = 'btn btn--ghost';
+      extra.textContent = cfg.extra;
+      actions.appendChild(extra);
+    }
+  }
+
+  document.querySelectorAll('.switch button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.switch button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      render(btn.dataset.state);
+    });
+  });
+</script>
+</body>
+</html>

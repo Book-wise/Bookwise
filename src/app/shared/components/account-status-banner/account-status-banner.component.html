@@ -1,0 +1,52 @@
+@if (visible()) {
+  <div class="account-bar" [attr.data-state]="state()" role="status">
+    <span class="account-bar__icon" aria-hidden="true">
+      @switch (state()) {
+        @case ('renewed') { <i class="pi pi-check-circle"></i> }
+        @case ('failed') { <i class="pi pi-exclamation-circle"></i> }
+        @case ('cancelled') { <i class="pi pi-times-circle"></i> }
+        @case ('past_due') { <i class="pi pi-clock"></i> }
+        @case ('paused') { <i class="pi pi-pause-circle"></i> }
+        @case ('pending') { <i class="pi pi-clock"></i> }
+        @default { <i class="pi pi-plus-circle"></i> }
+      }
+    </span>
+
+    <div class="account-bar__text">
+      <p class="account-bar__title">{{ lang.t(titleKey()) }}</p>
+      <p class="account-bar__detail">{{ lang.t(detailKey(), detailParams()) }}</p>
+    </div>
+
+    <div class="account-bar__actions">
+      @if (showCta()) {
+        <p-button
+          [label]="lang.t(ctaKey())"
+          size="small"
+          [severity]="state() === 'failed' || state() === 'cancelled' ? 'danger' : 'primary'"
+          [loading]="enrolling()"
+          (onClick)="primaryAction()" />
+        @if (state() === 'none') {
+          <p-button
+            [label]="lang.t('account.banner.secondary_plans')"
+            size="small"
+            severity="secondary"
+            [outlined]="true"
+            (onClick)="goToPlans()" />
+        } @else {
+          <p-button
+            [label]="lang.t('account.banner.secondary_billing')"
+            size="small"
+            severity="secondary"
+            [outlined]="true"
+            (onClick)="goToBilling()" />
+        }
+      } @else if (!canAct()) {
+        <span class="account-bar__hint">{{ lang.t('account.banner.member_hint') }}</span>
+      }
+
+      <button type="button" class="account-bar__collapse" (click)="collapse()">
+        {{ lang.t(collapseKey()) }}
+      </button>
+    </div>
+  </div>
+}

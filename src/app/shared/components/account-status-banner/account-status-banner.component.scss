@@ -1,0 +1,125 @@
+// Barra de estado de cuenta: pegada a la cabecera, con jerarquía y color por
+// severidad. Los colores salen de los tokens de pago/estado, nunca literales.
+.account-bar {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--bw-space-md, 1rem);
+  padding: 0.75rem 1.5rem;
+  border-bottom: 1px solid;
+
+  &__icon {
+    width: 2rem;
+    height: 2rem;
+    border-radius: var(--bw-radius-pill, 999px);
+    display: grid;
+    place-items: center;
+    font-size: 0.875rem;
+    flex: none;
+  }
+
+  &__text {
+    min-width: 0;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: var(--bw-text-sm, 0.875rem);
+    font-weight: var(--bw-weight-semibold, 600);
+  }
+
+  &__detail {
+    margin: 0.125rem 0 0;
+    font-size: var(--bw-text-xs, 0.75rem);
+    opacity: 0.9;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--bw-space-sm, 0.5rem);
+    flex-wrap: wrap;
+  }
+
+  &__hint {
+    font-size: var(--bw-text-xs, 0.75rem);
+    opacity: 0.9;
+  }
+
+  &__collapse {
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: var(--bw-text-xs, 0.75rem);
+    text-decoration: underline;
+    color: inherit;
+    padding: 0.25rem;
+  }
+
+  &[data-state='renewed'] {
+    background: color-mix(in srgb, var(--bw-payment-paid) 12%, var(--surface-card));
+    border-color: color-mix(in srgb, var(--bw-payment-paid) 38%, var(--surface-border));
+    color: var(--bw-chip-text-success);
+
+    .account-bar__icon {
+      background: color-mix(in srgb, var(--bw-payment-paid) 26%, transparent);
+    }
+  }
+
+  &[data-state='failed'] {
+    background: color-mix(in srgb, var(--bw-payment-unpaid) 16%, var(--surface-card));
+    border-color: color-mix(in srgb, var(--bw-payment-unpaid) 45%, var(--surface-border));
+    color: var(--bw-chip-text-danger);
+
+    .account-bar__icon {
+      background: color-mix(in srgb, var(--bw-payment-unpaid) 30%, transparent);
+    }
+  }
+
+  &[data-state='cancelled'] {
+    background: color-mix(in srgb, var(--bw-payment-unpaid) 10%, var(--surface-card));
+    border-color: color-mix(in srgb, var(--bw-payment-unpaid) 35%, var(--surface-border));
+    color: var(--bw-chip-text-danger);
+
+    .account-bar__icon {
+      background: color-mix(in srgb, var(--bw-payment-unpaid) 24%, transparent);
+    }
+  }
+
+  &[data-state='paused'],
+  &[data-state='past_due'],
+  &[data-state='pending'] {
+    background: color-mix(in srgb, var(--bw-payment-partial) 18%, var(--surface-card));
+    border-color: color-mix(in srgb, var(--bw-payment-partial) 45%, var(--surface-border));
+    color: var(--bw-chip-text-warning);
+
+    .account-bar__icon {
+      background: color-mix(in srgb, var(--bw-payment-partial) 30%, transparent);
+    }
+  }
+
+  &[data-state='none'] {
+    background: color-mix(in srgb, var(--bw-300) 10%, var(--surface-card));
+    border-color: color-mix(in srgb, var(--bw-300) 32%, var(--surface-border));
+    // Token de chip primario, no `--bw-500`: el fondo se oscurece con el tema
+    // (mezcla sobre `--surface-card`) pero `--bw-500` no tiene variante oscura y
+    // quedaba azul marino sobre azul marino (1.35:1). En claro son el mismo color.
+    color: var(--bw-chip-text-primary);
+
+    .account-bar__icon {
+      background: color-mix(in srgb, var(--bw-300) 22%, transparent);
+    }
+  }
+}
+
+// En mobile las acciones bajan a su propia fila, a lo ancho.
+@media (max-width: 720px) {
+  .account-bar {
+    grid-template-columns: auto 1fr;
+    padding: 0.75rem 1rem;
+
+    &__actions {
+      grid-column: 1 / -1;
+    }
+  }
+}

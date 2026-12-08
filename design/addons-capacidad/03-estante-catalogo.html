@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Add-ons de capacidad — C · Estante de capacidades</title>
+<style>
+  :root{
+    --bw-text-on-brand:#ffffff;
+    --bw-900:#012663; --bw-700:#0a2862; --bw-600:#083d96; --bw-500:#0b3d95; --bw-300:#046af4;
+    --bw-200:#60a7f0; --bw-100:#dbeafe; --bw-50:#f0f6ff;
+    --surface-ground:#f0f5ff; --surface-card:#ffffff; --surface-border:#e5e7eb; --bw-surface-muted:#f3f4f6;
+    --text-color:#1a2744; --text-color-secondary:#6b7280; --text-heading:#111827; --text-label:#374151;
+    --bw-tab-color:#0b3d95;
+    --bw-chip-text-success:#166534; --bw-chip-text-warning:#92400e; --bw-chip-text-danger:#991b1b;
+    --bw-chip-text-primary:#0b3d95; --bw-chip-text-secondary:#374151;
+    --bw-payment-paid:#1FB27C; --bw-payment-partial:#ECBE51; --bw-payment-unpaid:#FD8991;
+    --bw-radius-sm:4px; --bw-radius-md:6px; --bw-radius-lg:8px; --bw-radius-xl:12px; --bw-radius-pill:999px;
+    --bw-space-xs:.25rem; --bw-space-sm:.5rem; --bw-space-md:1rem; --bw-space-lg:1.5rem; --bw-space-xl:2rem;
+    --bw-text-2xs:.6875rem; --bw-text-xs:.75rem; --bw-text-sm:.875rem; --bw-text-base:1rem; --bw-text-lg:1.125rem;
+    --bw-text-xl:1.25rem; --bw-text-2xl:1.5rem; --bw-text-3xl:1.875rem;
+    --bw-weight-regular:400; --bw-weight-medium:500; --bw-weight-semibold:600; --bw-weight-bold:700;
+    --bw-tracking-overline:.06em; --bw-tracking-tight:-.01em; --bw-control-height:2.5rem;
+    --bw-shadow-card:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+    --bw-shadow-popover:0 4px 12px rgba(0,0,0,.15);
+    --bw-transition-fast:.15s;
+    --sidebar-bg-from:#012663; --sidebar-bg-to:#083d96; --sidebar-text:rgba(255,255,255,.68);
+    --sidebar-text-hover:#ffffff; --sidebar-active-bg:rgba(255,255,255,.14);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--surface-ground);color:var(--text-color);
+       font-family:Roboto,-apple-system,"Segoe UI",system-ui,sans-serif;font-size:var(--bw-text-base);line-height:1.5}
+  :focus-visible{outline:2px solid var(--bw-300);outline-offset:2px;border-radius:var(--bw-radius-sm)}
+  @media (prefers-reduced-motion:reduce){*{transition:none !important}}
+
+  .app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+  .side{background:linear-gradient(180deg,var(--sidebar-bg-from),var(--sidebar-bg-to));color:var(--sidebar-text);
+        padding:var(--bw-space-lg) var(--bw-space-md)}
+  .side__brand{display:flex;align-items:center;gap:.5rem;color:var(--bw-text-on-brand);font-weight:var(--bw-weight-semibold);margin-bottom:var(--bw-space-lg)}
+  .side__dot{width:1.5rem;height:1.5rem;border-radius:50%;background:var(--bw-200)}
+  .side__item{padding:.5rem .625rem;border-radius:var(--bw-radius-md);font-size:var(--bw-text-sm);margin-bottom:.125rem}
+  .side__item--active{background:var(--sidebar-active-bg);color:var(--sidebar-text-hover);box-shadow:inset 2px 0 0 var(--bw-300)}
+
+  .main{padding:1.25rem 1.75rem 3rem;max-width:1100px}
+  .page-head h1{margin:0;font-size:var(--bw-text-2xl);font-weight:var(--bw-weight-medium);color:var(--text-heading)}
+  .page-head p{margin:.25rem 0 0;font-size:var(--bw-text-sm);color:var(--text-label)}
+  .overline{margin:0;font-size:var(--bw-text-2xs);letter-spacing:var(--bw-tracking-overline);text-transform:uppercase;
+            color:var(--text-color-secondary);font-weight:var(--bw-weight-semibold)}
+  .band{margin:var(--bw-space-xl) 0 var(--bw-space-md);display:flex;align-items:baseline;justify-content:space-between;gap:1rem}
+  .band p{margin:.125rem 0 0;font-size:var(--bw-text-xs);color:var(--text-color-secondary)}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(19rem,1fr));gap:var(--bw-space-md)}
+  .tile{background:var(--surface-card);border:1px solid var(--surface-border);border-radius:var(--bw-radius-lg);
+        box-shadow:var(--bw-shadow-card);padding:1.25rem;display:flex;flex-direction:column;gap:.75rem}
+  .tile--muted{background:color-mix(in srgb,var(--bw-surface-muted) 55%,var(--surface-card))}
+  .tile__top{display:flex;align-items:center;justify-content:space-between;gap:.75rem}
+  .tile__icon{width:2.25rem;height:2.25rem;border-radius:var(--bw-radius-md);display:grid;place-items:center;
+              background:color-mix(in srgb,var(--bw-300) 14%,transparent);color:var(--bw-chip-text-primary);font-size:1.125rem}
+  .tile h3{margin:0;font-size:var(--bw-text-base);font-weight:var(--bw-weight-medium);color:var(--text-heading)}
+  .tile p{margin:0;font-size:var(--bw-text-sm);color:var(--text-color-secondary)}
+  .tile__price{margin-top:auto;font-size:var(--bw-text-2xl);font-weight:var(--bw-weight-semibold);
+               letter-spacing:var(--bw-tracking-tight);color:var(--text-heading)}
+  .tile__price small{font-size:var(--bw-text-xs);font-weight:var(--bw-weight-regular);color:var(--text-color-secondary)}
+  .tile__actions{display:flex;gap:.5rem;flex-wrap:wrap}
+  .tile__foot{font-size:var(--bw-text-2xs);color:var(--text-color-secondary)}
+
+  .chip{display:inline-flex;align-items:center;gap:.375rem;padding:.125rem .5rem;border-radius:var(--bw-radius-pill);
+        font-size:var(--bw-text-2xs);font-weight:var(--bw-weight-medium);white-space:nowrap}
+  .chip__dot{width:.375rem;height:.375rem;border-radius:50%;background:currentColor}
+  .chip--included{background:color-mix(in srgb,var(--bw-payment-paid) 18%,transparent);color:var(--bw-chip-text-success)}
+  .chip--active{background:color-mix(in srgb,var(--bw-payment-partial) 18%,transparent);color:var(--bw-chip-text-warning)}
+  .chip--off{background:color-mix(in srgb,#E3E7ED 60%,transparent);color:var(--bw-chip-text-secondary)}
+  .chip--support{background:color-mix(in srgb,var(--bw-300) 14%,transparent);color:var(--bw-chip-text-primary)}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.375rem;height:var(--bw-control-height);
+       padding:0 1rem;border-radius:var(--bw-radius-md);font:inherit;font-size:var(--bw-text-sm);
+       font-weight:var(--bw-weight-medium);cursor:pointer;border:1px solid transparent;transition:background var(--bw-transition-fast)}
+  .btn--primary{background:var(--bw-300);color:var(--bw-text-on-brand)}
+  .btn--primary:hover{background:var(--bw-600)}
+  .btn--outline{background:transparent;border-color:var(--surface-border);color:var(--text-color)}
+  .btn--outline:hover{background:var(--bw-surface-muted)}
+  .btn--ghost{background:transparent;color:var(--text-color-secondary);padding:0 .5rem}
+  .btn[disabled]{opacity:.55;cursor:not-allowed}
+
+  .dialog{margin-top:var(--bw-space-xl);max-width:30rem;background:var(--surface-card);border:1px solid var(--surface-border);
+          border-radius:var(--bw-radius-xl);box-shadow:var(--bw-shadow-popover);padding:1.25rem}
+  .dialog h3{margin:0 0 .5rem;font-size:var(--bw-text-lg);font-weight:var(--bw-weight-medium);color:var(--text-heading)}
+  .dialog p{margin:0;font-size:var(--bw-text-sm);color:var(--text-color-secondary)}
+  .dialog dl{margin:1rem 0 0;display:grid;grid-template-columns:auto 1fr;gap:.375rem .75rem;font-size:var(--bw-text-sm)}
+  .dialog dt{color:var(--text-color-secondary)}
+  .dialog dd{margin:0;text-align:right;font-weight:var(--bw-weight-medium);color:var(--text-heading)}
+  .dialog__actions{display:flex;justify-content:flex-end;gap:.5rem;margin-top:1.25rem}
+  .dialog .note{margin-top:.75rem;font-size:var(--bw-text-2xs);color:var(--text-color-secondary)}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="side" aria-label="Navegación principal">
+    <div class="side__brand"><span class="side__dot" aria-hidden="true"></span> Bookwise</div>
+    <div class="side__item">Dashboard</div>
+    <div class="side__item">Agenda</div>
+    <div class="side__item">Clientes</div>
+    <div class="side__item side__item--active" aria-current="true">Facturación</div>
+  </nav>
+
+  <main class="main">
+    <header class="page-head">
+      <h1>Capacidades</h1>
+      <p>Lo que ya viene con tu plan y lo que podés sumar cuando lo necesites.</p>
+    </header>
+
+    <div class="band">
+      <div>
+        <p class="overline">Incluido en tu plan</p>
+        <p>Básico · $15.000 / mes</p>
+      </div>
+    </div>
+    <section class="grid" aria-label="Capacidades incluidas">
+      <article class="tile tile--muted">
+        <div class="tile__top">
+          <span class="tile__icon" aria-hidden="true">◎</span>
+          <span class="chip chip--included"><span class="chip__dot" aria-hidden="true"></span>En tu plan</span>
+        </div>
+        <h3>Agenda y reservas</h3>
+        <p>Grilla multi-profesional con estados, bloqueos y feriados.</p>
+        <div class="tile__foot">Sin acciones: ya lo tenés.</div>
+      </article>
+      <article class="tile tile--muted">
+        <div class="tile__top">
+          <span class="tile__icon" aria-hidden="true">◧</span>
+          <span class="chip chip--included"><span class="chip__dot" aria-hidden="true"></span>En tu plan</span>
+        </div>
+        <h3>Ficha clínica</h3>
+        <p>Tipos de ficha configurables y evolución por sesión.</p>
+        <div class="tile__foot">Sin acciones: ya lo tenés.</div>
+      </article>
+    </section>
+
+    <div class="band">
+      <div>
+        <p class="overline">Se contratan aparte</p>
+        <p>Se activan al confirmar y se dan de baja cuando quieras.</p>
+      </div>
+    </div>
+    <section class="grid" aria-label="Capacidades contratables">
+      <article class="tile">
+        <div class="tile__top">
+          <span class="tile__icon" aria-hidden="true">✳</span>
+          <span class="chip chip--off"><span class="chip__dot" aria-hidden="true"></span>No activo</span>
+        </div>
+        <h3>Agente conversacional</h3>
+        <p>Toma reservas por WhatsApp dentro de tus sucursales y profesionales.</p>
+        <p class="tile__price">$19.990 <small>/ mes</small></p>
+        <div class="tile__actions">
+          <button class="btn btn--primary" type="button">Contratar</button>
+        </div>
+        <div class="tile__foot">Disponible en tu plan Básico.</div>
+      </article>
+
+      <article class="tile">
+        <div class="tile__top">
+          <span class="tile__icon" aria-hidden="true">✉</span>
+          <span class="chip chip--active"><span class="chip__dot" aria-hidden="true"></span>Activo</span>
+        </div>
+        <h3>Recordatorios por WhatsApp</h3>
+        <p>Aviso al paciente el día anterior a su cita.</p>
+        <p class="tile__price">$9.990 <small>/ mes</small></p>
+        <div class="tile__actions">
+          <button class="btn btn--outline" type="button">Dar de baja</button>
+        </div>
+        <div class="tile__foot">Contratado el 14/11/2026 · precio congelado.</div>
+      </article>
+
+      <article class="tile tile--muted">
+        <div class="tile__top">
+          <span class="tile__icon" aria-hidden="true">▤</span>
+          <span class="chip chip--off"><span class="chip__dot" aria-hidden="true"></span>No disponible</span>
+        </div>
+        <h3>Multi-sucursal</h3>
+        <p>Agendas separadas por sucursal, con cupos y profesionales propios.</p>
+        <p class="tile__price" aria-hidden="true">—</p>
+        <div class="tile__actions">
+          <button class="btn btn--ghost" type="button">Ver planes</button>
+        </div>
+        <div class="tile__foot">Se habilita desde el plan Básico.</div>
+      </article>
+
+      <article class="tile tile--muted">
+        <div class="tile__top">
+          <span class="tile__icon" aria-hidden="true">✍</span>
+          <span class="chip chip--support"><span class="chip__dot" aria-hidden="true"></span>Por soporte</span>
+        </div>
+        <h3>Firma electrónica</h3>
+        <p>Firma de consentimientos dentro de la ficha clínica.</p>
+        <p class="tile__price" aria-hidden="true">—</p>
+        <div class="tile__foot">Cortesía hasta el 12/03/2027. Sin cobro y sin acciones.</div>
+      </article>
+    </section>
+
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="c-title">
+      <h3 id="c-title">Contratar agente conversacional</h3>
+      <p>Se activa apenas confirmes. Podés darlo de baja cuando quieras.</p>
+      <dl>
+        <dt>Precio del add-on</dt><dd>$19.990 / mes</dd>
+        <dt>Plan actual</dt><dd>Básico</dd>
+      </dl>
+      <p class="note">El add-on todavía no aparece en el detalle de cobro de tu cuenta.</p>
+      <div class="dialog__actions">
+        <button class="btn btn--ghost" type="button">Cancelar</button>
+        <button class="btn btn--primary" type="button">Sí, contratar</button>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>
