@@ -69,4 +69,9 @@ export class AuthApiService {
     form.append('avatar', file);
     return this.http.post<AuthMeResponse>(`${this.baseUrl}/auth/me/avatar`, form);
   }
+
+  /** DELETE /auth/me/avatar (Bearer) → { user } — elimina el avatar y vuelve al fallback de iniciales. */
+  removeAvatar(): Observable<AuthMeResponse> {
+    return this.http.delete<AuthMeResponse>(`${this.baseUrl}/auth/me/avatar`);
+  }
 }

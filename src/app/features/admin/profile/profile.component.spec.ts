@@ -1,8 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { provideZonelessChangeDetection, signal } from '@angular/core';
+import { By } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
-import { of, throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { ProfileComponent } from './profile.component';
+import { ImageCropDialogComponent } from '@shared/components/image-crop-dialog/image-crop-dialog.component';
 import { AuthService } from '@services/auth.service';
 import { AuthApiService } from '@services/api/auth-api.service';
 import { TenantSwitchService } from '@services/tenant-switch.service';
@@ -56,7 +58,12 @@ describe('ProfileComponent', () => {
     isAdminLocation: () => boolean;
     loadMe: ReturnType<typeof vi.fn>;
   };
-  let api: { changePassword: ReturnType<typeof vi.fn>; updateProfile: ReturnType<typeof vi.fn> };
+  let api: {
+    changePassword: ReturnType<typeof vi.fn>;
+    updateProfile: ReturnType<typeof vi.fn>;
+    uploadAvatar: ReturnType<typeof vi.fn>;
+    removeAvatar: ReturnType<typeof vi.fn>;
+  };
   let toast: { add: ReturnType<typeof vi.fn> };
   let tenantSwitch: { switchTenant: ReturnType<typeof vi.fn>; lastSwitch: ReturnType<typeof signal<unknown>> };
   let refStore: {
@@ -78,9 +85,14 @@ describe('ProfileComponent', () => {
       isAdminGeneral: () => auth.me()?.is_admin_general ?? false,
       isAdminLocal: () => auth.me()?.is_admin_local ?? false,
       isAdminLocation: () => auth.me()?.is_admin_location ?? false,
-      loadMe: vi.fn(),
+      loadMe: vi.fn(() => of(void 0)),
     };
-    api = { changePassword: vi.fn(), updateProfile: vi.fn() };
+    api = {
+      changePassword: vi.fn(),
+      updateProfile: vi.fn(),
+      uploadAvatar: vi.fn(() => of({ user: makeUser() })),
+      removeAvatar: vi.fn(() => of({ user: makeUser() })),
+    };
     toast = { add: vi.fn() };
     tenantSwitch = { switchTenant: vi.fn(() => of(void 0)), lastSwitch: signal(null) };
     refStore = {
@@ -279,6 +291,135 @@ describe('ProfileComponent', () => {
     expect(avatar).toBeTruthy();
     expect(avatar!.classList).toContain('bw-user-avatar--lg');
     expect(avatar!.textContent!.trim()).toBe('A');
+  });
+
+  // ── Avatar: recorte antes de subir y baja de la foto ───────────────────────
+
+  describe('avatar', () => {
+    const original = new File(['original'], 'foto.png', { type: 'image/png' });
+
+    function chooseFile(file: File): void {
+      const input = { files: [file], value: 'C:\\fakepath\\foto.png' };
+      component.onAvatarInput({ target: input } as unknown as Event);
+    }
+
+    /** La foto vive en /auth/me (la única fuente que se refresca tras subir o quitar). */
+    function withAvatar(url: string): void {
+      auth.me.set({ ...makeMe(business), avatar_url: url } as AuthMeData);
+      auth.user.set(makeUser({ avatar_url: url }) as User | null);
+    }
+
+    it('opens the crop dialog instead of uploading the raw file', () => {
+      fixture.detectChanges();
+
+      chooseFile(original);
+
+      expect(component.avatarFile()).toBe(original);
+      expect(api.uploadAvatar).not.toHaveBeenCalled();
+      expect(component.avatarSaving()).toBe(false);
+    });
+
+    it('hands the picked file to the crop dialog so it can be framed before upload', () => {
+      fixture.detectChanges();
+
+      chooseFile(original);
+      fixture.detectChanges();
+
+      const dialog = fixture.debugElement.query(By.directive(ImageCropDialogComponent))
+        .componentInstance as ImageCropDialogComponent;
+      expect(dialog.file()).toBe(original);
+    });
+
+    it('uploads the cropped file, refreshes the session and closes the dialog', () => {
+      fixture.detectChanges();
+      const cropped = new File(['cropped'], 'foto-crop.png', { type: 'image/png' });
+      component.avatarFile.set(original);
+
+      component.onAvatarCropped(cropped);
+
+      expect(api.uploadAvatar).toHaveBeenCalledWith(cropped);
+      expect(auth.loadMe).toHaveBeenCalledWith(true);
+      expect(component.avatarFile()).toBeNull();
+      expect(component.avatarSaving()).toBe(false);
+      const toastConfig = toast.add.mock.calls[0][0] as { key: string; severity: string; detail: string };
+      expect(toastConfig.key).toBe('global');
+      expect(toastConfig.severity).toBe('success');
+      expect(toastConfig.detail).toBe(component.lang.t('profile.avatar.success'));
+    });
+
+    it('removes the photo, refreshes the session and confirms with a toast', () => {
+      withAvatar('/storage/avatars/foto.png');
+      fixture.detectChanges();
+
+      component.removeAvatar();
+
+      expect(api.removeAvatar).toHaveBeenCalledTimes(1);
+      expect(auth.loadMe).toHaveBeenCalledWith(true);
+      expect(component.avatarSaving()).toBe(false);
+      const toastConfig = toast.add.mock.calls[0][0] as { key: string; severity: string; detail: string };
+      expect(toastConfig.key).toBe('global');
+      expect(toastConfig.severity).toBe('success');
+      expect(toastConfig.detail).toBe(component.lang.t('profile.avatar.removed'));
+    });
+
+    it('does not call the API and hides the action when there is no photo', () => {
+      fixture.detectChanges();
+
+      component.removeAvatar();
+
+      expect(api.removeAvatar).not.toHaveBeenCalled();
+      const nativeEl = fixture.nativeElement as HTMLElement;
+      expect(nativeEl.querySelector('.profile-hero__avatar-remove')).toBeNull();
+    });
+
+    it('keeps the photo and reports an error when removal fails', () => {
+      withAvatar('/storage/avatars/foto.png');
+      api.removeAvatar.mockReturnValue(throwError(() => ({ status: 500 })));
+      fixture.detectChanges();
+
+      component.removeAvatar();
+
+      expect(auth.loadMe).not.toHaveBeenCalled();
+      expect(component.avatarSaving()).toBe(false);
+      const toastConfig = toast.add.mock.calls[0][0] as { key: string; severity: string; detail: string };
+      expect(toastConfig.key).toBe('global');
+      expect(toastConfig.severity).toBe('error');
+      expect(toastConfig.detail).toBe(component.lang.t('profile.avatar.error'));
+    });
+
+    it('clears the hero photo once the session refresh drops the avatar', () => {
+      withAvatar('/storage/avatars/foto.png');
+      // La respuesta del DELETE no trae avatar y /auth/me lo refleja: `user()` no
+      // se reescribe, así que la foto borrada no puede seguir mandando en la UI.
+      api.removeAvatar.mockImplementation(() => {
+        auth.me.set({ ...makeMe(business), avatar_url: null } as AuthMeData);
+        return of({ user: makeUser() });
+      });
+      fixture.detectChanges();
+
+      component.removeAvatar();
+      fixture.detectChanges();
+
+      expect(component.userAvatar()).toBeNull();
+      const nativeEl = fixture.nativeElement as HTMLElement;
+      expect(nativeEl.querySelector('.profile-hero__avatar-remove')).toBeNull();
+    });
+
+    it('disables the remove action while the request is in flight and ignores a second click', () => {
+      withAvatar('/storage/avatars/foto.png');
+      const inFlight = new Subject<unknown>();
+      api.removeAvatar.mockReturnValue(inFlight.asObservable());
+      fixture.detectChanges();
+
+      component.removeAvatar();
+      fixture.detectChanges();
+      component.removeAvatar();
+
+      expect(api.removeAvatar).toHaveBeenCalledTimes(1);
+      const button = (fixture.nativeElement as HTMLElement)
+        .querySelector<HTMLButtonElement>('.profile-hero__avatar-remove');
+      expect(button!.disabled).toBe(true);
+    });
   });
 
   it('maps a provider session role to the Professional label', () => {

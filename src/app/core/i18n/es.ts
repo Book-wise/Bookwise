@@ -1508,6 +1508,8 @@ export const ES: Record<string, string> = {
   'profile.avatar.change': 'Cambiar foto',
   'profile.avatar.change_hint': 'Suba una imagen (JPG/PNG/WebP, máx 2 MB). Se genera una miniatura optimizada.',
   'profile.avatar.success': 'Tu foto fue actualizada correctamente.',
+  'profile.avatar.removed': 'Tu foto fue eliminada. Volviste a las iniciales.',
+  'profile.avatar.remove': 'Quitar foto',
   'profile.avatar.error': 'No se pudo subir la foto. Intente con una imagen válida (máx 2 MB).',
   'profile.avatar.crop_title': 'Ajuste su foto',
   'profile.avatar.crop_hint': 'Mueva y ajuste el encuadre. La foto se guarda como círculo.',

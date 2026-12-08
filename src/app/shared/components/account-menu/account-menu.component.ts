@@ -48,7 +48,16 @@ export class AccountMenuComponent {
   collapsed = input(false);
 
   readonly userName = computed(() => this.auth.user()?.name ?? '');
-  readonly userAvatar = computed(() => this.auth.user()?.avatar_url ?? this.auth.me()?.avatar_url ?? null);
+  /**
+   * Foto del usuario en el chip y en el encabezado del popover. Manda `/auth/me`
+   * porque es la fuente que se refresca al subir o quitar la foto; `user()` sólo
+   * se reescribe en login y switch de negocio y puede quedar con la foto vieja.
+   */
+  readonly userAvatar = computed(() => {
+    const me = this.auth.me();
+    if (me) return me.avatar_url ?? null;
+    return this.auth.user()?.avatar_url ?? null;
+  });
   readonly userRoleLabel = computed(() => {
     const role = this.auth.userRole();
     if (role === 'admin') return this.lang.t('ui.role.admin');
