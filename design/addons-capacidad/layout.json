@@ -1,0 +1,33 @@
+{
+  "arrangement": "free",
+  "positions": {
+    "system": {
+      "x": 0,
+      "y": 0
+    },
+    "01-ficha-en-mi-plan.html": {
+      "x": 1579,
+      "y": 11
+    },
+    "02-lista-de-ajustes.html": {
+      "x": 3040,
+      "y": 0
+    },
+    "03-estante-catalogo.html": {
+      "x": 4560,
+      "y": 0
+    },
+    "04-errores-y-confirmaciones.html": {
+      "x": 6080,
+      "y": 0
+    },
+    "05-mobile-390.html": {
+      "x": 7600,
+      "y": 0
+    },
+    "06-tablet-1024.html": {
+      "x": 8070,
+      "y": 0
+    }
+  }
+}

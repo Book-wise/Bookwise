@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Add-ons de capacidad — B · Lista de ajustes con panel lateral</title>
+<style>
+  :root{
+    --bw-text-on-brand:#ffffff;
+    --bw-900:#012663; --bw-700:#0a2862; --bw-600:#083d96; --bw-500:#0b3d95;
+    --bw-300:#046af4; --bw-200:#60a7f0; --bw-100:#dbeafe; --bw-50:#f0f6ff;
+    --surface-ground:#f0f5ff; --surface-card:#ffffff; --surface-border:#e5e7eb; --bw-surface-muted:#f3f4f6;
+    --text-color:#1a2744; --text-color-secondary:#6b7280; --text-heading:#111827; --text-label:#374151;
+    --bw-tab-color:#0b3d95;
+    --bw-chip-text-success:#166534; --bw-chip-text-warning:#92400e; --bw-chip-text-danger:#991b1b;
+    --bw-chip-text-primary:#0b3d95; --bw-chip-text-secondary:#374151;
+    --bw-payment-paid:#1FB27C; --bw-payment-partial:#ECBE51; --bw-payment-unpaid:#FD8991;
+    --bw-radius-sm:4px; --bw-radius-md:6px; --bw-radius-lg:8px; --bw-radius-xl:12px; --bw-radius-pill:999px;
+    --bw-space-xs:.25rem; --bw-space-sm:.5rem; --bw-space-md:1rem; --bw-space-lg:1.5rem; --bw-space-xl:2rem;
+    --bw-text-2xs:.6875rem; --bw-text-xs:.75rem; --bw-text-sm:.875rem; --bw-text-base:1rem; --bw-text-lg:1.125rem;
+    --bw-text-xl:1.25rem; --bw-text-2xl:1.5rem;
+    --bw-weight-regular:400; --bw-weight-medium:500; --bw-weight-semibold:600; --bw-weight-bold:700;
+    --bw-tracking-overline:.06em; --bw-control-height:2.5rem;
+    --bw-shadow-card:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+    --bw-shadow-popover:0 4px 12px rgba(0,0,0,.15);
+    --bw-transition-fast:.15s;
+    --sidebar-bg-from:#012663; --sidebar-bg-to:#083d96; --sidebar-text:rgba(255,255,255,.68);
+    --sidebar-text-hover:#ffffff; --sidebar-hover-bg:rgba(255,255,255,.08); --sidebar-active-bg:rgba(255,255,255,.14);
+  }
+  *{box-sizing:border-box}
+  body{margin:0; background:var(--surface-ground); color:var(--text-color);
+       font-family:Roboto,-apple-system,"Segoe UI",system-ui,sans-serif; font-size:var(--bw-text-base); line-height:1.5}
+  :focus-visible{outline:2px solid var(--bw-300); outline-offset:2px; border-radius:var(--bw-radius-sm)}
+  @media (prefers-reduced-motion:reduce){*{transition:none !important}}
+
+  .app{display:grid; grid-template-columns:240px minmax(0,1fr); min-height:100vh}
+  .side{background:linear-gradient(180deg,var(--sidebar-bg-from),var(--sidebar-bg-to)); color:var(--sidebar-text);
+        padding:var(--bw-space-lg) var(--bw-space-md)}
+  .side__brand{display:flex; align-items:center; gap:.5rem; color:var(--bw-text-on-brand); font-weight:var(--bw-weight-semibold); margin-bottom:var(--bw-space-lg)}
+  .side__dot{width:1.5rem;height:1.5rem;border-radius:50%;background:var(--bw-200)}
+  .side__item{padding:.5rem .625rem;border-radius:var(--bw-radius-md);font-size:var(--bw-text-sm);margin-bottom:.125rem}
+  .side__item--active{background:var(--sidebar-active-bg);color:var(--sidebar-text-hover);box-shadow:inset 2px 0 0 var(--bw-300)}
+
+  /* Lienzo con el panel lateral abierto: 1fr + panel de 380px */
+  .main{display:grid; grid-template-columns:minmax(0,1fr) 380px; gap:var(--bw-space-lg); padding:1.25rem 1.75rem 3rem; align-items:start}
+  .col{min-width:0}
+  .page-head h1{margin:0; font-size:var(--bw-text-2xl); font-weight:var(--bw-weight-medium); color:var(--text-heading)}
+  .page-head p{margin:.25rem 0 0; font-size:var(--bw-text-sm); color:var(--text-label)}
+  .tabs{display:flex; gap:var(--bw-space-lg); border-bottom:1px solid var(--surface-border); margin:var(--bw-space-lg) 0}
+  .tabs a{color:var(--text-color-secondary); text-decoration:none; font-size:var(--bw-text-sm); padding:.625rem 0}
+  .tabs a[aria-current="page"]{color:var(--bw-tab-color); font-weight:var(--bw-weight-semibold); box-shadow:inset 0 -2px 0 var(--bw-300)}
+
+  .section{background:var(--surface-card); border:1px solid var(--surface-border); border-radius:var(--bw-radius-lg); box-shadow:var(--bw-shadow-card)}
+  .section__head{padding:1rem 1.25rem; border-bottom:1px solid var(--surface-border)}
+  .section__head h2{margin:0; font-size:var(--bw-text-lg); font-weight:var(--bw-weight-medium); color:var(--text-heading)}
+  .section__head p{margin:.125rem 0 0; font-size:var(--bw-text-xs); color:var(--text-color-secondary)}
+  .overline{margin:0; font-size:var(--bw-text-2xs); letter-spacing:var(--bw-tracking-overline); text-transform:uppercase;
+            color:var(--text-color-secondary); font-weight:var(--bw-weight-semibold)}
+
+  /* settings-row: denso, una línea por capacidad */
+  .row{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:var(--bw-space-md); align-items:center;
+       padding:.875rem 1.25rem; border-bottom:1px solid var(--surface-border)}
+  .row:last-child{border-bottom:0}
+  .row__name{display:flex; align-items:center; gap:.5rem; font-size:var(--bw-text-sm); font-weight:var(--bw-weight-medium); color:var(--text-heading)}
+  .row__desc{margin:.125rem 0 0; font-size:var(--bw-text-xs); color:var(--text-color-secondary)}
+  .row__side{display:flex; align-items:center; gap:1rem}
+  .row__price{font-size:var(--bw-text-sm); font-weight:var(--bw-weight-medium); color:var(--text-heading); white-space:nowrap}
+  .row__price small{display:block; font-size:var(--bw-text-2xs); font-weight:var(--bw-weight-regular); color:var(--text-color-secondary)}
+
+  .chip{display:inline-flex; align-items:center; gap:.375rem; padding:.125rem .5rem; border-radius:var(--bw-radius-pill);
+        font-size:var(--bw-text-2xs); font-weight:var(--bw-weight-medium); white-space:nowrap; text-transform:none}
+  .chip__dot{width:.375rem;height:.375rem;border-radius:50%;background:currentColor}
+  .chip--included{background:color-mix(in srgb,var(--bw-payment-paid) 18%,transparent); color:var(--bw-chip-text-success)}
+  .chip--active{background:color-mix(in srgb,var(--bw-payment-partial) 18%,transparent); color:var(--bw-chip-text-warning)}
+  .chip--off{background:color-mix(in srgb,#E3E7ED 60%,transparent); color:var(--bw-chip-text-secondary)}
+  .chip--support{background:color-mix(in srgb,var(--bw-300) 14%,transparent); color:var(--bw-chip-text-primary)}
+
+  .btn{display:inline-flex; align-items:center; justify-content:center; gap:.375rem; height:2.125rem; padding:0 .875rem;
+       border-radius:var(--bw-radius-md); font:inherit; font-size:var(--bw-text-xs); font-weight:var(--bw-weight-medium);
+       cursor:pointer; border:1px solid transparent; transition:background var(--bw-transition-fast); white-space:nowrap}
+  .btn--primary{background:var(--bw-300); color:var(--bw-text-on-brand)}
+  .btn--primary:hover{background:var(--bw-600)}
+  .btn--outline{background:transparent; border-color:var(--surface-border); color:var(--text-color)}
+  .btn--outline:hover{background:var(--bw-surface-muted)}
+  .btn--ghost{background:transparent; color:var(--text-color-secondary)}
+  .btn--danger{background:transparent; border-color:color-mix(in srgb,var(--bw-payment-unpaid) 55%,var(--surface-border)); color:var(--bw-chip-text-danger)}
+  .btn[disabled]{opacity:.55; cursor:not-allowed}
+
+  /* Panel lateral de contratación */
+  .panel{background:var(--surface-card); border:1px solid var(--surface-border); border-radius:var(--bw-radius-xl);
+         box-shadow:var(--bw-shadow-popover); padding:1.25rem; position:sticky; top:1.25rem}
+  .panel__head{display:flex; align-items:flex-start; justify-content:space-between; gap:.75rem}
+  .panel__head h2{margin:0; font-size:var(--bw-text-lg); font-weight:var(--bw-weight-medium); color:var(--text-heading)}
+  .panel__close{border:0;background:transparent;font-size:1.25rem;line-height:1;color:var(--text-color-secondary);cursor:pointer;padding:.25rem}
+  .panel p{margin:.5rem 0 0; font-size:var(--bw-text-sm); color:var(--text-color-secondary)}
+  .panel dl{margin:1rem 0 0; display:grid; grid-template-columns:auto 1fr; gap:.5rem .75rem; font-size:var(--bw-text-sm)}
+  .panel dt{color:var(--text-color-secondary)}
+  .panel dd{margin:0; text-align:right; font-weight:var(--bw-weight-medium); color:var(--text-heading)}
+  .panel .total{margin-top:.75rem; padding-top:.75rem; border-top:1px solid var(--surface-border); font-size:var(--bw-text-lg); font-weight:var(--bw-weight-semibold)}
+  .panel__actions{display:grid; gap:.5rem; margin-top:1.25rem}
+  .panel__actions .btn{height:var(--bw-control-height)}
+  .alert{margin-top:1rem; padding:.625rem .75rem; border-radius:var(--bw-radius-md); font-size:var(--bw-text-xs);
+         background:color-mix(in srgb,var(--bw-payment-unpaid) 12%,transparent); color:var(--bw-chip-text-danger)}
+  .fine{margin-top:.75rem; font-size:var(--bw-text-2xs); color:var(--text-color-secondary)}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="side" aria-label="Navegación principal">
+    <div class="side__brand"><span class="side__dot" aria-hidden="true"></span> Bookwise</div>
+    <div class="side__item">Dashboard</div>
+    <div class="side__item">Agenda</div>
+    <div class="side__item">Clientes</div>
+    <div class="side__item side__item--active" aria-current="true">Facturación</div>
+  </nav>
+
+  <main class="main">
+    <div class="col">
+      <header class="page-head">
+        <h1>Administrar mi plan</h1>
+        <p>Cambiá de plan y sumá capacidades sin salir de esta pantalla.</p>
+      </header>
+
+      <div class="tabs">
+        <a href="#">Mi plan</a>
+        <a href="#" aria-current="page">Administrar mi plan</a>
+      </div>
+
+      <section class="section" aria-labelledby="caps">
+        <div class="section__head">
+          <h2 id="caps">Capacidades</h2>
+          <p>Se cobran junto al plan. Se dan de baja cuando quieras.</p>
+        </div>
+
+        <div class="row">
+          <div>
+            <div class="row__name">Agente conversacional <span class="chip chip--off"><span class="chip__dot" aria-hidden="true"></span>No activo</span></div>
+            <p class="row__desc">Reservas por WhatsApp dentro de tus sucursales y profesionales.</p>
+          </div>
+          <div class="row__side">
+            <span class="row__price">$19.990 <small>por mes</small></span>
+            <button class="btn btn--primary" type="button" aria-expanded="true" aria-controls="panel-contratar">Contratar</button>
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <div class="row__name">Recordatorios por WhatsApp <span class="chip chip--active"><span class="chip__dot" aria-hidden="true"></span>Activo</span></div>
+            <p class="row__desc">Aviso al paciente el día anterior a su cita. Contratado el 14/11/2026.</p>
+          </div>
+          <div class="row__side">
+            <span class="row__price">$9.990 <small>por mes</small></span>
+            <button class="btn btn--danger" type="button">Dar de baja</button>
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <div class="row__name">Reportes de ocupación <span class="chip chip--included"><span class="chip__dot" aria-hidden="true"></span>En tu plan</span></div>
+            <p class="row__desc">Ocupación por profesional y sucursal. Ya incluido en Premium.</p>
+          </div>
+          <div class="row__side"><span class="row__price">Incluido</span></div>
+        </div>
+
+        <div class="row">
+          <div>
+            <div class="row__name">Multi-sucursal <span class="chip chip--off"><span class="chip__dot" aria-hidden="true"></span>No disponible</span></div>
+            <p class="row__desc">Tu plan no lo permite. Se habilita desde Básico.</p>
+          </div>
+          <div class="row__side"><button class="btn btn--ghost" type="button">Ver planes</button></div>
+        </div>
+
+        <div class="row">
+          <div>
+            <div class="row__name">Firma electrónica <span class="chip chip--support"><span class="chip__dot" aria-hidden="true"></span>Por soporte</span></div>
+            <p class="row__desc">Cortesía hasta el 12/03/2027. Sin cobro.</p>
+          </div>
+          <div class="row__side"><span class="row__price">Sin cobro</span></div>
+        </div>
+      </section>
+
+      <p class="overline" style="margin-top:1.5rem">Adicionales de consumo: son otro catálogo</p>
+      <section class="section" aria-label="Packs de consumo">
+        <div class="row">
+          <div>
+            <div class="row__name">Pack de 50 mensajes de WhatsApp</div>
+            <p class="row__desc">Se agota y se recompra. No habilita capacidades.</p>
+          </div>
+          <div class="row__side"><span class="row__price">$4.990 <small>pack</small></span><button class="btn btn--outline" type="button">Comprar</button></div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="panel" id="panel-contratar" aria-labelledby="panel-title">
+      <div class="panel__head">
+        <div>
+          <p class="overline">Contratar</p>
+          <h2 id="panel-title">Agente conversacional</h2>
+        </div>
+        <button class="panel__close" type="button" aria-label="Cerrar panel">&times;</button>
+      </div>
+      <p>Toma reservas por WhatsApp en nombre de tu negocio. Se activa al confirmar.</p>
+      <dl>
+        <dt>Plan actual</dt><dd>Básico</dd>
+        <dt>Precio del add-on</dt><dd>$19.990 / mes</dd>
+        <dt>Se activa</dt><dd>Al confirmar</dd>
+      </dl>
+      <div class="total">Total del plan + add-on: $34.980 / mes</div>
+      <div class="panel__actions">
+        <button class="btn btn--primary" type="button">Confirmar contratación</button>
+        <button class="btn btn--outline" type="button">Cancelar</button>
+      </div>
+      <p class="fine">El add-on todavía no aparece en el detalle de cobro de tu cuenta.</p>
+      <p class="alert" role="alert">No pudimos conectar con el servidor. Revisá tu conexión y volvé a intentar.</p>
+    </aside>
+  </main>
+</div>
+</body>
+</html>
