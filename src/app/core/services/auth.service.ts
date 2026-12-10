@@ -230,7 +230,8 @@ export class AuthService {
 
   private navigateByRole(role: UserRole): void {
     if (role === 'admin') {
-      this.router.navigate(['/admin']);
+      // La agenda es la home del admin: es la primera pantalla tras el login.
+      this.router.navigate(['/admin', 'calendar']);
     } else if (role === 'provider') {
       this.router.navigate(['/provider']);
     } else {

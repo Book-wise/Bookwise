@@ -2,11 +2,13 @@ import { Routes } from '@angular/router';
 import { roleGuard } from './core/guards/role.guard';
 import { onboardingGuard } from './core/guards/onboarding.guard';
 import { abilityGuard } from './core/guards/ability.guard';
+import { homeRedirectGuard } from './core/guards/home-redirect.guard';
 import { ABILITIES } from '@shared/config/abilities.config';
 
 export const routes: Routes = [
   {
     path: '',
+    canActivate: [homeRedirectGuard],
     loadComponent: () => import('./features/landing/landing.component').then(m => m.LandingComponent)
   },
   {

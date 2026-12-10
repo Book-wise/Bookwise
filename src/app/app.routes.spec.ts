@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { routes } from './app.routes';
 import { AuthService } from './core/services/auth.service';
 import { ABILITIES } from '@shared/config/abilities.config';
+import { homeRedirectGuard } from './core/guards/home-redirect.guard';
 
 /**
  * Contrato de la frontera de navegación (S1/S2 de `odd/tasks/fase-b-rbac-cierre.md`):
@@ -140,5 +141,23 @@ describe('account area routes — grouped shell', () => {
     expect(route?.loadComponent).toBeTypeOf('function');
     expect(route?.canActivate).toBeUndefined();
     expect(route?.children).toBeUndefined();
+  });
+});
+
+/**
+ * Punto de entrada `/`: el landing sigue siendo público para quien no tiene
+ * sesión, pero con sesión abierta el guard manda a la agenda del rol.
+ */
+describe('root route — entrada al producto', () => {
+  function rootRoute() {
+    return routes.find((r) => r.path === '');
+  }
+
+  it('sigue cargando el landing en `/`', () => {
+    expect(rootRoute()?.loadComponent).toBeTypeOf('function');
+  });
+
+  it('declara homeRedirectGuard para resolver la agenda del rol con sesión', () => {
+    expect(rootRoute()?.canActivate?.[0]).toBe(homeRedirectGuard);
   });
 });

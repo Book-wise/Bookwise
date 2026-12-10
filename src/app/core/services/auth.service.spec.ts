@@ -137,7 +137,7 @@ describe('AuthService', () => {
 
       expect(service.token()).toBe('tok');
       expect(service.user()?.role).toBe('admin');
-      expect(router.navigate).toHaveBeenCalledWith(['/admin']);
+      expect(router.navigate).toHaveBeenCalledWith(['/admin', 'calendar']);
     });
 
     it('captures top-level abilities from the login response (A1)', () => {
