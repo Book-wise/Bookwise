@@ -775,11 +775,35 @@
 }
 
 @media (max-width: 480px) {
-  .landing-nav__login {
-    display: none;
-  }
+  .landing-nav {
+    padding: 0.625rem 1rem;
+    gap: 0.5rem;
 
-  .landing-nav__logo {
-    height: 26px;
+    &__logo {
+      height: 26px;
+      flex-shrink: 1;
+      min-width: 0;
+    }
+
+    &__actions {
+      gap: 0.75rem;
+    }
+
+    // El acceso a login se mantiene visible también en mobile:
+    // es la única entrada a una cuenta existente desde el landing.
+    &__login {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.5rem 0.125rem;
+      font-size: 0.8125rem;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    &__cta {
+      padding: 0.4375rem 0.75rem;
+      font-size: 0.8125rem;
+      white-space: nowrap;
+    }
   }
 }
