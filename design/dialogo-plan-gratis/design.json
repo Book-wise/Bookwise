@@ -1,6 +1,6 @@
 {
   "title": "Diálogo de plan Gratis al entrar",
-  "brief": "Al vencer la prueba la cuenta cae al plan Gratis; al entrar o iniciar sesión, una vez por sesión, un diálogo invita a mejorar el plan. CTA «Mejorar plan» abre la pantalla de Plan; «Ahora no» o ✕ lo posponen hasta la próxima sesión. Copy sin voseo (tú). Héroe = la profesional (su agenda, su tiempo); villano = citas perdidas sin contestar, ausencias sin recordatorio, agenda caótica. Los tres beneficios son los reales: agente conversacional por WhatsApp (Premium y Pro), recordatorios por WhatsApp y correo, y más cupos.",
+  "brief": "Al vencer la prueba la cuenta cae al plan Gratis; al entrar o iniciar sesión, una vez por sesión, un diálogo invita a mejorar el plan. CTA «Mejorar plan» abre la pantalla de Plan; «Ahora no» o ✕ lo posponen hasta la próxima sesión. Copy sin voseo (tú). Héroe = el búho mascota de Bookwise junto a la agenda ordenada (el tiempo de la profesional); villano = citas perdidas sin contestar, ausencias sin recordatorio, agenda caótica. Los tres beneficios son los reales: agente conversacional por WhatsApp (Premium y Pro), recordatorios por WhatsApp y correo, y más cupos.",
   "artboards": [
     {
       "file": "01-dialogo-heroe.html",

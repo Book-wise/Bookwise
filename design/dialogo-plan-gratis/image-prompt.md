@@ -1,55 +1,57 @@
-# Escena héroe-villano — prompt para Gemini (imagen de marca)
+# Escena héroe-villano — imagen de marca del diálogo de plan Gratis
 
-## Estado
+## Estado final
 
-El artboard trae una escena vectorial inline (SVG) con la paleta del design
-system como respaldo fiel. La generación con Gemini no se pudo ejecutar en esta
-sesión: el catálogo de modelos de imagen existe (`openrouter` →
-`google/gemini-2.5-flash-image`), pero `models.getAvailableOfType("image")`
-devolvió vacío (no hay credencial de proveedor de imágenes configurada).
+Generada con **Gemini web** (cuenta gratuita, desde `ego-browser`): primero la
+banda héroe-villano del prompt de abajo y después una edición en el mismo chat
+para reemplazar la silueta humana por el **búho mascota del logo de Bookwise**
+(`src/assets/images/logo_side_transparente.png`), que resultó más amigable.
 
-Cuando haya credencial, generar la imagen, guardarla como PNG optimizado
-(~1× el ancho de la banda, 2× para retina) y reemplazar en los tres artboards el
-`<svg>` de la `<figure class="hero">` (o `.panel__art` en el dividido) por:
+- Imagen final: `hero.webp` (1360×400, ~33 KB), en este directorio y en
+  `src/assets/images/free-plan/hero.webp`, que es la que usa el componente
+  `free-plan-dialog`.
+- Los tres artboards referencian `hero.webp` con `object-fit: cover`
+  (`01` 680×200, `02` panel 340×132, `03` mobile 390×120).
+- La imagen es decorativa (`alt="" aria-hidden="true"`): todo el mensaje vive
+  en el copy i18n del diálogo.
 
-```html
-<img class="hero__img" src="data:image/png;base64,…" alt="" />
-```
+## Prompt 1 — banda héroe-villano (3.4:1, 1408×414)
 
-con `class="hero__img"` en `display:block;width:100%;height:100%;object-fit:cover`.
-El PNG va embebido como data URI, igual que en `design/pago-resultado-inscripcion/`.
+> Genera una ilustración editorial plana y limpia, sin texto ni letras, para una
+> banda horizontal apaisada de proporción 3.4:1 (por ejemplo 1408x414 píxeles).
+> Mitad izquierda, en penumbra azul marino (#012663 a #0b3d95) y baja saturación:
+> un teléfono celular con tres llamadas perdidas (insignia circular rojo coral
+> #FD8991 con el número 3) y ondas de timbrado sin respuesta, una tarjeta de cita
+> tachada con una raya coral, y dos notas sueltas caídas: el caos de las citas que
+> nadie contesta. Mitad derecha, iluminada por un halo blanco azulado suave: una
+> profesional de kinesiología estilizada (silueta geométrica simple, cabeza
+> redonda y hombros, tono azul hielo #dbeafe, sin rasgos faciales) junto a una
+> tarjeta de agenda blanca, ordenada, con tres filas limpias y tres marcas de
+> verificación verdes (#1FB27C): su agenda y su tiempo bajo control. Una luz
+> diagonal suave separa el caos a la izquierda del orden a la derecha. Paleta
+> estricta: #012663, #0b3d95, #046af4, #60a7f0, #dbeafe, #ffffff, #1FB27C,
+> #FD8991. Sin degradados metálicos, sin fotorrealismo, sin marcas ni logos, sin
+> texto. Composición apaisada, figuras centradas verticalmente, sin recortes en
+> los bordes.
 
-## Prompt (banda horizontal 680×200, relación ~3.4:1)
+## Prompt 2 — edición: el héroe es el búho del logo
 
-> Ilustración editorial plana y limpia, sin texto ni letras, para una banda de
-> 680×200 px (relación 3.4:1). Mitad izquierda, en penumbra azul marino
-> (#012663 → #0b3d95) y baja saturación: un teléfono celular con tres llamadas
-> perdidas (insignia circular rojo coral #FD8991 con el número 3) y ondas de
-> timbrado sin respuesta, una tarjeta de cita tachada con una raya coral, y dos
-> notas sueltas caídas: el caos de las citas que nadie contesta.
-> Mitad derecha, iluminada por un halo blanco azulado suave: una profesional de
-> kinesiología estilizada (silueta geométrica simple, cabeza redonda y hombros,
-> tono azul hielo #dbeafe, sin rasgos faciales) junto a una tarjeta de agenda
-> blanca, ordenada, con tres filas limpias y tres marcas de verificación verdes
-> (#1FB27C): su agenda y su tiempo bajo control. Una luz diagonal suave separa
-> el caos (izquierda) del orden (derecha). Paleta estricta: #012663, #0b3d95,
-> #046af4, #60a7f0, #dbeafe, #ffffff, #1FB27C, #FD8991. Sin degradados
-> metálicos, sin fotorrealismo, sin marcas ni logos, sin texto. Composición
-> apaisada, figuras centradas verticalmente, sin recortes en los bordes.
+Se adjuntó `logo_side_transparente.png` en el mismo chat y se pidió:
 
-## Variantes
+> Me gusta la ilustración. Ahora reemplaza la silueta humana blanca de la derecha
+> por este búho: la mascota azul del logo de Bookwise (búho con lentes redondos y
+> check), dibujado en el mismo estilo plano y geométrico de la ilustración, en
+> tonos azul hielo y azul medio (#60a7f0 y #dbeafe) con acentos azul Bookwise
+> (#0b3d95 y #046af4), sin texto ni la palabra Bookwise. Mantén todo lo demás
+> igual: la mitad izquierda en penumbra con el teléfono de llamadas perdidas, la
+> tarjeta de cita tachada y las notas sueltas; la agenda blanca ordenada con tres
+> filas y tres checks verdes (#1FB27C); el halo y la luz diagonal; la paleta
+> estricta; formato apaisado 3.4:1 de 1408x414; sin fotorrealismo, sin degradados
+> metálicos, sin marcas ni logos con texto, sin texto.
 
-- **Dividido (340×340, casi cuadrado):** misma escena, el caos arriba a la
-  izquierda como eco pequeño y opacado, la profesional y su agenda ocupando el
-  centro-derecha. Fondo en gradiente institucional
-  `linear-gradient(160deg,#012663 0%,#0b3d95 55%,#046af4 100%)`.
-- **Mobile (390×120, ~3.25:1):** misma banda horizontal con las figuras más
-  juntas: teléfono y cita tachada a la izquierda (≤ 35 % del ancho), agenda y
-  profesional a la derecha.
+## Reglas de marca que la imagen respeta
 
-## Reglas de marca que la imagen debe respetar
-
-- Héroe = la profesional y su agenda ordenada. Villano = lo que se pierde sin
-  contestar (llamadas perdidas, citas tachadas, ausencias sin recordatorio).
+- Héroe = el búho de Bookwise junto a la agenda ordenada con checks; villano = lo
+  que se pierde sin contestar (llamadas perdidas, citas tachadas, notas caídas).
 - Nada de personas reales ni fotos: la app es plana, geométrica, azul.
 - Sin texto en la imagen: todo el copy vive en el HTML (i18n del front).
