@@ -220,3 +220,20 @@
     </div>
   </ng-template>
 </p-dialog>
+
+<p-dialog
+  [visible]="cancelConfirmVisible()"
+  (visibleChange)="cancelConfirmVisible.set($event)"
+  [modal]="true"
+  [dismissableMask]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: '420px', maxWidth: '94vw' }"
+  header="Cancelar reserva"
+>
+  <p>¿Estás seguro que quieres cancelar esta reserva?</p>
+  <ng-template pTemplate="footer">
+    <p-button label="No, volver" severity="secondary" [text]="true" (onClick)="abortCancelBooking()" />
+    <p-button label="Sí, cancelar reserva" icon="pi pi-trash" severity="danger" (onClick)="confirmCancelBooking()" />
+  </ng-template>
+</p-dialog>

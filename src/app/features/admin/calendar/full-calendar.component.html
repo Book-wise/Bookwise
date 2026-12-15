@@ -511,8 +511,35 @@
             (onClick)="openBookingDetail()"
           />
         }
+        <p-button
+          icon="pi pi-trash"
+          severity="danger"
+          [text]="true"
+          aria-label="Eliminar reserva"
+          (onClick)="deleteBookingFromSheet()"
+        />
         <p-button label="Editar" icon="pi pi-pencil" (onClick)="editBooking()" />
       </div>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<!-- Confirmación propia de baja (reemplaza al confirm() nativo). -->
+<p-dialog
+  [visible]="cancelConfirmVisible()"
+  (visibleChange)="cancelConfirmVisible.set($event)"
+  [modal]="true"
+  [dismissableMask]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: '420px', maxWidth: '94vw' }"
+  header="Cancelar reserva"
+>
+  <p class="bw-confirm__text">¿Estás seguro que quieres cancelar esta reserva?</p>
+  <ng-template pTemplate="footer">
+    <div class="bw-confirm__foot">
+      <p-button label="No, volver" severity="secondary" [text]="true" (onClick)="abortDeleteBooking()" />
+      <p-button label="Sí, cancelar reserva" icon="pi pi-trash" severity="danger" (onClick)="confirmDeleteBooking()" />
     </div>
   </ng-template>
 </p-dialog>

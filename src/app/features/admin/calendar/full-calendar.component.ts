@@ -343,6 +343,8 @@ export class FullCalendarComponent implements OnInit, OnDestroy, AfterViewInit {
   );
 
   showEventDialog = signal(false);
+  /** Diálogo propio de confirmación de baja (nada de confirm() nativo). */
+  cancelConfirmVisible = signal(false);
 
   constructor() {
     effect(() => {
@@ -1617,6 +1619,43 @@ export class FullCalendarComponent implements OnInit, OnDestroy, AfterViewInit {
   closeDialog(): void {
     this.showEventDialog.set(false);
     this.store.setSelectedBookingId(null);
+  }
+
+  /**
+   * Eliminar desde el panel de la agenda: abre un diálogo propio de confirmación
+   * (no un confirm() nativo). Al confirmar se ejecuta la baja real —
+   * PATCH /bookings/{id}/cancel, que registra evento e historial.
+   */
+  deleteBookingFromSheet(): void {
+    if (!this.store.selectedBooking()?.id) return;
+    this.cancelConfirmVisible.set(true);
+  }
+
+  abortDeleteBooking(): void {
+    this.cancelConfirmVisible.set(false);
+  }
+
+  confirmDeleteBooking(): void {
+    const booking = this.store.selectedBooking();
+    this.cancelConfirmVisible.set(false);
+    if (!booking?.id) return;
+
+    this.bookingsApi.cancelBooking(booking.id).subscribe({
+      next: (response: any) => {
+        const updated = (response?.data ?? response) as Booking;
+        this.store.mergeBooking(updated);
+        this.closeDialog();
+        this.onBookingSaved();
+        this.messageService.add({
+          severity: 'success',
+          summary: this.lang.t('toast.booking_cancelled.summary'),
+          detail: this.lang.t('toast.booking_cancelled.detail'),
+          key: 'global',
+          life: 4500,
+        });
+      },
+      error: (err) => this.messageService.add(this.httpError.toToastConfig(err)),
+    });
   }
 
   openBookingDetail(scrollToTxn = false): void {

@@ -229,9 +229,23 @@ export class BookingDetailDialogComponent implements AfterViewInit, OnDestroy {
   //   });
   // }
 
-  /** Cancelar reserva por el endpoint real (emite evento e historial). */
+  /** Diálogo propio de confirmación de baja (nada de confirm() nativo). */
+  cancelConfirmVisible = signal(false);
+
+  /** Abre la confirmación; la baja real la ejecuta confirmCancelBooking(). */
   cancelBooking(): void {
+    if (!this.booking()?.id) return;
+    this.cancelConfirmVisible.set(true);
+  }
+
+  abortCancelBooking(): void {
+    this.cancelConfirmVisible.set(false);
+  }
+
+  /** Cancelar reserva por el endpoint real (emite evento e historial). */
+  confirmCancelBooking(): void {
     const booking = this.booking();
+    this.cancelConfirmVisible.set(false);
     if (!booking?.id) return;
 
     this.bookingsApi.cancelBooking(booking.id).subscribe({
