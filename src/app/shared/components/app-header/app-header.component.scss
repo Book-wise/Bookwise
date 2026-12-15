@@ -285,3 +285,22 @@
     line-height: 1;
   }
 }
+
+/* Chip de estado del plan (prueba / gratis / pago / revisar pago) */
+.app-header__plan-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  margin-left: 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.4;
+  border: 1px solid transparent;
+  white-space: nowrap;
+
+  &--trial { background: #e0f2fe; color: #075985; border-color: #bae6fd; }
+  &--free  { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
+  &--warn  { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+  &--paid  { background: #ecfdf5; color: #065f46; border-color: #a7f3d0; }
+}

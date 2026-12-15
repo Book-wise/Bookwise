@@ -869,6 +869,9 @@ export interface Subscription {
   activated_at: string | null;
   paused_at: string | null;
   cancelled_at: string | null;
+  /** Fin de la prueba de 7 días (plan `free-trial` → status `trialing`). */
+  trial_ends_at?: string | null;
+  trial_used_at?: string | null;
   /**
    * Capacidades efectivas de la cuenta (aditivo, contrato v1 del agente
    * conversacional): `{ "conversational_agent": true }`. Se derivan del plan
