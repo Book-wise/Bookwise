@@ -9,6 +9,7 @@ import { ABILITIES } from '@shared/config/abilities.config';
 import { AppHeaderComponent } from '@shared/components/app-header/app-header.component';
 import { AgendaNavigatorComponent } from '@shared/components/agenda-navigator/agenda-navigator.component';
 import { SubscriptionInactiveDialogComponent } from '@shared/components/subscription-inactive-dialog/subscription-inactive-dialog.component';
+import { FreePlanDialogComponent } from '@shared/components/free-plan-dialog/free-plan-dialog.component';
 import { AccountStatusBannerComponent } from '@shared/components/account-status-banner/account-status-banner.component';
 import { SubscriptionStore } from '@core/stores/subscription.store';
 
@@ -23,6 +24,7 @@ import { SubscriptionStore } from '@core/stores/subscription.store';
     AgendaNavigatorComponent,
     SubscriptionInactiveDialogComponent,
     AccountStatusBannerComponent,
+    FreePlanDialogComponent,
   ],
   templateUrl: './admin-layout.component.html',
   styleUrls: ['./admin-layout.component.scss']

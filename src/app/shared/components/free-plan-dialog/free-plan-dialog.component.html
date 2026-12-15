@@ -1,0 +1,68 @@
+<p-dialog
+  [visible]="visible()"
+  (visibleChange)="visible.set($event)"
+  [modal]="true"
+  [dismissableMask]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [showHeader]="false"
+  [pt]="{ root: { 'aria-labelledby': titleId } }"
+  [style]="{ width: '680px', maxWidth: '94vw' }"
+  [breakpoints]="{ '640px': '100vw' }"
+  [contentStyle]="{ padding: '0' }"
+>
+  <button
+    type="button"
+    class="fpd__close"
+    [attr.aria-label]="lang.t('plans.free_dialog.close')"
+    (click)="later()"
+  >
+    <i class="pi pi-times" aria-hidden="true"></i>
+  </button>
+
+  <div class="fpd__body">
+    <span class="fpd__chip">{{ lang.t('plans.free_dialog.chip') }}</span>
+    <h2 class="fpd__title" [id]="titleId">{{ lang.t('plans.free_dialog.title') }}</h2>
+    <p class="fpd__lede">{{ lang.t('plans.free_dialog.body') }}</p>
+
+    <div class="fpd__gains">
+      <p class="fpd__gains-label">{{ lang.t('plans.free_dialog.gains_label') }}</p>
+      <ul class="fpd__gains-list">
+        <li class="fpd__gain">
+          <span class="fpd__gain-ico" aria-hidden="true"><i class="pi pi-th-large"></i></span>
+          <span>
+            <span class="fpd__gain-t">{{ lang.t('plans.free_dialog.gain_quota_t') }}</span>
+            <span class="fpd__gain-d">{{ lang.t('plans.free_dialog.gain_quota_d') }}</span>
+          </span>
+        </li>
+        <li class="fpd__gain">
+          <span class="fpd__gain-ico" aria-hidden="true"><i class="pi pi-bell"></i></span>
+          <span>
+            <span class="fpd__gain-t">{{ lang.t('plans.free_dialog.gain_reminders_t') }}</span>
+            <span class="fpd__gain-d">{{ lang.t('plans.free_dialog.gain_reminders_d') }}</span>
+          </span>
+        </li>
+        <li class="fpd__gain">
+          <span class="fpd__gain-ico" aria-hidden="true"><i class="pi pi-comments"></i></span>
+          <span>
+            <span class="fpd__gain-t">{{ lang.t('plans.free_dialog.gain_agent_t') }}</span>
+            <span class="fpd__gain-d">{{ lang.t('plans.free_dialog.gain_agent_d') }}</span>
+          </span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="fpd__footer">
+      <p-button
+        [label]="lang.t('plans.free_dialog.cta_later')"
+        severity="secondary"
+        [text]="true"
+        (onClick)="later()"
+      />
+      <p-button
+        [label]="lang.t('plans.free_dialog.cta_upgrade')"
+        (onClick)="upgrade()"
+      />
+    </div>
+  </div>
+</p-dialog>
