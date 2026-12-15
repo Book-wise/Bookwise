@@ -1,0 +1,27 @@
+{
+  "title": "Diálogo de plan Gratis al entrar",
+  "brief": "Al vencer la prueba la cuenta cae al plan Gratis; al entrar o iniciar sesión, una vez por sesión, un diálogo invita a mejorar el plan. CTA «Mejorar plan» abre la pantalla de Plan; «Ahora no» o ✕ lo posponen hasta la próxima sesión. Copy sin voseo (tú). Héroe = la profesional (su agenda, su tiempo); villano = citas perdidas sin contestar, ausencias sin recordatorio, agenda caótica. Los tres beneficios son los reales: agente conversacional por WhatsApp (Premium y Pro), recordatorios por WhatsApp y correo, y más cupos.",
+  "artboards": [
+    {
+      "file": "01-dialogo-heroe.html",
+      "title": "Centrado, con la escena héroe-villano arriba",
+      "tradeoff": "El más escaneable: escena, copy y tres beneficios en una columna, con la agenda de contexto detrás del velo; esa agenda queda casi ilegible y en pantallas bajas el diálogo pide scroll.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "02-dialogo-dividido.html",
+      "title": "Dividido: panel de marca + contenido",
+      "tradeoff": "Más presencia de marca y una línea héroe propia («Tu agenda, tu tiempo.»); el panel oscuro le quita ancho al contenido y el diálogo es más alto que el centrado.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "03-mobile-390.html",
+      "title": "Mobile 390 — hoja inferior",
+      "tradeoff": "Blancos táctiles de 44–48 px y acciones apiladas a ancho completo; la hoja tapa casi toda la agenda y el detalle de cada beneficio baja a 12 px.",
+      "width": 390,
+      "height": 844
+    }
+  ]
+}

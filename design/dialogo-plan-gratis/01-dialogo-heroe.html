@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Diálogo de plan Gratis — héroe arriba</title>
+<style>
+  :root{
+    --bw-900:#012663; --bw-700:#0a2862; --bw-600:#083d96; --bw-500:#0b3d95; --bw-300:#046af4; --bw-200:#60a7f0; --bw-100:#dbeafe; --bw-50:#f0f6ff;
+    --surface-ground:#f0f5ff; --surface-card:#ffffff; --surface-border:#e5e7eb; --bw-surface-muted:#f3f4f6;
+    --text-color:#1a2744; --text-color-secondary:#6b7280; --text-heading:#111827; --text-label:#374151;
+    --bw-chip-text-danger:#991b1b;
+    --bw-status-confirmado:#ECBE51; --bw-status-reservado:#77D0FA; --bw-status-asiste:#1FB27C;
+    --bw-radius-sm:4px; --bw-radius-md:6px; --bw-radius-lg:8px; --bw-radius-xl:12px; --bw-radius-pill:999px;
+    --bw-text-2xs:.6875rem; --bw-text-xs:.75rem; --bw-text-sm:.875rem; --bw-text-base:1rem; --bw-text-lg:1.125rem; --bw-text-xl:1.25rem;
+    --bw-weight-regular:400; --bw-weight-medium:500; --bw-weight-semibold:600; --bw-weight-bold:700;
+    --bw-space-xs:.25rem; --bw-space-sm:.5rem; --bw-space-md:1rem; --bw-space-lg:1.5rem;
+    --bw-control-height:2.5rem; --bw-app-header-height:4.1875rem;
+    --bw-transition-fast:.15s; --bw-transition-base:.2s;
+    --bw-shadow-card:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+    --bw-shadow-popover:0 4px 12px rgba(0,0,0,.15);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:var(--bw-text-base);line-height:1.5;color:var(--text-color);background:var(--surface-ground)}
+  :focus-visible{outline:2px solid var(--bw-300);outline-offset:2px}
+  button{font:inherit;color:inherit}
+
+  /* ── Lienzo: la app detrás, velada ─────────────────────────────── */
+  .stage{position:relative;width:1440px;height:900px;overflow:hidden;background:var(--surface-ground)}
+  .app{position:absolute;inset:0;display:grid;grid-template-columns:248px 1fr}
+
+  .side{background:linear-gradient(180deg,var(--bw-900),var(--bw-600));padding:1.125rem .75rem;color:rgba(255,255,255,.68);display:flex;flex-direction:column;gap:1.25rem}
+  .side__brand{display:flex;align-items:center;gap:.5rem;padding:.25rem .5rem;color:#fff;font-weight:600;letter-spacing:-.01em}
+  .side__logo{width:1.5rem;height:1.5rem;border-radius:var(--bw-radius-md);background:var(--bw-300);flex:none}
+  .nav{display:flex;flex-direction:column;gap:.125rem}
+  .nav__item{padding:.625rem .75rem;border-radius:var(--bw-radius-md);border-left:3px solid transparent;font-size:var(--bw-text-sm)}
+  .nav__item--active{background:rgba(255,255,255,.14);color:#fff;border-left-color:var(--bw-300)}
+
+  .main{display:flex;flex-direction:column;background:var(--surface-ground)}
+  .topbar{height:var(--bw-app-header-height);background:var(--surface-card);border-bottom:1px solid var(--surface-border);display:flex;align-items:center;justify-content:space-between;padding:0 1.5rem}
+  .topbar__t{margin:0;font-size:var(--bw-text-base);font-weight:var(--bw-weight-medium);color:var(--text-heading)}
+  .topbar__s{margin:.0625rem 0 0;font-size:var(--bw-text-xs);color:var(--text-color-secondary)}
+  .avatar{width:2.25rem;height:2.25rem;border-radius:var(--bw-radius-pill);background:var(--bw-100)}
+
+  .week{padding:1.5rem;display:grid;grid-template-columns:repeat(5,1fr);gap:.75rem}
+  .day{background:var(--surface-card);border:1px solid var(--surface-border);border-radius:var(--bw-radius-lg);padding:.75rem;min-height:600px;display:flex;flex-direction:column;gap:.5rem}
+  .day__h{margin:0 0 .25rem;font-size:var(--bw-text-xs);font-weight:var(--bw-weight-semibold);color:var(--text-color-secondary)}
+  .slot{border-radius:var(--bw-radius-md);border-left:3px solid var(--bw-status-confirmado);background:color-mix(in srgb,var(--bw-status-confirmado) 18%,var(--surface-card));padding:.5rem .625rem;display:flex;flex-direction:column;gap:.125rem}
+  .slot--reservado{border-left-color:var(--bw-status-reservado);background:color-mix(in srgb,var(--bw-status-reservado) 18%,var(--surface-card))}
+  .slot--asiste{border-left-color:var(--bw-status-asiste);background:color-mix(in srgb,var(--bw-status-asiste) 18%,var(--surface-card))}
+  .slot__t{font-size:var(--bw-text-xs);font-weight:var(--bw-weight-semibold);color:var(--text-color)}
+  .slot__n{font-size:var(--bw-text-xs);color:var(--text-color-secondary)}
+
+  .scrim{position:absolute;inset:0;background:rgba(1,38,99,.58)}
+
+  /* ── Diálogo ───────────────────────────────────────────────────── */
+  .center{position:absolute;inset:0;display:grid;place-items:center;padding:1.5rem}
+  .dialog{position:relative;width:680px;background:var(--surface-card);border-radius:var(--bw-radius-xl);box-shadow:0 18px 48px rgba(1,38,99,.35),var(--bw-shadow-popover);overflow:hidden}
+  .hero{position:relative;height:200px;margin:0}
+  .hero svg{display:block;width:100%;height:100%}
+  .dialog__close{position:absolute;top:.75rem;right:.75rem;width:2rem;height:2rem;display:grid;place-items:center;border-radius:var(--bw-radius-pill);border:1px solid rgba(255,255,255,.85);background:rgba(255,255,255,.92);color:var(--bw-900);font-size:.875rem;line-height:1;cursor:pointer;box-shadow:0 1px 3px rgba(1,38,99,.25);transition:background var(--bw-transition-fast)}
+  .dialog__close:hover{background:#fff}
+
+  .dialog__body{padding:1.5rem 1.5rem 1.125rem}
+  .chip{display:inline-flex;align-items:center;padding:.25rem .625rem;border-radius:var(--bw-radius-pill);background:var(--bw-100);color:var(--bw-500);font-size:var(--bw-text-2xs);font-weight:var(--bw-weight-semibold);letter-spacing:.06em;text-transform:uppercase}
+  .dialog__title{margin:.5rem 0 0;font-size:1.375rem;line-height:1.25;font-weight:var(--bw-weight-semibold);letter-spacing:-.01em;color:var(--text-heading)}
+  .lede{margin:.5rem 0 0;font-size:.9375rem;line-height:1.55;color:var(--text-color)}
+
+  .gains{margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--surface-border)}
+  .gains__label{margin:0 0 .75rem;font-size:var(--bw-text-2xs);letter-spacing:.06em;text-transform:uppercase;font-weight:var(--bw-weight-semibold);color:var(--text-color-secondary)}
+  .gains__list{list-style:none;margin:0;padding:0;display:grid;gap:.75rem}
+  .gain{display:grid;grid-template-columns:2.25rem 1fr;gap:.75rem;align-items:start}
+  .gain__ico{width:2.25rem;height:2.25rem;border-radius:var(--bw-radius-pill);background:var(--bw-50);color:var(--bw-500);display:grid;place-items:center;flex:none}
+  .gain__ico svg{width:20px;height:20px}
+  .gain__t{display:block;font-size:var(--bw-text-sm);font-weight:var(--bw-weight-semibold);color:var(--text-color)}
+  .gain__d{display:block;margin-top:.125rem;font-size:var(--bw-text-sm);color:var(--text-color-secondary)}
+
+  .dialog__footer{display:flex;justify-content:flex-end;align-items:center;gap:.5rem;padding:1rem 1.5rem 1.25rem;border-top:1px solid var(--surface-border)}
+  .btn{min-height:var(--bw-control-height);padding:0 1rem;border:1px solid transparent;border-radius:var(--bw-radius-md);font-size:var(--bw-text-sm);font-weight:var(--bw-weight-medium);cursor:pointer;transition:background var(--bw-transition-fast),color var(--bw-transition-fast)}
+  .btn--primary{background:var(--bw-300);color:#fff;box-shadow:0 1px 2px rgba(4,106,244,.35)}
+  .btn--primary:hover{background:var(--bw-500)}
+  .btn--text{background:transparent;color:var(--text-color)}
+  .btn--text:hover{background:var(--bw-surface-muted)}
+
+  /* ── Nota de comportamiento (anotación del artboard) ───────────── */
+  .note{position:absolute;left:272px;bottom:24px;width:340px;margin:0;background:rgba(255,255,255,.95);border-radius:var(--bw-radius-xl);padding:.75rem .875rem;box-shadow:var(--bw-shadow-card);font-size:var(--bw-text-xs);line-height:1.5;color:var(--text-color)}
+  .note__t{margin:0 0 .25rem;font-size:var(--bw-text-2xs);letter-spacing:.06em;text-transform:uppercase;font-weight:var(--bw-weight-semibold);color:var(--bw-500)}
+  .note__d{margin:0}
+  .note__d + .note__d{margin-top:.25rem}
+  .hero__img{display:block;width:100%;height:100%;object-fit:cover}
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <!-- Contexto: la agenda, apenas visible detrás del velo -->
+  <div class="app" aria-hidden="true">
+    <aside class="side">
+      <div class="side__brand"><span class="side__logo"></span>Bookwise</div>
+      <nav class="nav">
+        <span class="nav__item nav__item--active">Agenda</span>
+        <span class="nav__item">Reservas</span>
+        <span class="nav__item">Pacientes</span>
+        <span class="nav__item">Profesionales</span>
+        <span class="nav__item">Sucursales</span>
+        <span class="nav__item">Mi plan</span>
+      </nav>
+    </aside>
+    <div class="main">
+      <header class="topbar">
+        <div>
+          <p class="topbar__t">Agenda</p>
+          <p class="topbar__s">Kinesilk Cordillera · semana del 14 al 20 de diciembre</p>
+        </div>
+        <span class="avatar"></span>
+      </header>
+      <div class="week">
+        <section class="day">
+          <p class="day__h">Lunes 14</p>
+          <article class="slot"><span class="slot__t">09:00</span><span class="slot__n">María López</span></article>
+          <article class="slot slot--reservado"><span class="slot__t">11:30</span><span class="slot__n">Sofía Rojas</span></article>
+          <article class="slot slot--asiste"><span class="slot__t">16:00</span><span class="slot__n">Carla Muñoz</span></article>
+        </section>
+        <section class="day">
+          <p class="day__h">Martes 15</p>
+          <article class="slot slot--asiste"><span class="slot__t">10:00</span><span class="slot__n">Pedro Díaz</span></article>
+          <article class="slot"><span class="slot__t">12:30</span><span class="slot__n">Ana Torres</span></article>
+        </section>
+        <section class="day">
+          <p class="day__h">Miércoles 16</p>
+          <article class="slot slot--reservado"><span class="slot__t">08:30</span><span class="slot__n">Luis Pérez</span></article>
+          <article class="slot"><span class="slot__t">15:00</span><span class="slot__n">Elena Ruiz</span></article>
+          <article class="slot slot--asiste"><span class="slot__t">17:30</span><span class="slot__n">Diego Fuentes</span></article>
+        </section>
+        <section class="day">
+          <p class="day__h">Jueves 17</p>
+          <article class="slot"><span class="slot__t">09:30</span><span class="slot__n">Marcela Soto</span></article>
+          <article class="slot slot--asiste"><span class="slot__t">14:00</span><span class="slot__n">Jorge Rivas</span></article>
+        </section>
+        <section class="day">
+          <p class="day__h">Viernes 18</p>
+          <article class="slot slot--reservado"><span class="slot__t">10:30</span><span class="slot__n">Paula Vega</span></article>
+          <article class="slot"><span class="slot__t">16:30</span><span class="slot__n">Iván Castro</span></article>
+        </section>
+      </div>
+    </div>
+  </div>
+  <div class="scrim"></div>
+
+  <div class="center">
+    <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="plan-gratis-title">
+
+      <!-- Escena héroe-villano: caos que no contesta (izq) → agenda ordenada de la profesional (der) -->
+      <figure class="hero" aria-hidden="true">
+        <img class="hero__img" src="hero.webp" alt="" aria-hidden="true" />
+      </figure>
+
+      <button class="dialog__close" type="button" aria-label="Cerrar">✕</button>
+
+      <div class="dialog__body">
+        <span class="chip">Plan Gratis</span>
+        <h2 class="dialog__title" id="plan-gratis-title">Que no se te pierda ni una cita</h2>
+        <p class="lede">Tu cuenta está en el plan Gratis. Tus datos están guardados. Puedes usar hasta 1 sucursal y 1 profesional activo y 10 reservas por semana. Para volver a usar todos tus recursos, activa un plan que lo permita.</p>
+
+        <div class="gains">
+          <p class="gains__label">Con un plan de pago</p>
+          <ul class="gains__list">
+            <li class="gain">
+              <span class="gain__ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                  <rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
+                </svg>
+              </span>
+              <span>
+                <span class="gain__t">Más cupos</span>
+                <span class="gain__d">Sucursales, profesionales y reservas sin tope semanal.</span>
+              </span>
+            </li>
+            <li class="gain">
+              <span class="gain__ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 8a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/>
+                </svg>
+              </span>
+              <span>
+                <span class="gain__t">Recordatorios por WhatsApp y correo</span>
+                <span class="gain__d">Avisos automáticos antes de cada cita, con más mensajes al mes.</span>
+              </span>
+            </li>
+            <li class="gain">
+              <span class="gain__ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 12a8 8 0 0 1-8 8H5l-2 2v-8a8 8 0 0 1 8-8h2a8 8 0 0 1 8 6z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/>
+                </svg>
+              </span>
+              <span>
+                <span class="gain__t">Agente conversacional en WhatsApp</span>
+                <span class="gain__d">Toma reservas por WhatsApp en tu agenda, con tus sucursales y profesionales (planes Premium y Pro).</span>
+              </span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <footer class="dialog__footer">
+        <button class="btn btn--text" type="button">Ahora no</button>
+        <button class="btn btn--primary" type="button">Mejorar plan</button>
+      </footer>
+    </section>
+  </div>
+
+  <aside class="note">
+    <p class="note__t">Cuándo aparece</p>
+    <p class="note__d">Una vez por sesión, al entrar o iniciar sesión con la cuenta en plan Gratis (o degradada al vencer la prueba).</p>
+    <p class="note__d">«Mejorar plan» abre Plan; «Ahora no» o ✕ lo posponen hasta la próxima sesión.</p>
+  </aside>
+</div>
+</body>
+</html>

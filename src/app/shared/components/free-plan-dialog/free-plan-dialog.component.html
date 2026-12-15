@@ -11,14 +11,22 @@
   [breakpoints]="{ '640px': '100vw' }"
   [contentStyle]="{ padding: '0' }"
 >
-  <button
-    type="button"
-    class="fpd__close"
-    [attr.aria-label]="lang.t('plans.free_dialog.close')"
-    (click)="later()"
-  >
-    <i class="pi pi-times" aria-hidden="true"></i>
-  </button>
+  <figure class="fpd__hero">
+    <img
+      class="fpd__hero-img"
+      src="assets/images/free-plan/hero.webp"
+      alt=""
+      aria-hidden="true"
+    />
+    <button
+      type="button"
+      class="fpd__close"
+      [attr.aria-label]="lang.t('plans.free_dialog.close')"
+      (click)="later()"
+    >
+      <i class="pi pi-times" aria-hidden="true"></i>
+    </button>
+  </figure>
 
   <div class="fpd__body">
     <span class="fpd__chip">{{ lang.t('plans.free_dialog.chip') }}</span>
