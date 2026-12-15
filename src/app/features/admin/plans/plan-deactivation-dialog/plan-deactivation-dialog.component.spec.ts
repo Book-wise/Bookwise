@@ -344,56 +344,80 @@ describe('PlanDeactivationDialogComponent', { timeout: 30_000 }, () => {
     return requires;
   }
 
-  it('muestra el eje Negocios y bloquea profesionales hasta pausar un negocio', () => {
+  function checkBoxesIn(selector: string): HTMLInputElement[] {
+    const axis = el().querySelector(selector) as HTMLElement;
+    return Array.from(axis.querySelectorAll<HTMLInputElement>('.deactivation__checkbox'));
+  }
+
+  function check(box: HTMLInputElement): void {
+    box.checked = true;
+    box.dispatchEvent(new Event('change'));
+  }
+
+  it('muestra el eje Negocios con el principal bloqueado y profesionales esperando', () => {
     mount(makeRequiresWithTenants(), { singleBusiness: false });
 
     expect(axes()).toHaveLength(3);
     const tenantsAxis = el().querySelector('.deactivation__axis--tenants') as HTMLElement;
     expect(tenantsAxis.textContent).toContain('Debes pausar 1');
     expect(tenantsAxis.textContent).toContain('Kinesilk Centro');
-    const boxes = Array.from(tenantsAxis.querySelectorAll<HTMLInputElement>('.deactivation__checkbox'));
+    const boxes = checkBoxesIn('.deactivation__axis--tenants');
     expect(boxes[0].disabled).toBe(true); // negocio principal: no se pausa
     expect(boxes[1].disabled).toBe(false);
-
     expect(component.professionalsBlocked()).toBe(true);
-    expect(component.professionalsBlockedByTenants()).toBe(true);
+    expect(component.professionalsBlockedReason()).toBe('tenants');
     expect(component.canConfirm()).toBe(false);
   });
 
-  it('al pausar el negocio desbloquea profesionales y confirma con tenant_ids', () => {
+  it('pausar el negocio pide reenvío al API para recalcular profesionales y confirma con tenant_ids', () => {
     mount(makeRequiresWithTenants(), { singleBusiness: false });
-    const tenantsAxis = el().querySelector('.deactivation__axis--tenants') as HTMLElement;
-    const tenantBoxes = Array.from(tenantsAxis.querySelectorAll<HTMLInputElement>('.deactivation__checkbox'));
-    tenantBoxes[1].checked = true;
-    tenantBoxes[1].dispatchEvent(new Event('change'));
-    fixture.detectChanges();
 
+    // Pausar Kinesilk Centro y cubrir usuarios (2).
+    check(checkBoxesIn('.deactivation__axis--tenants')[1]);
+    fixture.detectChanges();
     expect(component.tenantsRemaining()).toBe(0);
-    expect(component.professionalsBlocked()).toBe(false);
-    expect(component.professionalsBlockedByTenants()).toBe(false);
+    // El eje de profesionales todavía mezcla negocios: queda pendiente del recálculo.
+    expect(component.professionalsStale()).toBe(true);
+    expect(component.professionalsBlockedReason()).toBe('recalc');
+    expect(component.professionalsBlocked()).toBe(true);
 
-    const usersAxis = el().querySelector('.deactivation__axis--users') as HTMLElement;
-    const userBoxes = Array.from(
-      usersAxis.querySelectorAll<HTMLInputElement>('.deactivation__checkbox'),
-    ).filter((box) => !box.disabled);
-    for (const box of userBoxes.slice(0, 2)) {
-      box.checked = true;
-      box.dispatchEvent(new Event('change'));
-    }
-    const profAxis = el().querySelector('.deactivation__axis--professionals') as HTMLElement;
-    const profBox = Array.from(profAxis.querySelectorAll<HTMLInputElement>('.deactivation__checkbox'))[0];
-    profBox.checked = true;
-    profBox.dispatchEvent(new Event('change'));
+    const userBoxes = checkBoxesIn('.deactivation__axis--users').filter((box) => !box.disabled);
+    for (const box of userBoxes.slice(0, 2)) check(box);
     fixture.detectChanges();
 
-    const emitted: PlanDeactivationSelection[] = [];
-    component.confirmed.subscribe((selection) => emitted.push(selection));
-
+    const first: PlanDeactivationSelection[] = [];
+    component.confirmed.subscribe((selection) => first.push(selection));
     expect(component.canConfirm()).toBe(true);
     confirmButton().click();
+    expect(first[0]?.tenant_ids).toEqual([2]);
+    expect(first[0]?.professional_ids).toEqual([]);
 
-    expect(emitted[0]?.tenant_ids).toEqual([2]);
-    expect(emitted[0]?.professional_ids).toHaveLength(1);
-    expect(emitted[0]?.user_ids).toHaveLength(2);
+    // El API responde el 409 recalculado: profesionales solo del negocio que queda.
+    const recalculated = makeRequiresWithTenants();
+    recalculated.professionals = {
+      limit: 2,
+      current: 3,
+      excess: 1,
+      candidates: [
+        { professional_id: 8, tenant_id: 1, tenant_name: 'Kinesilk Cordillera', name: 'Dr. Soto', active: true, upcoming_bookings: 12 },
+      ],
+    };
+    fixture.componentRef.setInput('requires', recalculated);
+    fixture.detectChanges();
+
+    expect(component.professionalsStale()).toBe(false);
+    expect(component.professionalsBlocked()).toBe(false);
+
+    const profBox = checkBoxesIn('.deactivation__axis--professionals')[0];
+    check(profBox);
+    fixture.detectChanges();
+
+    const second: PlanDeactivationSelection[] = [];
+    component.confirmed.subscribe((selection) => second.push(selection));
+    expect(component.canConfirm()).toBe(true);
+    confirmButton().click();
+    expect(second[0]?.tenant_ids).toEqual([2]);
+    expect(second[0]?.professional_ids).toEqual([8]);
+    expect(second[0]?.user_ids).toHaveLength(2);
   });
 });

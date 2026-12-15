@@ -105,26 +105,42 @@ export class PlanDeactivationDialogComponent {
     this.remaining(this.tenants()?.excess ?? 0, this.selectedTenantIds().length),
   );
 
+  /** ¿El 409 trae el eje de negocios (pausables)? */
+  readonly hasTenantsAxis = computed(() => !!this.requires().tenants);
+
+  /** Los negocios del eje ya cubren su exceso. */
+  readonly tenantsCovered = computed(() => this.tenantsRemaining() === 0);
+
   /**
-   * Negocios que quedan activos tras pausar la selección. El eje de profesionales
-   * sólo es operable con UN negocio activo (los `provider.id` son secuencias por
-   * base). Sin eje `tenants` se usa la información de la cuenta (`singleBusiness`).
+   * El eje de profesionales del payload todavía mezcla negocios que el usuario
+   * ya eligió para pausar. El API recalcula `requires` (profesionales solo de los
+   * negocios que quedan) cuando se reenvía con `deactivate.tenant_ids`, así que
+   * hasta ese reenvío no se puede elegir profesionales de esta lista.
    */
-  private readonly activeTenantsAfter = computed(() => {
-    const axis = this.tenants() ?? this.requires().tenants;
-    if (axis) return Math.max(0, axis.current - this.selectedTenantIds().length);
-    return this.singleBusiness() ? 1 : 2;
+  readonly professionalsStale = computed(() => {
+    if (!this.hasTenantsAxis() || this.selectedTenantIds().length === 0) return false;
+    const candidates = this.professionals()?.candidates ?? [];
+    return candidates.some((candidate) => this.selectedTenantIds().includes(candidate.tenant_id));
   });
 
-  /** El eje de profesionales existe pero no se puede operar todavía. */
-  readonly professionalsBlocked = computed(
-    () => !!this.professionals() && this.activeTenantsAfter() > 1,
-  );
+  /**
+   * El eje de profesionales existe pero no se puede operar todavía:
+   *  - con eje `tenants`: hasta pausar los negocios que sobran, y luego hasta
+   *    reenviar para que el API recalcule el eje sobre los negocios que quedan;
+   *  - sin eje `tenants`: con más de un negocio (comportamiento de siempre).
+   */
+  readonly professionalsBlocked = computed(() => {
+    if (!this.professionals()) return false;
+    if (this.hasTenantsAxis()) return !this.tenantsCovered() || this.professionalsStale();
+    return !this.singleBusiness();
+  });
 
-  /** Con eje `tenants`, el aviso de profesionales es el de "primero pausa un negocio". */
-  readonly professionalsBlockedByTenants = computed(
-    () => this.professionalsBlocked() && !!this.requires().tenants,
-  );
+  /** Motivo del bloqueo de profesionales, cuando lo hay. */
+  readonly professionalsBlockedReason = computed<'tenants' | 'recalc' | 'multi_business' | null>(() => {
+    if (!this.professionalsBlocked()) return null;
+    if (!this.hasTenantsAxis()) return 'multi_business';
+    return this.tenantsCovered() ? 'recalc' : 'tenants';
+  });
 
   /** Negocios candidatos que sí se pueden pausar (el principal no). */
   private readonly tenantsSelectable = computed(
@@ -136,14 +152,21 @@ export class PlanDeactivationDialogComponent {
     return !!axis && this.tenantsSelectable() < axis.excess;
   });
 
-  /** Confirmar solo cuando TODOS los ejes cubren su exceso. */
-  readonly canConfirm = computed(
-    () =>
-      this.usersRemaining() === 0 &&
-      this.tenantsRemaining() === 0 &&
-      this.professionalsRemaining() === 0 &&
-      !this.professionalsBlocked(),
-  );
+  /**
+   * Confirmar cuando todos los ejes están cubiertos. Con eje `tenants`, una vez
+   * pausados los negocios el botón también habilita si el eje de profesionales
+   * todavía está sin recalcular: ese envío pide el `requires` recalculado al API.
+   */
+  readonly canConfirm = computed(() => {
+    if (this.usersImpossible() || this.tenantsImpossible()) return false;
+    if (this.usersRemaining() !== 0 || this.tenantsRemaining() !== 0) return false;
+    if (this.hasTenantsAxis()) {
+      if (this.professionalsStale()) return true;
+      if (!this.tenantsCovered()) return false;
+      return !this.professionalsBlocked() && this.professionalsRemaining() === 0;
+    }
+    return !this.professionalsBlocked() && this.professionalsRemaining() === 0;
+  });
 
   isUserSelected(userId: number): boolean {
     return this.selectedUserIds().includes(userId);

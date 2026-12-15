@@ -1026,9 +1026,11 @@ export interface PlanChangeRequiresDeactivation {
 
 /** Resultado de las desactivaciones aplicadas por el cambio de plan (200). */
 export interface PlanDeactivationResult {
-  users: PlanDeactivationCandidateUser[];
-  professionals: PlanDeactivationCandidateProfessional[];
-  tenants?: PlanDeactivationCandidateTenant[];
+  /** Ids de lo desactivado (el API manda ids, no candidatos). */
+  users: number[];
+  professionals: number[];
+  /** Ids de los negocios pausados (eje `tenants`). */
+  tenants?: number[];
 }
 
 /** Suscripción devuelta por `POST /v1/subscription/plan`, con lo desactivado. */

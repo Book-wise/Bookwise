@@ -582,6 +582,13 @@ const ownerNotAllowed = (): HttpErrorResponse =>
     error: { error: 'deactivate_owner_not_allowed', detail: 'El owner no se puede desactivar.' },
   });
 
+const primaryTenantNotAllowed = (): HttpErrorResponse =>
+  new HttpErrorResponse({
+    status: 422,
+    statusText: 'Unprocessable Entity',
+    error: { error: 'deactivate_primary_tenant_not_allowed', detail: 'El negocio principal no se puede pausar.' },
+  });
+
 // El caso que monta el diálogo (p-dialog + jsdom) necesita más que el default bajo
 // la suite en paralelo; el resto son aserciones puras. Mismo motivo que
 // `vitest.config.ts`.
@@ -852,6 +859,32 @@ describe('PlansComponent — cambio de plan con desactivación', { timeout: 30_0
     expect(invalidateSubscription).toHaveBeenCalledTimes(1);
     expect(invalidateUsage).toHaveBeenCalledTimes(1);
     expect(component.deactivation()).toBeNull();
+  });
+
+  it('keeps the dialog open with its message on 422 deactivate_primary_tenant_not_allowed', () => {
+    let calls = 0;
+    const { component, httpError, invalidateSubscription } = mountPlans(
+      makeSubscription('month'),
+      undefined,
+      undefined,
+      () => {
+        calls += 1;
+        return calls === 1
+          ? throwError(() => requiresDeactivation())
+          : throwError(() => primaryTenantNotAllowed());
+      },
+    );
+
+    component.selectPlan(pro());
+    component.startPlanChange();
+    component.confirmPlanChange();
+    component.onDeactivationConfirmed({ user_ids: [15], professional_ids: [9], tenant_ids: [2] });
+
+    expect(component.deactivation()).not.toBeNull();
+    expect(component.deactivateError()).toBeTruthy();
+    expect(component.deactivating()).toBe(false);
+    expect(httpError.handle).not.toHaveBeenCalled();
+    expect(invalidateSubscription).not.toHaveBeenCalled();
   });
 
   it('keeps the dialog open with the owner message on 422 deactivate_owner_not_allowed', () => {

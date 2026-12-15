@@ -23,6 +23,7 @@ import { HttpErrorService } from '@services/http-error.service';
 import {
   SubscriptionApiService,
   isDeactivateOwnerNotAllowed,
+  isDeactivatePrimaryTenantNotAllowed,
   isPlanChangeFailed,
   isPlanChangeRequiresDeactivation,
   planDeactivationPayload,
@@ -852,6 +853,11 @@ export class PlansComponent implements OnInit {
         if (isDeactivateOwnerNotAllowed(err)) {
           // El cambio NO se aplicó: el diálogo sigue abierto con la selección.
           this.deactivateError.set(this.lang.t('plans.deactivation.owner_not_allowed'));
+          return;
+        }
+        if (isDeactivatePrimaryTenantNotAllowed(err)) {
+          // Mismo trato que el owner: 422 sin escribir, el diálogo sigue abierto.
+          this.deactivateError.set(this.lang.t('plans.deactivation.primary_tenant_not_allowed'));
           return;
         }
         if (isPlanChangeFailed(err)) {

@@ -711,6 +711,8 @@ export const EN: Record<string, string> = {
   'plans.deactivation.tenant_clients': '{{n}} clients',
   'plans.deactivation.professionals_wait_tenants': 'First pause a business. With a single active business you will be able to choose which professionals to deactivate.',
   'plans.confirmation.tenant_paused_tag': 'Paused business',
+  'plans.deactivation.professionals_wait_recalc': 'Confirm the change to recalculate the professionals of the business that stays active.',
+  'plans.deactivation.primary_tenant_not_allowed': 'You cannot pause the main business. Choose another business.',
   'plans.deactivation.cancel': 'Cancel',
   'plans.deactivation.owner_not_allowed': 'You cannot deactivate the account owner. Choose another user.',
   'plans.manage': 'Manage plan',

@@ -121,7 +121,11 @@
 
         @if (professionalsBlocked()) {
           <p class="deactivation__blocked" role="alert">
-            {{ lang.t(professionalsBlockedByTenants() ? 'plans.deactivation.professionals_wait_tenants' : 'plans.deactivation.blocked_multi_business') }}
+            @switch (professionalsBlockedReason()) {
+              @case ('tenants') { {{ lang.t('plans.deactivation.professionals_wait_tenants') }} }
+              @case ('recalc') { {{ lang.t('plans.deactivation.professionals_wait_recalc') }} }
+              @default { {{ lang.t('plans.deactivation.blocked_multi_business') }} }
+            }
           </p>
         } @else {
         @for (group of professionalGroups(); track group.tenant_id) {

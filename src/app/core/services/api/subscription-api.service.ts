@@ -23,6 +23,8 @@ export const PLAN_CHANGE_REQUIRES_DEACTIVATION = 'plan_change_requires_deactivat
 export const PLAN_CHANGE_FAILED = 'plan_change_failed';
 /** Código del 422 con el que el API rechaza desactivar al owner. */
 export const DEACTIVATE_OWNER_NOT_ALLOWED = 'deactivate_owner_not_allowed';
+/** Código del 422 con el que el API rechaza pausar el negocio principal. */
+export const DEACTIVATE_PRIMARY_TENANT_NOT_ALLOWED = 'deactivate_primary_tenant_not_allowed';
 
 /** Código `error` del cuerpo del API, sin castear el error a mano en los componentes. */
 function apiErrorCode(err: unknown): string | null {
@@ -50,6 +52,11 @@ export function isPlanChangeRequiresDeactivation(err: unknown): err is HttpError
 /** True cuando el API rechazó desactivar al owner de la cuenta (`422`). */
 export function isDeactivateOwnerNotAllowed(err: unknown): err is HttpErrorResponse {
   return hasStatus(err, 422) && apiErrorCode(err) === DEACTIVATE_OWNER_NOT_ALLOWED;
+}
+
+/** True cuando el API rechazó pausar el negocio principal (`422`). */
+export function isDeactivatePrimaryTenantNotAllowed(err: unknown): err is HttpErrorResponse {
+  return hasStatus(err, 422) && apiErrorCode(err) === DEACTIVATE_PRIMARY_TENANT_NOT_ALLOWED;
 }
 
 /**
