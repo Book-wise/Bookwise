@@ -7,7 +7,7 @@ banda héroe-villano del prompt de abajo y después una edición en el mismo cha
 para reemplazar la silueta humana por el **búho mascota del logo de Bookwise**
 (`src/assets/images/logo_side_transparente.png`), que resultó más amigable.
 
-- Imagen final: `hero.webp` (1360×400, ~33 KB), en este directorio y en
+- Imagen final: `hero.webp` (1360×400, ~38 KB), en este directorio y en
   `src/assets/images/free-plan/hero.webp`, que es la que usa el componente
   `free-plan-dialog`.
 - Los tres artboards referencian `hero.webp` con `object-fit: cover`
@@ -48,6 +48,28 @@ Se adjuntó `logo_side_transparente.png` en el mismo chat y se pidió:
 > filas y tres checks verdes (#1FB27C); el halo y la luz diagonal; la paleta
 > estricta; formato apaisado 3.4:1 de 1408x414; sin fotorrealismo, sin degradados
 > metálicos, sin marcas ni logos con texto, sin texto.
+
+## Prompt 3 — más vida: el búho usa la app y celebra el orden
+
+Sobre la versión anterior, en el mismo chat:
+
+> Toma esta ilustración como base exacta y genera una nueva versión con el búho
+> con más vida: que esté usando la app en un teléfono celular (sostiene el
+> celular entre sus alas y en la pantalla se ve una agenda ordenada con tres
+> checks verdes), con expresión alegre y satisfecha de ver todo en orden: ojos y
+> cejas contentos, una sonrisa leve y luminosa, postura erguida y animada, como
+> celebrando que su agenda está bajo control. Mantén todo lo demás igual.
+
+Y sobre esa versión, para acentuar la alegría:
+
+> Me gusta mucho. Ahora solo cambia la expresión del búho para que se le note
+> claramente la alegría y la satisfacción de ver todo en orden: sonrisa amplia y
+> cálida en el pico, ojos brillantes y contentos, cejas levantadas de gusto y
+> mejillas sonrosadas, con una pequeña luz o destello de felicidad junto a su
+> cabeza. Mantén todo lo demás idéntico.
+
+Resultado: el búho sostiene el celular con la agenda y sus checks verdes, con
+sonrisa, mejillas rosadas y un destello de alegría junto a la cabeza.
 
 ## Reglas de marca que la imagen respeta
 
