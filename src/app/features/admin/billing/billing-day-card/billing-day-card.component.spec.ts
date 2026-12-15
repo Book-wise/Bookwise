@@ -5,6 +5,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { BillingDayCardComponent } from './billing-day-card.component';
 import { SubscriptionApiService } from '@services/api/subscription-api.service';
 import { SubscriptionStore } from '@core/stores/subscription.store';
+import { MessageService } from 'primeng/api';
 import { LanguageService } from '@services/language.service';
 import { HttpErrorService } from '@services/http-error.service';
 import type { BillingDay, Subscription } from '@models';
@@ -58,6 +59,7 @@ describe('BillingDayCardComponent', () => {
         { provide: SubscriptionStore, useValue: store },
         { provide: LanguageService, useValue: { t: (key: string) => key, lang: () => 'es' } },
         { provide: HttpErrorService, useValue: httpError },
+        { provide: MessageService, useValue: { add: vi.fn() } },
       ],
     });
 
@@ -100,8 +102,9 @@ describe('BillingDayCardComponent', () => {
 
     component.selectMode('last_of_month');
     component.save();
-    // Con un modo que no es fixed, day viaja en null (el CHECK del API lo exige).
-    expect(api.updateBillingDay).toHaveBeenLastCalledWith({ mode: 'last_of_month', day: null });
+    // Con un modo que no es fixed, day NO viaja: el API lo prohíbe
+    // (`prohibited_unless:mode,fixed`) y mandarlo en null devolvía 422.
+    expect(api.updateBillingDay).toHaveBeenLastCalledWith({ mode: 'last_of_month' });
   });
 
   it('al guardar invalida la suscripción cacheada: el API recalcula fechas', () => {

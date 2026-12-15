@@ -6,6 +6,7 @@ import { RadioButtonModule } from 'primeng/radiobutton';
 import { CardModule } from 'primeng/card';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { HttpErrorResponse } from '@angular/common/http';
+import { MessageService } from 'primeng/api';
 import { LanguageService } from '@services/language.service';
 import { HttpErrorService } from '@services/http-error.service';
 import { SubscriptionApiService } from '@services/api/subscription-api.service';
@@ -36,6 +37,7 @@ export class BillingDayCardComponent {
   private readonly store = inject(SubscriptionStore);
   private readonly httpError = inject(HttpErrorService);
   readonly lang = inject(LanguageService);
+  private readonly messages = inject(MessageService);
 
   /** Lo configurado hoy en el servidor (null hasta que el API lo exponga). */
   private readonly current = computed(() => this.store.subscription()?.billing_day ?? null);
@@ -84,12 +86,22 @@ export class BillingDayCardComponent {
     this.saving.set(true);
 
     const mode = this.mode();
-    this.api.updateBillingDay({ mode, day: mode === 'fixed' ? this.day() : null }).subscribe({
+    // El contrato del API: `day` viaja SOLO con mode=fixed (prohibido en el
+    // resto: `prohibited_unless:mode,fixed`). Mandarlo en null da 422.
+    const body = mode === 'fixed' ? { mode, day: this.day() } : { mode };
+    this.api.updateBillingDay(body).subscribe({
       next: () => {
         this.saving.set(false);
         // El API recalcula fechas: la caché de la cuenta ya no es la verdad.
         this.store.invalidateSubscription();
         this.syncFromServer();
+        this.messages.add({
+          severity: 'success',
+          summary: this.lang.t('billingDay.saved_title'),
+          detail: this.lang.t('billingDay.saved_detail'),
+          key: 'global',
+          life: 4000,
+        });
       },
       error: (err: HttpErrorResponse) => {
         this.saving.set(false);

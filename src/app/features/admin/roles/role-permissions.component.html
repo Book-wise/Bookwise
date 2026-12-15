@@ -97,14 +97,15 @@
             </div>
           }
 
-          <p-button
-            class="save-btn"
-            [label]="lang.t('roles.permissions.save')"
-            icon="pi pi-save"
-            [loading]="saving()"
-            [disabled]="isAdminGeneralLocked()"
-            (onClick)="save()"
-          />
+          @if (!isAdminGeneralLocked()) {
+            <p-button
+              class="save-btn"
+              [label]="lang.t('roles.permissions.save')"
+              icon="pi pi-save"
+              [loading]="saving()"
+              (onClick)="save()"
+            />
+          }
         } @else {
           <p class="empty-state">{{ lang.t('roles.permissions.select_role') }}</p>
         }
