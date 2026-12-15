@@ -47,7 +47,7 @@ import { TimezoneService } from '@services/timezone.service';
 import { ReferenceStore } from '@core/stores/reference.store';
 import { ServicesStore } from '@core/stores/services.store';
 import { BookingFormData } from '../interfaces/booking-form-data.interface';
-import { BOOKING_STATUSES } from '../constants/booking-statuses';
+import { BOOKING_STATUSES, SELECTABLE_BOOKING_STATUSES } from '../constants/booking-statuses';
 import { DAYS_OF_WEEK, REPEAT_TYPE_OPTIONS } from '../constants/repeat-options';
 import { PhoneInputComponent } from '@shared/components/phone-input/phone-input.component';
 import { RutDirective } from '@shared/validators/rut.directive';
@@ -421,7 +421,7 @@ export class BookingFormDialogComponent implements OnInit, OnDestroy {
   locationOptions = computed(() => this.locations().map((l) => ({ label: l.name, value: l.id })));
 
   statusOptions = computed(() =>
-    BOOKING_STATUSES.map((s) => ({ ...s, label: this.lang.t(s.labelKey) })),
+    SELECTABLE_BOOKING_STATUSES.map((s) => ({ ...s, label: this.lang.t(s.labelKey) })),
   );
   daysOfWeek = computed(() =>
     DAYS_OF_WEEK.map((d) => ({ label: this.lang.t(d.labelKey), value: d.value })),

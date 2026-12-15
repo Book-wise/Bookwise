@@ -1164,6 +1164,7 @@ export const EN: Record<string, string> = {
   'block.error.end_before_start': 'End date and time cannot be before or equal to the start.',
 
   // Booking form dialog — main
+  'booking.cancel_action': "Cancel booking",
   'booking_form.title.create': 'New Booking',
   'booking_form.title.edit': 'Edit Booking',
   'booking_form.title.for_client': 'Booking for {{name}}',

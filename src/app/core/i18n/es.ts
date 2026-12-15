@@ -1221,6 +1221,7 @@ export const ES: Record<string, string> = {
   'block.error.end_before_start': 'La fecha y hora de fin no puede ser anterior o igual a la de inicio.',
 
   // Booking form dialog — main
+  'booking.cancel_action': "Cancelar reserva",
   'booking_form.title.create': 'Nueva Reserva',
   'booking_form.title.edit': 'Editar Reserva',
   'booking_form.title.for_client': 'Reserva de {{name}}',
