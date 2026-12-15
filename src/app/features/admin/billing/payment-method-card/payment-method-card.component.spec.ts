@@ -3,6 +3,7 @@ import { provideZonelessChangeDetection } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { of, throwError } from 'rxjs';
 import { ConfirmationService, MessageService } from 'primeng/api';
+import { Subject } from 'rxjs';
 import { PaymentMethodCardComponent } from './payment-method-card.component';
 import { PaymentsApiService } from '@services/api/payments-api.service';
 import { PaymentMethodInfo } from '@models';
@@ -21,19 +22,24 @@ describe('PaymentMethodCardComponent — medio de pago (P1 Transbank)', () => {
     startEnrollment: ReturnType<typeof vi.fn>;
     removeMethod: ReturnType<typeof vi.fn>;
   };
-  let confirmationService: { confirm: ReturnType<typeof vi.fn> };
+  let confirmationService: { confirm: ReturnType<typeof vi.fn>; requireConfirmation$: Subject<unknown>; close: ReturnType<typeof vi.fn> };
   let messageService: { add: ReturnType<typeof vi.fn> };
 
   async function createComponent(): Promise<ReturnType<typeof TestBed.createComponent<PaymentMethodCardComponent>>> {
-    TestBed.overrideProvider(ConfirmationService, { useValue: confirmationService });
-    TestBed.overrideProvider(MessageService, { useValue: messageService });
     await TestBed.configureTestingModule({
       imports: [PaymentMethodCardComponent],
       providers: [
         provideZonelessChangeDetection(),
         { provide: PaymentsApiService, useValue: paymentsApi },
+        { provide: MessageService, useValue: messageService },
       ],
-    }).compileComponents();
+    })
+      .overrideComponent(PaymentMethodCardComponent, {
+        set: {
+          providers: [{ provide: ConfirmationService, useValue: confirmationService }],
+        },
+      })
+      .compileComponents();
     return TestBed.createComponent(PaymentMethodCardComponent);
   }
 
@@ -50,7 +56,7 @@ describe('PaymentMethodCardComponent — medio de pago (P1 Transbank)', () => {
       startEnrollment: vi.fn(),
       removeMethod: vi.fn(),
     };
-    confirmationService = { confirm: vi.fn() };
+    confirmationService = { confirm: vi.fn(), requireConfirmation$: new Subject<unknown>(), close: vi.fn() };
     messageService = { add: vi.fn() };
   });
 

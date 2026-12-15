@@ -44,3 +44,6 @@
     <p class="pm-hint">{{ lang.t('billing.payment_method.hint') }}</p>
   </ng-template>
 </p-card>
+
+<!-- Host del ConfirmationService.confirm(): sin esto el diálogo de baja no se monta. -->
+<p-confirmDialog styleClass="bw-delete-confirm" />

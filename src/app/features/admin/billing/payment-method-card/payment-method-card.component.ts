@@ -7,6 +7,7 @@ import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { CardModule } from 'primeng/card';
 import { ButtonModule } from 'primeng/button';
 import { SkeletonModule } from 'primeng/skeleton';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { PaymentsApiService } from '@services/api/payments-api.service';
 import { HttpErrorService } from '@services/http-error.service';
@@ -31,7 +32,7 @@ interface PaymentMethodVm {
   selector: 'bw-payment-method-card',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, CardModule, ButtonModule, SkeletonModule],
+  imports: [CommonModule, CardModule, ButtonModule, SkeletonModule, ConfirmDialogModule],
   templateUrl: './payment-method-card.component.html',
   styleUrls: ['./payment-method-card.component.scss'],
   providers: [ConfirmationService],
