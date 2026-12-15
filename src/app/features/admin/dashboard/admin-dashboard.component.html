@@ -2,6 +2,18 @@
   <h1>{{ lang.t('dashboard.title') }}</h1>
   <p class="welcome">{{ lang.t('dashboard.welcome', { name: userName() }) }}</p>
 
+  @if (showChecklist()) {
+    <section class="first-steps">
+      <h2>{{ lang.t('dashboard.checklist.title') }}</h2>
+      <ol>
+        <li><a routerLink="/admin/locations">{{ lang.t('dashboard.checklist.locations') }}</a></li>
+        <li><a routerLink="/admin/providers">{{ lang.t('dashboard.checklist.providers') }}</a></li>
+        <li><a routerLink="/admin/packs">{{ lang.t('dashboard.checklist.services') }}</a></li>
+        <li><a routerLink="/admin/calendar">{{ lang.t('dashboard.checklist.booking') }}</a></li>
+      </ol>
+    </section>
+  }
+
   <div class="range-selector">
     <div class="range-field">
       <label class="range-field__label" for="range-mode">
