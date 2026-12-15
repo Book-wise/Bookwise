@@ -37,6 +37,13 @@
       "tradeoff": "Enseña precio e intervalo y dice que el equipo sigue entero; sin lista de desactivados porque no hubo, así que la pantalla es más corta.",
       "width": 1440,
       "height": 900
+    },
+    {
+      "file": "06-eje-negocios.html",
+      "title": "Tercer eje: Negocios (pausar) — desbloquea profesionales",
+      "tradeoff": "Suma un eje arriba de los dos existentes y explica qué significa pausar; el diálogo crece y en pantallas bajas pide scroll, pero es lo que permite bajar de plan con más de un negocio sin soporte.",
+      "width": 1440,
+      "height": 900
     }
   ]
 }
