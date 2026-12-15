@@ -76,7 +76,7 @@ describe('FullCalendarComponent — calendar navigation integration', () => {
     getAllComunas: ReturnType<typeof vi.fn>;
   };
   let mockProvidersApi: { getProviders: ReturnType<typeof vi.fn> };
-  let mockBookingsApi: { getBookings: ReturnType<typeof vi.fn>; getBooking: ReturnType<typeof vi.fn> };
+  let mockBookingsApi: { getBookings: ReturnType<typeof vi.fn>; getBooking: ReturnType<typeof vi.fn>; cancelBooking: ReturnType<typeof vi.fn> };
   let mockBlockedSlotsApi: { getBlockedSlots: ReturnType<typeof vi.fn> };
   let mockServicesApi: { getServices: ReturnType<typeof vi.fn>; getPacks: ReturnType<typeof vi.fn> };
   let mockClientsApi: { getClients: ReturnType<typeof vi.fn> };
@@ -191,7 +191,8 @@ describe('FullCalendarComponent — calendar navigation integration', () => {
       getAllComunas: vi.fn(() => of({ data: [] })),
     };
     mockProvidersApi = { getProviders: vi.fn(() => of([providerAna, providerJuan])) };
-    mockBookingsApi = { getBookings: vi.fn(() => of({ data: [], meta: {} })), getBooking: vi.fn((id: number) => of({ id } as unknown as Booking)) };
+    mockBookingsApi = {
+      cancelBooking: vi.fn(() => of({ data: {} })), getBookings: vi.fn(() => of({ data: [], meta: {} })), getBooking: vi.fn((id: number) => of({ id } as unknown as Booking)) };
     mockBlockedSlotsApi = { getBlockedSlots: vi.fn(() => of({ data: [] })) };
     mockServicesApi = { getServices: vi.fn(() => of([])), getPacks: vi.fn(() => of({ data: [] })) };
     mockClientsApi = { getClients: vi.fn(() => of([])) };
@@ -1078,6 +1079,7 @@ describe('FullCalendarComponent — calendar navigation integration', () => {
         'Ver ficha',
         'Abonar',
         'Ver pago',
+        'Eliminar',
         'Editar',
       ]);
       // Iconos del footer: ficha para Ver ficha, plus para Abonar, dollar para Ver pago, lápiz para Editar.
@@ -1101,6 +1103,7 @@ describe('FullCalendarComponent — calendar navigation integration', () => {
       expect(textsOf(scope, '.bw-sheet__foot-actions .p-button')).toEqual([
         'Ver ficha',
         'Ver pago',
+        'Eliminar',
         'Editar',
       ]);
     });
@@ -1114,8 +1117,32 @@ describe('FullCalendarComponent — calendar navigation integration', () => {
       expect(textsOf(scope, '.bw-sheet__foot-actions .p-button')).toEqual([
         'Ver ficha',
         'Abonar',
+        'Eliminar',
         'Editar',
       ]);
+    });
+
+    it('Eliminar abre un diálogo propio de confirmación y sólo cancela al confirmar', () => {
+      const booking = bookingFixture('partial');
+      openSheet(booking);
+      const nativeConfirm = vi.spyOn(window, 'confirm');
+      mockBookingsApi.cancelBooking.mockReturnValue(
+        of({ data: { ...booking, status_id: 7 } }),
+      );
+
+      component.deleteBookingFromSheet();
+      expect(nativeConfirm).not.toHaveBeenCalled();
+      expect(component.cancelConfirmVisible()).toBe(true);
+
+      component.abortDeleteBooking();
+      expect(component.cancelConfirmVisible()).toBe(false);
+      expect(mockBookingsApi.cancelBooking).not.toHaveBeenCalled();
+
+      component.deleteBookingFromSheet();
+      component.confirmDeleteBooking();
+      expect(mockBookingsApi.cancelBooking).toHaveBeenCalledWith(booking.id);
+      expect(component.cancelConfirmVisible()).toBe(false);
+      nativeConfirm.mockRestore();
     });
 
     it('Ver ficha abre el diálogo de detalle directo en la pestaña ficha y cierra el card', async () => {
@@ -1188,6 +1215,7 @@ describe('FullCalendarComponent — calendar navigation integration', () => {
       expect(textsOf(scope, '.bw-sheet__foot-actions .p-button')).toEqual([
         'Abonar',
         'Ver pago',
+        'Eliminar',
         'Editar',
       ]);
     });

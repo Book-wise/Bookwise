@@ -18,7 +18,7 @@ import { AuthService } from '@services/auth.service';
 import {
   Booking, BlockedSlot, CreateBooking, UpdateBooking, CreateBlockedSlot,
 } from '@models';
-import { STATUS_COLOR_MAP } from '@features/admin/bookings/constants/booking-statuses';
+import { STATUS_COLOR_MAP, CANCELLATION_STATUS_IDS } from '@features/admin/bookings/constants/booking-statuses';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -143,7 +143,9 @@ export const BookingStore = signalStore(
     return {
       filteredBookings: computed(() => {
         const ids = store.filters().selectedStatusIds;
-        if (ids.length === 0) return store.bookings();
+        // Sin filtro explícito las canceladas no ensucian la grilla: aparecen
+        // solo cuando el usuario elige el estado de cancelación en el filtro.
+        if (ids.length === 0) return store.bookings().filter((b) => !CANCELLATION_STATUS_IDS.includes(b.status_id));
         return store.bookings().filter((b) => ids.includes(b.status_id));
       }),
 
@@ -151,11 +153,12 @@ export const BookingStore = signalStore(
         const events: CalendarEvent[] = [];
         const statusIds = store.filters().selectedStatusIds;
         const onlyAgent = store.filters().createdByAgent;
-        const visibleBookings = store.bookings().filter(
-          (b) =>
-            (statusIds.length === 0 || statusIds.includes(b.status_id)) &&
-            (!onlyAgent || b.created_via === 'agent'),
-        );
+        const visibleBookings = store.bookings().filter((b) => {
+          const statusOk = statusIds.length === 0
+            ? !CANCELLATION_STATUS_IDS.includes(b.status_id)
+            : statusIds.includes(b.status_id);
+          return statusOk && (!onlyAgent || b.created_via === 'agent');
+        });
 
         for (const b of visibleBookings) {
           events.push({

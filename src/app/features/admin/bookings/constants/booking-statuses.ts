@@ -77,3 +77,10 @@ export function salePaymentChipClass(status: string | undefined): string {
  * `use_cancel_endpoint`.
  */
 export const SELECTABLE_BOOKING_STATUSES = BOOKING_STATUSES.filter((s) => s.value !== 7);
+
+/** Ids de cancelación: los que quedan fuera de los selectores humanos. Derivado
+ *  del mismo lugar para no repetir el 7 en cada filtro. */
+export const CANCELLATION_STATUS_IDS: number[] = BOOKING_STATUSES
+  .filter((s) => !SELECTABLE_BOOKING_STATUSES.includes(s))
+  .map((s) => s.value);
+

@@ -381,6 +381,30 @@ describe('BookingStore', () => {
     });
   });
 
+  // ── Canceladas: fuera de la grilla salvo filtro explícito ──────────
+  describe('citas canceladas', () => {
+    const activa = makeBooking({ id: 10, status_id: 1 });
+    const cancelada = makeBooking({ id: 11, status_id: 7 });
+
+    beforeEach(() => {
+      bookingsApi = { getBookings: vi.fn().mockReturnValue(of({ data: [activa, cancelada] })), getBooking: vi.fn(), createBooking: vi.fn(), updateBooking: vi.fn(), cancelBooking: vi.fn() } as any;
+      blockedSlotsApi = { getBlockedSlots: vi.fn().mockReturnValue(of({ data: [] })), createBlockedSlot: vi.fn(), deleteBlockedSlot: vi.fn() } as any;
+      authUser = signal(makeAdminUser());
+      createStore();
+      store.loadEvents({ dateFrom: '2026-06-01', dateTo: '2026-06-30' });
+    });
+
+    it('no muestra la cancelada en la grilla sin filtro', () => {
+      expect(store.eventsForCalendar().map((e) => e.id)).toEqual(['10']);
+      expect(store.filteredBookings().map((b) => b.id)).toEqual([10]);
+    });
+
+    it('la muestra cuando el usuario filtra por Cancelado', () => {
+      store.setFilters({ selectedStatusIds: [7] });
+      expect(store.eventsForCalendar().map((e) => e.id)).toEqual(['11']);
+    });
+  });
+
   // ── Error handling ─────────────────────────────────────────────────
 
   describe('error handling', () => {
