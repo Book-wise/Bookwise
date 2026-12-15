@@ -60,17 +60,18 @@
       </ul>
     </div>
 
-    <div class="fpd__footer">
-      <p-button
-        [label]="lang.t('plans.free_dialog.cta_later')"
-        severity="secondary"
-        [text]="true"
-        (onClick)="later()"
-      />
-      <p-button
-        [label]="lang.t('plans.free_dialog.cta_upgrade')"
-        (onClick)="upgrade()"
-      />
-    </div>
+  </div>
+
+  <div class="fpd__footer">
+    <p-button
+      [label]="lang.t('plans.free_dialog.cta_later')"
+      severity="secondary"
+      [text]="true"
+      (onClick)="later()"
+    />
+    <p-button
+      [label]="lang.t('plans.free_dialog.cta_upgrade')"
+      (onClick)="upgrade()"
+    />
   </div>
 </p-dialog>
