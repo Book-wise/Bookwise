@@ -85,7 +85,6 @@ describe('OnboardingComponent', () => {
       email: 'negocio@test.com',
       address: 'Av. Providencia 123',
       phone: '+56912345678',
-      plan: 'starter',
       professional_count: 2,
       business_type: 'other',
       business_type_other: '   ',
@@ -105,7 +104,6 @@ describe('OnboardingComponent', () => {
       email: 'negocio@test.com',
       address: 'Av. Providencia 123',
       phone: '+56912345678',
-      plan: 'starter',
       professional_count: 0,
       business_type: 'centro-estetica',
       business_type_other: null,
@@ -128,7 +126,6 @@ describe('OnboardingComponent', () => {
       email: 'negocio@test.com',
       address: 'Av. Providencia 123',
       phone: '+56912345678',
-      plan: 'starter',
       professional_count: 1,
       business_type: 'other',
       business_type_other: '  Yoga y pilates  ',
@@ -155,7 +152,6 @@ describe('OnboardingComponent', () => {
       email: 'negocio@test.com',
       address: 'Av. Providencia 123',
       phone: '+56912345678',
-      plan: 'starter',
       professional_count: 3,
       business_type: 'centro-estetica',
       business_type_other: null,
@@ -182,7 +178,6 @@ describe('OnboardingComponent', () => {
       email: 'negocio@test.com',
       address: 'Av. Providencia 123',
       phone: '+56912345678',
-      plan: 'starter',
       professional_count: 3,
       business_type: 'centro-estetica',
       business_type_other: null,
@@ -195,5 +190,53 @@ describe('OnboardingComponent', () => {
     expect(businessesApi.createBusiness).toHaveBeenCalled();
     expect(router.navigate).not.toHaveBeenCalled();
     expect(httpError.handle).toHaveBeenCalled();
+  });
+
+  it('no longer renders the plan selector (the backend derives the plan)', () => {
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('#bizPlan')).toBeNull();
+  });
+
+  it('POSTs without `plan` in the payload (the backend derives it from the subscription)', () => {
+    businessesApi.createBusiness.mockReturnValue(of({ data: business, message: 'ok' }));
+    auth.loadMe.mockReturnValue(of(meData(business)));
+
+    component.formData = {
+      name: 'Kinesilk Centro',
+      rut: '11111111-1',
+      email: 'negocio@test.com',
+      address: 'Av. Providencia 123',
+      phone: '+56912345678',
+      professional_count: 3,
+      business_type: 'centro-estetica',
+      business_type_other: null,
+    };
+    fixture.detectChanges();
+
+    const formEl = fixture.nativeElement.querySelector('form');
+    formEl.dispatchEvent(new Event('submit'));
+
+    expect(businessesApi.createBusiness).toHaveBeenCalledWith(
+      expect.not.objectContaining({ plan: expect.anything() }),
+    );
+    expect(router.navigate).toHaveBeenCalledWith(['/admin']);
+  });
+
+  it('shows the inline RUT error for a wrong check digit even before the field is blurred', async () => {
+    fixture.detectChanges();
+
+    const rutEl = fixture.nativeElement.querySelector('#bizRut') as HTMLInputElement;
+    rutEl.value = '11111111-2'; // dígito verificador incorrecto
+    rutEl.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const errors = fixture.nativeElement.querySelectorAll('.field-error');
+    const texts: string[] = [];
+    for (const el of errors) {
+      texts.push((el as Element).textContent?.trim() ?? '');
+    }
+    expect(texts).toContain('El RUT no es válido');
   });
 });

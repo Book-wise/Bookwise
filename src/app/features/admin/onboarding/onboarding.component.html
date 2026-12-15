@@ -33,10 +33,11 @@
             [placeholder]="lang.t('onboard.business_rut')"
             [attr.aria-label]="lang.t('onboard.business_rut')"
             [(ngModel)]="formData.rut"
+            (input)="onRutInput($any($event.target).value)"
             required
             #bizRut="ngModel"
             class="w-full" />
-          @if (bizRut.invalid && bizRut.touched) {
+          @if (bizRut.invalid && formData.rut) {
             <span class="field-error">{{ lang.t('onboard.error.rut_invalid') }}</span>
           }
         </div>
@@ -97,20 +98,6 @@
             }
           </span>
         }
-      </div>
-
-      <div class="field">
-        <p-select
-          id="bizPlan" name="plan"
-          [options]="planOptions"
-          optionLabel="label"
-          optionValue="value"
-          [(ngModel)]="formData.plan"
-          [placeholder]="lang.t('onboard.plan')"
-          [attr.aria-label]="lang.t('onboard.plan')"
-          required
-          #plan="ngModel"
-          class="w-full" />
       </div>
 
       <div class="field">

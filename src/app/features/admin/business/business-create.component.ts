@@ -5,25 +5,19 @@ import { Router, RouterLink } from '@angular/router';
 import { CardModule } from 'primeng/card';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
-import { SelectModule } from 'primeng/select';
 import { MessageService } from 'primeng/api';
 import { AuthService } from '@services/auth.service';
 import { LanguageService } from '@services/language.service';
 import { BusinessesApiService } from '@services/api/businesses-api.service';
 import { isCapacityLimitError } from '@services/http-error.service';
 import { BusinessHeroComponent } from '@shared/components/business-hero/business-hero.component';
-
-const PLAN_OPTIONS = [
-  { label: 'Starter', value: 'starter' },
-  { label: 'Professional', value: 'professional' },
-  { label: 'Enterprise', value: 'enterprise' },
-];
+import { CreateBusinessData } from '@models';
 
 @Component({
   selector: 'bw-business-create',
   standalone: true,
   imports: [
-    CommonModule, ReactiveFormsModule, CardModule, ButtonModule, InputTextModule, SelectModule,
+    CommonModule, ReactiveFormsModule, CardModule, ButtonModule, InputTextModule,
     RouterLink, BusinessHeroComponent,
   ],
   templateUrl: './business-create.component.html',
@@ -37,7 +31,6 @@ export class BusinessCreateComponent {
   private messageService = inject(MessageService);
   readonly lang = inject(LanguageService);
 
-  readonly PLAN_OPTIONS = PLAN_OPTIONS;
   readonly saving = signal(false);
   readonly created = signal(false);
   readonly capacityError = signal(false);
@@ -48,7 +41,6 @@ export class BusinessCreateComponent {
     email: ['', [Validators.required, Validators.email]],
     address: ['', Validators.required],
     phone: ['', Validators.required],
-    plan: ['starter', Validators.required],
   });
 
   /** Negocio recién creado (para el hero de logo). Se setea tras el POST. */
@@ -62,14 +54,16 @@ export class BusinessCreateComponent {
     this.saving.set(true);
     const data = this.form.value;
 
+    // El backend deriva el plan de la suscripción (ignora el campo en
+    // POST /businesses): no se envía. El cast solo lo declara frente a
+    // CreateBusinessData, cuyo `plan` quedó sin uso en este flujo.
     this.businessesApi.createBusiness({
       name: data.name!,
       rut: data.rut!,
       email: data.email!,
       address: data.address!,
       phone: data.phone!,
-      plan: (data.plan as any) ?? 'starter',
-    }).subscribe({
+    } as CreateBusinessData).subscribe({
       next: (res) => {
         this.saving.set(false);
         this.created.set(true);

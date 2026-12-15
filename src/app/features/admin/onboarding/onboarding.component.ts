@@ -13,7 +13,7 @@ import { LanguageService } from '@services/language.service';
 import { PhoneInputComponent } from '@shared/components/phone-input/phone-input.component';
 import { RutDirective } from '@shared/validators/rut.directive';
 import { isValidRut } from '@shared/validators/rut.validator';
-import { BusinessPlan, CreateBusinessData } from '@models';
+import { CreateBusinessData } from '@models';
 
 export interface PlanOption {
   label: string;
@@ -21,11 +21,11 @@ export interface PlanOption {
 }
 
 /**
- * Datos del form de onboarding. `plan` arranca en null: el p-select muestra su
- * placeholder y el validador `required` deja el form inválido (submit bloqueado)
- * hasta que el usuario elija un plan.
+ * Datos del form de onboarding. Sin `plan`: el backend lo deriva de la
+ * suscripción de la cuenta (ignora el campo en POST /businesses), así que el
+ * selector era una promesa falsa y se sacó del formulario.
  */
-type OnboardingFormData = Omit<CreateBusinessData, 'plan'> & { plan: BusinessPlan | null };
+type OnboardingFormData = Omit<CreateBusinessData, 'plan'>;
 
 /**
  * Catálogo de rubros del onboarding (orden de presentación = el del landing).
@@ -74,12 +74,6 @@ export class OnboardingComponent {
   private router = inject(Router);
   readonly lang = inject(LanguageService);
 
-  readonly planOptions: PlanOption[] = [
-    { label: this.lang.t('onboard.plan.starter'), value: 'starter' },
-    { label: this.lang.t('onboard.plan.professional'), value: 'professional' },
-    { label: this.lang.t('onboard.plan.enterprise'), value: 'enterprise' },
-  ];
-
   /** Opciones del select de rubro, traducidas según el idioma activo. */
   readonly businessTypeOptions = computed<PlanOption[]>(() =>
     BUSINESS_TYPE_CATALOG.map((o) => ({ label: this.lang.t(o.labelKey), value: o.value })),
@@ -93,7 +87,6 @@ export class OnboardingComponent {
     email: '',
     address: '',
     phone: '',
-    plan: null,
     // Campos del onboarding extendido (opcionales en CreateBusinessData porque
     // el flujo admin de crear negocio adicional no los envía).
     professional_count: null,
@@ -115,7 +108,9 @@ export class OnboardingComponent {
         : null;
 
     this.loading.set(true);
-    // `plan` ya está garantizado por isFormValid() (truthy) antes de llegar acá.
+    // El backend deriva el plan de la suscripción (ignora el campo en
+    // POST /businesses): el payload no lleva `plan`; el cast solo lo declara
+    // frente a CreateBusinessData, cuyo `plan` quedó sin uso en este flujo.
     this.businessesApi.createBusiness(this.formData as CreateBusinessData).subscribe({
       next: () => {
         // El backend completa el tenant y responde 200 { data: Business, message?, warnings? }
@@ -148,8 +143,17 @@ export class OnboardingComponent {
   }
 
   /** Validación en el front SIEMPRE antes de POST /businesses (RUT chileno, email, phone, required). */
+  /**
+   * El RUT valida mientras se escribe. `ngModel` por defecto actualiza en
+   * `change` (blur), así que sin esto el botón quedaba deshabilitado sin
+   * mensaje hasta salir del campo.
+   */
+  onRutInput(value: string): void {
+    this.formData.rut = value;
+  }
+
   isFormValid(): boolean {
-    const { name, rut, email, address, phone, plan, business_type } = this.formData;
+    const { name, rut, email, address, phone, business_type } = this.formData;
     const validEmail = /^\S+@\S+\.\S+$/.test(email);
     // El texto libre solo se exige cuando el rubro elegido es 'other'.
     const otherFilled =
@@ -162,7 +166,6 @@ export class OnboardingComponent {
       validEmail &&
       address &&
       phone &&
-      plan &&
       this.isProfessionalCountValid() &&
       business_type &&
       otherFilled

@@ -5,7 +5,6 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CardModule } from 'primeng/card';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
-import { SelectModule } from 'primeng/select';
 import { MessageService } from 'primeng/api';
 import { AuthService } from '@services/auth.service';
 import { LanguageService } from '@services/language.service';
@@ -13,17 +12,11 @@ import { BusinessesApiService } from '@services/api/businesses-api.service';
 import { Business } from '@models';
 import { BusinessHeroComponent } from '@shared/components/business-hero/business-hero.component';
 
-const PLAN_OPTIONS = [
-  { label: 'Starter', value: 'starter' },
-  { label: 'Professional', value: 'professional' },
-  { label: 'Enterprise', value: 'enterprise' },
-];
-
 @Component({
   selector: 'bw-business-edit',
   standalone: true,
   imports: [
-    CommonModule, FormsModule, CardModule, ButtonModule, InputTextModule, SelectModule,
+    CommonModule, FormsModule, CardModule, ButtonModule, InputTextModule,
     RouterLink, BusinessHeroComponent,
   ],
   templateUrl: './business-edit.component.html',
@@ -37,7 +30,6 @@ export class BusinessEditComponent implements OnInit {
   private messageService = inject(MessageService);
   readonly lang = inject(LanguageService);
 
-  readonly PLAN_OPTIONS = PLAN_OPTIONS;
   readonly businessId = signal<number | null>(null);
 
   readonly business = computed<Business | null>(() => {
@@ -54,7 +46,6 @@ export class BusinessEditComponent implements OnInit {
   email = signal('');
   address = signal('');
   phone = signal('');
-  plan = signal('starter');
   saving = signal(false);
 
   ngOnInit(): void {
@@ -70,7 +61,6 @@ export class BusinessEditComponent implements OnInit {
       this.email.set(biz.email ?? '');
       this.address.set(biz.address ?? '');
       this.phone.set(biz.phone ?? '');
-      this.plan.set(biz.plan);
     }
   }
 
@@ -89,7 +79,10 @@ export class BusinessEditComponent implements OnInit {
         email: this.email() || null,
         address: this.address() || null,
         phone: this.phone() || null,
-        plan: this.plan(),
+        // El plan no es editable (lo deriva la suscripción y el backend lo
+        // ignora en el PATCH): se reenvía el valor vigente sin tocarlo para
+        // respetar el contrato de UpdateBusinessData.
+        plan: biz.plan,
       })
       .subscribe({
         next: () => {

@@ -137,23 +137,26 @@
     <p class="landing-section__sub">{{ lang.t('landing.pricing.subtitle') }}</p>
 
     <div class="landing-pricing">
-      @for (plan of plans; track plan.key) {
-        <div class="landing-plan bw-card" [class.landing-plan--popular]="plan.popular">
-          @if (plan.popular) {
-            <span class="landing-plan__tag">{{ lang.t('landing.pricing.popular') }}</span>
+      @if (plans(); as planGroups) {
+        @for (group of planGroups; track group.slug) {
+          @if (monthlyEntry(group); as entry) {
+            <div class="landing-plan bw-card">
+              <div class="landing-plan__name">{{ group.name }}</div>
+              <div class="landing-plan__price">
+                <span class="landing-plan__value">{{ priceLabel(entry) }}</span>
+                <span class="landing-plan__note">/mes · CLP</span>
+              </div>
+              <ul class="landing-plan__features">
+                @for (feat of planFeatures(group); track feat) {
+                  <li><i class="pi pi-check"></i> {{ feat }}</li>
+                }
+              </ul>
+              <a class="btn btn--outline" routerLink="/register">{{ lang.t('landing.pricing.choose') }}</a>
+            </div>
           }
-          <div class="landing-plan__name">{{ plan.name }}</div>
-          <div class="landing-plan__price">
-            <span class="landing-plan__value">{{ plan.price }}</span>
-            <span class="landing-plan__note">{{ plan.priceNote }}</span>
-          </div>
-          <ul class="landing-plan__features">
-            @for (feat of plan.features; track feat) {
-              <li><i class="pi pi-check"></i> {{ feat }}</li>
-            }
-          </ul>
-          <a class="btn btn--outline" routerLink="/register">{{ lang.t('landing.pricing.choose') }}</a>
-        </div>
+        }
+      } @else if (plansUnavailable()) {
+        <p class="landing-section__sub">{{ lang.t('landing.pricing.unavailable') }}</p>
       }
     </div>
   </section>

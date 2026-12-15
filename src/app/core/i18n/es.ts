@@ -964,7 +964,7 @@ export const ES: Record<string, string> = {
 
   'landing.pricing.title': 'Planes y precios',
   'landing.pricing.subtitle': 'Elige el plan que crece con tu centro. Precios mensuales en CLP.',
-  'landing.pricing.popular': 'Más popular',
+  'landing.pricing.unavailable': 'No pudimos cargar los planes ahora. Intenta de nuevo más tarde.',
   'landing.pricing.choose': 'Elegir',
 
   'landing.footer.copy': '© 2026 Bookwise. Todos los derechos reservados.',
@@ -1462,10 +1462,6 @@ export const ES: Record<string, string> = {
   'onboard.business_email': 'Email del negocio',
   'onboard.business_address': 'Dirección',
   'onboard.business_phone': 'Teléfono',
-  'onboard.plan': 'Plan',
-  'onboard.plan.starter': 'Starter',
-  'onboard.plan.professional': 'Professional',
-  'onboard.plan.enterprise': 'Enterprise',
   'onboard.submit': 'Crear negocio',
   'onboard.verifying': 'Cargando...',
   'onboard.business_type': '¿Qué tipo de negocio tienes?',
