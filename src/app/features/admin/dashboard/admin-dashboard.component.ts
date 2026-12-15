@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } 
 import { HttpErrorResponse } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { CardModule } from 'primeng/card';
 import { ChartModule } from 'primeng/chart';
 import { SelectModule } from 'primeng/select';
@@ -106,7 +106,7 @@ function mondayOf(iso: string, tz: string): DateTime {
   selector: 'bw-admin-dashboard',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, FormsModule, CardModule, ChartModule, SelectModule, SkeletonModule, DatePickerModule, ButtonModule, TooltipModule],
+  imports: [CommonModule, FormsModule, RouterLink, CardModule, ChartModule, SelectModule, SkeletonModule, DatePickerModule, ButtonModule, TooltipModule],
   templateUrl: './admin-dashboard.component.html',
   styleUrls: ['./admin-dashboard.component.scss']
 })
@@ -127,6 +127,9 @@ export class AdminDashboardComponent {
   readonly providers = this.refStore.providers;
 
   readonly userName = computed(() => this.auth.user()?.name ?? 'Usuario');
+
+  /** Checklist de primeros pasos: sólo mientras el negocio está vacío. */
+  readonly showChecklist = computed(() => this.locations().length === 0 && this.providers().length === 0);
 
   /** ── Filtro de location ── */
   readonly selectedLocationId = signal<number | null>(null);
