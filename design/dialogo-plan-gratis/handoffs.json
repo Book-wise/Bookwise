@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "chosen": "03-mobile-390.html",
+  "handoffs": {
+    "01-dialogo-heroe.html": {
+      "status": "implemented",
+      "queued": false,
+      "sentAt": "2026-12-15T19:34:39.038Z",
+      "startedAt": "2026-12-15T19:34:45.985Z",
+      "implementedAt": "2026-12-15T19:35:52.278Z",
+      "note": "Implementado sobre el componente free-plan-dialog (p-dialog PrimeNG, tokens --bw-*/--surface-*/--text-*): banda hero.webp 200px con ✕ encima, chip, título, copy, 3 beneficios con iconos y footer al ancho con «Ahora no» + «Mejorar plan». Se muestra una vez por sesión con suscripción gratis/degradada. Tests 5/5 y ng build limpio.",
+      "previewUrl": "http://localhost:4200/"
+    },
+    "03-mobile-390.html": {
+      "status": "implemented",
+      "queued": true,
+      "sentAt": "2026-12-15T19:34:41.282Z",
+      "startedAt": "2026-12-15T19:36:03.474Z",
+      "implementedAt": "2026-12-15T19:37:35.269Z",
+      "note": "A ≤640px el diálogo es hoja inferior: radius 16 arriba, sombra hacia arriba, asa, ✕ de 44 px, hero 120 px, paddings del artboard y acciones apiladas a ancho completo (Mejorar plan 48 px arriba, Ahora no 44 px abajo), detalle de beneficios a 12 px. Build y spec 5/5 en verde.",
+      "previewUrl": "http://localhost:4200/"
+    }
+  }
+}
