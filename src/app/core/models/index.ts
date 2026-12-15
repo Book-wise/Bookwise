@@ -399,6 +399,9 @@ export interface Business {
   email: string;
   address: string;
   phone?: string | null;
+  /** Estado de verificación del número (clave de ruteo del agente conversacional). */
+  phone_verified?: boolean;
+  phone_verified_at?: string | null;
   plan: BusinessPlan;
   /** Cantidad de profesionales que atienden (onboarding). */
   professional_count?: number | null;

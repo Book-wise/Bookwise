@@ -30,6 +30,12 @@
         <div class="field">
           <label>{{ lang.t('settings.business.phone') }}</label>
           <input pInputText [ngModel]="phone()" (ngModelChange)="phone.set($event)" class="w-full" />
+          <small class="field-hint">{{ lang.t('settings.business.phone_hint') }}</small>
+          @if (business()?.phone_verified) {
+            <span class="phone-status phone-status--ok">{{ lang.t('settings.business.phone_verified') }}</span>
+          } @else if (phone()) {
+            <span class="phone-status phone-status--pending">{{ lang.t('settings.business.phone_unverified') }}</span>
+          }
         </div>
       </div>
 
