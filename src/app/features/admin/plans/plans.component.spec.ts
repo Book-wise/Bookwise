@@ -6,6 +6,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { NEVER, Observable, of, throwError } from 'rxjs';
 import { PlansComponent } from './plans.component';
+import { MessageService } from 'primeng/api';
 import { LanguageService } from '@services/language.service';
 import { ES } from '@i18n/es';
 import { EN } from '@i18n/en';
@@ -128,6 +129,8 @@ describe('PlansComponent — current plan detection', () => {
         },
         { provide: SubscriptionApiService, useValue: { changePlan: vi.fn(() => of({ data: sub })) } },
         { provide: HttpErrorService, useValue: { handle: vi.fn() } },
+        { provide: MessageService, useValue: { add: vi.fn() } },
+        { provide: MessageService, useValue: { add: vi.fn() } },
         { provide: Router, useValue: { navigate: vi.fn() } },
       ],
     });
@@ -319,6 +322,7 @@ function mountPlans(
       },
       { provide: SubscriptionApiService, useValue: { changePlan } },
       { provide: HttpErrorService, useValue: httpError },
+      { provide: MessageService, useValue: { add: vi.fn() } },
       { provide: Router, useValue: router },
     ],
   });
@@ -585,6 +589,24 @@ describe('PlansComponent — cambio de plan con desactivación', { timeout: 30_0
   const premium = () => catalog.find((g) => g.slug === 'premium')!;
   const pro = () => catalog.find((g) => g.slug === 'pro')!;
 
+  it('pide confirmación antes de cambiar el plan: nada se envía hasta confirmar', () => {
+    const { component, changePlan } = mountPlans(makeSubscription('month'));
+    component.selectPlan(premium());
+
+    component.startPlanChange();
+    expect(component.planConfirmVisible()).toBe(true);
+    expect(component.planChangeSummary()).toMatchObject({ to: 'Premium' });
+    expect(changePlan).not.toHaveBeenCalled();
+
+    component.cancelPlanChange();
+    expect(component.planConfirmVisible()).toBe(false);
+    expect(changePlan).not.toHaveBeenCalled();
+
+    component.startPlanChange();
+    component.confirmPlanChange();
+    expect(changePlan).toHaveBeenCalledWith({ slug: 'premium', billing_interval: 'month' });
+  });
+
   it('a 409 opens the deactivation dialog with the payload and does not navigate away', () => {
     const { component, changePlan, router, invalidateSubscription } = mountPlans(
       makeSubscription('month'),
@@ -595,6 +617,7 @@ describe('PlansComponent — cambio de plan con desactivación', { timeout: 30_0
 
     component.selectPlan(pro());
     component.startPlanChange();
+    component.confirmPlanChange();
 
     // Paso 1: slug + modalidad, sin `deactivate`.
     expect(changePlan).toHaveBeenCalledTimes(1);
@@ -631,6 +654,7 @@ describe('PlansComponent — cambio de plan con desactivación', { timeout: 30_0
 
     component.selectPlan(pro());
     component.startPlanChange();
+    component.confirmPlanChange();
     fixture.detectChanges();
 
     const dialog = fixture.nativeElement.querySelector('bw-plan-deactivation-dialog') as HTMLElement;
@@ -662,6 +686,7 @@ describe('PlansComponent — cambio de plan con desactivación', { timeout: 30_0
 
     component.selectPlan(pro());
     component.startPlanChange();
+    component.confirmPlanChange();
     expect(component.deactivation()).not.toBeNull();
 
     // El usuario elige todo lo que el diálogo le ofreció y el API vuelve con el
@@ -686,6 +711,7 @@ describe('PlansComponent — cambio de plan con desactivación', { timeout: 30_0
 
     component.selectPlan(pro());
     component.startPlanChange();
+    component.confirmPlanChange();
 
     // Nunca el detalle técnico crudo.
     expect(component.changeBlocked()).toBe(component.lang.t('plans.deactivation.change_failed'));
@@ -705,6 +731,7 @@ describe('PlansComponent — cambio de plan con desactivación', { timeout: 30_0
 
     component.selectPlan(pro());
     component.startPlanChange();
+    component.confirmPlanChange();
     component.onDeactivationConfirmed({ user_ids: [12], professional_ids: [9] });
     fixture.detectChanges();
 
@@ -735,6 +762,7 @@ describe('PlansComponent — cambio de plan con desactivación', { timeout: 30_0
 
     component.selectPlan(pro());
     component.startPlanChange();
+    component.confirmPlanChange();
     component.onDeactivationConfirmed({ user_ids: [12], professional_ids: [9] });
     component.closeConfirmation();
 
@@ -755,6 +783,7 @@ describe('PlansComponent — cambio de plan con desactivación', { timeout: 30_0
 
     component.selectPlan(pro());
     component.startPlanChange();
+    component.confirmPlanChange();
     fixture.detectChanges();
 
     expect(component.deactivation()).toBeNull();
@@ -782,6 +811,7 @@ describe('PlansComponent — cambio de plan con desactivación', { timeout: 30_0
 
     component.selectPlan(pro());
     component.startPlanChange();
+    component.confirmPlanChange();
     fixture.detectChanges();
 
     const dialog = fixture.nativeElement.querySelector('bw-plan-deactivation-dialog');
@@ -809,6 +839,7 @@ describe('PlansComponent — cambio de plan con desactivación', { timeout: 30_0
 
     component.selectPlan(pro());
     component.startPlanChange();
+    component.confirmPlanChange();
     component.onDeactivationConfirmed({ user_ids: [12, 14], professional_ids: [9] });
 
     expect(changePlan).toHaveBeenCalledTimes(2);
@@ -839,6 +870,7 @@ describe('PlansComponent — cambio de plan con desactivación', { timeout: 30_0
 
     component.selectPlan(pro());
     component.startPlanChange();
+    component.confirmPlanChange();
     component.onDeactivationConfirmed({ user_ids: [15], professional_ids: [9] });
 
     expect(component.deactivation()).not.toBeNull();
@@ -856,6 +888,7 @@ describe('PlansComponent — cambio de plan con desactivación', { timeout: 30_0
 
     component.selectPlan(pro());
     component.startPlanChange();
+    component.confirmPlanChange();
 
     expect(changePlan).toHaveBeenCalledWith({ slug: 'pro', billing_interval: 'month' });
     expect(component.deactivation()).toBeNull();
@@ -869,6 +902,7 @@ describe('PlansComponent — cambio de plan con desactivación', { timeout: 30_0
     component.setInterval('year');
     component.selectPlan(premium());
     component.startPlanChange();
+    component.confirmPlanChange();
 
     expect(changePlan).toHaveBeenCalledWith({ slug: 'premium', billing_interval: 'year' });
     // Mismo plan: el API no pide desactivar a nadie.
@@ -886,6 +920,7 @@ describe('PlansComponent — cambio de plan con desactivación', { timeout: 30_0
 
     component.selectPlan(pro());
     component.startPlanChange();
+    component.confirmPlanChange();
 
     expect(component.deactivation()).toBeNull();
     expect(httpError.handle).toHaveBeenCalledTimes(1);
@@ -901,6 +936,7 @@ describe('PlansComponent — cambio de plan con desactivación', { timeout: 30_0
 
     component.selectPlan(pro());
     component.startPlanChange();
+    component.confirmPlanChange();
     component.onDeactivationConfirmed({ user_ids: [12, 14], professional_ids: [9] });
     component.onDeactivationConfirmed({ user_ids: [12, 14], professional_ids: [9] });
 
@@ -1080,6 +1116,7 @@ function mountCapability(
         },
       },
       { provide: HttpErrorService, useValue: httpError },
+      { provide: MessageService, useValue: { add: vi.fn() } },
       { provide: Router, useValue: { navigate: vi.fn() } },
     ],
   });

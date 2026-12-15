@@ -16,6 +16,8 @@ import { CardModule } from 'primeng/card';
 import { ButtonModule } from 'primeng/button';
 import { SkeletonModule } from 'primeng/skeleton';
 import { PopoverModule } from 'primeng/popover';
+import { DialogModule } from 'primeng/dialog';
+import { MessageService } from 'primeng/api';
 import { LanguageService } from '@services/language.service';
 import { HttpErrorService } from '@services/http-error.service';
 import {
@@ -101,6 +103,7 @@ interface CapabilityAlert {
     ButtonModule,
     SkeletonModule,
     PopoverModule,
+    DialogModule,
     PlanDeactivationDialogComponent,
     PlanChangeConfirmationComponent,
   ],
@@ -113,6 +116,7 @@ export class PlansComponent implements OnInit {
   private readonly httpError = inject(HttpErrorService);
   private readonly router = inject(Router);
   private readonly subscriptionApi = inject(SubscriptionApiService);
+  private readonly messageService = inject(MessageService);
 
   /** Lista de planes de esta misma pantalla, destino de «Ver planes». */
   private readonly planList = viewChild<ElementRef<HTMLElement>>('planList');
@@ -434,6 +438,13 @@ export class PlansComponent implements OnInit {
     const [item, ...rest] = queue;
     if (!item) {
       this.confirming.set(false);
+      this.messageService.add({
+        severity: 'success',
+        summary: this.lang.t('plans.addons_saved_title'),
+        detail: this.lang.t('plans.addons_saved_detail'),
+        key: 'global',
+        life: 4000,
+      });
       return;
     }
 
@@ -748,8 +759,34 @@ export class PlansComponent implements OnInit {
    * modalidad visible). Un 200 terminó el cambio; un 409 abre el diálogo de
    * desactivación; el 422/otros se muestran.
    */
+  /** Confirmación previa del cambio de plan: de → a y precio del destino. */
+  readonly planConfirmVisible = signal(false);
+  readonly planChangeSummary = computed(() => {
+    const slug = this.effectiveSelectedSlug();
+    if (!slug) return null;
+    const group = this.catalog().find((g) => g.slug === slug) ?? null;
+    if (!group) return null;
+    return {
+      from: this.currentSlug() ? planLabel(this.lang, this.currentSlug()!) : '',
+      to: planLabel(this.lang, slug),
+      price: this.priceLabel(group),
+    };
+  });
+
+  /** Paso 1: abre la confirmación. Nada llega al backend hasta confirmar. */
   startPlanChange(): void {
     if (this.deactivating()) return;
+    if (!this.effectiveSelectedSlug()) return;
+    this.planConfirmVisible.set(true);
+  }
+
+  cancelPlanChange(): void {
+    this.planConfirmVisible.set(false);
+  }
+
+  /** Paso 2: confirmado en el diálogo, se aplica el cambio. */
+  confirmPlanChange(): void {
+    this.planConfirmVisible.set(false);
     const slug = this.effectiveSelectedSlug();
     if (!slug) return;
     // Se recuerda el objetivo: un cambio que entra en el plan también se confirma,

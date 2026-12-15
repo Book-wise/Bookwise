@@ -417,3 +417,33 @@
     </button>
   </div>
 }
+
+<p-dialog
+  [visible]="planConfirmVisible()"
+  (visibleChange)="planConfirmVisible.set($event)"
+  [modal]="true"
+  [dismissableMask]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: '440px', maxWidth: '94vw' }"
+  [header]="lang.t('plans.change_confirm_title')"
+>
+  @if (planChangeSummary(); as sum) {
+    <p class="plan-confirm__text">
+      {{ lang.t('plans.change_confirm_body', { from: sum.from, to: sum.to, price: sum.price }) }}
+    </p>
+  }
+  <ng-template pTemplate="footer">
+    <p-button
+      [label]="lang.t('plans.change_confirm_cancel')"
+      severity="secondary"
+      [outlined]="true"
+      (onClick)="cancelPlanChange()"
+    />
+    <p-button
+      [label]="lang.t('plans.change_confirm_ok')"
+      icon="pi pi-check"
+      (onClick)="confirmPlanChange()"
+    />
+  </ng-template>
+</p-dialog>
