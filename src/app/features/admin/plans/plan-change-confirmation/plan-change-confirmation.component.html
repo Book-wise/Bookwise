@@ -22,6 +22,12 @@
               <span class="confirmation__tag">{{ user.email }}</span>
             </li>
           }
+          @for (tenant of deactivatedTenants(); track tenant.tenant_id) {
+            <li class="confirmation__item">
+              <span class="confirmation__name">{{ tenant.name }}</span>
+              <span class="confirmation__tag">{{ lang.t('plans.confirmation.tenant_paused_tag') }}</span>
+            </li>
+          }
           @for (professional of deactivatedProfessionals(); track professional.professional_id) {
             <li class="confirmation__item">
               <span class="confirmation__name">{{ professional.name }}</span>

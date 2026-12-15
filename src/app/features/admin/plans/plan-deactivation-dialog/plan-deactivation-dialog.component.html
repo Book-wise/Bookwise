@@ -12,6 +12,58 @@
       <p class="deactivation__error" role="alert">{{ message }}</p>
     }
 
+    @if (tenants(); as axis) {
+      <section
+        class="deactivation__axis deactivation__axis--tenants"
+        [attr.aria-label]="lang.t('plans.deactivation.tenants_title')">
+        <h3 class="deactivation__axis-title">{{ lang.t('plans.deactivation.tenants_title') }}</h3>
+        <p class="deactivation__axis-usage">{{ axisUsage(axis) }}</p>
+        <p class="deactivation__axis-excess">
+          {{ lang.t('plans.deactivation.tenants_excess', { n: '' + axis.excess }) }}
+        </p>
+
+        <ul class="deactivation__list">
+          @for (candidate of axis.candidates; track candidate.tenant_id) {
+            <li class="deactivation__item">
+              <label class="deactivation__option">
+                <input
+                  type="checkbox"
+                  class="deactivation__checkbox"
+                  [checked]="isTenantSelected(candidate.tenant_id)"
+                  [disabled]="isTenantLocked(candidate)"
+                  (change)="toggleTenant(candidate.tenant_id, $event)" />
+                <span class="deactivation__body">
+                  <span class="deactivation__name">{{ candidate.name }}</span>
+                  @if (tenantMeta(candidate); as meta) {
+                    <span class="deactivation__meta">{{ meta }}</span>
+                  }
+                  @if (isTenantLocked(candidate)) {
+                    <span class="deactivation__meta deactivation__meta--locked">
+                      {{ lang.t('plans.deactivation.primary_locked') }}
+                    </span>
+                  }
+                </span>
+              </label>
+            </li>
+          }
+        </ul>
+
+        <p class="deactivation__note">{{ lang.t('plans.deactivation.pause_note') }}</p>
+
+        @if (tenantsImpossible()) {
+          <p class="deactivation__blocked" role="alert">{{ lang.t('plans.deactivation.tenants_impossible') }}</p>
+        } @else {
+          <p class="deactivation__counter">
+            @if (tenantsRemaining() > 0) {
+              {{ lang.t('plans.deactivation.tenants_remaining', { n: '' + tenantsRemaining() }) }}
+            } @else {
+              {{ lang.t('plans.deactivation.covered') }}
+            }
+          </p>
+        }
+      </section>
+    }
+
     @if (users(); as axis) {
       <section
         class="deactivation__axis deactivation__axis--users"
@@ -69,7 +121,7 @@
 
         @if (professionalsBlocked()) {
           <p class="deactivation__blocked" role="alert">
-            {{ lang.t('plans.deactivation.blocked_multi_business') }}
+            {{ lang.t(professionalsBlockedByTenants() ? 'plans.deactivation.professionals_wait_tenants' : 'plans.deactivation.blocked_multi_business') }}
           </p>
         } @else {
         @for (group of professionalGroups(); track group.tenant_id) {

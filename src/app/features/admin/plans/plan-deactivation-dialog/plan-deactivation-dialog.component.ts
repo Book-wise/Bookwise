@@ -9,12 +9,14 @@ import {
   PlanChangeRequiresDeactivation,
   PlanChangeTarget,
   PlanDeactivationCandidateProfessional,
+  PlanDeactivationCandidateTenant,
   PlanDeactivationCandidateUser,
   PlanDeactivationSelection,
 } from '@models';
 
 type UserAxis = PlanAxisRequirement<PlanDeactivationCandidateUser>;
 type ProfessionalAxis = PlanAxisRequirement<PlanDeactivationCandidateProfessional>;
+type TenantAxis = PlanAxisRequirement<PlanDeactivationCandidateTenant>;
 
 /**
  * Diálogo del segundo paso del cambio de plan (T1–T3).
@@ -78,11 +80,19 @@ export class PlanDeactivationDialogComponent {
     return axis;
   });
 
+  /** Eje de negocios (pausar), solo si el 409 lo trae y excede el plan nuevo. */
+  readonly tenants = computed<TenantAxis | null>(() => {
+    const axis = this.requires().tenants;
+    if (!axis || axis.excess <= 0) return null;
+    return axis;
+  });
+
   /** Nombre legible del plan destino (i18n, fallback al slug). */
   readonly targetLabel = computed(() => planLabel(this.lang, this.target().slug));
 
   private readonly selectedUserIds = signal<readonly number[]>([]);
   private readonly selectedProfessionalIds = signal<readonly number[]>([]);
+  private readonly selectedTenantIds = signal<readonly number[]>([]);
 
   /** Cuántos faltan por desactivar en cada eje (0 = exceso cubierto). */
   readonly usersRemaining = computed(() =>
@@ -91,13 +101,48 @@ export class PlanDeactivationDialogComponent {
   readonly professionalsRemaining = computed(() =>
     this.remaining(this.professionals()?.excess ?? 0, this.selectedProfessionalIds().length),
   );
+  readonly tenantsRemaining = computed(() =>
+    this.remaining(this.tenants()?.excess ?? 0, this.selectedTenantIds().length),
+  );
 
-  /** El eje de profesionales existe pero no se puede operar con varias sucursales. */
-  readonly professionalsBlocked = computed(() => !this.singleBusiness() && !!this.professionals());
+  /**
+   * Negocios que quedan activos tras pausar la selección. El eje de profesionales
+   * sólo es operable con UN negocio activo (los `provider.id` son secuencias por
+   * base). Sin eje `tenants` se usa la información de la cuenta (`singleBusiness`).
+   */
+  private readonly activeTenantsAfter = computed(() => {
+    const axis = this.tenants() ?? this.requires().tenants;
+    if (axis) return Math.max(0, axis.current - this.selectedTenantIds().length);
+    return this.singleBusiness() ? 1 : 2;
+  });
 
-  /** Confirmar solo cuando AMBOS ejes cubren su exceso. */
+  /** El eje de profesionales existe pero no se puede operar todavía. */
+  readonly professionalsBlocked = computed(
+    () => !!this.professionals() && this.activeTenantsAfter() > 1,
+  );
+
+  /** Con eje `tenants`, el aviso de profesionales es el de "primero pausa un negocio". */
+  readonly professionalsBlockedByTenants = computed(
+    () => this.professionalsBlocked() && !!this.requires().tenants,
+  );
+
+  /** Negocios candidatos que sí se pueden pausar (el principal no). */
+  private readonly tenantsSelectable = computed(
+    () => (this.tenants()?.candidates ?? []).filter((candidate) => !candidate.is_primary).length,
+  );
+
+  readonly tenantsImpossible = computed(() => {
+    const axis = this.tenants();
+    return !!axis && this.tenantsSelectable() < axis.excess;
+  });
+
+  /** Confirmar solo cuando TODOS los ejes cubren su exceso. */
   readonly canConfirm = computed(
-    () => this.usersRemaining() === 0 && this.professionalsRemaining() === 0 && !this.professionalsBlocked(),
+    () =>
+      this.usersRemaining() === 0 &&
+      this.tenantsRemaining() === 0 &&
+      this.professionalsRemaining() === 0 &&
+      !this.professionalsBlocked(),
   );
 
   isUserSelected(userId: number): boolean {
@@ -158,6 +203,30 @@ export class PlanDeactivationDialogComponent {
     return this.isLocked(candidate) ? this.lang.t('plans.deactivation.admin_locked') : '';
   }
 
+  isTenantSelected(tenantId: number): boolean {
+    return this.selectedTenantIds().includes(tenantId);
+  }
+
+  /** El negocio principal nunca se pausa. */
+  isTenantLocked(candidate: { is_primary?: boolean }): boolean {
+    return candidate.is_primary === true;
+  }
+
+  toggleTenant(tenantId: number, event: Event): void {
+    const candidate = this.tenants()?.candidates.find((entry) => entry.tenant_id === tenantId);
+    if (candidate && this.isTenantLocked(candidate)) return;
+    this.selectedTenantIds.set(this.toggle(this.selectedTenantIds(), tenantId, event));
+  }
+
+  /** Línea de contexto del negocio: sucursales · profesionales · clientes. */
+  tenantMeta(candidate: PlanDeactivationCandidateTenant): string {
+    const parts: string[] = [];
+    if (candidate.locations != null) parts.push(this.lang.t('plans.deactivation.tenant_locations', { n: String(candidate.locations) }));
+    if (candidate.professionals != null) parts.push(this.lang.t('plans.deactivation.tenant_professionals', { n: String(candidate.professionals) }));
+    if (candidate.clients != null) parts.push(this.lang.t('plans.deactivation.tenant_clients', { n: String(candidate.clients) }));
+    return parts.join(' · ');
+  }
+
   toggleProfessional(professionalId: number, event: Event): void {
     this.selectedProfessionalIds.set(this.toggle(this.selectedProfessionalIds(), professionalId, event));
   }
@@ -191,10 +260,14 @@ export class PlanDeactivationDialogComponent {
 
   confirm(): void {
     if (!this.canConfirm()) return;
-    this.confirmed.emit({
+    const selection: PlanDeactivationSelection = {
       user_ids: [...this.selectedUserIds()].sort((a, b) => a - b),
       professional_ids: [...this.selectedProfessionalIds()].sort((a, b) => a - b),
-    });
+    };
+    if (this.tenants()) {
+      selection.tenant_ids = [...this.selectedTenantIds()].sort((a, b) => a - b);
+    }
+    this.confirmed.emit(selection);
   }
 
   close(): void {

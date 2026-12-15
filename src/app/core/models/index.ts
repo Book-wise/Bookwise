@@ -958,6 +958,18 @@ export interface PlanDeactivationCandidateUser {
   last_activity: string | null;
 }
 
+/** Negocio que excede `max_tenants` del plan nuevo y se puede PAUSAR (no borrar). */
+export interface PlanDeactivationCandidateTenant {
+  tenant_id: number;
+  name: string;
+  /** El negocio principal no se pausa: el diálogo lo muestra bloqueado. */
+  is_primary: boolean;
+  locations?: number;
+  professionals?: number;
+  clients?: number;
+  active?: boolean;
+}
+
 /**
  * Profesional que excede el cupo del plan nuevo. `tenant_name` es obligatorio en
  * la UI: el mismo nombre puede existir en dos negocios de la cuenta.
@@ -985,6 +997,8 @@ export interface PlanAxisRequirement<TCandidate> {
 export interface PlanDeactivationSelection {
   user_ids: number[];
   professional_ids: number[];
+  /** Negocios a pausar (solo cuando el 409 trae el eje `tenants`). */
+  tenant_ids?: number[];
 }
 
 /** Cuerpo de `POST /v1/subscription/plan`: paso 1 sin `deactivate`, paso 2 con él. */
@@ -1004,6 +1018,9 @@ export interface PlanChangeRequiresDeactivation {
   requires: {
     users: PlanAxisRequirement<PlanDeactivationCandidateUser>;
     professionals: PlanAxisRequirement<PlanDeactivationCandidateProfessional>;
+    /** Tercer eje: negocios que exceden `max_tenants` (pausables). Opcional
+     *  mientras el API no lo envíe: el diálogo sigue con los dos ejes de siempre. */
+    tenants?: PlanAxisRequirement<PlanDeactivationCandidateTenant>;
   };
 }
 
@@ -1011,6 +1028,7 @@ export interface PlanChangeRequiresDeactivation {
 export interface PlanDeactivationResult {
   users: PlanDeactivationCandidateUser[];
   professionals: PlanDeactivationCandidateProfessional[];
+  tenants?: PlanDeactivationCandidateTenant[];
 }
 
 /** Suscripción devuelta por `POST /v1/subscription/plan`, con lo desactivado. */

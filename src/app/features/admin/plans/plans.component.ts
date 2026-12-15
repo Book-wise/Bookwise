@@ -35,6 +35,7 @@ import {
   PlanChangeRequiresDeactivation,
   PlanChangeTarget,
   PlanDeactivationCandidateProfessional,
+  PlanDeactivationCandidateTenant,
   PlanDeactivationCandidateUser,
   PlanDeactivationSelection,
 } from '@models';
@@ -211,6 +212,7 @@ export class PlansComponent implements OnInit {
     priceLabel: string;
     users: PlanDeactivationCandidateUser[];
     professionals: PlanDeactivationCandidateProfessional[];
+    tenants: PlanDeactivationCandidateTenant[];
   } | null>(null);
 
   /** Firma de los candidatos del último 409, para detectar un loop que no destraba. */
@@ -871,6 +873,7 @@ export class PlansComponent implements OnInit {
     priceLabel: string;
     users: PlanDeactivationCandidateUser[];
     professionals: PlanDeactivationCandidateProfessional[];
+    tenants: PlanDeactivationCandidateTenant[];
   } | null {
     const target = this.lastTarget;
     if (!target) return null;
@@ -890,12 +893,19 @@ export class PlansComponent implements OnInit {
             selection.professional_ids.includes(candidate.professional_id),
           )
         : [];
+    const tenants =
+      pending && selection && selection.tenant_ids && pending.requires.tenants
+        ? pending.requires.tenants.candidates.filter((candidate) =>
+            selection.tenant_ids!.includes(candidate.tenant_id),
+          )
+        : [];
 
     return {
       planName: this.planNameFor(target.slug),
       priceLabel: this.planPriceFor(target),
       users,
       professionals,
+      tenants,
     };
   }
 
@@ -928,7 +938,10 @@ export class PlansComponent implements OnInit {
     const professionals = payload.requires.professionals.candidates
       .map((candidate) => candidate.professional_id)
       .sort();
-    return JSON.stringify({ users, professionals });
+    const tenants = (payload.requires.tenants?.candidates ?? [])
+      .map((candidate) => candidate.tenant_id)
+      .sort();
+    return JSON.stringify({ users, professionals, tenants });
   }
 
   /** Reintento limpio después de un bloqueo. */

@@ -132,3 +132,14 @@
   font-size: var(--bw-text-xs, 0.75rem);
   color: var(--bw-chip-text-danger);
 }
+
+.deactivation__note {
+  margin: 0.25rem 0 0;
+  padding: 0.5rem 0.625rem;
+  border: 1px dashed var(--surface-border);
+  border-radius: var(--bw-radius-md, 6px);
+  background: var(--bw-50, #f0f6ff);
+  font-size: var(--bw-text-xs, 0.75rem);
+  line-height: 1.5;
+  color: var(--text-color-secondary, #6b7280);
+}

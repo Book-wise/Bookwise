@@ -5,6 +5,7 @@ import { BwDialogComponent } from '@shared/components/bw-dialog';
 import { LanguageService } from '@services/language.service';
 import type {
   PlanDeactivationCandidateProfessional,
+  PlanDeactivationCandidateTenant,
   PlanDeactivationCandidateUser,
 } from '@models';
 
@@ -34,11 +35,16 @@ export class PlanChangeConfirmationComponent {
   readonly priceLabel = input('');
   readonly deactivatedUsers = input<PlanDeactivationCandidateUser[]>([]);
   readonly deactivatedProfessionals = input<PlanDeactivationCandidateProfessional[]>([]);
+  /** Negocios pausados (eje `tenants` del 409). */
+  readonly deactivatedTenants = input<PlanDeactivationCandidateTenant[]>([]);
 
   readonly closed = output<void>();
 
   readonly hasDeactivations = computed(
-    () => this.deactivatedUsers().length > 0 || this.deactivatedProfessionals().length > 0,
+    () =>
+      this.deactivatedUsers().length > 0 ||
+      this.deactivatedProfessionals().length > 0 ||
+      this.deactivatedTenants().length > 0,
   );
 
   /** «12 reservas conservadas» — el dato que más pesa al bajar de plan. */
