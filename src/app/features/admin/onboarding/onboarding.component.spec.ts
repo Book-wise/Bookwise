@@ -6,6 +6,7 @@ import { OnboardingComponent } from './onboarding.component';
 import { BusinessesApiService } from '@services/api/businesses-api.service';
 import { AuthService } from '@services/auth.service';
 import { HttpErrorService } from '@services/http-error.service';
+import { MessageService } from 'primeng/api';
 import type { AuthMeData, Business } from '@models';
 
 const business: Business = {
@@ -62,11 +63,18 @@ describe('OnboardingComponent', () => {
         { provide: AuthService, useValue: auth },
         { provide: Router, useValue: router },
         { provide: HttpErrorService, useValue: httpError },
+        MessageService,
       ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(OnboardingComponent);
     component = fixture.componentInstance;
+  });
+
+  it('monta el contenedor de toasts global (sin layout, los errores del alta deben verse)', () => {
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('p-toast')).toBeTruthy();
   });
 
   it('does not POST when the form is invalid', () => {

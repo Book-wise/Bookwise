@@ -6,6 +6,7 @@ import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
 import { SelectModule } from 'primeng/select';
 import { InputNumberModule } from 'primeng/inputnumber';
+import { ToastModule } from 'primeng/toast';
 import { BusinessesApiService } from '@services/api/businesses-api.service';
 import { AuthService } from '@services/auth.service';
 import { HttpErrorService } from '@services/http-error.service';
@@ -63,6 +64,7 @@ const BUSINESS_TYPE_CATALOG: ReadonlyArray<{ value: string; labelKey: string }> 
     SelectModule,
     PhoneInputComponent,
     RutDirective,
+    ToastModule,
   ],
   templateUrl: './onboarding.component.html',
   styleUrls: ['./onboarding.component.scss'],

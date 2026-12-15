@@ -1,4 +1,7 @@
 <div class="onboard-wrap">
+  <!-- Contenedor de toasts: /onboarding no tiene layout y sin esto los errores
+       del alta (409 business_phone_taken, 422, 500) no se veían. -->
+  <p-toast key="global" position="top-right" [life]="4500" />
   <div class="onboard-card">
     <div class="form-header">
       <h2>{{ lang.t('onboard.title') }}</h2>
