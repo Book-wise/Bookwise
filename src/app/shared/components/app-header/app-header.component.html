@@ -49,6 +49,10 @@
         }
       </button>
 
+      @if (planChip(); as chip) {
+        <span class="app-header__plan-chip app-header__plan-chip--{{ chip.kind }}">{{ chip.label }}</span>
+      }
+
       <p-popover #bizPopover class="biz-selector-popover" [dismissable]="true">
         <div class="biz-selector">
           <div class="biz-selector__title">{{ lang.t('settings.business') }}</div>

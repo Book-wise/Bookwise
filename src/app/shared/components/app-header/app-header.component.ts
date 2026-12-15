@@ -50,6 +50,40 @@ export class AppHeaderComponent {
 
   readonly appearance = computed(() => this.themeService.appearance);
 
+  /**
+   * Chip de estado del plan en el header: prueba (con días restantes), gratis
+   * o el nombre del plan pago. Se lee de la cuenta activa en /auth/me.
+   */
+  readonly planChip = computed<{ label: string; kind: 'trial' | 'free' | 'warn' | 'paid' } | null>(() => {
+    const me = this.auth.me();
+    if (!me) return null;
+    const accounts = me.accounts ?? [];
+    const account = accounts.find((a) => a.id === me.current_account_id) ?? accounts[0];
+    const sub = account?.subscription;
+    if (!sub) return null;
+
+    if (sub.status === 'trialing') {
+      const ends = sub.trial_ends_at ? new Date(sub.trial_ends_at) : null;
+      const days = ends ? Math.max(0, Math.ceil((ends.getTime() - Date.now()) / 86_400_000)) : null;
+      return {
+        label: days !== null
+          ? this.lang.t('header.plan.trial_days', { n: String(days) })
+          : this.lang.t('header.plan.trial'),
+        kind: 'trial',
+      };
+    }
+
+    const slug = sub.plan?.slug ?? '';
+    if (slug === 'gratis' || sub.status === 'degraded') {
+      return { label: this.lang.t('header.plan.free'), kind: 'free' };
+    }
+    if (sub.status === 'past_due' || sub.status === 'paused' || sub.status === 'suspended') {
+      return { label: this.lang.t('header.plan.attention'), kind: 'warn' };
+    }
+
+    return { label: sub.plan?.name ?? slug, kind: 'paid' };
+  });
+
   /** 3-option selector labels resolved through i18n (reactive to language changes). */
   readonly appearanceOptions = computed(() =>
     APPEARANCE_OPTIONS.map((opt) => ({ label: this.lang.t(opt.labelKey), value: opt.value })),
