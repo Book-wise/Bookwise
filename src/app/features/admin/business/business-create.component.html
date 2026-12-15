@@ -57,17 +57,6 @@
           <input id="phone" pInputText formControlName="phone" class="w-full" />
         </div>
 
-        <div class="field">
-          <label for="plan">{{ lang.t('settings.business.plan') }}</label>
-          <p-select
-            inputId="plan"
-            formControlName="plan"
-            [options]="PLAN_OPTIONS"
-            optionLabel="label"
-            optionValue="value"
-            class="w-full" />
-        </div>
-
         <div class="biz-create__actions">
           <p-button
             label="{{ lang.t('ui.cancel') }}"

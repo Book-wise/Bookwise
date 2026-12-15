@@ -31,17 +31,6 @@
           <label>{{ lang.t('settings.business.phone') }}</label>
           <input pInputText [ngModel]="phone()" (ngModelChange)="phone.set($event)" class="w-full" />
         </div>
-        <div class="field">
-          <label>{{ lang.t('settings.business.plan') }}</label>
-          <p-select
-            [options]="PLAN_OPTIONS"
-            [ngModel]="plan()"
-            (ngModelChange)="plan.set($event)"
-            optionLabel="label"
-            optionValue="value"
-            class="w-full"
-          />
-        </div>
       </div>
 
       <div class="biz-actions">

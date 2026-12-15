@@ -1,7 +1,10 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { LanguageService } from '@services/language.service';
+import { SubscriptionApiService } from '@services/api/subscription-api.service';
+import { PlanCatalogEntry, PlanCatalogGroup } from '@models';
+import { formatCLP } from '@shared/config/currency.config';
 
 @Component({
   selector: 'bw-landing',
@@ -12,6 +15,7 @@ import { LanguageService } from '@services/language.service';
 })
 export class LandingComponent {
   readonly lang = inject(LanguageService);
+  private readonly subscriptionApi = inject(SubscriptionApiService);
 
   readonly features = [
     {
@@ -52,43 +56,44 @@ export class LandingComponent {
     { id: 14, img: 'assets/images/landing_page/clinicas.webp' },
   ];
 
-  readonly plans = [
-    {
-      key: 'starter',
-      name: 'Starter',
-      price: '14.990',
-      priceNote: '/mes · CLP',
-      features: [
-        '1 profesional',
-        'Agenda ilimitada',
-        'Clientes y fichas',
-        'Recordatorios por email',
-      ],
-    },
-    {
-      key: 'professional',
-      name: 'Professional',
-      price: '34.990',
-      priceNote: '/mes · CLP',
-      popular: true,
-      features: [
-        'Hasta 4 profesionales',
-        '1-3 sucursales',
-        'Caja y pagos',
-        'Notificaciones',
-      ],
-    },
-    {
-      key: 'enterprise',
-      name: 'Enterprise',
-      price: '79.990',
-      priceNote: '/mes · CLP',
-      features: [
-        '2+ empresas (multi-tenant)',
-        'Multi-sucursal',
-        'API + panel consolidado',
-        'Soporte prioritario',
-      ],
-    },
-  ];
+  /**
+   * Catálogo público real (GET /v1/plans): `null` mientras carga. Sin catálogo
+   * (fallo de red) el landing sigue usable: la sección de precios muestra un
+   * aviso en vez de las tarjetas.
+   */
+  readonly plans = signal<PlanCatalogGroup[] | null>(null);
+  readonly plansUnavailable = signal(false);
+
+  constructor() {
+    // GET /v1/plans es público (sin auth). Precios y nombres salen del backend;
+    // nunca se inventan acá.
+    this.subscriptionApi.getPlans().subscribe({
+      next: (res) => this.plans.set(res.data ?? []),
+      error: () => this.plansUnavailable.set(true),
+    });
+  }
+
+  /** Entrada mensual del grupo (fallback a la primera fila si no trae `month`). */
+  monthlyEntry(group: PlanCatalogGroup): PlanCatalogEntry | null {
+    return group.plans.find((p) => p.billing_interval === 'month') ?? group.plans[0] ?? null;
+  }
+
+  /** Precio mensual en CLP, con el mismo formato del resto de la app. */
+  priceLabel(entry: PlanCatalogEntry): string {
+    return formatCLP(entry.price_clp);
+  }
+
+  /** Cupos del plan como bullets, con las mismas claves i18n de la pantalla de planes. */
+  planFeatures(group: PlanCatalogGroup): string[] {
+    const entry = this.monthlyEntry(group);
+    if (!entry) return [];
+    const items: string[] = [];
+    if (entry.max_tenants != null) items.push(this.lang.t('plans.detail.tenants', { n: String(entry.max_tenants) }));
+    if (entry.max_profesionales != null) items.push(this.lang.t('plans.detail.professionals', { n: String(entry.max_profesionales) }));
+    if (entry.max_locations != null) items.push(this.lang.t('plans.detail.locations', { n: String(entry.max_locations) }));
+    if (entry.max_users != null) items.push(this.lang.t('plans.detail.users', { n: String(entry.max_users) }));
+    if (entry.email_monthly_limit != null) items.push(this.lang.t('plans.detail.email', { n: String(entry.email_monthly_limit) }));
+    if (entry.whatsapp_monthly_limit != null) items.push(this.lang.t('plans.detail.whatsapp', { n: String(entry.whatsapp_monthly_limit) }));
+    return items;
+  }
 }
