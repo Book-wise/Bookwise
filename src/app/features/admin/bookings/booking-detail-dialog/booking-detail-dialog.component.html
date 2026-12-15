@@ -198,6 +198,16 @@
     <div class="dialog-footer">
       @if (booking(); as b) {
         <p-button
+          label="{{ lang.t('booking.cancel_action') }}"
+          icon="pi pi-ban"
+          severity="warn"
+          [outlined]="true"
+          (onClick)="cancelBooking()"
+          class="dialog-footer__cancel"
+        />
+      }
+      @if (booking(); as b) {
+        <p-button
           label="Eliminar reserva"
           icon="pi pi-trash"
           severity="danger"

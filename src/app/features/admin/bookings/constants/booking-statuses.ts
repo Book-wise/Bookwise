@@ -68,3 +68,12 @@ export function salePaymentChipClass(status: string | undefined): string {
     default:        return 'var(--bw-payment-unpaid)';
   }
 }
+
+/**
+ * Estados que se pueden elegir en los selectores humanos. El estado de
+ * cancelación (7 Cancellado) NO va en el selector: cancelar tiene su propio
+ * endpoint (PATCH /bookings/{id}/cancel) que registra evento e historial.
+ * El backend rechaza el estado de cancelación por el PATCH genérico con 422
+ * `use_cancel_endpoint`.
+ */
+export const SELECTABLE_BOOKING_STATUSES = BOOKING_STATUSES.filter((s) => s.value !== 7);

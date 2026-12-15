@@ -17,7 +17,7 @@ import { ClientsApiService } from '@services/api/clients-api.service';
 import { HttpErrorService } from '@services/http-error.service';
 import { LanguageService } from '@services/language.service';
 import { BookingStore } from '@core/stores/booking.store';
-import { BOOKING_STATUSES } from '../constants/booking-statuses';
+import { BOOKING_STATUSES, SELECTABLE_BOOKING_STATUSES } from '../constants/booking-statuses';
 import { PaymentTabComponent } from './tabs/payment/payment-tab.component';
 import { ReservaTabComponent } from './tabs/reserva/reserva-tab.component';
 import { HistorialTabComponent } from './tabs/historial/historial-tab.component';
@@ -66,7 +66,7 @@ export class BookingDetailDialogComponent implements AfterViewInit, OnDestroy {
   scrollToTxn = signal(false);
   selectedStatusId = signal<number>(0);
 
-  readonly statusOptions = BOOKING_STATUSES.map((s) => ({
+  readonly statusOptions = SELECTABLE_BOOKING_STATUSES.map((s) => ({
     label: s.label,
     value: s.value,
     color: s.color,
@@ -228,6 +228,31 @@ export class BookingDetailDialogComponent implements AfterViewInit, OnDestroy {
   //     },
   //   });
   // }
+
+  /** Cancelar reserva por el endpoint real (emite evento e historial). */
+  cancelBooking(): void {
+    const booking = this.booking();
+    if (!booking?.id) return;
+
+    this.bookingsApi.cancelBooking(booking.id).subscribe({
+      next: (response: any) => {
+        const updatedBooking = (response?.data ?? response) as Booking;
+        if (updatedBooking?.id) {
+          this.store.mergeBooking(updatedBooking);
+          this.dialogStore.replaceBooking(updatedBooking);
+          this.selectedStatusId.set(updatedBooking.status_id ?? 7);
+        }
+        this.messageService.add({
+          severity: 'success',
+          summary: this.lang.t('toast.booking_updated.summary'),
+          detail: this.lang.t('toast.booking_updated.detail'),
+          key: 'global',
+          life: 3000,
+        });
+      },
+      error: (err) => this.httpError.handle(err, 'cancelar reserva'),
+    });
+  }
 
   onStatusChange(newStatusId: number): void {
     const booking = this.store.selectedBooking();
