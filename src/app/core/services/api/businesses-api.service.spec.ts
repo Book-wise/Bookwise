@@ -56,6 +56,24 @@ describe('BusinessesApiService', () => {
     });
   });
 
+  describe('createTenant', () => {
+    it('POSTs a new business to /tenants (no a /businesses) y devuelve la respuesta plana', () => {
+      const payload: CreateBusinessData = {
+        name: 'Kinesilk Centro', rut: '12.345.678-9', email: 'negocio@test.com',
+        address: 'Av. Providencia 123', phone: '+56912345678', plan: 'individual',
+      } as CreateBusinessData;
+
+      service.createTenant(payload).subscribe((res: CreateBusinessResponse) => {
+        expect(res.data).toEqual(business);
+      });
+
+      const req = httpMock.expectOne(`${environment.apiUrl}/tenants`);
+      expect(req.request.method).toBe('POST');
+      expect(req.request.body).toEqual(payload);
+      req.flush({ data: business, message: 'ok' });
+    });
+  });
+
   describe('createBusiness', () => {
     it('POSTs data and returns the flat { data: Business, message?, warnings? } response', () => {
       const payload: CreateBusinessData = {

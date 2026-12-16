@@ -22,6 +22,16 @@ export class BusinessesApiService {
     return this.http.post<CreateBusinessResponse>(`${this.baseUrl}/businesses`, data);
   }
 
+  /**
+   * POST /tenants — crea un negocio NUEVO dentro de la cuenta activa.
+   * `POST /businesses` sólo completa el tenant pending del onboarding y, si ya
+   * hay uno, responde 409 `use_post_tenants` (Fase 6, §8.2/§8.3). Misma forma de
+   * respuesta que `createBusiness`.
+   */
+  createTenant(data: CreateBusinessData): Observable<CreateBusinessResponse> {
+    return this.http.post<CreateBusinessResponse>(`${this.baseUrl}/tenants`, data);
+  }
+
   /** PATCH /businesses/{id} (Bearer) → { data: Business } — edita info del negocio. */
   updateBusiness(id: number, data: UpdateBusinessData): Observable<Business> {
     return this.http

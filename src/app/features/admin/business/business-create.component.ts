@@ -54,10 +54,10 @@ export class BusinessCreateComponent {
     this.saving.set(true);
     const data = this.form.value;
 
-    // El backend deriva el plan de la suscripción (ignora el campo en
-    // POST /businesses): no se envía. El cast solo lo declara frente a
-    // CreateBusinessData, cuyo `plan` quedó sin uso en este flujo.
-    this.businessesApi.createBusiness({
+    // POST /tenants (no /businesses: ese sólo completa el tenant del onboarding y
+    // responde 409 use_post_tenants). El backend deriva el plan de la suscripción,
+    // así que no se envía.
+    this.businessesApi.createTenant({
       name: data.name!,
       rut: data.rut!,
       email: data.email!,
