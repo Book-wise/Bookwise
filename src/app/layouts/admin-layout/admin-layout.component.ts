@@ -10,6 +10,7 @@ import { AppHeaderComponent } from '@shared/components/app-header/app-header.com
 import { AgendaNavigatorComponent } from '@shared/components/agenda-navigator/agenda-navigator.component';
 import { SubscriptionInactiveDialogComponent } from '@shared/components/subscription-inactive-dialog/subscription-inactive-dialog.component';
 import { FreePlanDialogComponent } from '@shared/components/free-plan-dialog/free-plan-dialog.component';
+import { TenantPausedBannerComponent } from '@shared/components/tenant-paused-banner/tenant-paused-banner.component';
 import { AccountStatusBannerComponent } from '@shared/components/account-status-banner/account-status-banner.component';
 import { SubscriptionStore } from '@core/stores/subscription.store';
 
@@ -25,6 +26,7 @@ import { SubscriptionStore } from '@core/stores/subscription.store';
     SubscriptionInactiveDialogComponent,
     AccountStatusBannerComponent,
     FreePlanDialogComponent,
+    TenantPausedBannerComponent,
   ],
   templateUrl: './admin-layout.component.html',
   styleUrls: ['./admin-layout.component.scss']

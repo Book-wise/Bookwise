@@ -94,6 +94,11 @@ export class HttpErrorService {
   }
 
   handle(err: HttpErrorResponse, action?: string): void {
+    // `403 tenant_paused` tiene su propio aviso persistente (banner del shell):
+    // no suma un toast genérico que diga lo mismo.
+    if (err.status === 403 && (err.error as { error?: string } | null)?.error === 'tenant_paused') {
+      return;
+    }
     const isOffline = err.status === 0 || !navigator.onLine;
     this.zone.run(() => {
       if (isOffline) {

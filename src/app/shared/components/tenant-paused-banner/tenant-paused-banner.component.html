@@ -1,0 +1,23 @@
+@if (detail(); as message) {
+  <div class="tenant-bar" role="alert" data-testid="tenant-paused-banner">
+    <span class="tenant-bar__icon" aria-hidden="true"><i class="pi pi-pause-circle"></i></span>
+
+    <div class="tenant-bar__text">
+      <p class="tenant-bar__title">{{ lang.t('tenantPaused.title') }}</p>
+      <p class="tenant-bar__detail">{{ message }}</p>
+    </div>
+
+    <div class="tenant-bar__actions">
+      <p-button
+        [label]="lang.t('tenantPaused.cta')"
+        size="small"
+        (onClick)="goToPlans()" />
+      <p-button
+        [label]="lang.t('tenantPaused.close')"
+        size="small"
+        severity="secondary"
+        [text]="true"
+        (onClick)="dismiss()" />
+    </div>
+  </div>
+}

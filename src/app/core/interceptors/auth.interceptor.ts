@@ -51,6 +51,13 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
         // Account-level inactive: mark the session so the global dialog shows.
         subscriptionStatus.markInactive();
       }
+      if (error.status === 403 && error.error?.error === 'tenant_paused') {
+        // Negocio pausado por el plan actual: aviso persistente con CTA a Plan,
+        // nunca logout ni toast genérico. Los GET siguen respondiendo.
+        subscriptionStatus.markTenantPaused(
+          typeof error.error?.detail === 'string' ? error.error.detail : null,
+        );
+      }
       return throwError(() => error);
     })
   );

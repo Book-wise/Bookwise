@@ -4,6 +4,7 @@ import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { authInterceptor } from './auth.interceptor';
 import { AuthService } from '@services/auth.service';
+import { SubscriptionStatusService } from '@services/subscription-status.service';
 
 /**
  * The backend ROTATES the token on every switch and revokes the old one, so an
@@ -97,6 +98,24 @@ describe('authInterceptor', () => {
 
     expect(auth.logout).toHaveBeenCalledTimes(1);
     expect(auth.syncTokenFromStorage).not.toHaveBeenCalled();
+  });
+
+  it('marca tenantPaused con el detail del API en 403 tenant_paused (sin logout)', () => {
+    auth.getToken.mockReturnValue('token-a');
+    auth.getStoredToken.mockReturnValue('token-a');
+    const status = TestBed.inject(SubscriptionStatusService);
+
+    http.get('/api/things').subscribe({ error: () => {} });
+
+    const req = httpMock.expectOne('/api/things');
+    req.flush(
+      { error: 'tenant_paused', detail: 'Este negocio está pausado por tu plan actual.' },
+      { status: 403, statusText: 'Forbidden' },
+    );
+
+    expect(status.tenantPaused()).toBe('Este negocio está pausado por tu plan actual.');
+    expect(auth.logout).not.toHaveBeenCalled();
+    status.clearTenantPaused();
   });
 
   it('ignores non-401 errors (no logout, no re-sync)', () => {

@@ -20,4 +20,20 @@ export class SubscriptionStatusService {
   clear(): void {
     this._inactive.set(false);
   }
+
+  /**
+   * `403 tenant_paused`: el negocio activo está pausado (plan sin cupo para él).
+   * Guarda el `detail` del API para el aviso persistente (banner del shell); no
+   * es un logout ni un toast genérico.
+   */
+  private readonly _tenantPaused = signal<string | null>(null);
+  readonly tenantPaused = computed(() => this._tenantPaused());
+
+  markTenantPaused(detail?: string | null): void {
+    this._tenantPaused.set((detail ?? '').trim() || 'tenant_paused');
+  }
+
+  clearTenantPaused(): void {
+    this._tenantPaused.set(null);
+  }
 }
