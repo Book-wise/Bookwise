@@ -716,6 +716,7 @@ export const ES: Record<string, string> = {
   'plans.confirmation.tenant_paused_tag': 'Negocio pausado',
   'plans.deactivation.professionals_wait_recalc': 'Confirmá el cambio para recalcular los profesionales del negocio que queda activo.',
   'plans.deactivation.primary_tenant_not_allowed': 'No puedes pausar el negocio principal. Elige otro negocio.',
+  'tenantPaused.proactive_detail': 'Este negocio está pausado por tu plan actual: conserva sus datos, pero no puedes crear ni modificar nada desde acá. Vuelve a un plan que lo incluya y se reactiva automáticamente.',
   'tenantPaused.title': 'Negocio pausado',
   'tenantPaused.cta': 'Ver planes',
   'tenantPaused.close': 'Cerrar',

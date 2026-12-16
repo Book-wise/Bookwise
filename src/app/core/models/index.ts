@@ -412,6 +412,9 @@ export interface Business {
   logo_url?: string | null;
   /** Bloqueo global de feriados del tenant (expuesto por BusinessResource en /auth/me). */
   block_bookings_on_holidays?: boolean;
+  /** `true` cuando el cambio de plan pausó el negocio (403 tenant_paused en
+   *  escrituras; los datos se conservan y se reactiva al subir de plan). */
+  is_paused?: boolean;
   created_at?: string;
   updated_at?: string;
 }
