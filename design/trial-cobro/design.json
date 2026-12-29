@@ -1,0 +1,125 @@
+{
+  "title": "Prueba de 7 días y primer cobro",
+  "brief": "Flujo completo de la prueba de una semana y del cobro posterior en Bookwise: activación del día 7 con plan recomendado por uso real, inscripción OneClick Mall como paso propio, primer cobro (éxito y rechazo), gracia de 8 días, banner de prueba con fecha exacta, día 8 degradado, suspensión por rol, correos transaccionales, baja self-service, versión mobile 390, tema oscuro y verificación del reenvío de correo. Reglas cerradas por producto: la prueba es solo de entrada y una vez por cuenta (trial_used_at), corre sobre el plan free-trial sin resetear la base, la prueba corre sobre free-trial con cupos fijos de 2 sucursales / 3 profesionales / 1 negocio / 1 usuario (lo declarado en el onboarding se guarda como dato, no habilita cupo), el día 7 se pide la tarjeta, sin tarjeta el día 8 se degrada (no se bloquea) y la gracia de 8 días es exclusiva de quien ya pagó un período. Precios y cupos se leen de GET /v1/plans, nunca de constantes. Al vencer la prueba sin tarjeta, la cuenta queda en degraded con un tope de 10 reservas por semana (se renueva el lunes) y una serie de correos que invita al plan Básico registrando la tarjeta, uno cada dos días y con baja visible.",
+  "artboards": [
+    {
+      "file": "01-activacion-dia-7.html",
+      "title": "P0 · Activación día 7: plan recomendado, período y tarjeta",
+      "tradeoff": "Una sola pantalla que hace todo el trabajo (recomendación, período, IVA, consentimiento, salida sin tarjeta) a cambio de una columna izquierda larga; la matriz de estados va debajo porque en producción se ve de a uno.",
+      "width": 1440,
+      "height": 1990
+    },
+    {
+      "file": "02-enrollment-oneclick.html",
+      "title": "P0 · Inscripción OneClick Mall como paso dedicado",
+      "tradeoff": "Shell de checkout sin sidebar para bajar la distracción en el único paso que sale del dominio; el costo es que el usuario pierde el contexto de la app por dos minutos.",
+      "width": 1440,
+      "height": 1680
+    },
+    {
+      "file": "03-primer-cobro.html",
+      "title": "P0 · Primer cobro: éxito y rechazo lado a lado",
+      "tradeoff": "Comparar los dos finales en un mismo board deja ver que comparten estructura y difieren en color, copy y siguiente acción; se pierde la sensación de pantalla completa del resultado real.",
+      "width": 1440,
+      "height": 1320
+    },
+    {
+      "file": "04-past-due-gracia.html",
+      "title": "P0 · past_due: fecha del reintento, motivo, cambiar tarjeta y pagar ahora",
+      "tradeoff": "El cambio de tarjeta vive en la misma página que la deuda en lugar de un modal: más contexto, más scroll en mobile.",
+      "width": 1440,
+      "height": 1760
+    },
+    {
+      "file": "05-banner-y-ultimo-dia.html",
+      "title": "P1 · Banner de prueba (días 1-6) y último día",
+      "tradeoff": "Muestra las cuatro variantes de banda una debajo de otra, con el montaje real arriba; se gana comparación de copy y se pierde la vista de una sola app en uso.",
+      "width": 1440,
+      "height": 1900
+    },
+    {
+      "file": "06-dia-8-degradado.html",
+      "title": "P1 · Día 8: degradado, Reportes en pausa y tope de 10 reservas",
+      "tradeoff": "Se monta en Reportes porque es la sección que se apaga, y suma el tope semanal como el empujón medible; queda más denso que un banner único y más honesto que decir que no cambia nada.",
+      "width": 1440,
+      "height": 1660
+    },
+    {
+      "file": "07-suspension-por-rol.html",
+      "title": "P1 · Suspensión vista por owner, admin local y profesional",
+      "tradeoff": "Tres columnas del mismo hecho privilegian la comparación de permisos por sobre el detalle de una sola pantalla; el provider queda deliberadamente escueto.",
+      "width": 1440,
+      "height": 1340
+    },
+    {
+      "file": "08-baja-y-verificacion.html",
+      "title": "P2 · Baja self-service y reenvío de verificación con cooldown",
+      "tradeoff": "Junta dos bordes que comparten la idea de «salir o volver a entrar sin fricción»; quedan lejos entre sí en el producto, así que el board es de decisión, no de flujo.",
+      "width": 1440,
+      "height": 1540
+    },
+    {
+      "file": "09-emails-prueba.html",
+      "title": "P2 · Correos de la prueba: verificación a día 8",
+      "tradeoff": "Siete correos mostrados como fila de bandeja más cuerpo de 600 px, con disparador y regla de no duplicación debajo; se ve el sistema completo y no el correo abierto en un cliente real.",
+      "width": 1440,
+      "height": 2260
+    },
+    {
+      "file": "10-emails-cobro.html",
+      "title": "P2 · Correos de cobro: éxito, rechazos, suspensión, baja",
+      "tradeoff": "Mismo formato que la primera mitad del set, con matriz de disparadores y dedupe al final; la contradicción entre preheader y lista de reintentos quedó visible a propósito.",
+      "width": 1440,
+      "height": 2300
+    },
+    {
+      "file": "11-mobile-p0.html",
+      "title": "P0 mobile · Activación, inscripción, resultado y gracia a 390 px",
+      "tradeoff": "Artboard a 390 real (no un desktop encogido): el período pasa a filas, el CTA es fijo al pie y el monto va dentro del label; se pierde la comparación lado a lado de las dos opciones de período.",
+      "width": 390,
+      "height": 4180
+    },
+    {
+      "file": "12-mobile-estados.html",
+      "title": "P1/P2 mobile · Banda de prueba, degradado, suspensión y baja a 390 px",
+      "tradeoff": "Seis pantallas apiladas priorizan el comportamiento de las bandas y de la hoja inferior 402; el scroll es largo y no hay vista de tablet.",
+      "width": 390,
+      "height": 5320
+    },
+    {
+      "file": "13-tema-oscuro.html",
+      "title": "Tema oscuro · el mismo flujo con los tokens que cambian",
+      "tradeoff": "Cuatro pantallas críticas en oscuro más una tira de contraste y foco medidos; el tradeoff es que los chips mezclados con blanco (defecto de los artboards viejos) quedan expuestos y hay que corregirlos en el kit.",
+      "width": 1440,
+      "height": 1740
+    },
+    {
+      "file": "14-emails-degradado.html",
+      "title": "P2 · Correos del degradado: límite semanal y empujón al plan Básico",
+      "tradeoff": "Muestra los seis envíos completos con su cadencia y topes, para que se vea que la serie termina; se pierde el detalle de cómo se ve el mismo correo en un cliente de correo real.",
+      "width": 1440,
+      "height": 2520
+    },
+    {
+      "file": "15-kinesilk.html",
+      "title": "Skin Kinesilk · el flujo con marca salmón",
+      "tradeoff": "Muestra las cuatro pantallas críticas del skin más la comparación de los tres temas en la misma tarjeta; se pierden los estados secundarios (error, vacío) que ya cubre el tema claro.",
+      "width": 1440,
+      "height": 1980
+    },
+    {
+      "file": "16-mobile-recovery.html",
+      "title": "Mobile 390 · admin local, reenvío de verificación y cambio de tarjeta",
+      "tradeoff": "Cierra los tres estados que faltaban a 390 px y deja dos de ellos bloqueados con el motivo a la vista; el costo es que el tablero muestra deudas de backend junto a pantallas que sí se pueden implementar.",
+      "width": 390,
+      "height": 3260
+    },
+    {
+      "file": "17-error-telefono-negocio.html",
+      "title": "Negocio · 409 business_phone_taken en onboarding y edición",
+      "tradeoff": "Muestra el error donde se comete —el campo— en los dos contextos que comparten regla; el canal de WhatsApp queda explícitamente fuera porque no hay campo que lo exponga.",
+      "width": 1440,
+      "height": 1240
+    }
+  ]
+}

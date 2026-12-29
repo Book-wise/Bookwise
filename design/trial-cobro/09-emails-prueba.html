@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Correos de la prueba — verificación, bienvenida y la semana</title>
+<style>
+:root{
+--bw-900:#012663;--bw-800:#042661;--bw-700:#0a2862;--bw-600:#083d96;--bw-500:#0b3d95;--bw-400:#0e3b8b;
+--bw-300:#046af4;--bw-200:#60a7f0;--bw-100:#dbeafe;--bw-50:#f0f6ff;
+--surface-ground:#f0f5ff;--surface-card:#ffffff;--surface-border:#e5e7eb;--bw-surface-muted:#f3f4f6;
+--text-color:#1a2744;--text-color-secondary:#6b7280;--text-heading:#111827;--text-label:#374151;--bw-text-on-brand:#ffffff;
+--bw-payment-paid:#1FB27C;--bw-payment-partial:#ECBE51;--bw-payment-unpaid:#FD8991;
+--bw-chip-text-success:#166534;--bw-chip-text-warning:#92400e;--bw-chip-text-danger:#991b1b;--bw-chip-text-primary:#0b3d95;--bw-chip-text-secondary:#374151;
+--bw-radius-sm:4px;--bw-radius-md:6px;--bw-radius-lg:8px;--bw-radius-xl:12px;--bw-radius-pill:999px;
+--bw-text-2xs:.6875rem;--bw-text-xs:.75rem;--bw-text-sm:.875rem;--bw-text-base:1rem;--bw-text-lg:1.125rem;--bw-text-xl:1.25rem;--bw-text-2xl:1.5rem;
+--bw-control-height:2.5rem;--bw-shadow-card:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+--link:var(--bw-500);
+--font:'Roboto',system-ui,-apple-system,'Segoe UI',sans-serif;--mono:ui-monospace,'SFMono-Regular','Menlo',monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--font);background:var(--surface-ground);color:var(--text-color);font-size:var(--bw-text-base);line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,p{margin:0}
+a{color:var(--link)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--bw-300);outline-offset:2px}
+.wrap{padding:28px 32px 56px;display:grid;gap:22px;max-width:1440px;margin:0 auto}
+.pagehead{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap}
+.overline{font-size:var(--bw-text-2xs);text-transform:uppercase;letter-spacing:.06em;font-weight:600;color:var(--bw-500)}
+.pagehead h1{font-size:var(--bw-text-2xl);font-weight:500;color:var(--text-heading);margin-top:4px}
+.lead{color:var(--text-color-secondary);font-size:var(--bw-text-sm);max-width:82ch;margin-top:6px}
+.keystoggle{display:inline-flex;align-items:center;gap:6px;font-size:var(--bw-text-xs);color:var(--text-color-secondary);cursor:pointer;border:1px solid var(--surface-border);border-radius:var(--bw-radius-pill);padding:4px 10px;background:var(--surface-card);white-space:nowrap}
+.keystoggle input{accent-color:var(--bw-300);margin:0}
+html.show-keys [data-i18n]::after{content:attr(data-i18n);font-family:var(--mono);font-size:9px;line-height:1.4;color:var(--bw-chip-text-primary);background:color-mix(in srgb,var(--bw-300) 12%,var(--surface-card));border:1px solid color-mix(in srgb,var(--bw-300) 26%,var(--surface-border));border-radius:var(--bw-radius-sm);padding:0 4px;margin-left:6px;vertical-align:middle;white-space:nowrap;letter-spacing:0;text-transform:none}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+.cell{display:grid;gap:10px}
+.cell__meta{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:var(--bw-text-2xs);text-transform:uppercase;letter-spacing:.06em;color:var(--text-color-secondary);font-weight:600}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:var(--bw-radius-pill);font-size:var(--bw-text-xs);font-weight:500;white-space:nowrap;text-transform:none;letter-spacing:0}
+.chip .dot{width:7px;height:7px;border-radius:50%;flex:none}
+.chip--ok{background:color-mix(in srgb,var(--bw-payment-paid) 18%,var(--surface-card));color:var(--bw-chip-text-success)}
+.chip--warn{background:color-mix(in srgb,var(--bw-payment-partial) 18%,var(--surface-card));color:var(--bw-chip-text-warning)}
+.chip--bad{background:color-mix(in srgb,var(--bw-payment-unpaid) 18%,var(--surface-card));color:var(--bw-chip-text-danger)}
+.chip--muted{background:var(--bw-surface-muted);color:var(--bw-chip-text-secondary)}
+.chip--info{background:color-mix(in srgb,var(--bw-300) 12%,var(--surface-card));color:var(--bw-chip-text-primary)}
+/* bandeja */
+.inbox{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;padding:10px 12px;background:var(--surface-card);border:1px solid var(--surface-border);border-radius:var(--bw-radius-lg) var(--bw-radius-lg) 0 0;border-bottom:0}
+.inbox__av{width:38px;height:38px;border-radius:var(--bw-radius-pill);background:var(--bw-900);color:#fff;display:grid;place-items:center;font-size:11px;font-weight:700}
+.inbox__from{font-size:var(--bw-text-xs);color:var(--text-color-secondary);display:flex;justify-content:space-between;gap:8px}
+.inbox__from b{color:var(--text-color);font-weight:600;font-size:var(--bw-text-sm)}
+.inbox__subj{font-size:var(--bw-text-sm);color:var(--text-heading);font-weight:600;line-height:1.35;margin-top:1px}
+.inbox__pre{font-size:var(--bw-text-xs);color:var(--text-color-secondary);line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* el correo */
+.mail{width:600px;max-width:100%;background:#ffffff;border:1px solid var(--surface-border);border-radius:0 0 var(--bw-radius-lg) var(--bw-radius-lg);overflow:hidden;color:#1a2744}
+.mail__top{padding:14px 24px;background:#012663;color:#ffffff;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mail__logo{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px}
+.mail__logo i{width:22px;height:22px;border-radius:5px;background:#046af4;display:grid;place-items:center;font-size:9px;font-style:normal;font-weight:700;color:#fff}
+.mail__step{font-size:11px;color:#9fc0f5;letter-spacing:.04em;text-transform:uppercase}
+.mail__body{padding:24px;display:grid;gap:14px}
+.mail h3{font-size:19px;line-height:1.3;font-weight:500;color:#111827;letter-spacing:-.01em}
+.mail p{font-size:14px;line-height:1.55;color:#374151}
+.mail p.small{font-size:12px;color:#6b7280}
+.mail .hl{font-weight:600;color:#111827}
+.mail .cta{display:inline-block;background:#046af4;color:#ffffff;text-decoration:none;font-size:14px;font-weight:500;padding:11px 20px;border-radius:6px}
+.mail .cta2{display:inline-block;font-size:13px;color:#0b3d95;text-decoration:underline;margin-left:14px}
+.mail .summary{border:1px solid #e5e7eb;border-radius:8px;padding:12px 14px;display:grid;gap:6px;background:#f8fafc}
+.mail .summary .row{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:#374151}
+.mail .summary .row b{color:#111827;font-weight:600}
+.mail .note{font-size:12px;color:#6b7280;border-left:2px solid #e5e7eb;padding-left:10px;line-height:1.5}
+.mail__foot{padding:16px 24px;background:#f3f4f6;display:grid;gap:6px}
+.mail__foot p{font-size:11px;line-height:1.5;color:#6b7280}
+.mail__foot a{color:#0b3d95}
+.rule{font-size:var(--bw-text-xs);color:var(--text-color-secondary);border-left:2px solid var(--surface-border);padding-left:10px;line-height:1.45}
+.rule code{font-family:var(--mono);font-size:10px;color:var(--bw-chip-text-secondary);background:var(--bw-surface-muted);border-radius:var(--bw-radius-sm);padding:1px 4px}
+.annot{font-size:var(--bw-text-xs);color:var(--text-color-secondary);border-left:2px solid var(--surface-border);padding-left:10px;line-height:1.45}
+.muted{color:var(--text-color-secondary)}
+.card{background:var(--surface-card);border:1px solid var(--surface-border);border-radius:var(--bw-radius-xl);box-shadow:var(--bw-shadow-card);padding:20px;display:grid;gap:12px;align-content:start}
+.card h2{font-size:var(--bw-text-lg);font-weight:600;color:var(--text-heading)}
+.card p{font-size:var(--bw-text-sm);color:var(--text-color-secondary)}
+.cards3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+ul.list{display:grid;gap:6px;margin:0;padding-left:16px;font-size:var(--bw-text-xs);color:var(--text-color-secondary)}
+
+@media (max-width:1100px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .sidebar{display:none}
+  .chrome{position:static}
+  .topbar{flex-wrap:wrap;gap:10px;padding:10px 14px}
+  .content,.wrap{padding:14px 14px 40px;max-width:none}
+  .cols,.grid2,.grid,.outcomes,.cards2,.cards3,.trio,.roles,.states,.frames{grid-template-columns:minmax(0,1fr)!important}
+  .pagehead{display:grid;gap:10px}
+  .seg{grid-template-columns:1fr}
+  .mail{width:100%}
+  .kv,.cmp,.matrix{display:block;overflow-x:auto}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="pagehead">
+    <div>
+      <div class="overline" data-i18n="mail.trial.overline">Correos transaccionales · primera mitad</div>
+      <h1 data-i18n="mail.trial.h1">De la verificación al día 8: siete correos, un propósito cada uno</h1>
+      <p class="lead" data-i18n="mail.trial.lead">Cada correo tiene un disparador por evento, un asunto y un preheader propios, un único CTA y una regla de no duplicación. Ninguno repite el de al lado: si el estado ya cambió, el correo se cancela, no se «corrige» después.</p>
+    </div>
+    <label class="keystoggle"><input type="checkbox" id="keys" /> <span data-i18n="common.i18n.toggle">Ver claves i18n</span></label>
+  </div>
+
+  <div class="grid">
+    <!-- 1 · VERIFICACIÓN -->
+    <div class="cell">
+      <div class="cell__meta"><span>01 · <span data-i18n="mail.verify.name">Verificación</span></span><span class="chip chip--muted" data-i18n="mail.verify.when">registro · 0 min</span></div>
+      <div class="inbox">
+        <span class="inbox__av" aria-hidden="true">BW</span>
+        <div>
+          <div class="inbox__from"><b>Bookwise</b><span>09:14</span></div>
+          <div class="inbox__subj" data-i18n="mail.verify.subject">Confirma tu correo para entrar a Bookwise</div>
+          <div class="inbox__pre" data-i18n="mail.verify.pre">El enlace vence en 24 horas. Sin confirmar, la cuenta no se activa.</div>
+        </div>
+      </div>
+      <div class="mail">
+        <div class="mail__top"><span class="mail__logo"><i>BW</i>Bookwise</span><span class="mail__step" data-i18n="mail.verify.step">Paso 1 de 2</span></div>
+        <div class="mail__body">
+          <h3 data-i18n="mail.verify.h">Hola Camila: falta confirmar tu correo</h3>
+          <p data-i18n="mail.verify.p1">Tu cuenta de Clínica Andes se creó con este correo. Al confirmarlo, empieza la prueba de 7 días.</p>
+          <div><a class="cta" href="#" data-i18n="mail.verify.cta">Confirmar mi correo</a></div>
+          <p class="small" data-i18n="mail.verify.fallback">Si el botón no funciona, se puede usar este enlace: bookwise.cl/v/8f3a… <span class="muted">(vence el 11 de diciembre, 09:14)</span></p>
+          <p class="note" data-i18n="mail.verify.note">Si este registro no es tuyo, el correo se puede ignorar: sin confirmar, la cuenta no se activa y se borra a los 7 días.</p>
+        </div>
+        <div class="mail__foot">
+          <p data-i18n="mail.verify.foot">Bookwise · Soporte soporte@bookwise.cl · Santiago, Chile</p>
+          <p data-i18n="mail.verify.foot2">Correo transaccional: no se puede dar de baja, es parte del servicio.</p>
+        </div>
+      </div>
+      <p class="rule" data-i18n="mail.verify.rule">No se reenvía si ya está verificado (<b>409</b>) ni si hubo un envío en los últimos 60 s. Un correo por casilla cada 60 s, tope 10/día.</p>
+    </div>
+
+    <!-- 2 · BIENVENIDA -->
+    <div class="cell">
+      <div class="cell__meta"><span>02 · <span data-i18n="mail.welcome.name">Bienvenida</span></span><span class="chip chip--info" data-i18n="mail.welcome.when">correo verificado</span></div>
+      <div class="inbox">
+        <span class="inbox__av" aria-hidden="true">BW</span>
+        <div>
+          <div class="inbox__from"><b>Bookwise</b><span>09:22</span></div>
+          <div class="inbox__subj" data-i18n="mail.welcome.subject">La cuenta ya está activa: tu agenda está lista</div>
+          <div class="inbox__pre" data-i18n="mail.welcome.pre">Los servicios se cargan en minutos y la primera reserva se toma desde la agenda.</div>
+        </div>
+      </div>
+      <div class="mail">
+        <div class="mail__top"><span class="mail__logo"><i>BW</i>Bookwise</span><span class="mail__step" data-i18n="mail.welcome.step">Prueba · día 1</span></div>
+        <div class="mail__body">
+          <h3 data-i18n="mail.welcome.h">Tu cuenta está lista, Camila</h3>
+          <p data-i18n="mail.welcome.p1">Se puede entrar en cualquier momento. La agenda ya tiene tus 7 estados de reserva y tu plan de prueba habilitado.</p>
+          <div class="summary">
+            <div class="row"><span data-i18n="mail.welcome.plan">Plan</span><b>Prueba completa · 7 días</b></div>
+            <div class="row"><span data-i18n="mail.welcome.until">Termina</span><b>17 de diciembre</b></div>
+            <div class="row"><span data-i18n="mail.welcome.caps">Cupos</span><b>2 sucursales · 3 profesionales</b></div>
+          </div>
+          <div><a class="cta" href="#" data-i18n="mail.welcome.cta">Entrar a mi agenda</a></div>
+          <p class="small" data-i18n="mail.welcome.p2">Los cupos de la prueba son los que se declararon al crear la cuenta. Todavía no hay que cargar tarjeta.</p>
+        </div>
+        <div class="mail__foot">
+          <p data-i18n="mail.welcome.foot">Bookwise · Soporte soporte@bookwise.cl</p>
+        </div>
+      </div>
+      <p class="rule" data-i18n="mail.welcome.rule">Uno por cuenta, para siempre. Si el usuario ya entró antes de que salga, no se envía: el correo no enseña lo que ya se hizo.</p>
+    </div>
+
+    <!-- 3 · INICIO DE PRUEBA -->
+    <div class="cell">
+      <div class="cell__meta"><span>03 · <span data-i18n="mail.trialstart.name">Inicio de prueba</span></span><span class="chip chip--muted" data-i18n="mail.trialstart.when">onboarding completo</span></div>
+      <div class="inbox">
+        <span class="inbox__av" aria-hidden="true">BW</span>
+        <div>
+          <div class="inbox__from"><b>Bookwise</b><span>09:40</span></div>
+          <div class="inbox__subj" data-i18n="mail.trialstart.subject">Tu prueba de 7 días empieza hoy</div>
+          <div class="inbox__pre" data-i18n="mail.trialstart.pre">Termina el miércoles 17 de diciembre. Sin tarjeta por ahora.</div>
+        </div>
+      </div>
+      <div class="mail">
+        <div class="mail__top"><span class="mail__logo"><i>BW</i>Bookwise</span><span class="mail__step" data-i18n="mail.trialstart.step">Día 1 de 7</span></div>
+        <div class="mail__body">
+          <h3 data-i18n="mail.trialstart.h">La prueba tiene 7 días completos por delante</h3>
+          <p data-i18n="mail.trialstart.p1">Tu prueba corre hasta el <span class="hl">miércoles 17 de diciembre</span>. Ese día se pide la tarjeta para seguir con Premium; si no se carga, el 18 la cuenta pasa al plan Gratis y no se pierde nada de lo que se creó.</p>
+          <div class="summary">
+            <div class="row"><span data-i18n="mail.trialstart.caps">Cupos de tu prueba</span><b>2 sucursales · 3 profesionales</b></div>
+            <div class="row"><span data-i18n="mail.trialstart.when2">Tarjeta</span><b>el 17 de diciembre</b></div>
+          </div>
+          <div><a class="cta" href="#" data-i18n="mail.trialstart.cta">Empezar con la agenda</a></div>
+        </div>
+        <div class="mail__foot">
+          <p data-i18n="mail.trialstart.foot">Bookwise · Soporte soporte@bookwise.cl</p>
+        </div>
+      </div>
+      <p class="rule" data-i18n="mail.trialstart.rule">Solo para cuentas <code>trialing</code>. Si el tenant nace ya activo, este correo no existe.</p>
+    </div>
+
+    <!-- 4 · T-3 -->
+    <div class="cell">
+      <div class="cell__meta"><span>04 · <span data-i18n="mail.t3.name">T-3</span></span><span class="chip chip--muted" data-i18n="mail.t3.when">14 dic · 10:00</span></div>
+      <div class="inbox">
+        <span class="inbox__av" aria-hidden="true">BW</span>
+        <div>
+          <div class="inbox__from"><b>Bookwise</b><span>10:00</span></div>
+          <div class="inbox__subj" data-i18n="mail.t3.subject">Tu prueba termina el 17: así se sigue con Premium</div>
+          <div class="inbox__pre" data-i18n="mail.t3.pre">Se elige mes o año y listo. No se pierde nada de tu cuenta.</div>
+        </div>
+      </div>
+      <div class="mail">
+        <div class="mail__top"><span class="mail__logo"><i>BW</i>Bookwise</span><span class="mail__step" data-i18n="mail.t3.step">Quedan 3 días</span></div>
+        <div class="mail__body">
+          <h3 data-i18n="mail.t3.h">La cuenta ya usa Premium sin pagar</h3>
+          <p data-i18n="mail.t3.p1">En la semana se crearon <span class="hl">2 sucursales</span> y se cargaron <span class="hl">78 reservas</span>. Para seguir así después del miércoles 17, basta con inscribir la tarjeta: son dos minutos y no se pierde nada.</p>
+          <div class="summary">
+            <div class="row"><span data-i18n="mail.t3.rec">Recomendado para tu uso</span><b>Premium · $51.990/mes</b></div>
+            <div class="row"><span data-i18n="mail.t3.until">La prueba termina</span><b>17 de diciembre</b></div>
+          </div>
+          <div><a class="cta" href="#" data-i18n="mail.t3.cta">Elegir plan y activar</a><a class="cta2" href="#" data-i18n="mail.t3.cta2">Ver mi consumo</a></div>
+        </div>
+        <div class="mail__foot">
+          <p data-i18n="mail.t3.foot">Bookwise · Soporte soporte@bookwise.cl</p>
+        </div>
+      </div>
+      <p class="rule" data-i18n="mail.t3.rule">Se cancela si el usuario activó o si ya no está <code>trialing</code>. Un solo correo con la recomendación: si el uso cambia, no se manda una versión nueva.</p>
+    </div>
+
+    <!-- 5 · T-1 -->
+    <div class="cell">
+      <div class="cell__meta"><span>05 · <span data-i18n="mail.t1.name">T-1</span></span><span class="chip chip--warn" data-i18n="mail.t1.when">16 dic · 10:00</span></div>
+      <div class="inbox">
+        <span class="inbox__av" aria-hidden="true">BW</span>
+        <div>
+          <div class="inbox__from"><b>Bookwise</b><span>10:00</span></div>
+          <div class="inbox__subj" data-i18n="mail.t1.subject">Mañana vence tu prueba: esto es lo que cambia</div>
+          <div class="inbox__pre" data-i18n="mail.t1.pre">Sucursales y profesionales nuevos se pausan. Tus reservas siguen.</div>
+        </div>
+      </div>
+      <div class="mail">
+        <div class="mail__top"><span class="mail__logo"><i>BW</i>Bookwise</span><span class="mail__step" data-i18n="mail.t1.step">Último día mañana</span></div>
+        <div class="mail__body">
+          <h3 data-i18n="mail.t1.h">Mañana, 17 de diciembre, termina tu prueba</h3>
+          <p data-i18n="mail.t1.p1">Si no se inscribe una tarjeta, el jueves 18 la cuenta pasa al plan Gratis. Esto es lo que cambia y lo que no:</p>
+          <div class="summary">
+            <div class="row"><span data-i18n="mail.t1.lose">Se pausa</span><b>Recordatorios automáticos<br />Reportes programados</b></div>
+            <div class="row"><span data-i18n="mail.t1.keep">Sigue igual</span><b>Agenda, reservas y fichas<br />Los mismos 2 cupos, no bajan</b></div>
+          </div>
+          <div><a class="cta" href="#" data-i18n="mail.t1.cta">Activar Premium · $51.990/mes</a><a class="cta2" href="#" data-i18n="mail.t1.cta2">Elegir otro plan</a></div>
+        </div>
+        <div class="mail__foot">
+          <p data-i18n="mail.t1.foot">Bookwise · Soporte soporte@bookwise.cl</p>
+        </div>
+      </div>
+      <p class="rule" data-i18n="mail.t1.rule">Es el último correo de la prueba y no se puede confundir con el de T-3: asunto distinto, y la lista de qué se pierde sale de la misma fuente que el gating.</p>
+    </div>
+
+    <!-- 6 · PRUEBA VENCIDA -->
+    <div class="cell">
+      <div class="cell__meta"><span>06 · <span data-i18n="mail.expired.name">Prueba vencida</span></span><span class="chip chip--bad" data-i18n="mail.expired.when">18 dic · 09:05</span></div>
+      <div class="inbox">
+        <span class="inbox__av" aria-hidden="true">BW</span>
+        <div>
+          <div class="inbox__from"><b>Bookwise</b><span>09:05</span></div>
+          <div class="inbox__subj" data-i18n="mail.expired.subject">Tu prueba terminó: la cuenta sigue funcionando en el plan Gratis</div>
+          <div class="inbox__pre" data-i18n="mail.expired.pre">No se borró nada. La cuenta se activa en cualquier momento y vuelve a los mismos cupos.</div>
+        </div>
+      </div>
+      <div class="mail">
+        <div class="mail__top"><span class="mail__logo"><i>BW</i>Bookwise</span><span class="mail__step" data-i18n="mail.expired.step">Día 8</span></div>
+        <div class="mail__body">
+          <h3 data-i18n="mail.expired.h">La prueba venció y la cuenta sigue abierta</h3>
+          <p data-i18n="mail.expired.p1">Tu cuenta está en el plan Gratis desde hoy. No es una suspensión: se puede entrar, ver la agenda y atender a los pacientes. Lo que cambia son los cupos.</p>
+          <div class="summary">
+            <div class="row"><span data-i18n="mail.expired.new">Recordatorios automáticos</span><b>pausado</b></div>
+            <div class="row"><span data-i18n="mail.expired.new2">Reportes programados</span><b>pausado</b></div>
+            <div class="row"><span data-i18n="mail.expired.rem">Recordatorios automaticos</span><b>en pausa</b></div>
+            <div class="row"><span data-i18n="mail.expired.keep">Agenda, reservas y fichas</span><b>intactas</b></div>
+          </div>
+          <div><a class="cta" href="#" data-i18n="mail.expired.cta">Activar mi cuenta</a></div>
+          <p class="small" data-i18n="mail.expired.p2">La prueba es una sola vez por cuenta: al activar se paga el primer período, no hay 7 días nuevos.</p>
+        </div>
+        <div class="mail__foot">
+          <p data-i18n="mail.expired.foot">Bookwise · Soporte soporte@bookwise.cl</p>
+        </div>
+      </div>
+      <p class="rule" data-i18n="mail.expired.rule">Se envía por el cambio de estado a <code>degraded</code>, no por calendario. Si el usuario activó el día 7, este correo no existe.</p>
+    </div>
+
+    <!-- 7 · DEGRADACIÓN (seguimiento por evento) -->
+    <div class="cell">
+      <div class="cell__meta"><span>07 · <span data-i18n="mail.followup.name">Seguimiento de degradado</span></span><span class="chip chip--info" data-i18n="mail.followup.when">evento: límite tocado</span></div>
+      <div class="inbox">
+        <span class="inbox__av" aria-hidden="true">BW</span>
+        <div>
+          <div class="inbox__from"><b>Bookwise</b><span>12:31</span></div>
+          <div class="inbox__subj" data-i18n="mail.followup.subject">No pudiste crear la sucursal de Viña del Mar</div>
+          <div class="inbox__pre" data-i18n="mail.followup.pre">El plan Gratis permite 10 reservas vivas por semana. Se puede ampliar en dos minutos.</div>
+        </div>
+      </div>
+      <div class="mail">
+        <div class="mail__top"><span class="mail__logo"><i>BW</i>Bookwise</span><span class="mail__step" data-i18n="mail.followup.step">Plan limitado</span></div>
+        <div class="mail__body">
+          <h3 data-i18n="mail.followup.h">Tu cuenta está completa: el plan no</h3>
+          <p data-i18n="mail.followup.p1">Esta semana se llegó a las 10 reservas vivas del plan Gratis, así que la siguiente no se pudo crear. No se perdió nada: la reserva no existe y el cupo vuelve al cancelar otra.</p>
+          <div class="summary">
+            <div class="row"><span data-i18n="mail.followup.now">Hoy</span><b>1 sucursal · 2 profesionales</b></div>
+            <div class="row"><span data-i18n="mail.followup.premium">Con Premium</span><b>hasta 5 sucursales · 12 profesionales</b></div>
+          </div>
+          <div><a class="cta" href="#" data-i18n="mail.followup.cta">Ver planes y activar</a><a class="cta2" href="#" data-i18n="mail.followup.cta2">Comparar los 4 planes</a></div>
+        </div>
+        <div class="mail__foot">
+          <p data-i18n="mail.followup.foot">Bookwise · Soporte soporte@bookwise.cl</p>
+        </div>
+      </div>
+      <p class="rule" data-i18n="mail.followup.rule">Disparado por el evento <code>limit_reached</code> estando degradado, máximo uno cada 7 días y uno por tipo de límite. Nunca por tiempo: un correo de degradación «a los 15 días» no dice nada que el usuario no sepa.</p>
+    </div>
+  </div>
+
+  <div class="cards3">
+    <div class="card">
+      <h2 data-i18n="mail.rules.h">Reglas comunes</h2>
+      <ul class="list">
+        <li data-i18n="mail.rules.1">Un propósito por correo; si hay dos acciones, falta un correo.</li>
+        <li data-i18n="mail.rules.2">Asunto ≤ 60 caracteres, preheader ≤ 100, sin «No responder».</li>
+        <li data-i18n="mail.rules.3">Remitente «Bookwise» con nombre del negocio en el cuerpo, no en el asunto.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2 data-i18n="mail.render.h">Cómo se pinta</h2>
+      <ul class="list">
+        <li data-i18n="mail.render.1">Ancho 600 px, tabla de una columna, CSS embebido: los clientes de correo no cargan el sistema de diseño.</li>
+        <li data-i18n="mail.render.2">Tokens copiados como valores literales; el correo no es tema oscuro, pero declara <code>color-scheme: light</code> para que Gmail no lo invierta.</li>
+        <li data-i18n="mail.render.3">Todo texto con clave i18n, es/en, y todos los enlaces con texto, no con imagen.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2 data-i18n="mail.missing.h">Lo que este set destapa</h2>
+      <ul class="list">
+        <li data-i18n="mail.missing.1">No hay correo para la cuenta que ya usó la prueba y vuelve: recibe el de «prueba vencida» sin haber tenido prueba.</li>
+        <li data-i18n="mail.missing.2">Si el correo del negocio rebota, ningún aviso de cobro llega: falta un canal alterno y un aviso de rebote.</li>
+        <li data-i18n="mail.missing.3">Falta el correo de «cupo de la prueba excedido» que el onboarding promete conversar al activar.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+<script>
+document.getElementById('keys').addEventListener('change', function (e) {
+  document.documentElement.classList.toggle('show-keys', e.target.checked);
+});
+</script>
+</body>
+</html>

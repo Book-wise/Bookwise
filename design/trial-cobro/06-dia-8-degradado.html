@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Día 8 — cuenta degradada: Reportes en pausa</title>
+<style>
+:root{
+--bw-900:#012663;--bw-600:#083d96;--bw-500:#0b3d95;--bw-300:#046af4;--bw-200:#60a7f0;--bw-100:#dbeafe;--bw-50:#f0f6ff;
+--surface-ground:#f0f5ff;--surface-card:#ffffff;--surface-border:#e5e7eb;--bw-surface-muted:#f3f4f6;
+--text-color:#1a2744;--text-color-secondary:#6b7280;--text-heading:#111827;--text-label:#374151;--bw-text-on-brand:#ffffff;
+--bw-payment-paid:#1FB27C;--bw-payment-partial:#ECBE51;--bw-payment-unpaid:#FD8991;
+--bw-chip-text-success:#166534;--bw-chip-text-warning:#92400e;--bw-chip-text-danger:#991b1b;--bw-chip-text-primary:#0b3d95;--bw-chip-text-secondary:#374151;
+--sidebar-text-active:#ffffff;
+--bw-radius-sm:4px;--bw-radius-md:6px;--bw-radius-lg:8px;--bw-radius-xl:12px;--bw-radius-pill:999px;
+--bw-text-2xs:.6875rem;--bw-text-xs:.75rem;--bw-text-sm:.875rem;--bw-text-base:1rem;--bw-text-lg:1.125rem;--bw-text-xl:1.25rem;--bw-text-2xl:1.5rem;
+--bw-control-height:2.5rem;--bw-shadow-card:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+--link:var(--bw-500);
+--font:'Roboto',system-ui,-apple-system,'Segoe UI',sans-serif;--mono:ui-monospace,'SFMono-Regular','Menlo',monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--font);background:var(--surface-ground);color:var(--text-color);font-size:var(--bw-text-base);line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,p{margin:0}
+a{color:var(--link)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--bw-300);outline-offset:2px}
+.app{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}
+.sidebar{background:linear-gradient(180deg,var(--bw-900),var(--bw-600));color:rgba(255,255,255,.68);padding:16px 12px;display:flex;flex-direction:column;gap:2px;font-size:var(--bw-text-sm)}
+.brand{display:flex;align-items:center;gap:8px;color:var(--sidebar-text-active);font-weight:600;padding:4px 8px 16px;font-size:var(--bw-text-base)}
+.brand i{width:26px;height:26px;border-radius:var(--bw-radius-md);background:var(--bw-300);display:grid;place-items:center;font-size:.6875rem;font-style:normal;font-weight:700}
+.nav a{display:block;padding:8px 10px;border-radius:var(--bw-radius-md);color:inherit;text-decoration:none;border-left:2px solid transparent}
+.nav a[aria-current]{background:rgba(255,255,255,.14);color:var(--sidebar-text-active);border-left-color:var(--bw-300)}
+.nav .pause{margin-left:6px;padding:1px 6px;border-radius:var(--bw-radius-pill);background:rgba(236,190,81,.24);color:#fcd34d;font-size:9px;font-weight:600}
+.shop{margin-top:auto;padding:10px;border-radius:var(--bw-radius-md);background:rgba(255,255,255,.08);font-size:var(--bw-text-xs);line-height:1.35}
+.shop b{display:block;color:var(--sidebar-text-active);font-weight:500}
+.chrome{position:sticky;top:0;z-index:5}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 24px;border-bottom:1px solid var(--surface-border);background:var(--surface-card)}
+.topbar h2{font-size:var(--bw-text-lg);font-weight:500;color:var(--text-heading)}
+.crumb{font-size:var(--bw-text-xs);color:var(--text-color-secondary)}
+.right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.keystoggle{display:inline-flex;align-items:center;gap:6px;font-size:var(--bw-text-xs);color:var(--text-color-secondary);cursor:pointer;border:1px solid var(--surface-border);border-radius:var(--bw-radius-pill);padding:4px 10px;background:var(--surface-card)}
+.keystoggle input{accent-color:var(--bw-300);margin:0}
+html.show-keys [data-i18n]::after{content:attr(data-i18n);font-family:var(--mono);font-size:9px;line-height:1.4;color:var(--bw-chip-text-primary);background:color-mix(in srgb,var(--bw-300) 12%,var(--surface-card));border:1px solid color-mix(in srgb,var(--bw-300) 26%,var(--surface-border));border-radius:var(--bw-radius-sm);padding:0 4px;margin-left:6px;vertical-align:middle;white-space:nowrap;letter-spacing:0;text-transform:none}
+.acct{display:inline-flex;align-items:center;gap:8px;padding:3px 8px 3px 3px;border:1px solid var(--surface-border);border-radius:var(--bw-radius-pill);background:var(--surface-card);color:var(--text-color);font-size:var(--bw-text-xs);cursor:pointer}
+.avatar{width:24px;height:24px;border-radius:var(--bw-radius-pill);background:var(--bw-100);color:var(--bw-chip-text-primary);display:grid;place-items:center;font-size:10px;font-weight:700}
+.chev{color:var(--text-color-secondary);font-size:9px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:var(--bw-radius-pill);font-size:var(--bw-text-xs);font-weight:500;white-space:nowrap}
+.chip .dot{width:7px;height:7px;border-radius:50%;flex:none}
+.chip--ok{background:color-mix(in srgb,var(--bw-payment-paid) 18%,var(--surface-card));color:var(--bw-chip-text-success)}
+.chip--warn{background:color-mix(in srgb,var(--bw-payment-partial) 18%,var(--surface-card));color:var(--bw-chip-text-warning)}
+.chip--bad{background:color-mix(in srgb,var(--bw-payment-unpaid) 18%,var(--surface-card));color:var(--bw-chip-text-danger)}
+.chip--muted{background:var(--bw-surface-muted);color:var(--bw-chip-text-secondary)}
+.chip--info{background:color-mix(in srgb,var(--bw-300) 12%,var(--surface-card));color:var(--bw-chip-text-primary)}
+.bar{display:flex;align-items:center;gap:12px;padding:10px 24px;border-bottom:1px solid;font-size:var(--bw-text-sm);flex-wrap:wrap;background:color-mix(in srgb,var(--bw-payment-partial) 14%,var(--surface-card));border-color:color-mix(in srgb,var(--bw-payment-partial) 45%,var(--surface-border));color:var(--bw-chip-text-warning)}
+.bar__icon{width:2rem;height:2rem;border-radius:var(--bw-radius-pill);background:color-mix(in srgb,currentColor 18%,var(--surface-card));display:grid;place-items:center;flex:none;font-weight:700}
+.bar b{font-weight:600}
+.bar .push{margin-left:auto;display:flex;gap:8px;align-items:center}
+.content{padding:24px 32px 56px;display:grid;gap:20px}
+.overline{font-size:var(--bw-text-2xs);text-transform:uppercase;letter-spacing:.06em;font-weight:600;color:var(--bw-500)}
+.pagehead h1{font-size:var(--bw-text-2xl);font-weight:500;color:var(--text-heading);margin-top:4px}
+.lead{color:var(--text-color-secondary);font-size:var(--bw-text-sm);max-width:84ch;margin-top:6px}
+.proof{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:var(--bw-radius-lg);border:1px solid color-mix(in srgb,var(--bw-payment-paid) 40%,var(--surface-border));background:color-mix(in srgb,var(--bw-payment-paid) 10%,var(--surface-card));flex-wrap:wrap}
+.proof__ico{width:22px;height:22px;border-radius:var(--bw-radius-pill);display:grid;place-items:center;background:color-mix(in srgb,var(--bw-payment-paid) 22%,var(--surface-card));color:var(--bw-chip-text-success);font-weight:700;font-size:12px;flex:none}
+.proof b{display:block;font-size:var(--bw-text-sm);color:var(--text-heading);font-weight:600}
+.proof span{font-size:var(--bw-text-xs);color:var(--text-color-secondary);line-height:1.45}
+.proof .btn{margin-left:auto}
+.cols{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px;align-items:start}
+.stack{display:grid;gap:16px}
+.card{background:var(--surface-card);border:1px solid var(--surface-border);border-radius:var(--bw-radius-xl);box-shadow:var(--bw-shadow-card);padding:20px}
+.card__head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.card__head h2{font-size:var(--bw-text-lg);font-weight:600;color:var(--text-heading)}
+.btn{height:var(--bw-control-height);padding:0 16px;border:1px solid transparent;border-radius:var(--bw-radius-md);font:inherit;font-size:var(--bw-text-sm);font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;background:transparent;color:var(--text-color);text-decoration:none}
+.btn-primary{background:linear-gradient(180deg,color-mix(in srgb,var(--bw-text-on-brand) 10%,transparent),transparent 60%),var(--bw-300);color:var(--bw-text-on-brand);box-shadow:0 1px 2px color-mix(in srgb,var(--bw-900) 22%,transparent),inset 0 1px 0 color-mix(in srgb,var(--bw-text-on-brand) 22%,transparent)}
+.btn-outline{background:var(--surface-card);border-color:var(--surface-border)}
+.btn-ghost{color:var(--link);padding:0 8px;height:auto}
+.btn[disabled]{background:var(--bw-surface-muted);color:var(--text-color-secondary);border-color:var(--surface-border);box-shadow:none;cursor:not-allowed}
+.btn-sm{height:2rem;padding:0 12px;font-size:var(--bw-text-xs)}
+.btn-block{width:100%}
+.cmp{width:100%;border-collapse:collapse;font-size:var(--bw-text-sm)}
+.cmp th,.cmp td{padding:10px 8px;text-align:left;vertical-align:top}
+.cmp thead th{font-size:var(--bw-text-2xs);text-transform:uppercase;letter-spacing:.06em;color:var(--text-color-secondary);font-weight:600;border-bottom:1px solid var(--surface-border)}
+.cmp tbody th{font-weight:400;color:var(--text-color-secondary);width:36%}
+.cmp tbody tr + tr th,.cmp tbody tr + tr td{border-top:1px solid color-mix(in srgb,var(--surface-border) 60%,transparent)}
+.cmp .old{color:var(--text-color-secondary);font-variant-numeric:tabular-nums}
+.cmp .now{color:var(--text-color);font-variant-numeric:tabular-nums}
+.list{display:grid;gap:8px;margin:0;padding:0;list-style:none;font-size:var(--bw-text-sm)}
+.list li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:8px;align-items:start}
+.list li::before{content:"";width:18px;height:18px;border-radius:var(--bw-radius-pill);margin-top:1px;background:color-mix(in srgb,var(--bw-300) 14%,var(--surface-card));border:1px solid color-mix(in srgb,var(--bw-300) 30%,var(--surface-border))}
+.list--keep li::before{background:color-mix(in srgb,var(--bw-payment-paid) 18%,var(--surface-card));border-color:color-mix(in srgb,var(--bw-payment-paid) 40%,var(--surface-border))}
+.alert{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;padding:12px;border-radius:var(--bw-radius-lg);border:1px solid;font-size:var(--bw-text-xs);line-height:1.45}
+.alert b{display:block;font-size:var(--bw-text-sm);font-weight:600;margin-bottom:2px}
+.alert--warn{background:color-mix(in srgb,var(--bw-payment-partial) 14%,var(--surface-card));border-color:color-mix(in srgb,var(--bw-payment-partial) 45%,var(--surface-border));color:var(--bw-chip-text-warning)}
+.alert--info{background:color-mix(in srgb,var(--bw-300) 7%,var(--surface-card));border-color:color-mix(in srgb,var(--bw-300) 28%,var(--surface-border));color:var(--bw-chip-text-primary)}
+.alert--ok{background:color-mix(in srgb,var(--bw-payment-paid) 12%,var(--surface-card));border-color:color-mix(in srgb,var(--bw-payment-paid) 40%,var(--surface-border));color:var(--bw-chip-text-success)}
+.alert__icon{width:20px;height:20px;border-radius:var(--bw-radius-pill);display:grid;place-items:center;font-weight:700;background:color-mix(in srgb,currentColor 16%,var(--surface-card));font-size:11px}
+.paused{display:grid;gap:1px;border:1px solid var(--surface-border);border-radius:var(--bw-radius-lg);overflow:hidden}
+.paused__row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;font-size:var(--bw-text-sm);background:var(--bw-surface-muted)}
+.paused__row + .paused__row{border-top:1px solid var(--surface-border)}
+.quota{display:flex;align-items:center;gap:10px;font-size:var(--bw-text-sm);font-variant-numeric:tabular-nums}
+.quota__bar{width:90px;height:6px;border-radius:var(--bw-radius-pill);background:color-mix(in srgb,var(--bw-payment-unpaid) 30%,var(--surface-card));overflow:hidden}
+.quota__bar span{display:block;height:100%;width:100%;background:var(--bw-payment-unpaid)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.annot{font-size:var(--bw-text-xs);color:var(--text-color-secondary);border-left:2px solid var(--surface-border);padding-left:10px;line-height:1.45;max-width:90ch}
+.annot code{font-family:var(--mono);font-size:10px;color:var(--bw-chip-text-secondary);background:var(--bw-surface-muted);border-radius:var(--bw-radius-sm);padding:1px 4px}
+.muted{color:var(--text-color-secondary)}
+.small{font-size:var(--bw-text-xs)}
+
+@media (max-width:1100px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .sidebar{display:none}
+  .chrome{position:static}
+  .topbar{flex-wrap:wrap;gap:10px;padding:10px 14px}
+  .content,.wrap{padding:14px 14px 40px;max-width:none}
+  .cols,.grid2,.grid,.outcomes,.cards2,.cards3,.trio,.roles,.states,.frames{grid-template-columns:minmax(0,1fr)!important}
+  .pagehead{display:grid;gap:10px}
+  .seg{grid-template-columns:1fr}
+  .mail{width:100%}
+  .kv,.cmp,.matrix{display:block;overflow-x:auto}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><i>BW</i>Bookwise</div>
+    <nav class="nav">
+      <a href="/admin/calendar">Agenda</a>
+      <a href="#">Reservas</a>
+      <a href="#">Servicios</a>
+      <a href="/admin/reportes" aria-current="page">Reportes <span class="pause">en pausa</span></a>
+      <a href="/admin/configuraciones">Configuraciones</a>
+    </nav>
+    <div class="shop"><b>Clínica Andes</b>Prueba vencida · sin tarjeta</div>
+  </aside>
+
+  <main>
+    <div class="chrome">
+      <header class="topbar">
+        <div>
+          <div class="crumb" data-i18n="degraded.crumb">Reportes</div>
+          <h2 data-i18n="degraded.pageTitle">Reportes</h2>
+        </div>
+        <div class="right">
+          <label class="keystoggle"><input type="checkbox" id="keys" /> <span data-i18n="common.i18n.toggle">Ver claves i18n</span></label>
+          <button class="acct" type="button"><span class="avatar">CF</span><span>Camila</span><span class="chev">▾</span></button>
+          <span class="chip chip--warn"><span class="dot" style="background:var(--bw-payment-partial)"></span><span data-i18n="degraded.state">Prueba vencida</span></span>
+        </div>
+      </header>
+      <div class="bar" role="status">
+        <span class="bar__icon" aria-hidden="true">!</span>
+        <div>
+          <b data-i18n="degraded.banner.title">Tu prueba terminó el 17 de diciembre.</b>
+          <span data-i18n="degraded.banner.body">La cuenta sigue funcionando con los mismos cupos. La activación se puede hacer en cualquier momento: no se borra nada.</span>
+        </div>
+        <div class="push">
+          <a class="btn btn-primary btn-sm" href="/admin/facturacion/activar" data-i18n="degraded.banner.cta">Activar mi cuenta</a>
+          <button class="btn btn-ghost btn-sm" type="button" data-i18n="degraded.banner.more">Qué cambió</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="pagehead">
+        <div class="overline" data-i18n="degraded.overline">Día 8 · sin tarjeta</div>
+        <h1 data-i18n="degraded.h1">La cuenta no se bloquea: vence la prueba, no el acceso</h1>
+        <p class="lead" data-i18n="degraded.lead">Es el octavo día y no hay tarjeta inscrita. No hay suspensión ni diálogo 402: la cuenta sigue abierta en el plan Gratis con los mismos cupos. Lo que se nota apenas se entra es lo que se apagó: los reportes. Y además hay un techo de 10 reservas vivas por semana, por cuenta.</p>
+      </div>
+
+      <div class="proof">
+        <span class="proof__ico" aria-hidden="true">✓</span>
+        <div>
+          <b data-i18n="degraded.proofT">La agenda sigue abierta</b>
+          <span data-i18n="degraded.proofB">Las reservas de hoy y de mañana están intactas. Lo que se apagó son los reportes y los recordatorios, no el calendario.</span>
+        </div>
+        <a class="btn btn-outline btn-sm" href="/admin/calendar" data-i18n="degraded.proofCta">Ir a la agenda</a>
+      </div>
+
+      <div class="cols">
+        <div class="stack">
+          <section class="card">
+            <div class="card__head">
+              <h2 data-i18n="degraded.rep.h">Reportes en pausa</h2>
+              <span class="chip chip--warn" data-i18n="degraded.rep.tag">lo que aprieta de verdad</span>
+            </div>
+            <p class="small muted" data-i18n="degraded.rep.lead">De todo lo que se apaga al vencer la prueba, los reportes son lo que el dueño nota primero: ve los que ya estaban generados, pero no genera nuevos ni programa envíos. Es la sección donde el vencimiento se explica solo.</p>
+
+            <div class="paused" style="margin-top:12px">
+              <div class="paused__row"><span data-i18n="degraded.rep.r1">Resumen de reservas · semana</span><span class="chip chip--muted" data-i18n="degraded.rep.paused">pausado</span></div>
+              <div class="paused__row"><span data-i18n="degraded.rep.r2">Ocupación por profesional</span><span class="chip chip--muted" data-i18n="degraded.rep.paused">pausado</span></div>
+              <div class="paused__row"><span data-i18n="degraded.rep.r3">Envío programado al correo</span><span class="chip chip--muted" data-i18n="degraded.rep.paused">pausado</span></div>
+            </div>
+
+            <div class="alert alert--info" style="margin-top:12px">
+              <span class="alert__icon">i</span>
+              <div>
+                <b data-i18n="degraded.rep.keepT">Lo que ya estaba, sigue</b>
+                <span data-i18n="degraded.rep.keepB">Los reportes generados durante la prueba se pueden abrir y descargar. Lo que no se puede es generar uno nuevo.</span>
+              </div>
+            </div>
+
+            <div class="actions">
+              <a class="btn btn-primary btn-sm" href="/admin/facturacion/activar" data-i18n="degraded.rep.cta">Activar mi cuenta</a>
+              <button class="btn btn-outline btn-sm" type="button" data-i18n="degraded.rep.cta2">Qué incluye cada plan</button>
+            </div>
+
+            <p class="annot" style="margin-top:12px" data-i18n="degraded.rep.note">Qué se pausa sale de <code>data.features</code> de <code>GET /api/v1/subscription</code>: la lista no se escribe a mano.</p>
+          </section>
+
+          <section class="card">
+            <div class="card__head">
+              <h2 data-i18n="degraded.wk.h">El límite que sí aprieta: 10 reservas por semana</h2>
+              <span class="chip chip--warn" data-i18n="degraded.wk.tag">tope semanal</span>
+            </div>
+            <p class="small muted" data-i18n="degraded.wk.lead">Si la prueba vencida dejara la cuenta igual que antes, nadie volvería a pagar. Los datos se conservan, la agenda funciona, pero crear reservas tiene un techo semanal que se renueva el lunes.</p>
+
+            <div style="display:grid;gap:10px;margin-top:12px">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+                <span data-i18n="degraded.wk.label">Reservas creadas esta semana</span>
+                <span class="quota"><span class="quota__bar" aria-hidden="true"><span></span></span>10 / 10</span>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+                <span class="small muted" data-i18n="degraded.wk.reset">Se renueva el lunes 21 de diciembre, 00:00</span>
+                <a class="btn btn-primary btn-sm" href="/admin/facturacion/activar" data-i18n="degraded.wk.cta">Activar por $31.990</a>
+              </div>
+            </div>
+
+            <div class="alert alert--warn" style="margin-top:12px">
+              <span class="alert__icon">!</span>
+              <div>
+                <b data-i18n="degraded.wk.blockT">En la reserva 11 el botón se apaga</b>
+                <span data-i18n="degraded.wk.blockB">Solo se bloquea <b>crear</b>: mover, reprogramar y cancelar siguen funcionando, porque el tope cuenta reservas vivas y no toca lo que ya existe. Cancelar libera el lugar en la semana. La agenda no se rompe; se frena el alta. El rechazo llega con el texto <b>neutro</b> definitivo: «Se alcanzó el tope de 10 reservas por semana del plan Gratis. Se renueva el 21/12/2026.»</span>
+              </div>
+            </div>
+
+            <div class="alert alert--info" style="margin-top:10px">
+              <span class="alert__icon">i</span>
+              <div>
+                <b data-i18n="degraded.wk.countT">El contador se cuenta, no se estima</b>
+                <span data-i18n="degraded.wk.countB">El 429 <code>booking_weekly_limit_reached</code> trae <code>{limit, consumed, window_end, window_start, upgrade_url}</code>. La reserva no se crea y la idempotencia se libera. Cancelar una reserva <b>sí</b> libera su lugar: el tope cuenta reservas vivas, no creadas.</span>
+              </div>
+            </div>
+
+            <div class="alert alert--warn" style="margin-top:10px">
+              <span class="alert__icon">!</span>
+              <div>
+                <b data-i18n="degraded.wk.agentT">Decidido: el agente no se habilita en el plan Gratis</b>
+                <span data-i18n="degraded.wk.agentB">El agente conversacional viene incluido en Premium y Pro, y como add-on sólo en Básico. Se resolvió que operación <b>no</b> use el override de cuenta para prenderlo en Gratis, así que el tope semanal alcanza sólo reservas creadas por personas y el agente nunca recibe el 429.<br /><b>Pendiente de implementar</b> (unidad del agente, después del merge de #173): candado declarativo <code>plans_never =&gt; ["gratis"]</code> en <code>config/features.php</code>, aplicado en <code>FeatureEntitlementService</code> con error explícito. Hoy <code>account_features</code> gana sobre el plan en ambos sentidos, así que sin el candado un override manual todavía podría prenderlo: la decisión está tomada, el mecanismo no.</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card__head">
+              <h2 data-i18n="degraded.cmp.h">Qué cambia cuando vence la prueba</h2>
+              <span class="chip chip--muted" data-i18n="degraded.cmp.tag">antes y ahora</span>
+            </div>
+            <table class="cmp">
+              <thead>
+                <tr>
+                  <th scope="col" data-i18n="degraded.cmp.col1">Concepto</th>
+                  <th scope="col" data-i18n="degraded.cmp.col2">En la prueba</th>
+                  <th scope="col" data-i18n="degraded.cmp.col3">Ahora</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row" data-i18n="degraded.cmp.loc">Sucursales</th><td class="old">2 de 2</td><td class="now" data-i18n="degraded.cmp.locNow">2 de 2 · el mismo cupo</td></tr>
+                <tr><th scope="row" data-i18n="degraded.cmp.pro">Profesionales</th><td class="old">3 de 3</td><td class="now" data-i18n="degraded.cmp.proNow">3 de 3 · el mismo cupo</td></tr>
+                <tr><th scope="row" data-i18n="degraded.cmp.book">Reservas</th><td class="old" data-i18n="degraded.cmp.bookWas">Sin tope</td><td class="now" data-i18n="degraded.cmp.bookNow">10 por semana; las que ya existen siguen agendadas</td></tr>
+                <tr><th scope="row" data-i18n="degraded.cmp.rem">Recordatorios automáticos</th><td class="old" data-i18n="degraded.cmp.remWas">Correo y WhatsApp activos</td><td class="now" data-i18n="degraded.cmp.remNow">En pausa para reservas nuevas</td></tr>
+                <tr><th scope="row" data-i18n="degraded.cmp.rep">Reportes</th><td class="old" data-i18n="degraded.cmp.repWas">Se generan y se programan</td><td class="now" data-i18n="degraded.cmp.repNow">Los ya generados se abren; no se generan nuevos</td></tr>
+                <tr><th scope="row" data-i18n="degraded.cmp.data">Fichas, reservas e historial</th><td class="old" data-i18n="degraded.cmp.dataWas">De la cuenta</td><td class="now" data-i18n="degraded.cmp.dataNow">Idénticos, sin cambios</td></tr>
+              </tbody>
+            </table>
+            <p class="annot" style="margin-top:12px" data-i18n="degraded.cmp.note">Los cupos no cambian: en <code>degraded</code> la API devuelve el plan <code>free-trial</code> con 2 sucursales, 3 profesionales, 1 negocio y 1 usuario. Esta tabla los lee de <code>data.plan.max_*</code>.</p>
+          </section>
+        </div>
+
+        <div class="stack">
+          <section class="card">
+            <div class="card__head"><h2 data-i18n="degraded.keep.h">Lo que se conserva</h2></div>
+            <ul class="list list--keep">
+              <li data-i18n="degraded.keep.1">Agenda, reservas tomadas y sus recordatorios ya enviados.</li>
+              <li data-i18n="degraded.keep.2">Fichas clínicas, historial de sesiones y adjuntos.</li>
+              <li data-i18n="degraded.keep.3">Usuarios, roles y permisos tal como estaban.</li>
+              <li data-i18n="degraded.keep.4">Datos fiscales e historial de pagos.</li>
+              <li data-i18n="degraded.keep.5">Las 2 sucursales y 3 profesionales que la cuenta ya tiene: el cupo no baja al degradar.</li>
+            </ul>
+            <div class="actions">
+              <button class="btn btn-outline btn-sm btn-block" type="button" disabled data-i18n="degraded.keep.export">Exportar mis datos</button>
+            </div>
+            <p class="annot" style="margin-top:10px" data-i18n="degraded.keep.exportNote">El botón va deshabilitado con el motivo a la vista: no hay endpoint de exportación todavía.</p>
+          </section>
+
+          <section class="card">
+            <div class="card__head"><h2 data-i18n="degraded.vs.h">Tres estados, tres pantallas</h2></div>
+            <table class="cmp" style="font-size:var(--bw-text-xs)">
+              <tbody>
+                <tr><th scope="row" data-i18n="degraded.vs.degraded">Degradado</th><td data-i18n="degraded.vs.degradedV">app abierta · mismos cupos 2 y 3 · sin 402</td></tr>
+                <tr><th scope="row" data-i18n="degraded.vs.grace">En gracia</th><td data-i18n="degraded.vs.graceV">app abierta · cobro pendiente · banner</td></tr>
+                <tr><th scope="row" data-i18n="degraded.vs.suspended">Suspendido</th><td data-i18n="degraded.vs.suspendedV">app bloqueada · diálogo 402</td></tr>
+              </tbody>
+            </table>
+            <div class="alert alert--ok" style="margin-top:12px">
+              <span class="alert__icon">✓</span>
+              <div><b data-i18n="degraded.vs.402">Acá no aparece el 402</b><span data-i18n="degraded.vs.402body">El diálogo «suscripción inactiva» es de suspensión. Estando degradado la cuenta funciona, así que mostrarlo hace que el usuario crea que perdió todo.</span></div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card__head"><h2 data-i18n="degraded.do.h">Qué hace el CTA</h2></div>
+            <ul class="list">
+              <li data-i18n="degraded.do.1">Lleva a la activación con el plan recomendado y el periodo elegido en el onboarding.</li>
+              <li data-i18n="degraded.do.2">Cobra el primer periodo al inscribir la tarjeta, no al día siguiente.</li>
+              <li data-i18n="degraded.do.3">Restaura los cupos del plan que se activa: ahí sí cambian, porque el plan pago tiene los suyos.</li>
+              <li data-i18n="degraded.do.4">No hay prueba nueva: <code>trial_used_at</code> lo impide.</li>
+            </ul>
+          </section>
+        </div>
+      </div>
+
+      <p class="annot" data-i18n="degraded.where">Montaje: la banda es la misma en todas las páginas, pero el artboard va en <b>Reportes</b> porque es la sección que efectivamente se apaga: ahí el vencimiento se explica solo, sin necesidad de buscar un botón bloqueado. La agenda entra como prueba de que el producto sigue abierto y el tope de reservas como el empujón medible.</p>
+      <p class="annot" data-i18n="degraded.contract">Contrato real: al vencer la prueba la fila pasa al plan <code>gratis</code> (slug <code>gratis</code>, nombre «Gratis», sin precio, <code>is_public=false</code>, <code>bookings_weekly_limit=10</code>). El medidor sale de <code>GET /api/v1/subscription/usage</code> → <code>data.bookings_week{limit, current, remaining, enforced, window_start, window_end, renews_at}</code>. <code>renews_at</code> es el lunes 00:00 y <code>window_end</code> el domingo 23:59:59: son fechas distintas y la pantalla muestra <code>renews_at</code>, nunca <code>window_end</code>, y en plan pago viene <code>limit:null</code> con <code>enforced:false</code>: se muestra «sin tope», nunca <code>0 de 0</code>. Al pasarse, <code>POST /api/v1/bookings</code> responde <b>429</b> <code>booking_weekly_limit_reached</code> con nueve claves: <code>error</code>, <code>detail</code>, <code>plan</code>, <code>limit</code>, <code>consumed</code>, <code>window_start</code>, <code>window_end</code>, <code>renews_at</code> y <code>upgrade_url</code> (esta última puede venir nula: sin link no se inventa uno). Ojo con el nombre: el 429 llama <code>consumed</code> al mismo número que <code>/usage</code> llama <code>current</code>; es un valor, no dos. Semana ISO, lunes 00:00 a domingo 23:59 en <code>America/Santiago</code>, contada por cuenta y sobre reservas vivas. Implementado y en <code>develop</code>: cadena <code>56b2176</code> (#172 trial) → <code>989601a</code> (#173 catálogo) → <code>da7bf25</code> (#174 correos) → <code>d92f151</code> (#175 tope semanal). Además, el mismo payload trae un bloque hermano <code>agent_bookings</code> con la actividad del agente: <code>created</code> es lo facturable, <code>deleted</code> es telemetría disjunta que nunca se suma, <code>cancelled</code> es un subconjunto de <code>created</code> —sumarlos cuenta doble—, <code>by_tenant.consumed</code> cuenta sólo las vivas, y <code>period_start</code>/<code>period_end</code> son la misma ventana de facturación de la cuenta (día de cobro configurable), no el mes calendario: se muestra el rango que llega, nunca «mes» ni «1 al 30», y <code>agent_bookings_coverage_start</code> marca que antes de esa fecha no hay medición, no que no hubiera actividad. Nunca pintar esos meses como cero. Y no confundir los dos bloques: <code>bookings_week</code> mide el <b>tope del plan</b> sobre todas las reservas del negocio; <code>agent_bookings</code> mide la <b>actividad del agente</b>. Son hermanos en <code>data</code>, pero no se suman ni se comparan.</p>
+    </div>
+  </main>
+</div>
+<script>
+document.getElementById('keys').addEventListener('change', function (e) {
+  document.documentElement.classList.toggle('show-keys', e.target.checked);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Inscripción OneClick Mall — paso dedicado y sus estados</title>
+<style>
+:root{
+--bw-900:#012663;--bw-800:#042661;--bw-700:#0a2862;--bw-600:#083d96;--bw-500:#0b3d95;--bw-400:#0e3b8b;
+--bw-300:#046af4;--bw-200:#60a7f0;--bw-100:#dbeafe;--bw-50:#f0f6ff;
+--surface-ground:#f0f5ff;--surface-card:#ffffff;--surface-border:#e5e7eb;--bw-surface-muted:#f3f4f6;
+--text-color:#1a2744;--text-color-secondary:#6b7280;--text-heading:#111827;--text-label:#374151;--bw-text-on-brand:#ffffff;
+--bw-payment-paid:#1FB27C;--bw-payment-partial:#ECBE51;--bw-payment-unpaid:#FD8991;
+--bw-chip-text-success:#166534;--bw-chip-text-warning:#92400e;--bw-chip-text-danger:#991b1b;--bw-chip-text-primary:#0b3d95;--bw-chip-text-secondary:#374151;
+--bw-radius-sm:4px;--bw-radius-md:6px;--bw-radius-lg:8px;--bw-radius-xl:12px;--bw-radius-pill:999px;
+--bw-text-2xs:.6875rem;--bw-text-xs:.75rem;--bw-text-sm:.875rem;--bw-text-base:1rem;--bw-text-lg:1.125rem;--bw-text-xl:1.25rem;--bw-text-2xl:1.5rem;--bw-text-3xl:1.875rem;
+--bw-control-height:2.5rem;--bw-shadow-card:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);--bw-shadow-popover:0 4px 12px rgba(0,0,0,.15);
+--bw-transition-fast:.15s;--bw-transition-base:.2s;
+--link:var(--bw-500);
+--font:'Roboto',system-ui,-apple-system,'Segoe UI',sans-serif;--mono:ui-monospace,'SFMono-Regular','Menlo',monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--font);background:var(--surface-ground);color:var(--text-color);font-size:var(--bw-text-base);line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,p{margin:0}
+a{color:var(--link)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--bw-300);outline-offset:2px}
+.shell{min-height:100vh;display:grid;grid-template-rows:auto 1fr}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 32px;background:var(--surface-card);border-bottom:1px solid var(--surface-border)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;color:var(--text-heading)}
+.brand i{width:28px;height:28px;border-radius:var(--bw-radius-md);background:var(--bw-300);color:var(--bw-text-on-brand);display:grid;place-items:center;font-size:.6875rem;font-style:normal;font-weight:700}
+.steps{display:flex;align-items:center;gap:8px;font-size:var(--bw-text-xs);color:var(--text-color-secondary)}
+.steps b{color:var(--text-heading);font-weight:600}
+.steps .sep{width:16px;height:1px;background:var(--surface-border)}
+.keystoggle{display:inline-flex;align-items:center;gap:6px;font-size:var(--bw-text-xs);color:var(--text-color-secondary);cursor:pointer;border:1px solid var(--surface-border);border-radius:var(--bw-radius-pill);padding:4px 10px;background:var(--surface-card)}
+.keystoggle input{accent-color:var(--bw-300);margin:0}
+html.show-keys [data-i18n]::after{content:attr(data-i18n);font-family:var(--mono);font-size:9px;line-height:1.4;color:var(--bw-chip-text-primary);background:color-mix(in srgb,var(--bw-300) 12%,var(--surface-card));border:1px solid color-mix(in srgb,var(--bw-300) 26%,var(--surface-border));border-radius:var(--bw-radius-sm);padding:0 4px;margin-left:6px;vertical-align:middle;white-space:nowrap;letter-spacing:0;text-transform:none}
+.wrap{max-width:1080px;margin:0 auto;padding:32px 32px 56px;display:grid;gap:20px}
+.pagehead{display:grid;gap:6px}
+.overline{font-size:var(--bw-text-2xs);text-transform:uppercase;letter-spacing:.06em;font-weight:600;color:var(--bw-500)}
+.pagehead h1{font-size:var(--bw-text-2xl);font-weight:500;color:var(--text-heading)}
+.lead{color:var(--text-color-secondary);font-size:var(--bw-text-sm);max-width:70ch}
+.cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start}
+.card{background:var(--surface-card);border:1px solid var(--surface-border);border-radius:var(--bw-radius-xl);box-shadow:var(--bw-shadow-card);padding:20px}
+.card--flat{box-shadow:none}
+.stack{display:grid;gap:16px}
+.card__head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.card__head h2{font-size:var(--bw-text-lg);font-weight:600;color:var(--text-heading)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:var(--bw-radius-pill);font-size:var(--bw-text-xs);font-weight:500;white-space:nowrap}
+.chip .dot{width:7px;height:7px;border-radius:50%;flex:none}
+.chip--ok{background:color-mix(in srgb,var(--bw-payment-paid) 18%,var(--surface-card));color:var(--bw-chip-text-success)}
+.chip--warn{background:color-mix(in srgb,var(--bw-payment-partial) 18%,var(--surface-card));color:var(--bw-chip-text-warning)}
+.chip--bad{background:color-mix(in srgb,var(--bw-payment-unpaid) 18%,var(--surface-card));color:var(--bw-chip-text-danger)}
+.chip--muted{background:var(--bw-surface-muted);color:var(--bw-chip-text-secondary)}
+.chip--info{background:color-mix(in srgb,var(--bw-300) 12%,var(--surface-card));color:var(--bw-chip-text-primary)}
+.btn{height:var(--bw-control-height);padding:0 16px;border:1px solid transparent;border-radius:var(--bw-radius-md);font:inherit;font-size:var(--bw-text-sm);font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;background:transparent;color:var(--text-color);text-decoration:none}
+.btn-primary{background:linear-gradient(180deg,color-mix(in srgb,var(--bw-text-on-brand) 10%,transparent),transparent 60%),var(--bw-300);color:var(--bw-text-on-brand);box-shadow:0 1px 2px color-mix(in srgb,var(--bw-900) 22%,transparent),inset 0 1px 0 color-mix(in srgb,var(--bw-text-on-brand) 22%,transparent)}
+.btn-outline{background:var(--surface-card);border-color:var(--surface-border)}
+.btn-ghost{color:var(--link);padding:0 8px}
+.btn[disabled]{background:var(--bw-surface-muted);color:var(--text-color-secondary);border-color:var(--surface-border);box-shadow:none;cursor:not-allowed}
+.btn-block{width:100%}
+.btn-sm{height:2rem;padding:0 12px;font-size:var(--bw-text-xs)}
+.kv{width:100%;border-collapse:collapse;font-size:var(--bw-text-sm);font-variant-numeric:tabular-nums}
+.kv th{text-align:left;font-weight:400;color:var(--text-color-secondary);padding:6px 0;vertical-align:top}
+.kv td{text-align:right;padding:6px 0}
+.kv tr + tr th,.kv tr + tr td{border-top:1px solid color-mix(in srgb,var(--surface-border) 60%,transparent)}
+.kv tr.total th,.kv tr.total td{border-top:1px solid var(--surface-border);font-weight:600;color:var(--text-heading);padding-top:10px;font-size:var(--bw-text-base)}
+.consent{display:grid;grid-template-columns:16px minmax(0,1fr);gap:10px;font-size:var(--bw-text-xs);color:var(--text-color-secondary);line-height:1.5}
+.consent input{width:16px;height:16px;margin:2px 0 0;accent-color:var(--bw-300)}
+.consent b{color:var(--text-color);font-weight:500}
+.ver{font-family:var(--mono);font-size:9px;color:var(--text-color-secondary);background:var(--bw-surface-muted);border-radius:var(--bw-radius-sm);padding:1px 5px}
+.alert{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;padding:12px;border-radius:var(--bw-radius-lg);border:1px solid;font-size:var(--bw-text-xs);line-height:1.45}
+.alert b{display:block;font-size:var(--bw-text-sm);font-weight:600;margin-bottom:2px}
+.alert--bad{background:color-mix(in srgb,var(--bw-payment-unpaid) 12%,var(--surface-card));border-color:color-mix(in srgb,var(--bw-payment-unpaid) 40%,var(--surface-border));color:var(--bw-chip-text-danger)}
+.alert--warn{background:color-mix(in srgb,var(--bw-payment-partial) 14%,var(--surface-card));border-color:color-mix(in srgb,var(--bw-payment-partial) 45%,var(--surface-border));color:var(--bw-chip-text-warning)}
+.alert--info{background:color-mix(in srgb,var(--bw-300) 7%,var(--surface-card));border-color:color-mix(in srgb,var(--bw-300) 28%,var(--surface-border));color:var(--bw-chip-text-primary)}
+.alert--ok{background:color-mix(in srgb,var(--bw-payment-paid) 12%,var(--surface-card));border-color:color-mix(in srgb,var(--bw-payment-paid) 40%,var(--surface-border));color:var(--bw-chip-text-success)}
+.alert__icon{width:20px;height:20px;border-radius:var(--bw-radius-pill);display:grid;place-items:center;font-weight:700;background:color-mix(in srgb,currentColor 16%,var(--surface-card));font-size:11px}
+.annot{font-size:var(--bw-text-xs);color:var(--text-color-secondary);border-left:2px solid var(--surface-border);padding-left:10px;line-height:1.45}
+.annot code{font-family:var(--mono);font-size:10px;color:var(--bw-chip-text-secondary);background:var(--bw-surface-muted);border-radius:var(--bw-radius-sm);padding:1px 4px}
+.muted{color:var(--text-color-secondary)}
+.small{font-size:var(--bw-text-xs)}
+ul.list{display:grid;gap:8px;margin:0;padding:0;list-style:none;font-size:var(--bw-text-sm)}
+ul.list li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:8px;align-items:start}
+ul.list li::before{content:"";width:18px;height:18px;border-radius:var(--bw-radius-pill);margin-top:1px;background:color-mix(in srgb,var(--bw-300) 14%,var(--surface-card));border:1px solid color-mix(in srgb,var(--bw-300) 30%,var(--surface-border))}
+.spin{width:22px;height:22px;border-radius:50%;border:3px solid var(--bw-100);border-top-color:var(--bw-300);animation:turn 1s linear infinite;display:inline-block}
+@keyframes turn{to{transform:rotate(360deg)}}
+.stepn{width:22px;height:22px;border-radius:50%;background:var(--bw-100);color:var(--bw-chip-text-primary);font-weight:600;display:grid;place-items:center;font-size:var(--bw-text-xs);flex:none}
+.frames{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.frame{border:1px solid var(--surface-border);border-radius:var(--bw-radius-lg);background:var(--surface-card);padding:14px;display:grid;gap:10px;align-content:start;box-shadow:var(--bw-shadow-card)}
+.frame__k{font-size:var(--bw-text-2xs);text-transform:uppercase;letter-spacing:.06em;color:var(--text-color-secondary);font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.frame h4{font-size:var(--bw-text-sm);font-weight:600;color:var(--text-heading);line-height:1.3}
+.frame p{font-size:var(--bw-text-xs);color:var(--text-color-secondary);line-height:1.45}
+.frame .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.bar{height:6px;border-radius:var(--bw-radius-pill);background:var(--bw-surface-muted);overflow:hidden}
+.bar span{display:block;height:100%;background:var(--bw-300);border-radius:inherit;transition:width .3s linear}
+.timer{font-family:var(--mono);font-size:var(--bw-text-xs);color:var(--text-color-secondary);font-variant-numeric:tabular-nums}
+.rowline{display:flex;align-items:center;gap:10px;font-size:var(--bw-text-sm)}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}.bar span{transition:none}}
+
+@media (max-width:1100px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .sidebar{display:none}
+  .chrome{position:static}
+  .topbar{flex-wrap:wrap;gap:10px;padding:10px 14px}
+  .content,.wrap{padding:14px 14px 40px;max-width:none}
+  .cols,.grid2,.grid,.outcomes,.cards2,.cards3,.trio,.roles,.states,.frames{grid-template-columns:minmax(0,1fr)!important}
+  .pagehead{display:grid;gap:10px}
+  .seg{grid-template-columns:1fr}
+  .mail{width:100%}
+  .kv,.cmp,.matrix{display:block;overflow-x:auto}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="topbar">
+    <div class="brand"><i>BW</i><span data-i18n="common.app">Bookwise</span></div>
+    <div class="steps">
+      <span data-i18n="enroll.steps.plan">1 · Plan</span><span class="sep"></span>
+      <b data-i18n="enroll.steps.card">2 · Medio de pago</b><span class="sep"></span>
+      <span data-i18n="enroll.steps.done">3 · Listo</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:14px">
+      <label class="keystoggle"><input type="checkbox" id="keys" /> <span data-i18n="common.i18n.toggle">Ver claves i18n</span></label>
+      <button class="btn btn-ghost btn-sm" type="button" data-i18n="enroll.cancel">Cancelar</button>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="pagehead">
+      <div class="overline" data-i18n="enroll.overline">Activación · paso 2 de 3</div>
+      <h1 data-i18n="enroll.h1">Inscripción de tu tarjeta en Webpay</h1>
+      <p class="lead" data-i18n="enroll.lead">Inscribimos la tarjeta una vez con OneClick Mall y desde ahí los cobros son automáticos. Bookwise nunca ve ni guarda el número de la tarjeta: eso queda en Transbank.</p>
+    </div>
+
+    <div class="cols">
+      <div class="stack">
+        <section class="card" aria-labelledby="terms-h">
+          <div class="card__head">
+            <h2 id="terms-h" data-i18n="enroll.terms.h">Antes de ir a Webpay</h2>
+            <span class="chip chip--info" data-i18n="enroll.terms.tag">cobro recurrente</span>
+          </div>
+          <ul class="list">
+            <li data-i18n="enroll.terms.1">Se cobra hoy <b>$51.990</b> por el primer mes (IVA incluido).</li>
+            <li data-i18n="enroll.terms.2">Después se cobra solo el día 17 de cada mes hasta que la suscripción se cancele.</li>
+            <li data-i18n="enroll.terms.3">El aviso llega por correo antes de cada cobro, y también si alguno falla.</li>
+            <li data-i18n="enroll.terms.4">La tarjeta se cambia y la baja se hace desde Facturación, sin llamar ni escribir.</li>
+          </ul>
+
+          <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--surface-border)">
+            <div class="consent">
+              <input type="checkbox" id="consent" checked />
+              <label for="consent">
+                <span data-i18n="enroll.consent.text">Se autoriza a Bookwise a <b>cobrar automáticamente</b> el periodo contratado con la tarjeta inscrita ahora, y los siguientes mientras la suscripción esté vigente.</span>
+                <br />
+                <span class="muted" data-i18n="enroll.consent.tos">Acepto T&amp;C y política de privacidad</span> <span class="ver">v2026-12-01</span>
+              </label>
+            </div>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px;padding-top:18px;border-top:1px solid var(--surface-border)">
+            <button class="btn btn-primary" type="button" data-i18n="enroll.cta">Ir a Webpay a inscribir la tarjeta</button>
+            <span class="small muted" data-i18n="enroll.ctaNote">Se abre webpay.cl en esta misma pestaña; la vuelta es automática.</span>
+          </div>
+        </section>
+
+        <section class="card card--flat" aria-labelledby="what-h">
+          <div class="card__head"><h2 id="what-h" data-i18n="enroll.what.h">Qué se ve en Webpay</h2></div>
+          <div style="display:grid;gap:12px">
+            <div class="rowline"><span class="stepn">1</span><span data-i18n="enroll.what.1">Se elige el banco y la identificación es como en cualquier compra.</span></div>
+            <div class="rowline"><span class="stepn">2</span><span data-i18n="enroll.what.2">Se autoriza la inscripción de la tarjeta (queda un token, no el número).</span></div>
+            <div class="rowline"><span class="stepn">3</span><span data-i18n="enroll.what.3">Se vuelve a Bookwise, donde se muestra el resultado del cobro.</span></div>
+          </div>
+          <div class="alert alert--info" style="margin-top:14px">
+            <span class="alert__icon">i</span>
+            <div>
+              <b data-i18n="enroll.what.sandbox">Si la prueba es en sandbox</b>
+              <span data-i18n="enroll.what.sandboxBody">En el ambiente de integración las tarjetas de prueba se comportan distinto: 4051 rechaza, 4052 fuerza el rechazo del banco.</span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="stack">
+        <section class="card" aria-labelledby="sum-h">
+          <div class="card__head"><h2 id="sum-h" data-i18n="enroll.sum.h">Tu compra</h2><span class="chip chip--muted" data-i18n="enroll.sum.tag">Premium</span></div>
+          <table class="kv">
+            <tbody>
+              <tr><th data-i18n="enroll.sum.plan">Plan</th><td>Premium</td></tr>
+              <tr><th data-i18n="enroll.sum.period">Periodo</th><td data-i18n="enroll.sum.periodValue">Mensual</td></tr>
+              <tr><th data-i18n="enroll.sum.net">Neto</th><td>$43.689</td></tr>
+              <tr><th data-i18n="enroll.sum.vat">IVA 19%</th><td>$8.301</td></tr>
+              <tr class="total"><th data-i18n="enroll.sum.total">Cobro de hoy</th><td>$51.990</td></tr>
+            </tbody>
+          </table>
+          <p class="annot" style="margin-top:12px" data-i18n="enroll.sum.note">Si el cobro sale rechazado, la tarjeta igual queda inscrita y el cobro se puede reintentar sin volver a Webpay.</p>
+        </section>
+
+        <section class="card card--flat" aria-labelledby="safe-h">
+          <div class="card__head"><h2 id="safe-h" data-i18n="enroll.safe.h">Por qué es seguro</h2></div>
+          <ul class="list">
+            <li data-i18n="enroll.safe.1">Certificado y pasarela de Transbank (OneClick Mall).</li>
+            <li data-i18n="enroll.safe.2">Bookwise guarda solo un identificador de usuario de la tarjeta; nunca el PAN ni el CVV.</li>
+            <li data-i18n="enroll.safe.3">La inscripción se puede revocar desde el banco cuando se quiera.</li>
+          </ul>
+        </section>
+      </div>
+    </div>
+
+    <!-- ===== matriz de estados del paso ===== -->
+    <h2 class="overline" style="margin-top:8px" data-i18n="enroll.states.h">Los seis estados del paso</h2>
+    <div class="frames">
+      <div class="frame">
+        <div class="frame__k"><span data-i18n="enroll.st.creating">1 · Creando inscripción</span><span class="chip chip--info">POST</span></div>
+        <div class="rowline"><span class="spin"></span><h4 data-i18n="enroll.st.creatingT">Preparando la inscripción</h4></div>
+        <p data-i18n="enroll.st.creatingB">Esto tarda menos de un segundo. La pestaña no se debe cerrar.</p>
+        <div class="bar" aria-hidden="true"><span style="width:35%;animation:none"></span></div>
+        <p class="annot" data-i18n="enroll.st.creatingN">El botón queda deshabilitado y no se puede disparar dos veces: una inscripción, un intento.</p>
+      </div>
+      <div class="frame">
+        <div class="frame__k"><span data-i18n="enroll.st.redirect">2 · Redirigiendo a Webpay</span><span class="timer">…</span></div>
+        <h4 data-i18n="enroll.st.redirectT">En camino a Webpay</h4>
+        <p data-i18n="enroll.st.redirectB">Si no pasa nada en 3 segundos, se entra con este botón.</p>
+        <div class="acts">
+          <a class="btn btn-primary btn-sm" href="#"><span data-i18n="enroll.st.redirectCta">Ir a Webpay ahora</span></a>
+        </div>
+        <p class="annot" data-i18n="enroll.st.redirectN">Bloqueamos el navegador atrás solo hasta el redirect; si el usuario vuelve, cae en «abandonado».</p>
+      </div>
+      <div class="frame">
+        <div class="frame__k"><span data-i18n="enroll.st.returning">3 · Volviendo con token</span><span class="chip chip--warn" data-i18n="enroll.st.returningTag">confirmando</span></div>
+        <div class="rowline"><span class="spin"></span><h4 data-i18n="enroll.st.returningT">Confirmando con el banco</h4></div>
+        <p data-i18n="enroll.st.returningB">Recibimos tu inscripción. El cobro se está confirmando: la pestaña no se cierra ni se recarga.</p>
+        <p class="annot" data-i18n="enroll.st.returningN">Timeout de 20 s → estado de error con «verificar de nuevo», nunca «reintentar el cobro».</p>
+      </div>
+      <div class="frame">
+        <div class="frame__k"><span data-i18n="enroll.st.rejected">4 · Rechazado</span><span class="chip chip--bad">bank</span></div>
+        <div class="alert alert--bad">
+          <span class="alert__icon">!</span>
+          <div><b data-i18n="enroll.st.rejectedT">El banco rechazó la inscripción</b><span data-i18n="enroll.st.rejectedB">Código 4051 · «tarjeta sin cupo para inscripciones».</span></div>
+        </div>
+        <div class="acts">
+          <button class="btn btn-primary btn-sm" type="button" data-i18n="enroll.st.rejectedCta">Probar con otra tarjeta</button>
+          <button class="btn btn-outline btn-sm" type="button" data-i18n="enroll.st.rejectedHelp">Hablar con mi banco</button>
+        </div>
+        <p class="annot" data-i18n="enroll.st.rejectedN">No culpamos al usuario ni decimos «datos incorrectos»: el motivo es del banco.</p>
+      </div>
+      <div class="frame">
+        <div class="frame__k"><span data-i18n="enroll.st.expired">5 · Expirado · sin backend</span><span class="chip chip--warn">10 min</span></div>
+        <div class="alert alert--warn">
+          <span class="alert__icon">!</span>
+          <div><b data-i18n="enroll.st.expiredT">La inscripción venció</b><span data-i18n="enroll.st.expiredB">Pasaron más de 10 minutos en Webpay. No se cobró nada.</span></div>
+        </div>
+        <div class="acts"><button class="btn btn-primary btn-sm" type="button" data-i18n="enroll.st.expiredCta">Empezar de nuevo</button></div>
+        <p class="annot" data-i18n="enroll.st.expiredN">Se crea una inscripción nueva; la anterior se descarta antes, no queda huérfana.</p>
+      </div>
+      <div class="frame">
+        <div class="frame__k"><span data-i18n="enroll.st.abandoned">6 · Abandonado · sin backend</span><span class="chip chip--muted" data-i18n="enroll.st.abandonedTag">volvió sin token</span></div>
+        <h4 data-i18n="enroll.st.abandonedT">La inscripción quedó sin terminar</h4>
+        <p data-i18n="enroll.st.abandonedB">La inscripción sigue disponible 8 minutos más. Se puede retomar o crear una nueva.</p>
+        <div class="acts">
+          <button class="btn btn-primary btn-sm" type="button" data-i18n="enroll.st.abandonedCta">Retomar</button>
+          <button class="btn btn-outline btn-sm" type="button" data-i18n="enroll.st.abandonedNew">Crear otra</button>
+        </div>
+      </div>
+      <div class="frame">
+        <div class="frame__k"><span data-i18n="enroll.st.timeout">7 · Timeout de pasarela</span><span class="chip chip--bad">502</span></div>
+        <div class="alert alert--bad">
+          <span class="alert__icon">!</span>
+          <div><b data-i18n="enroll.st.timeoutT">Webpay no respondió</b><span data-i18n="enroll.st.timeoutB">No sabemos si el cobro se hizo. Verificamos antes de reintentar.</span></div>
+        </div>
+        <div class="acts"><button class="btn btn-outline btn-sm" type="button" data-i18n="enroll.st.timeoutCta">Verificar de nuevo</button></div>
+        <p class="annot" data-i18n="enroll.st.timeoutN">Prohibido ofrecer «reintentar» directo: es la vía a cobrar dos veces.</p>
+      </div>
+      <div class="frame">
+        <div class="frame__k"><span data-i18n="enroll.st.conflict">8 · 409 · real</span><span class="chip chip--warn">409</span></div>
+        <h4 data-i18n="enroll.st.conflictT">Ya existe una inscripción en curso</h4>
+        <p data-i18n="enroll.st.conflictB">Se inició hace 40 segundos en otra pestaña. La API responde 409 <code>payment_enrollment_in_progress</code>, o <code>payment_method_already_enrolled</code> si ya hay una tarjeta. Usamos la que existe.</p>
+        <div class="acts">
+          <button class="btn btn-primary btn-sm" type="button" data-i18n="enroll.st.conflictCta">Ir a Webpay</button>
+          <button class="btn btn-ghost btn-sm" type="button" data-i18n="enroll.st.conflictDrop">Descartar y crear otra</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="alert alert--ok" style="margin-top:4px">
+      <span class="alert__icon">✓</span>
+      <div>
+        <b data-i18n="enroll.win.h">El caso que hoy no existe y hay que cubrir: volver con la suscripción ya activa</b>
+        <span data-i18n="enroll.win.body">El webhook puede confirmar el cobro antes de que el usuario vuelva. Si al aterrizar el estado ya es <code>active</code>, se muestra el éxito con el monto real, no «procesando» ni un error de token usado.</span>
+      </div>
+    </div>
+
+    <p class="annot" style="max-width:88ch" data-i18n="enroll.contract">Contrato real: <code>POST /api/v1/payment-methods/enroll</code> devuelve <code>data.redirect_url</code>; Transbank vuelve a <code>GET|POST /api/v1/billing/transbank/return</code> con <code>?status=ok|failure&amp;reason=…&amp;n=&lt;nonce&gt;</code>, y el resultado se lee con <code>GET /api/v1/payment-methods/enrollment-result?n=&lt;nonce&gt;</code>. El 409 existe en dos formas: <code>payment_enrollment_in_progress</code> y <code>payment_method_already_enrolled</code>. No hay <code>expires_at</code> ni reanudación por id, así que expirado y abandonado siguen sin backend. El reemplazo atómico (<code>replace_payment_method_id</code>) está diferido.</p>
+  </div>
+</div>
+<script>
+document.getElementById('keys').addEventListener('change', function (e) {
+  document.documentElement.classList.toggle('show-keys', e.target.checked);
+});
+</script>
+</body>
+</html>
