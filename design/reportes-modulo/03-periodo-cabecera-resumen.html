@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reportes · Dirección C · El período manda, pestaña Resumen</title>
+<style>
+  :root{
+    --bw-900:#012663; --bw-700:#0a2862; --bw-600:#083d96; --bw-500:#0b3d95; --bw-300:#046af4;
+    --bw-200:#60a7f0; --bw-100:#dbeafe; --bw-50:#f0f6ff;
+    --bw-success:#22c55e;
+    --bw-status-asiste:#1FB27C; --bw-status-reservado:#77D0FA;
+    --surface-ground:#f0f5ff; --surface-card:#ffffff; --surface-border:#e5e7eb; --bw-surface-muted:#f3f4f6;
+    --text-color:#1a2744; --text-color-secondary:#6b7280; --text-heading:#111827; --text-label:#374151;
+    --bw-tab-color:var(--bw-500);
+    --bw-chip-text-success:#166534; --bw-chip-text-danger:#991b1b;
+    --bw-text-2xs:0.6875rem; --bw-text-xs:0.75rem; --bw-text-sm:0.875rem; --bw-text-base:1rem;
+    --bw-text-lg:1.125rem; --bw-text-xl:1.25rem; --bw-text-2xl:1.5rem; --bw-text-3xl:1.875rem; --bw-text-4xl:2.25rem;
+    --bw-space-sm:.5rem; --bw-space-md:1rem; --bw-space-lg:1.5rem; --bw-space-xl:2rem;
+    --bw-radius-md:6px; --bw-radius-lg:8px; --bw-radius-pill:999px;
+    --bw-control-height:2.5rem; --bw-app-header-height:4.1875rem;
+    --bw-shadow-card:0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+    --sidebar-bg-from:var(--bw-900); --sidebar-bg-to:var(--bw-600);
+    --sidebar-text:rgba(255,255,255,.68); --sidebar-hover-bg:rgba(255,255,255,.08);
+    --sidebar-active-bg:rgba(255,255,255,.14); --sidebar-active-border:var(--bw-300);
+    --sidebar-divider:rgba(255,255,255,.1);
+  }
+  *{box-sizing:border-box;margin:0}
+  body{font-family:'Roboto',-apple-system,'Segoe UI',sans-serif;font-size:var(--bw-text-base);line-height:1.5;color:var(--text-color);background:var(--surface-ground);display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+  a{color:inherit;text-decoration:none} button{font:inherit;cursor:pointer}
+  .side{background:linear-gradient(180deg,var(--sidebar-bg-from),var(--sidebar-bg-to));color:var(--sidebar-text);padding:var(--bw-space-lg) var(--bw-space-md);font-size:var(--bw-text-sm)}
+  .side .logo{color:#fff;font-weight:600;font-size:var(--bw-text-lg);padding:0 var(--bw-space-sm) var(--bw-space-md);border-bottom:1px solid var(--sidebar-divider);margin-bottom:var(--bw-space-md)}
+  .side a{display:block;padding:.45rem var(--bw-space-sm);border-radius:var(--bw-radius-md);color:var(--sidebar-text)}
+  .side a.on{background:var(--sidebar-active-bg);color:#fff;box-shadow:inset 2px 0 0 var(--sidebar-active-border)}
+  .main{display:flex;flex-direction:column;min-width:0}
+  .top{height:var(--bw-app-header-height);background:var(--surface-card);border-bottom:1px solid var(--surface-border);display:flex;align-items:center;padding:0 var(--bw-space-lg);font-size:var(--bw-text-sm)}
+  .top .biz{font-weight:600;color:var(--text-heading)} .top .biz span{display:block;font-weight:400;font-size:var(--bw-text-xs);color:var(--text-color-secondary)}
+  .top .who{margin-left:auto;color:var(--text-label);display:flex;gap:var(--bw-space-sm);align-items:center}
+  .avatar{width:2rem;height:2rem;border-radius:var(--bw-radius-pill);background:var(--bw-100);color:var(--bw-500);display:grid;place-items:center;font-weight:600;font-size:var(--bw-text-sm)}
+  .page{padding:var(--bw-space-lg) var(--bw-space-xl) var(--bw-space-xl);display:flex;flex-direction:column;gap:var(--bw-space-lg);max-width:1280px;width:100%;margin:0 auto}
+  h1{font-size:var(--bw-text-2xl);font-weight:500;color:var(--text-heading)}
+  h2{font-size:var(--bw-text-lg);font-weight:500;color:var(--text-heading)}
+  .ov{font-size:var(--bw-text-2xs);letter-spacing:.06em;text-transform:uppercase;color:var(--text-color-secondary)}
+  .tabs{display:flex;gap:var(--bw-space-lg);border-bottom:1px solid var(--surface-border)}
+  .tabs a{padding:.6rem 0 .7rem;color:var(--text-color-secondary);border-bottom:2px solid transparent}
+  .tabs a.on{color:var(--bw-tab-color);font-weight:600;border-bottom-color:var(--bw-tab-color)}
+  .period-head{display:flex;align-items:center;gap:var(--bw-space-md);flex-wrap:wrap}
+  .period-head .sel{font-size:var(--bw-text-2xl);font-weight:700;color:var(--text-heading);letter-spacing:-0.01em}
+  .period-head select{height:var(--bw-control-height);border:1px solid var(--surface-border);border-radius:var(--bw-radius-md);background:var(--surface-card);padding:0 .6rem}
+  .pill{display:inline-flex;align-items:center;gap:.3rem;font-size:var(--bw-text-sm);padding:.2rem .8rem;border-radius:var(--bw-radius-pill);border:1px solid var(--surface-border);background:var(--surface-card);color:var(--text-label)}
+  .pill.on{border-color:var(--bw-300);background:var(--bw-50);color:var(--bw-500);font-weight:600}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--bw-space-md)}
+  .kpi{background:var(--surface-card);border:1px solid var(--surface-border);border-radius:var(--bw-radius-lg);box-shadow:var(--bw-shadow-card);padding:var(--bw-space-md) var(--bw-space-lg)}
+  .kpi.dark{background:var(--bw-900);border-color:var(--bw-900)}
+  .kpi.dark .ov{color:rgba(255,255,255,.6)} .kpi.dark .num{color:#fff}
+  .kpi.dark a{color:var(--bw-200);font-size:var(--bw-text-sm)}
+  .kpi .num{font-size:var(--bw-text-3xl);font-weight:700;color:var(--text-heading);letter-spacing:-0.01em}
+  .kpi .vs{display:flex;align-items:center;gap:.4rem;font-size:var(--bw-text-sm);margin-top:.15rem;color:var(--text-color-secondary)}
+  .delta{display:inline-flex;align-items:center;font-weight:600;padding:.1rem .5rem;border-radius:var(--bw-radius-pill)}
+  .delta.up{color:var(--bw-chip-text-success);background:color-mix(in srgb,var(--bw-success) 14%,transparent)}
+  .delta.down{color:var(--bw-chip-text-danger);background:color-mix(in srgb,#ef4444 14%,transparent)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--bw-space-md)}
+  .card{background:var(--surface-card);border:1px solid var(--surface-border);border-radius:var(--bw-radius-lg);box-shadow:var(--bw-shadow-card);padding:var(--bw-space-lg)}
+  .card header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:var(--bw-space-md)}
+  .legend{display:flex;gap:var(--bw-space-md);justify-content:center;font-size:var(--bw-text-xs);color:var(--text-label);margin-top:var(--bw-space-sm)}
+  .legend i{display:inline-block;width:.7rem;height:.7rem;border-radius:2px;margin-right:.3rem;vertical-align:-1px}
+  .bars{display:flex;flex-direction:column;gap:.6rem}
+  .brow{display:grid;grid-template-columns:3rem 1fr 4rem;gap:var(--bw-space-sm);align-items:center;font-size:var(--bw-text-sm)}
+  .brow .track{height:.55rem;background:var(--bw-surface-muted);border-radius:var(--bw-radius-pill);overflow:hidden}
+  .brow .track i{display:block;height:100%;border-radius:var(--bw-radius-pill)}
+  .brow .v{color:var(--text-label);text-align:right;font-variant-numeric:tabular-nums}
+  .note{font-size:var(--bw-text-xs);color:var(--text-color-secondary)}
+  @media (prefers-reduced-motion: reduce){ *{transition:none!important;animation:none!important} }
+</style>
+</head>
+<body>
+  <nav class="side" aria-label="Navegación principal">
+    <div class="logo">Bookwise</div>
+    <a href="#" class="on" aria-current="page">Reportes</a>
+    <a href="#">Ubicaciones</a><a href="#">Profesionales</a><a href="#">Agenda</a>
+    <a href="#">Clientes</a><a href="#">Servicios y packs</a>
+    <a href="#">Facturación</a><a href="#">Configuraciones</a>
+  </nav>
+  <div class="main">
+    <header class="top">
+      <div class="biz">Kinesilk<span>RUT 77.123.456-7</span></div>
+      <div class="who"><span class="avatar">SK</span> Sebastian Quevedo</div>
+    </header>
+
+    <main class="page">
+      <nav class="tabs" aria-label="Secciones de reportes">
+        <a href="#" class="on" aria-current="page">Resumen</a>
+        <a href="#">Reservas</a>
+        <a href="#">Ventas</a>
+      </nav>
+
+      <!-- El período es la cabecera: una sola decisión gobierna toda la página -->
+      <div class="period-head">
+        <span class="ov">Período</span>
+        <span class="sel">Esta semana</span>
+        <select aria-label="Cambiar período"><option>Esta semana</option><option>Últimos 7 días</option><option>Últimos 30 días</option><option>Este mes</option><option>Rango personalizado…</option></select>
+        <span class="pill on">Comparar: período anterior</span>
+        <span class="pill">Sucursal: todas</span>
+      </div>
+      <p class="note">22 – 28 dic 2026 · comparado con 14 – 20 dic 2026</p>
+
+      <section class="kpis" aria-label="Indicadores de la semana">
+        <div class="kpi dark">
+          <div class="ov">Total de reservas</div>
+          <div class="num">22</div>
+          <div><a href="#">Ver detalles</a></div>
+        </div>
+        <div class="kpi">
+          <div class="ov">Atenciones</div>
+          <div class="num">19</div>
+          <div class="vs"><span class="delta up">↗ +12%</span> vs período anterior</div>
+        </div>
+        <div class="kpi">
+          <div class="ov">Nuevos clientes</div>
+          <div class="num">1</div>
+          <div class="vs"><span class="delta up">↗ 0%</span> vs período anterior</div>
+        </div>
+        <div class="kpi">
+          <div class="ov">Ventas facturadas</div>
+          <div class="num">$201.970</div>
+          <div class="vs"><span class="delta down">↘ −65,6%</span> vs período anterior</div>
+        </div>
+      </section>
+
+      <div class="grid">
+        <section class="card" aria-label="Ocupación por día">
+          <header><h2>Factor de ocupación</h2></header>
+          <div class="bars">
+            <div class="brow"><span>Lun</span><div class="track"><i style="width:44%;background:var(--bw-200)"></i></div><span class="v">44%</span></div>
+            <div class="brow"><span>Mar</span><div class="track"><i style="width:8%;background:var(--bw-200)"></i></div><span class="v">8%</span></div>
+            <div class="brow"><span>Mié</span><div class="track"><i style="width:0%;background:var(--bw-200)"></i></div><span class="v">0%</span></div>
+            <div class="brow"><span>Jue</span><div class="track"><i style="width:0%;background:var(--bw-200)"></i></div><span class="v">0%</span></div>
+            <div class="brow"><span>Vie</span><div class="track"><i style="width:0%;background:var(--bw-200)"></i></div><span class="v">0%</span></div>
+            <div class="brow"><span>Sáb</span><div class="track"><i style="width:0%;background:var(--bw-200)"></i></div><span class="v">0%</span></div>
+          </div>
+          <p class="note" style="margin-top:var(--bw-space-md)">Ocupación sobre horas disponibles de la semana.</p>
+        </section>
+
+        <section class="card" aria-label="Ventas facturadas por día">
+          <header><h2>Ventas facturadas</h2><span class="note">$201.970 ingresos del período</span></header>
+          <svg viewBox="0 0 420 150" width="100%" height="150" role="img" aria-label="Ventas facturadas por día de la semana">
+            <g stroke="#e5e7eb"><line x1="35" y1="20" x2="420" y2="20"/><line x1="35" y1="60" x2="420" y2="60"/><line x1="35" y1="100" x2="420" y2="100"/><line x1="35" y1="140" x2="420" y2="140"/></g>
+            <g font-size="10" fill="#6b7280" text-anchor="end"><text x="29" y="23">250k</text><text x="29" y="63">150k</text><text x="29" y="103">50k</text><text x="29" y="143">0</text></g>
+            <path d="M45 138 L105 50 L165 138 L225 138 L285 138 L345 138 L405 138" fill="none" stroke="var(--bw-status-asiste)" stroke-width="2.4"/>
+            <circle cx="105" cy="50" r="3.5" fill="var(--bw-status-asiste)"/>
+            <g font-size="10" fill="#6b7280" text-anchor="middle"><text x="45" y="149">Dom</text><text x="105" y="149">Lun</text><text x="165" y="149">Mar</text><text x="225" y="149">Mié</text><text x="285" y="149">Jue</text><text x="345" y="149">Vie</text><text x="405" y="149">Sáb</text></g>
+          </svg>
+        </section>
+      </div>
+
+      <div class="grid">
+        <section class="card" aria-label="Origen de las reservas">
+          <header><h2>Origen de las reservas</h2></header>
+          <svg viewBox="0 0 42 42" width="130" height="130" role="img" aria-label="Origen: 95% desde la agenda, 5% en línea">
+            <circle cx="21" cy="21" r="15.9" fill="none" stroke="#f3f4f6" stroke-width="6"/>
+            <circle cx="21" cy="21" r="15.9" fill="none" stroke="var(--bw-300)" stroke-width="6" stroke-dasharray="95 5" stroke-dashoffset="25" transform="rotate(-90 21 21)"/>
+            <circle cx="21" cy="21" r="15.9" fill="none" stroke="var(--bw-200)" stroke-width="6" stroke-dasharray="5 95" stroke-dashoffset="-70" transform="rotate(-90 21 21)"/>
+          </svg>
+          <div class="legend">
+            <span><i style="background:var(--bw-300)"></i>Agenda: 95% <span class="delta down">−4,5 pts</span></span>
+            <span><i style="background:var(--bw-200)"></i>En línea: 5% <span class="delta up">+100%</span></span>
+          </div>
+          <p class="note" style="margin-top:var(--bw-space-md)">22 reservas totales del período.</p>
+        </section>
+
+        <section class="card" aria-label="Recordatorios del período">
+          <header><h2>Recordatorios</h2></header>
+          <div class="bars">
+            <div class="brow"><span style="grid-template-columns:auto 1fr 3rem;display:grid;gap:.6rem;align-items:center"><span>WhatsApp enviados</span><div class="track"><i style="width:3%;background:var(--bw-200)"></i></div><span class="v">3%</span></span></div>
+            <div class="brow"><span style="grid-template-columns:auto 1fr 3rem;display:grid;gap:.6rem;align-items:center"><span>WhatsApp confirmados</span><div class="track"><i style="width:66%;background:var(--bw-status-asiste)"></i></div><span class="v">66%</span></span></div>
+            <div class="brow"><span style="grid-template-columns:auto 1fr 3rem;display:grid;gap:.6rem;align-items:center"><span>Emails enviados</span><div class="track"><i style="width:72%;background:var(--bw-200)"></i></div><span class="v">72%</span></span></div>
+            <div class="brow"><span style="grid-template-columns:auto 1fr 3rem;display:grid;gap:.6rem;align-items:center"><span>Emails confirmados</span><div class="track"><i style="width:6%;background:var(--bw-300)"></i></div><span class="v">6%</span></span></div>
+          </div>
+        </section>
+      </div>
+
+      <p class="note">Esta pestaña conserva el dashboard actual tal como está: sucursales activas, profesionales, citas de hoy y pendientes, citas por día y por sucursal.</p>
+    </main>
+  </div>
+</body>
+</html>

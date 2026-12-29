@@ -1,0 +1,42 @@
+# Módulo Reportes: pestañas Resumen / Reservas / Ventas con períodos comparables
+
+Feature: rediseñar el ex-dashboard (`/admin`) como vista de Reportes con pestañas, agregando reportes de Ventas y Reservas con períodos seleccionables y variación % contra período anterior; el dashboard actual se conserva íntegro como pestaña Resumen. Después del diseño, implementación con datos reales.
+
+## Specs
+
+S1 — «queremos tener reporte de ventas con periodos seleccionables» — pestaña Ventas con selector de período.
+
+S2 — «reportes utiles como cantidad de atenciones, con porcentaje de aumento o disminucion» — KPIs de atenciones/reservas con variación % contra período anterior.
+
+S3 — «yo las pondria en pestañas dentro de la vista que ya tenemos como reportes (ex dashboard), la vista actual la dejaria en resumen diria» — estructura: Resumen | Reservas | Ventas como pestañas de una misma vista.
+
+S4 — «lo que era dashboard, ya es bastante util asi como esta» — nada del dashboard actual se pierde ni se reescribe; vive en la pestaña Resumen.
+
+S5 — Modelado sobre la plataforma real (referencias capturadas en `pruebas-front/capturas/reportes-ref/`): Reporte de reservas (KPIs + comparación, reservas por hora, origen, por estado, evolución reservas+ingresos, top 3 servicios con % variación, clientes nuevos vs recurrentes) y Reporte de ventas (total, cantidad, venta promedio con % variación, ventas por tipo de ítem, por período con línea comparativa, por categoría y por servicio con % variación).
+
+S6 — Diseño con nuestro system (`design/system.md`, tokens `_tokens.scss` + `_primeng-bridge.scss`) vía gentle-design; implementación posterior cableando datos reales (T posterior).
+
+S7 — El humano monitorea riesgos: la vista se prueba contra datos reales del cliente; nada de toques de datos en la plataforma externa.
+
+## Tasks
+
+- T1 (S5, S6) — Referencias capturadas: `agendapro-reportes-resumen.png`, `agendapro-reporte-reservas.png`, `agendapro-reporte-ventas.png` (+ resumen de ventas de caja). Commit: docs.
+- T2 (S1-S6) — Direcciones de diseño en `design/reportes-modulo/` (3 direcciones desktop + mobile), canvas abierto para revisión del humano. Commit: docs(design).
+- T3 (S6) — Handoff del artboard elegido e implementación en el worktree `feat/dashboard-reportes` (:4201), con datos reales de la API local. Commit(s): feat(reports).
+- T4 (S1, S2, S6) — **ABIERTA por handoff del dueño**: implementar artboard `01-tabs-kpis-hero.html` (Ventas con KPIs héroe) en el stack real (Angular + PrimeNG + tokens system.md), con pestañas Resumen|Reservas|Ventas, Resumen conservando el dashboard actual (S4). Cableado de datos real queda para el contrato de BE REPORTES (`reports/sales`, `reports/bookings` — contrato enviado a 01a2bfd7 el 2026-12-27).
+
+## Log
+
+L1 — Pedido original (verbatim): «ok, dime si estas en un worktree aparte del principal porque quiero que retomes t tarea original que era trabajar en el modulo de reportes, queremos tener reporte de ventas con periodos seleccionables, reportes utiles como cantidad de atenciones, con porcentaje de aumento o disminucion, quiero que rediseñes, lo que ya existe puede quedarse en un tab dedicado dentro de la misma vista, porque lo que era dashboard, ya es bastante util asi como esta, de cualquier manera, te deje en ego-browser un space que se llama Reportes, ahi quiero que revises como esta estructurada la pagina de reportes que copies el diseño y que lanzes un gentle-design para hacerlo con nuestro system design y luego le cablees los datos de nuestra plataforma, alla en el space tendras mucho cuidado de no clickear ni modificar ningun dato porque estas logeado con los datos reales del cliente Kinesilk en esa plataforma.»
+
+L2 — Aclaración del humano (verbatim): «tienes en el nav superior un link que dice reservas, ahi habra : resumen, reporte de reservas, reporte de ventas, quiero que analices esas secciones todas, yo las pondria en pestañas dentro de la vista que ya tenemos como reportes (ex dashboard), la vista actual la dejaria en resumen diria, pero aun asi revisa lo que ya te deje en el space Reportes en ego-browser».
+
+L3 — Referencias capturadas de AgendaPro (Kinesilk real, sin clickear nada): Reportes › Resumen (`/`), Reportes › Reserva de reservas (`/bookings-reports?from/to/compareFrom/compareTo` — la comparación es nativa del selector), Reportes › Reporte de ventas (`/sales_report`), y Ventas › Resumen de ventas (`/sales/summary`). Archivos en `pruebas-front/capturas/reportes-ref/`.
+
+L4 — Contexto técnico: la vista vive en el worktree `feat/dashboard-reportes` (:4201); el dashboard actual es `features/admin/dashboard/admin-dashboard.component.*` y ya expone stats (Locations, Profesionales, Citas Hoy, Citas Pendientes) y charts (Citas por Día, Por sucursal, Suma, Total). La ruta `/admin` ya se llama Reportes en el nav tras el renombre.
+
+L5 — Diseño creado: `design/reportes-modulo/` con 4 artboards: 01-tabs-kpis-hero.html (Ventas: KPIs héroe + desgloses con % por fila), 02-tabs-reservas-comparacion.html (Reservas: comparación sin cajas, donuts, destacados), 03-periodo-cabecera-resumen.html (Resumen: el período es la cabecera + dashboard actual conservado), 04-mobile-390.html (Ventas mobile). Contenido realista inspirado en las capturas de AgendaPro (Kinesilk: depilación láser, tatuajes, packs). Enlazado a este doc vía design.json `feature`.
+
+L6 — Handoff del dueño (2026-12-27): elegir artboard `01-tabs-kpis-hero.html` (A · Ventas con KPIs héroe) para implementación en el stack real. Progreso reportado con gentle_design handoff (in_progress). Cableado de datos real queda para el contrato de BE REPORTES (reports/sales, reports/bookings — contrato completo enviado a 01a2bfd7: dos rangos, agregados + series diarias de ambos períodos, deltas calculados en front, ocupación por capacidad horaria).
+
+L7 — (2026-12-29) El worker del artboard 01 murió por cuota (402) sin escribir código; T4 sigue abierta y se retoma. Woo-sync PR2 quedó en manos del consolidador (`5153d13`).
