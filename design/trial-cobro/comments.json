@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "comments": [
+    {
+      "id": "adle3o6a",
+      "file": "11-mobile-p0.html",
+      "selector": "body > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(3) > button:nth-of-type(2)",
+      "excerpt": "Comparar los 4 planes",
+      "comment": "hacia donde lleva esto, haz que todos los elementos que tengan interaccion las completen, siempre con datos reales, o que conecten hacia donde prometen",
+      "createdAt": "2026-12-11T00:17:57.169Z",
+      "status": "resolved",
+      "sentAt": "2026-12-11T00:17:57.193Z",
+      "resolvedAt": "2026-12-11T00:18:37.519Z",
+      "resolution": "Comparar abre una hoja con los 4 precios reales del catálogo; el toggle mes/año actualiza monto, neto e IVA; cada CTA enlaza al paso real del flujo o queda bloqueado con el motivo."
+    },
+    {
+      "id": "jkl37eof",
+      "file": "06-dia-8-degradado.html",
+      "selector": "body > div > aside > nav > a:nth-of-type(1)",
+      "excerpt": "Agenda",
+      "comment": "porque lo pusiste en agenda?",
+      "createdAt": "2026-12-11T00:18:27.589Z",
+      "status": "resolved",
+      "sentAt": "2026-12-11T00:18:27.598Z",
+      "resolvedAt": "2026-12-11T00:19:04.870Z",
+      "resolution": "Montaje movido a Configuraciones › Sucursales, que es donde el vencimiento cambia algo; la agenda queda como prueba de vida con link real a /admin/calendar."
+    },
+    {
+      "id": "jjdxl271",
+      "file": "12-mobile-estados.html",
+      "selector": "body > div:nth-of-type(2) > div:nth-of-type(6) > div:nth-of-type(2) > div:nth-of-type(2) > label:nth-of-type(2)",
+      "excerpt": "Ahora, con reembolso Devolvemos los 14 días no usados.",
+      "comment": "no hemos planificado reembolso",
+      "createdAt": "2026-12-11T00:33:34.679Z",
+      "status": "resolved",
+      "sentAt": "2026-12-11T00:33:34.700Z",
+      "resolvedAt": "2026-12-11T00:33:49.814Z",
+      "resolution": "Quité la opción de reembolso: la baja es una sola salida, al final del período con cancel_at_period_end y fecha de cancel_effective_at."
+    },
+    {
+      "id": "t5u3471q",
+      "file": "12-mobile-estados.html",
+      "selector": "body > div:nth-of-type(2) > div:nth-of-type(6) > div:nth-of-type(2) > div:nth-of-type(2) > div",
+      "excerpt": "i Tus datos quedan 90 días Puedes exportar agenda, fichas y comprobantes.",
+      "comment": "no necesitas decir esto",
+      "createdAt": "2026-12-11T00:33:45.793Z",
+      "status": "resolved",
+      "sentAt": "2026-12-11T00:33:45.800Z",
+      "resolvedAt": "2026-12-11T00:34:08.747Z",
+      "resolution": "Quité el aviso de retención de 90 días de la pantalla de baja; el copy de usuario ahora dice solo la fecha y cómo revertir."
+    },
+    {
+      "id": "upl5lf9c",
+      "file": "06-dia-8-degradado.html",
+      "selector": "body > div > aside > nav > a:nth-of-type(4)",
+      "excerpt": "Reportes ◼",
+      "comment": "podemos usar este para actualizar dashboard, reportes me parece mas adecuado",
+      "createdAt": "2026-12-11T00:39:09.313Z",
+      "status": "resolved",
+      "sentAt": "2026-12-11T00:39:09.357Z",
+      "resolvedAt": "2026-12-11T00:39:28.838Z",
+      "resolution": "El degradado ahora se monta en Reportes: la tarjeta del tope de sucursales pasó a «Reportes en pausa» y el ítem del sidebar muestra «en pausa» en vez del rombo mudo."
+    },
+    {
+      "id": "m8abwm8e",
+      "file": "03-primer-cobro.html",
+      "selector": "body > div > main > div > div:nth-of-type(2) > section:nth-of-type(1) > div:nth-of-type(3)",
+      "excerpt": "DTE Boleta electrónica en preparación Sin recurso de comprobante todavía: el pago es válido y la boleta queda pendiente de emisión (DTE no implementado). Descargar",
+      "comment": "Esto es claro para el agente pero no lo necesita ver nuestro cliente aun.",
+      "createdAt": "2026-12-11T01:13:02.505Z",
+      "status": "resolved",
+      "sentAt": "2026-12-11T01:13:02.563Z",
+      "resolvedAt": "2026-12-11T01:13:20.682Z",
+      "resolution": "Saqué la fila de boleta de la pantalla del cliente; la explicación del DTE quedó como nota interna de diseño."
+    }
+  ]
+}

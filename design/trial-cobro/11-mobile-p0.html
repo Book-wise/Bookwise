@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mobile 390 — activación, inscripción, cobro y gracia</title>
+<style>
+:root{
+--bw-900:#012663;--bw-800:#042661;--bw-700:#0a2862;--bw-600:#083d96;--bw-500:#0b3d95;--bw-400:#0e3b8b;
+--bw-300:#046af4;--bw-200:#60a7f0;--bw-100:#dbeafe;--bw-50:#f0f6ff;
+--surface-ground:#f0f5ff;--surface-card:#ffffff;--surface-border:#e5e7eb;--bw-surface-muted:#f3f4f6;
+--text-color:#1a2744;--text-color-secondary:#6b7280;--text-heading:#111827;--text-label:#374151;--bw-text-on-brand:#ffffff;
+--bw-payment-paid:#1FB27C;--bw-payment-partial:#ECBE51;--bw-payment-unpaid:#FD8991;
+--bw-chip-text-success:#166534;--bw-chip-text-warning:#92400e;--bw-chip-text-danger:#991b1b;--bw-chip-text-primary:#0b3d95;--bw-chip-text-secondary:#374151;
+--bw-radius-sm:4px;--bw-radius-md:6px;--bw-radius-lg:8px;--bw-radius-xl:12px;--bw-radius-pill:999px;
+--bw-text-2xs:.6875rem;--bw-text-xs:.75rem;--bw-text-sm:.875rem;--bw-text-base:1rem;--bw-text-lg:1.125rem;--bw-text-xl:1.25rem;--bw-text-2xl:1.5rem;--bw-text-3xl:1.875rem;
+--bw-control-height:2.5rem;--bw-shadow-card:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+--link:var(--bw-500);
+--font:'Roboto',system-ui,-apple-system,'Segoe UI',sans-serif;--mono:ui-monospace,'SFMono-Regular','Menlo',monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--font);background:var(--surface-ground);color:var(--text-color);font-size:var(--bw-text-base);line-height:1.5;-webkit-font-smoothing:antialiased;padding:20px 0 40px}
+h1,h2,h3,h4,p{margin:0}
+a{color:var(--link)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--bw-300);outline-offset:2px}
+.head{padding:0 20px 18px}
+.overline{font-size:var(--bw-text-2xs);text-transform:uppercase;letter-spacing:.06em;font-weight:600;color:var(--bw-500)}
+.head h1{font-size:var(--bw-text-xl);font-weight:500;color:var(--text-heading);margin-top:4px;line-height:1.25}
+.lead{color:var(--text-color-secondary);font-size:var(--bw-text-xs);margin-top:6px;line-height:1.5}
+.keystoggle{display:inline-flex;align-items:center;gap:6px;font-size:var(--bw-text-2xs);color:var(--text-color-secondary);cursor:pointer;border:1px solid var(--surface-border);border-radius:var(--bw-radius-pill);padding:4px 10px;background:var(--surface-card);margin-top:10px}
+.keystoggle input{accent-color:var(--bw-300);margin:0}
+html.show-keys [data-i18n]::after{content:attr(data-i18n);font-family:var(--mono);font-size:8px;line-height:1.4;color:var(--bw-chip-text-primary);background:color-mix(in srgb,var(--bw-300) 12%,var(--surface-card));border:1px solid color-mix(in srgb,var(--bw-300) 26%,var(--surface-border));border-radius:var(--bw-radius-sm);padding:0 3px;margin-left:4px;vertical-align:middle;white-space:nowrap;letter-spacing:0;text-transform:none}
+.wrap{padding:0 20px;display:grid;gap:26px}
+.scrlabel{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:var(--bw-text-2xs);text-transform:uppercase;letter-spacing:.06em;color:var(--text-color-secondary);font-weight:600;margin-bottom:8px}
+.scr{position:relative;width:390px;max-width:100%;background:var(--surface-card);border:1px solid var(--surface-border);border-radius:var(--bw-radius-xl);box-shadow:var(--bw-shadow-card);overflow:hidden}
+.scrtop{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border-bottom:1px solid var(--surface-border);font-size:var(--bw-text-xs);color:var(--text-color-secondary)}
+.scrtop b{font-size:var(--bw-text-sm);color:var(--text-heading);font-weight:500}
+.scrb{padding:14px;display:grid;gap:12px}
+.scrf{padding:12px 14px 16px;border-top:1px solid var(--surface-border);background:var(--surface-card);display:grid;gap:8px;position:sticky;bottom:0}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:var(--bw-radius-pill);font-size:var(--bw-text-2xs);font-weight:500;white-space:nowrap}
+.chip .dot{width:6px;height:6px;border-radius:50%;flex:none}
+.chip--ok{background:color-mix(in srgb,var(--bw-payment-paid) 18%,var(--surface-card));color:var(--bw-chip-text-success)}
+.chip--warn{background:color-mix(in srgb,var(--bw-payment-partial) 18%,var(--surface-card));color:var(--bw-chip-text-warning)}
+.chip--bad{background:color-mix(in srgb,var(--bw-payment-unpaid) 18%,var(--surface-card));color:var(--bw-chip-text-danger)}
+.chip--muted{background:var(--bw-surface-muted);color:var(--bw-chip-text-secondary)}
+.chip--info{background:color-mix(in srgb,var(--bw-300) 12%,var(--surface-card));color:var(--bw-chip-text-primary)}
+.api{display:inline-flex;align-items:center;font-family:var(--mono);font-size:8px;color:var(--bw-chip-text-primary);background:color-mix(in srgb,var(--bw-300) 10%,var(--surface-card));border:1px solid color-mix(in srgb,var(--bw-300) 24%,var(--surface-border));border-radius:var(--bw-radius-sm);padding:1px 4px;white-space:nowrap;vertical-align:2px}
+.btn{height:var(--bw-control-height);padding:0 14px;border:1px solid transparent;border-radius:var(--bw-radius-md);font:inherit;font-size:var(--bw-text-sm);font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;background:transparent;color:var(--text-color);text-decoration:none;width:100%}
+.btn-primary{background:linear-gradient(180deg,color-mix(in srgb,var(--bw-text-on-brand) 10%,transparent),transparent 60%),var(--bw-300);color:var(--bw-text-on-brand);box-shadow:0 1px 2px color-mix(in srgb,var(--bw-900) 22%,transparent),inset 0 1px 0 color-mix(in srgb,var(--bw-text-on-brand) 22%,transparent)}
+.btn-outline{background:var(--surface-card);border-color:var(--surface-border)}
+.btn-ghost{color:var(--link);border:0;height:auto;padding:6px 0;font-size:var(--bw-text-xs)}
+.btn[disabled]{background:var(--bw-surface-muted);color:var(--text-color-secondary);border-color:var(--surface-border);box-shadow:none;cursor:not-allowed}
+.rec{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:var(--bw-radius-lg);background:color-mix(in srgb,var(--bw-300) 7%,var(--surface-card));border:1px solid color-mix(in srgb,var(--bw-300) 24%,var(--surface-border));font-size:var(--bw-text-xs)}
+.rec b{font-weight:600;color:var(--text-heading)}
+.badge{font-size:8px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--bw-chip-text-primary);background:var(--surface-card);border:1px solid color-mix(in srgb,var(--bw-300) 30%,var(--surface-border));border-radius:var(--bw-radius-pill);padding:2px 7px}
+.amount{font-size:var(--bw-text-3xl);font-weight:500;color:var(--text-heading);letter-spacing:-.01em;font-variant-numeric:tabular-nums;line-height:1.1}
+.per{font-size:var(--bw-text-xs);color:var(--text-color-secondary)}
+.tax{font-size:var(--bw-text-2xs);color:var(--text-color-secondary);font-variant-numeric:tabular-nums}
+.seg{display:grid;gap:8px}
+.seg-opt{display:block;position:relative}
+.seg-opt input{position:absolute;opacity:0;width:1px;height:1px}
+.seg-body{display:grid;gap:1px;padding:10px 12px;border:1px solid var(--surface-border);border-radius:var(--bw-radius-lg);cursor:pointer}
+.seg-opt input:checked + .seg-body{border-color:var(--bw-300);background:color-mix(in srgb,var(--bw-300) 6%,var(--surface-card));box-shadow:inset 0 0 0 1px var(--bw-300)}
+.seg-opt input:focus-visible + .seg-body{outline:2px solid var(--bw-300);outline-offset:2px}
+.seg-t{display:flex;align-items:center;gap:6px;font-size:var(--bw-text-sm);font-weight:600;color:var(--text-heading)}
+.seg-p{font-size:var(--bw-text-base);color:var(--text-heading);font-variant-numeric:tabular-nums}
+.seg-n{font-size:var(--bw-text-2xs);color:var(--text-color-secondary)}
+.kv{width:100%;border-collapse:collapse;font-size:var(--bw-text-xs);font-variant-numeric:tabular-nums}
+.kv th{text-align:left;font-weight:400;color:var(--text-color-secondary);padding:5px 0;vertical-align:top;width:52%}
+.kv td{text-align:right;padding:5px 0}
+.kv tr + tr th,.kv tr + tr td{border-top:1px solid color-mix(in srgb,var(--surface-border) 60%,transparent)}
+.kv tr.total th,.kv tr.total td{border-top:1px solid var(--surface-border);font-weight:600;color:var(--text-heading);padding-top:8px}
+.consent{display:grid;grid-template-columns:15px minmax(0,1fr);gap:8px;font-size:var(--bw-text-2xs);color:var(--text-color-secondary);line-height:1.45}
+.consent input{width:15px;height:15px;margin:1px 0 0;accent-color:var(--bw-300)}
+.consent b{color:var(--text-color);font-weight:500}
+.ver{font-family:var(--mono);font-size:8px;color:var(--text-color-secondary);background:var(--bw-surface-muted);border-radius:var(--bw-radius-sm);padding:1px 4px}
+.alert{display:grid;grid-template-columns:18px minmax(0,1fr);gap:8px;padding:10px;border-radius:var(--bw-radius-lg);border:1px solid;font-size:var(--bw-text-2xs);line-height:1.45}
+.alert b{display:block;font-size:var(--bw-text-xs);font-weight:600;margin-bottom:2px}
+.alert--bad{background:color-mix(in srgb,var(--bw-payment-unpaid) 12%,var(--surface-card));border-color:color-mix(in srgb,var(--bw-payment-unpaid) 40%,var(--surface-border));color:var(--bw-chip-text-danger)}
+.alert--warn{background:color-mix(in srgb,var(--bw-payment-partial) 14%,var(--surface-card));border-color:color-mix(in srgb,var(--bw-payment-partial) 45%,var(--surface-border));color:var(--bw-chip-text-warning)}
+.alert--info{background:color-mix(in srgb,var(--bw-300) 7%,var(--surface-card));border-color:color-mix(in srgb,var(--bw-300) 28%,var(--surface-border));color:var(--bw-chip-text-primary)}
+.alert--ok{background:color-mix(in srgb,var(--bw-payment-paid) 12%,var(--surface-card));border-color:color-mix(in srgb,var(--bw-payment-paid) 40%,var(--surface-border));color:var(--bw-chip-text-success)}
+.alert__icon{width:18px;height:18px;border-radius:var(--bw-radius-pill);display:grid;place-items:center;font-weight:700;background:color-mix(in srgb,currentColor 16%,var(--surface-card));font-size:10px}
+.annot{font-size:var(--bw-text-2xs);color:var(--text-color-secondary);border-left:2px solid var(--surface-border);padding-left:8px;line-height:1.45}
+.annot code{font-family:var(--mono);font-size:9px;color:var(--bw-chip-text-secondary);background:var(--bw-surface-muted);border-radius:var(--bw-radius-sm);padding:1px 3px}
+.muted{color:var(--text-color-secondary)}
+.small{font-size:var(--bw-text-2xs)}
+.big{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:21px;line-height:1;margin:2px auto 0}
+.big--ok{background:color-mix(in srgb,var(--bw-payment-paid) 16%,var(--surface-card));color:var(--bw-chip-text-success)}
+.big--bad{background:color-mix(in srgb,var(--bw-payment-unpaid) 18%,var(--surface-card));color:var(--bw-chip-text-danger)}
+.center{text-align:center;display:grid;gap:4px}
+.retries{display:grid}
+.retry{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0}
+.retry + .retry{border-top:1px solid color-mix(in srgb,var(--surface-border) 60%,transparent)}
+.retry__d{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:700;background:var(--bw-surface-muted);color:var(--text-color-secondary);border:1px solid var(--surface-border)}
+.retry[data-s="failed"] .retry__d{background:color-mix(in srgb,var(--bw-payment-unpaid) 20%,var(--surface-card));color:var(--bw-chip-text-danger);border-color:color-mix(in srgb,var(--bw-payment-unpaid) 45%,var(--surface-border))}
+.retry[data-s="next"] .retry__d{background:color-mix(in srgb,var(--bw-300) 14%,var(--surface-card));color:var(--bw-chip-text-primary);border-color:color-mix(in srgb,var(--bw-300) 40%,var(--surface-border))}
+.retry__t{font-size:var(--bw-text-xs);font-weight:500;color:var(--text-heading)}
+.retry__m{font-size:var(--bw-text-2xs);color:var(--text-color-secondary)}
+.band{display:grid;gap:6px;padding:10px 12px;border-bottom:1px solid;font-size:var(--bw-text-2xs);line-height:1.45}
+.band[data-s="due"]{background:color-mix(in srgb,var(--bw-payment-partial) 16%,var(--surface-card));border-color:color-mix(in srgb,var(--bw-payment-partial) 45%,var(--surface-border));color:var(--bw-chip-text-warning)}
+.band b{font-size:var(--bw-text-xs);font-weight:600}
+.band__row{display:flex;gap:8px;align-items:center;margin-top:4px}
+.band__row .btn{width:auto;height:2rem;font-size:var(--bw-text-2xs);padding:0 10px}
+details{border:1px solid var(--surface-border);border-radius:var(--bw-radius-lg);padding:10px 12px;font-size:var(--bw-text-xs)}
+summary{cursor:pointer;font-weight:500;color:var(--text-heading);font-size:var(--bw-text-xs)}
+details p{margin-top:6px;color:var(--text-color-secondary);font-size:var(--bw-text-2xs);line-height:1.45}
+.cmp{margin-top:10px;display:grid;gap:8px;border-top:1px solid var(--surface-border);padding-top:10px}
+[hidden]{display:none!important}
+.cmp__row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:baseline;font-size:var(--bw-text-xs);padding:7px 9px;border:1px solid var(--surface-border);border-radius:var(--bw-radius-md)}
+.cmp__row[data-on]{border-color:var(--bw-300);background:color-mix(in srgb,var(--bw-300) 6%,var(--surface-card))}
+.cmp__name{font-weight:600;color:var(--text-heading);font-size:var(--bw-text-xs)}
+.cmp__tax{display:block;font-weight:400;color:var(--text-color-secondary);font-size:var(--bw-text-2xs);font-variant-numeric:tabular-nums}
+.cmp__p{font-variant-numeric:tabular-nums;text-align:right;color:var(--text-heading);font-size:var(--bw-text-xs)}
+.cmp__p small{display:block;color:var(--text-color-secondary);font-size:var(--bw-text-2xs)}
+.cmp__head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cmp__head h4{font-size:var(--bw-text-2xs);text-transform:uppercase;letter-spacing:.06em;color:var(--text-color-secondary);font-weight:600}
+.blocked{display:grid;gap:2px}
+.blocked .why{font-size:var(--bw-text-2xs);color:var(--text-color-secondary);text-align:center;line-height:1.4}
+</style>
+</head>
+<body>
+  <div class="head">
+    <div class="overline" data-i18n="mob.p0.overline">Mobile 390 · camino del dinero</div>
+    <h1 data-i18n="mob.p0.h1">Las cuatro pantallas P0 en el ancho real</h1>
+    <p class="lead" data-i18n="mob.p0.lead">Estas pantallas vienen de arreglar un login que desaparecía a 480 px: aquí el CTA es fijo al pie, el precio se lee sin zoom y ninguna acción queda fuera del pulgar.</p>
+    <label class="keystoggle"><input type="checkbox" id="keys" /> <span data-i18n="common.i18n.toggle">Ver claves i18n</span></label>
+  </div>
+
+  <div class="wrap">
+    <!-- ============ 1 · ACTIVACIÓN ============ -->
+    <div>
+      <div class="scrlabel"><span>1 · <span data-i18n="mob.p0.activation">Activación día 7</span></span><span class="chip chip--info">390</span></div>
+      <div class="scr">
+        <div class="scrtop"><span data-i18n="mob.p0.back">‹ Facturación</span><b data-i18n="mob.p0.activationTop">Activar</b><span>◾</span></div>
+        <div class="scrb">
+          <div class="rec">
+            <span><span class="badge" data-i18n="mob.p0.rec">Recomendado</span> <b>Premium</b></span>
+            <span class="chip chip--muted" data-i18n="mob.p0.d7">día 7 de 7</span>
+          </div>
+          <div>
+            <div class="amount" id="amount">$51.990</div>
+            <div class="per" id="per" data-i18n="mob.p0.per">por mes · IVA incluido</div>
+            <div class="tax"><span id="tax" data-i18n="mob.p0.tax">Neto $43.689 + IVA 19% $8.301</span> <span class="api">api</span></div>
+          </div>
+          <div class="seg" role="radiogroup" aria-label="Periodo">
+            <label class="seg-opt">
+              <input type="radio" name="pm" value="monthly" checked />
+              <span class="seg-body">
+                <span class="seg-t" data-i18n="mob.p0.monthly">Mensual</span>
+                <span class="seg-p">$51.990</span>
+                <span class="seg-n" data-i18n="mob.p0.monthlyN">se cobra hoy</span>
+              </span>
+            </label>
+            <label class="seg-opt">
+              <input type="radio" name="pm" value="yearly" />
+              <span class="seg-body">
+                <span class="seg-t"><span data-i18n="mob.p0.yearly">Anual</span> <span class="chip chip--ok"><span class="dot" style="background:var(--bw-payment-paid)"></span><span data-i18n="mob.p0.free2">2 meses gratis</span></span></span>
+                <span class="seg-p">$519.900</span>
+                <span class="seg-n" data-i18n="mob.p0.yearlyN">$43.325 al mes</span>
+              </span>
+            </label>
+          </div>
+          <div class="alert alert--info">
+            <span class="alert__icon">i</span>
+            <div><b data-i18n="mob.p0.useT">Por qué Premium</b><span data-i18n="mob.p0.useB">La prueba ya está en el tope de 2 sucursales y 3 profesionales: el próximo escalón no es crecer, es no perder cupo.</span></div>
+          </div>
+          <details>
+            <summary data-i18n="mob.p0.ifnot">Si la cuenta no se activa hoy</summary>
+            <p data-i18n="mob.p0.ifnotB">Mañana la cuenta pasa al plan Gratis con los mismos cupos: 2 sucursales y 3 profesionales. La agenda, las reservas y las fichas siguen igual; se apagan los reportes y los recordatorios, y hay un techo de 10 reservas vivas por semana.</p>
+          </details>
+          <div class="consent">
+            <input type="checkbox" id="c1" checked />
+            <label for="c1"><span data-i18n="mob.p0.consent">Autorizo el cobro automático del período que elija hasta que cancele.</span> <span class="muted" data-i18n="mob.p0.tos">T&amp;C</span> <span class="ver">v2026-12-01</span></label>
+          </div>
+        </div>
+        <div class="scrf">
+          <a class="btn btn-primary" href="#enroll" data-i18n="mob.p0.cta">Inscribir tarjeta y activar</a>
+          <button class="btn btn-ghost" type="button" id="cmpBtn" aria-expanded="false" aria-controls="cmp" data-i18n="mob.p0.cta2">Comparar los 4 planes</button>
+          <p class="small muted" style="text-align:center" data-i18n="mob.p0.ctaNote">Un clic, un cobro. El botón se bloquea al enviar.</p>
+          <div class="cmp" id="cmp" hidden>
+            <div class="cmp__head">
+              <h4 data-i18n="mob.p0.cmpH">Los cuatro planes · precio mensual</h4>
+              <button class="btn btn-ghost" type="button" id="cmpClose" style="height:auto;padding:2px 0;width:auto;font-size:var(--bw-text-2xs)" data-i18n="mob.p0.cmpClose">Cerrar</button>
+            </div>
+            <div class="cmp__row" data-on><span class="cmp__name">Premium <span class="chip chip--ok" style="padding:1px 6px;font-size:8px"><span class="dot" style="background:var(--bw-payment-paid)"></span><span data-i18n="mob.p0.cmpNow">el que elegiste</span></span><span class="cmp__tax">neto $43.689 + IVA $8.301 <span class="api">api</span></span></span><span class="cmp__p">$51.990<small>al mes</small></span></div>
+            <div class="cmp__row"><span class="cmp__name">Pro<span class="cmp__tax">neto $192.429 + IVA $36.561 <span class="api">api</span></span></span><span class="cmp__p">$228.990<small>al mes</small></span></div>
+            <div class="cmp__row"><span class="cmp__name">Básico<span class="cmp__tax">neto $26.882 + IVA $5.108 <span class="api">api</span></span></span><span class="cmp__p">$31.990<small>al mes</small></span></div>
+            <div class="cmp__row"><span class="cmp__name">Individual<span class="cmp__tax">neto $11.756 + IVA $2.234 <span class="api">api</span></span></span><span class="cmp__p">$13.990<small>al mes</small></span></div>
+            <p class="small muted" data-i18n="mob.p0.cmpNote">Cupos y features de cada plan los devuelve <code>GET /api/v1/plans</code>: acá no se escriben a mano. El anual se cotiza por intervalo en el mismo endpoint.</p>
+            <a class="btn btn-outline" href="/admin/planes/administrar" data-i18n="mob.p0.cmpLink">Abrir el catálogo completo</a>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 2 · ENROLLMENT ============ -->
+    <div>
+      <div class="scrlabel"><span>2 · <span data-i18n="mob.p0.enroll">Inscripción OneClick</span></span><span class="chip chip--info">390</span></div>
+      <div class="scr" id="enroll">
+        <div class="scrtop"><span data-i18n="mob.p0.cancel">Cancelar</span><b data-i18n="mob.p0.enrollTop">Medio de pago</b><span class="chip chip--muted">2/3</span></div>
+        <div class="scrb">
+          <h3 style="font-size:var(--bw-text-lg);font-weight:500;color:var(--text-heading);line-height:1.3" data-i18n="mob.p0.enrollH">La tarjeta se inscribe en Webpay</h3>
+          <p class="small muted" data-i18n="mob.p0.enrollP">Bookwise no guarda el número de la tarjeta: queda en Transbank y aquí solo un identificador.</p>
+          <table class="kv">
+            <tbody>
+              <tr><th data-i18n="mob.p0.sumPlan">Plan</th><td>Premium mensual</td></tr>
+              <tr><th data-i18n="mob.p0.sumNet">Neto</th><td>$43.689</td></tr>
+              <tr><th data-i18n="mob.p0.sumVat">IVA 19%</th><td>$8.301</td></tr>
+              <tr class="total"><th data-i18n="mob.p0.sumTotal">Cobro de hoy</th><td>$51.990</td></tr>
+            </tbody>
+          </table>
+          <div class="alert alert--warn">
+            <span class="alert__icon">!</span>
+            <div><b data-i18n="mob.p0.webpayT">Se abre otra pestaña</b><span data-i18n="mob.p0.webpayB">Al terminar, la página vuelve sola. Mientras redirige, no se cierra el navegador ni se cambia de app.</span></div>
+          </div>
+          <div class="consent">
+            <input type="checkbox" id="c2" checked />
+            <label for="c2"><span data-i18n="mob.p0.consent2">Autorizo el cobro automatico y acepto T&amp;C.</span> <span class="ver">v2026-12-01</span></label>
+          </div>
+        </div>
+        <div class="scrf">
+          <a class="btn btn-primary" href="#result" data-i18n="mob.p0.enrollCta">Ir a Webpay</a>
+          <p class="small muted" style="text-align:center" data-i18n="mob.p0.enrollNote">En producción abre <code>data.redirect_url</code>. Si la vuelta tarda más de 10 minutos, la inscripción vence sin cobrar.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 3 · RESULTADO ============ -->
+    <div>
+      <div class="scrlabel"><span>3 · <span data-i18n="mob.p0.result">Resultado del cobro</span></span><span class="chip chip--info">390</span></div>
+      <div class="scr" id="result">
+        <div class="scrtop"><span data-i18n="mob.p0.close">Cerrar</span><b data-i18n="mob.p0.resultTop">Resultado</b><span>◾</span></div>
+        <div class="scrb">
+          <div class="center">
+            <div class="big big--ok" aria-hidden="true">✓</div>
+            <h3 style="font-size:var(--bw-text-xl);font-weight:500;color:var(--text-heading)" data-i18n="mob.p0.okH">Tu cuenta está activa</h3>
+            <p class="small muted" data-i18n="mob.p0.okP">El primer mes quedó cobrado. Nada de lo que se creó se perdió.</p>
+          </div>
+          <table class="kv">
+            <tbody>
+              <tr><th data-i18n="mob.p0.okCharged">Cobrado</th><td>$51.990</td></tr>
+              <tr><th data-i18n="mob.p0.okCard">Tarjeta</th><td>Visa ···· 4242</td></tr>
+              <tr class="total"><th data-i18n="mob.p0.okNext">Próximo cobro</th><td>17 ene 2027</td></tr>
+            </tbody>
+          </table>
+          <hr style="border:0;border-top:1px solid var(--surface-border);margin:2px 0" />
+          <div class="center">
+            <div class="big big--bad" aria-hidden="true">✕</div>
+            <h3 style="font-size:var(--bw-text-lg);font-weight:500;color:var(--text-heading)" data-i18n="mob.p0.badH">El cobro no pasó</h3>
+            <p class="small muted" data-i18n="mob.p0.badP">El banco rechazó el cargo. No se cobró nada y tu prueba sigue hasta el 17.</p>
+          </div>
+          <div class="alert alert--bad">
+            <span class="alert__icon">!</span>
+            <div><b data-i18n="mob.p0.badReason">Motivo: cupo insuficiente (4051)</b><span data-i18n="mob.p0.badNext">Tu prueba vence el 17 de diciembre. Esta ventana no se extiende.</span></div>
+          </div>
+        </div>
+        <div class="scrf">
+          <a class="btn btn-primary" href="#enroll" data-i18n="mob.p0.badCta">Pagar con otra tarjeta</a>
+          <span class="blocked"><button class="btn btn-outline" type="button" disabled data-i18n="mob.p0.badCta2">Reintentar con la misma</button><span class="why" data-i18n="mob.p0.badWhy">Sin endpoint de cobro: el reintento lo hace el backend. La señal queda en <code>last_payment.failure_code</code>.</span></span>
+          <p class="small muted" style="text-align:center" data-i18n="mob.p0.badHint">Espera de 5 minutos, máximo 3 intentos por hora.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 4 · PAST DUE ============ -->
+    <div>
+      <div class="scrlabel"><span>4 · <span data-i18n="mob.p0.grace">Gracia · past_due</span></span><span class="chip chip--info">390</span></div>
+      <div class="scr">
+        <div class="scrtop"><span>‹</span><b data-i18n="mob.p0.graceTop">Estado de la cuenta</b><span class="chip chip--warn"><span class="dot" style="background:var(--bw-payment-partial)"></span><span data-i18n="mob.p0.graceChip">Pago pendiente</span></span></div>
+        <div class="band" data-s="due" role="status">
+          <b data-i18n="mob.p0.graceBandT">El cobro de diciembre no pasó</b>
+          <span data-i18n="mob.p0.graceBandB">El último intento es el 24 de diciembre. Tu cuenta sigue funcionando.</span>
+          <div class="band__row">
+            <a class="btn btn-primary" href="#enroll" data-i18n="mob.p0.payNow">Pagar ahora</a>
+            <span class="blocked"><button class="btn btn-outline" type="button" disabled data-i18n="mob.p0.changeCard">Cambiar tarjeta</button><span class="why" data-i18n="mob.p0.changeWhy">Diferido: falta <code>replace_payment_method_id</code>.</span></span>
+          </div>
+        </div>
+        <div class="scrb">
+          <table class="kv">
+            <tbody>
+              <tr><th data-i18n="mob.p0.gAmount">Monto</th><td>$51.990</td></tr>
+              <tr><th data-i18n="mob.p0.gCard">Tarjeta</th><td>Visa ···· 4242</td></tr>
+              <tr><th data-i18n="mob.p0.gWhy">Motivo</th><td data-i18n="mob.p0.gWhyV">Cupo insuficiente</td></tr>
+              <tr class="total"><th data-i18n="mob.p0.gNext">Próximo reintento</th><td>24 dic · 09:00</td></tr>
+            </tbody>
+          </table>
+          <div class="retries">
+            <div class="retry" data-s="failed"><span class="retry__d">1</span><div><div class="retry__t">18 dic</div><div class="retry__m" data-i18n="mob.p0.rFail">Rechazado · 4051</div></div><span class="chip chip--bad" data-i18n="mob.p0.rFailC">Falló</span></div>
+            <div class="retry" data-s="failed"><span class="retry__d">3</span><div><div class="retry__t">21 dic <span class="chip chip--muted" data-i18n="mob.p0.rMoved">corrido</span></div><div class="retry__m" data-i18n="mob.p0.rFail2">Rechazado · mismo motivo</div></div><span class="chip chip--bad" data-i18n="mob.p0.rFailC">Falló</span></div>
+            <div class="retry" data-s="next"><span class="retry__d">7</span><div><div class="retry__t">24 dic <span class="chip chip--info" data-i18n="mob.p0.rLast">último</span></div><div class="retry__m" data-i18n="mob.p0.rNext">Si falla, se suspende el 25</div></div><span class="chip chip--warn" data-i18n="mob.p0.rNextC">Programado</span></div>
+          </div>
+          <details>
+            <summary data-i18n="mob.p0.gThen">Si no se resuelve antes del 25</summary>
+            <p data-i18n="mob.p0.gThenB">Se suspende el acceso, pero no se borra nada: reservas, fichas y comprobantes quedan. La exportación se puede pedir antes.</p>
+          </details>
+        </div>
+        <div class="scrf">
+          <a class="btn btn-primary" href="#enroll" data-i18n="mob.p0.gCta">Inscribir tarjeta y pagar $51.990</a>
+          <span class="blocked"><button class="btn btn-ghost" type="button" disabled data-i18n="mob.p0.gExport">Exportar mis datos</button><span class="why" data-i18n="mob.p0.exportWhy">Sin endpoint de exportación todavía.</span></span>
+        </div>
+      </div>
+    </div>
+
+    <p class="annot" data-i18n="mob.p0.note">Decisiones que solo se ven a 390: el periodo pasa de dos columnas a dos filas, el CTA es fijo al pie con el monto dentro del label, y «si la cuenta no se activa» baja a un desplegable para no empujar el botón fuera de pantalla. Area táctil mínima 44 px en todos los controles.</p>
+  </div>
+
+<script>
+document.getElementById('keys').addEventListener('change', function (e) {
+  document.documentElement.classList.toggle('show-keys', e.target.checked);
+});
+
+// Precios reales del catálogo (bruto con IVA 19% desglosado)
+var PRICES = {
+  monthly: { amount: '$51.990', per: 'por mes · IVA incluido', tax: 'Neto $43.689 + IVA 19% $8.301' },
+  yearly:  { amount: '$519.900', per: 'por año · IVA incluido', tax: 'Neto $436.891 + IVA 19% $83.009' }
+};
+document.querySelectorAll('input[name="pm"]').forEach(function (input) {
+  input.addEventListener('change', function () {
+    var p = PRICES[input.value];
+    if (!p) return;
+    document.getElementById('amount').textContent = p.amount;
+    document.getElementById('per').textContent = p.per;
+    document.getElementById('tax').textContent = p.tax;
+  });
+});
+
+// Hoja de comparación: los cuatro precios del catálogo
+var cmp = document.getElementById('cmp');
+var cmpBtn = document.getElementById('cmpBtn');
+var cmpClose = document.getElementById('cmpClose');
+function toggleCmp(open) {
+  cmp.hidden = !open;
+  cmpBtn.setAttribute('aria-expanded', String(open));
+  if (open) cmpClose.focus();
+}
+cmpBtn.addEventListener('click', function () { toggleCmp(cmp.hidden); });
+cmpClose.addEventListener('click', function () { toggleCmp(false); cmpBtn.focus(); });
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape' && !cmp.hidden) toggleCmp(false);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Correos del cobro — éxito, gracia, suspensión, reactivación y baja</title>
+<style>
+:root{
+--bw-900:#012663;--bw-800:#042661;--bw-700:#0a2862;--bw-600:#083d96;--bw-500:#0b3d95;--bw-400:#0e3b8b;
+--bw-300:#046af4;--bw-200:#60a7f0;--bw-100:#dbeafe;--bw-50:#f0f6ff;
+--surface-ground:#f0f5ff;--surface-card:#ffffff;--surface-border:#e5e7eb;--bw-surface-muted:#f3f4f6;
+--text-color:#1a2744;--text-color-secondary:#6b7280;--text-heading:#111827;--text-label:#374151;--bw-text-on-brand:#ffffff;
+--bw-payment-paid:#1FB27C;--bw-payment-partial:#ECBE51;--bw-payment-unpaid:#FD8991;
+--bw-chip-text-success:#166534;--bw-chip-text-warning:#92400e;--bw-chip-text-danger:#991b1b;--bw-chip-text-primary:#0b3d95;--bw-chip-text-secondary:#374151;
+--bw-radius-sm:4px;--bw-radius-md:6px;--bw-radius-lg:8px;--bw-radius-xl:12px;--bw-radius-pill:999px;
+--bw-text-2xs:.6875rem;--bw-text-xs:.75rem;--bw-text-sm:.875rem;--bw-text-base:1rem;--bw-text-lg:1.125rem;--bw-text-xl:1.25rem;--bw-text-2xl:1.5rem;
+--bw-control-height:2.5rem;--bw-shadow-card:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+--link:var(--bw-500);
+--font:'Roboto',system-ui,-apple-system,'Segoe UI',sans-serif;--mono:ui-monospace,'SFMono-Regular','Menlo',monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--font);background:var(--surface-ground);color:var(--text-color);font-size:var(--bw-text-base);line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,p{margin:0}
+a{color:var(--link)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--bw-300);outline-offset:2px}
+.wrap{padding:28px 32px 56px;display:grid;gap:22px;max-width:1440px;margin:0 auto}
+.pagehead{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap}
+.overline{font-size:var(--bw-text-2xs);text-transform:uppercase;letter-spacing:.06em;font-weight:600;color:var(--bw-500)}
+.pagehead h1{font-size:var(--bw-text-2xl);font-weight:500;color:var(--text-heading);margin-top:4px}
+.lead{color:var(--text-color-secondary);font-size:var(--bw-text-sm);max-width:82ch;margin-top:6px}
+.keystoggle{display:inline-flex;align-items:center;gap:6px;font-size:var(--bw-text-xs);color:var(--text-color-secondary);cursor:pointer;border:1px solid var(--surface-border);border-radius:var(--bw-radius-pill);padding:4px 10px;background:var(--surface-card);white-space:nowrap}
+.keystoggle input{accent-color:var(--bw-300);margin:0}
+html.show-keys [data-i18n]::after{content:attr(data-i18n);font-family:var(--mono);font-size:9px;line-height:1.4;color:var(--bw-chip-text-primary);background:color-mix(in srgb,var(--bw-300) 12%,var(--surface-card));border:1px solid color-mix(in srgb,var(--bw-300) 26%,var(--surface-border));border-radius:var(--bw-radius-sm);padding:0 4px;margin-left:6px;vertical-align:middle;white-space:nowrap;letter-spacing:0;text-transform:none}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+.cell{display:grid;gap:10px}
+.cell__meta{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:var(--bw-text-2xs);text-transform:uppercase;letter-spacing:.06em;color:var(--text-color-secondary);font-weight:600}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:var(--bw-radius-pill);font-size:var(--bw-text-xs);font-weight:500;white-space:nowrap;text-transform:none;letter-spacing:0}
+.chip .dot{width:7px;height:7px;border-radius:50%;flex:none}
+.chip--ok{background:color-mix(in srgb,var(--bw-payment-paid) 18%,var(--surface-card));color:var(--bw-chip-text-success)}
+.chip--warn{background:color-mix(in srgb,var(--bw-payment-partial) 18%,var(--surface-card));color:var(--bw-chip-text-warning)}
+.chip--bad{background:color-mix(in srgb,var(--bw-payment-unpaid) 18%,var(--surface-card));color:var(--bw-chip-text-danger)}
+.chip--muted{background:var(--bw-surface-muted);color:var(--bw-chip-text-secondary)}
+.chip--info{background:color-mix(in srgb,var(--bw-300) 12%,var(--surface-card));color:var(--bw-chip-text-primary)}
+/* bandeja */
+.inbox{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;padding:10px 12px;background:var(--surface-card);border:1px solid var(--surface-border);border-radius:var(--bw-radius-lg) var(--bw-radius-lg) 0 0;border-bottom:0}
+.inbox__av{width:38px;height:38px;border-radius:var(--bw-radius-pill);background:var(--bw-900);color:#fff;display:grid;place-items:center;font-size:11px;font-weight:700}
+.inbox__from{font-size:var(--bw-text-xs);color:var(--text-color-secondary);display:flex;justify-content:space-between;gap:8px}
+.inbox__from b{color:var(--text-color);font-weight:600;font-size:var(--bw-text-sm)}
+.inbox__subj{font-size:var(--bw-text-sm);color:var(--text-heading);font-weight:600;line-height:1.35;margin-top:1px}
+.inbox__pre{font-size:var(--bw-text-xs);color:var(--text-color-secondary);line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* el correo */
+.mail{width:600px;max-width:100%;background:#ffffff;border:1px solid var(--surface-border);border-radius:0 0 var(--bw-radius-lg) var(--bw-radius-lg);overflow:hidden;color:#1a2744}
+.mail__top{padding:14px 24px;background:#012663;color:#ffffff;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mail__logo{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px}
+.mail__logo i{width:22px;height:22px;border-radius:5px;background:#046af4;display:grid;place-items:center;font-size:9px;font-style:normal;font-weight:700;color:#fff}
+.mail__step{font-size:11px;color:#9fc0f5;letter-spacing:.04em;text-transform:uppercase}
+.mail__body{padding:24px;display:grid;gap:14px}
+.mail h3{font-size:19px;line-height:1.3;font-weight:500;color:#111827;letter-spacing:-.01em}
+.mail p{font-size:14px;line-height:1.55;color:#374151}
+.mail p.small{font-size:12px;color:#6b7280}
+.mail .hl{font-weight:600;color:#111827}
+.mail .cta{display:inline-block;background:#046af4;color:#ffffff;text-decoration:none;font-size:14px;font-weight:500;padding:11px 20px;border-radius:6px}
+.mail .cta2{display:inline-block;font-size:13px;color:#0b3d95;text-decoration:underline;margin-left:14px}
+.mail .summary{border:1px solid #e5e7eb;border-radius:8px;padding:12px 14px;display:grid;gap:6px;background:#f8fafc}
+.mail .summary .row{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:#374151}
+.mail .summary .row b{color:#111827;font-weight:600;text-align:right}
+.mail .note{font-size:12px;color:#6b7280;border-left:2px solid #e5e7eb;padding-left:10px;line-height:1.5}
+/* adjunto del correo: mismo lenguaje que .summary, solo más bajo */
+.mail__foot{padding:16px 24px;background:#f3f4f6;display:grid;gap:6px}
+.mail__foot p{font-size:11px;line-height:1.5;color:#6b7280}
+.mail__foot a{color:#0b3d95}
+.rule{font-size:var(--bw-text-xs);color:var(--text-color-secondary);border-left:2px solid var(--surface-border);padding-left:10px;line-height:1.45}
+.rule code{font-family:var(--mono);font-size:10px;color:var(--bw-chip-text-secondary);background:var(--bw-surface-muted);border-radius:var(--bw-radius-sm);padding:1px 4px}
+.annot{font-size:var(--bw-text-xs);color:var(--text-color-secondary);border-left:2px solid var(--surface-border);padding-left:10px;line-height:1.45}
+.annot code{font-family:var(--mono);font-size:10px;color:var(--bw-chip-text-secondary);background:var(--bw-surface-muted);border-radius:var(--bw-radius-sm);padding:1px 4px}
+.muted{color:var(--text-color-secondary)}
+.card{background:var(--surface-card);border:1px solid var(--surface-border);border-radius:var(--bw-radius-xl);box-shadow:var(--bw-shadow-card);padding:20px;display:grid;gap:12px;align-content:start}
+.card h2{font-size:var(--bw-text-lg);font-weight:600;color:var(--text-heading)}
+.card p{font-size:var(--bw-text-sm);color:var(--text-color-secondary)}
+.card .letter{font-family:var(--mono);font-size:var(--bw-text-2xs);color:var(--bw-chip-text-primary);background:color-mix(in srgb,var(--bw-300) 12%,var(--surface-card));border:1px solid color-mix(in srgb,var(--bw-300) 26%,var(--surface-border));border-radius:var(--bw-radius-sm);padding:0 5px;margin-right:6px}
+.cards3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+ul.list{display:grid;gap:6px;margin:0;padding-left:16px;font-size:var(--bw-text-xs);color:var(--text-color-secondary)}
+/* sección con título */
+.sect{display:grid;gap:6px}
+.sect h2{font-size:var(--bw-text-lg);font-weight:600;color:var(--text-heading)}
+.sect p{font-size:var(--bw-text-sm);color:var(--text-color-secondary);max-width:92ch}
+/* matriz de disparadores */
+.matrix{background:var(--surface-card);border:1px solid var(--surface-border);border-radius:var(--bw-radius-xl);box-shadow:var(--bw-shadow-card);overflow:hidden}
+.matrix table{width:100%;border-collapse:collapse;font-size:var(--bw-text-xs)}
+.matrix th{text-align:left;font-size:var(--bw-text-2xs);text-transform:uppercase;letter-spacing:.06em;color:var(--text-color-secondary);font-weight:600;padding:10px 14px;background:var(--bw-surface-muted);border-bottom:1px solid var(--surface-border);white-space:nowrap;vertical-align:bottom}
+.matrix td{padding:11px 14px;border-bottom:1px solid var(--surface-border);color:var(--text-color);vertical-align:top;line-height:1.45}
+.matrix tr:last-child td{border-bottom:0}
+.matrix td:first-child{white-space:nowrap}
+.matrix td b{color:var(--text-heading);font-weight:600}
+.matrix .m-n{font-family:var(--mono);font-size:10px;color:var(--text-color-secondary);margin-right:5px}
+.matrix code{font-family:var(--mono);font-size:10px;color:var(--bw-chip-text-secondary);background:var(--bw-surface-muted);border-radius:var(--bw-radius-sm);padding:1px 4px}
+.matrix th:nth-child(1),.matrix td:nth-child(1){width:17%}
+.matrix th:nth-child(2),.matrix td:nth-child(2){width:27%}
+.matrix th:nth-child(3),.matrix td:nth-child(3){width:36%}
+
+@media (max-width:1100px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .sidebar{display:none}
+  .chrome{position:static}
+  .topbar{flex-wrap:wrap;gap:10px;padding:10px 14px}
+  .content,.wrap{padding:14px 14px 40px;max-width:none}
+  .cols,.grid2,.grid,.outcomes,.cards2,.cards3,.trio,.roles,.states,.frames{grid-template-columns:minmax(0,1fr)!important}
+  .pagehead{display:grid;gap:10px}
+  .seg{grid-template-columns:1fr}
+  .mail{width:100%}
+  .kv,.cmp,.matrix{display:block;overflow-x:auto}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="pagehead">
+    <div>
+      <div class="overline" data-i18n="mail.cobro.overline">Correos transaccionales · cobro de la suscripción</div>
+      <h1 data-i18n="mail.cobro.h1">Del cobro aprobado a la baja: ocho correos, un estado cada uno</h1>
+      <p class="lead" data-i18n="mail.cobro.lead">Cada correo sale por un evento del cobro y no por un calendario de marketing. El estado manda sobre la plantilla: si el pago entró antes de que el correo salga, el correo se cancela. Ninguno promete un adjunto, una fecha ni una acción que el backend todavía no tenga.</p>
+    </div>
+    <label class="keystoggle"><input type="checkbox" id="keys" /> <span data-i18n="common.i18n.toggle">Ver claves i18n</span></label>
+  </div>
+
+  <div class="grid">
+    <!-- 1 · COBRO EXITOSO -->
+    <div class="cell">
+      <div class="cell__meta"><span>01 · <span data-i18n="mail.cobro.ok.name">Cobro confirmado</span></span><span class="chip chip--ok" data-i18n="mail.cobro.ok.when">17 dic · 09:00</span></div>
+      <div class="inbox">
+        <span class="inbox__av" aria-hidden="true">BW</span>
+        <div>
+          <div class="inbox__from"><b>Bookwise</b><span data-i18n="mail.cobro.ok.at">09:00</span></div>
+          <div class="inbox__subj" data-i18n="mail.cobro.ok.subject">Cobro confirmado: tu cuenta ya está activa</div>
+          <div class="inbox__pre" data-i18n="mail.cobro.ok.pre">Próximo cobro: 17 de enero. Tu tarjeta quedó guardada.</div>
+        </div>
+      </div>
+      <div class="mail">
+        <div class="mail__top"><span class="mail__logo"><i>BW</i>Bookwise</span><span class="mail__step" data-i18n="mail.cobro.ok.step">Cobro · día 0</span></div>
+        <div class="mail__body">
+          <h3 data-i18n="mail.cobro.ok.h">El período quedó cobrado y tu cuenta quedó activa</h3>
+          <p data-i18n="mail.cobro.ok.p1">Hola Camila: el cobro de Premium mensual de Clínica Andes pasó el 17 de diciembre. No queda nada pendiente de tu parte.</p>
+          <div class="summary">
+            <div class="row"><span data-i18n="mail.cobro.ok.periodL">Período cubierto</span><b data-i18n="mail.cobro.ok.periodV">17 dic 2026 – 16 ene 2027</b></div>
+            <div class="row"><span data-i18n="mail.cobro.ok.amountL">Cobrado</span><b data-i18n="mail.cobro.ok.amountV">$51.990 IVA incluido</b></div>
+            <div class="row"><span data-i18n="mail.cobro.ok.taxL">Neto + IVA</span><b data-i18n="mail.cobro.ok.taxV">$43.689 + $8.301</b></div>
+            <div class="row"><span data-i18n="mail.cobro.ok.cardL">Tarjeta</span><b data-i18n="mail.cobro.ok.cardV">Visa ···· 4242</b></div>
+            <div class="row"><span data-i18n="mail.cobro.ok.nextL">Próximo cobro</span><b data-i18n="mail.cobro.ok.nextV">17 de enero de 2027</b></div>
+          </div>
+          <div><a class="cta" href="#" data-i18n="mail.cobro.ok.cta">Ver mi facturación</a></div>
+          <p class="note" data-i18n="mail.cobro.ok.note">El comprobante todavía no se emite. Cuando exista, llega en su propio correo y este mensaje no cambia: el pago ya está hecho y no depende de eso.</p>
+        </div>
+        <div class="mail__foot">
+          <p data-i18n="mail.cobro.ok.foot">Bookwise · Soporte soporte@bookwise.cl · Santiago, Chile</p>
+          <p data-i18n="mail.cobro.ok.foot2">Correo transaccional sobre tu cuenta: no se puede dar de baja, es parte del servicio.</p>
+        </div>
+      </div>
+      <p class="rule" data-i18n="mail.cobro.ok.rule">Un correo por cobro, idempotente por <code>charge_id</code>: el reintento de un webhook no duplica el aviso. Si el DTE todavía no está emitido, el adjunto se reemplaza por «comprobante en camino» — nunca se promete un PDF que no existe.</p>
+    </div>
+
+    <!-- 2 · PRIMER RECHAZO -->
+    <div class="cell">
+      <div class="cell__meta"><span>02 · <span data-i18n="mail.cobro.d1.name">Primer rechazo</span></span><span class="chip chip--warn" data-i18n="mail.cobro.d1.when">18 dic · 09:05</span></div>
+      <div class="inbox">
+        <span class="inbox__av" aria-hidden="true">BW</span>
+        <div>
+          <div class="inbox__from"><b>Bookwise</b><span data-i18n="mail.cobro.d1.at">09:05</span></div>
+          <div class="inbox__subj" data-i18n="mail.cobro.d1.subject">El período no se pudo cobrar: tu cuenta sigue activa</div>
+          <div class="inbox__pre" data-i18n="mail.cobro.d1.pre">Reintentamos el 21 de diciembre. Motivo: cupo insuficiente (4051).</div>
+        </div>
+      </div>
+      <div class="mail">
+        <div class="mail__top"><span class="mail__logo"><i>BW</i>Bookwise</span><span class="mail__step" data-i18n="mail.cobro.d1.step">Gracia · día 1</span></div>
+        <div class="mail__body">
+          <h3 data-i18n="mail.cobro.d1.h">No se pudo cobrar, pero el acceso no se perdió</h3>
+          <p data-i18n="mail.cobro.d1.p1">El banco rechazó el cargo de $51.990 del período 17 dic – 16 ene. <span class="hl">No se cobró nada</span>: ni el neto, ni el IVA, ni una comisión.</p>
+          <div class="summary">
+            <div class="row"><span data-i18n="mail.cobro.d1.reasonL">Motivo informado</span><b data-i18n="mail.cobro.d1.reasonV">Cupo insuficiente (4051)</b></div>
+            <div class="row"><span data-i18n="mail.cobro.d1.cardL">Tarjeta</span><b data-i18n="mail.cobro.d1.cardV">Visa ···· 4242</b></div>
+            <div class="row"><span data-i18n="mail.cobro.d1.accessL">Acceso completo hasta</span><b data-i18n="mail.cobro.d1.accessV">25 de diciembre</b></div>
+            <div class="row"><span data-i18n="mail.cobro.d1.retriesL">Reintentos automaticos</span><b data-i18n="mail.cobro.d1.retriesV">18, 21 y 24 de diciembre</b></div>
+          </div>
+          <p data-i18n="mail.cobro.d1.p2">Los reintentos son automáticos a las 09:00 de cada fecha. Si la tarjeta se arregla antes —o se inscribe otra—, el cobro se hace en el momento y estos correos se detienen.</p>
+          <div><a class="cta" href="#" data-i18n="mail.cobro.d1.cta">Cambiar tarjeta</a><a class="cta2" href="#" data-i18n="mail.cobro.d1.cta2">Pagar ahora</a></div>
+          <p class="note" data-i18n="mail.cobro.d1.note">Esto no es la prueba gratis y no la reemplaza: no hay 7 días nuevos ni una prueba extra. Son los 8 días de gracia de un período que ya estaba vigente, y terminan el 25 de diciembre pase lo que pase.</p>
+          <p class="small" data-i18n="mail.cobro.d1.p3">¿Y después? Si al 25 de diciembre sigue sin pagarse, la cuenta se suspende: se corta el agendamiento y las reservas nuevas, no se borra nada.</p>
+        </div>
+        <div class="mail__foot">
+          <p data-i18n="mail.cobro.d1.foot">Bookwise · Soporte soporte@bookwise.cl</p>
+          <p data-i18n="mail.cobro.d1.foot2">Correo transaccional sobre tu cuenta: no se puede dar de baja.</p>
+        </div>
+      </div>
+      <p class="rule" data-i18n="mail.cobro.d1.rule">Disparado por <code>charge.failed</code> sobre una suscripción <code>active</code>, no por calendario. Uno por episodio <code>past_due</code>: los recordatorios del 21 y del 24 son otros correos. El preheader datea el <i>próximo</i> intento (21, porque el día 3 cayó domingo) y la lista muestra los tres reales: los dos valores salen de <code>next_retry_at</code> y <code>attempts[]</code>, nunca de sumar días a mano.</p>
+    </div>
+
+    <!-- 3 · RECORDATORIO DÍA 3 -->
+    <div class="cell">
+      <div class="cell__meta"><span>03 · <span data-i18n="mail.cobro.d3.name">Recordatorio</span></span><span class="chip chip--warn" data-i18n="mail.cobro.d3.when">21 dic · 09:05</span></div>
+      <div class="inbox">
+        <span class="inbox__av" aria-hidden="true">BW</span>
+        <div>
+          <div class="inbox__from"><b>Bookwise</b><span data-i18n="mail.cobro.d3.at">09:05</span></div>
+          <div class="inbox__subj" data-i18n="mail.cobro.d3.subject">El cobro sigue sin pasar: quedan 4 días</div>
+          <div class="inbox__pre" data-i18n="mail.cobro.d3.pre">Último intento: 24 de diciembre, 09:00.</div>
+        </div>
+      </div>
+      <div class="mail">
+        <div class="mail__top"><span class="mail__logo"><i>BW</i>Bookwise</span><span class="mail__step" data-i18n="mail.cobro.d3.step">Gracia · día 3</span></div>
+        <div class="mail__body">
+          <h3 data-i18n="mail.cobro.d3.h">Quedan 4 días de acceso completo</h3>
+          <p data-i18n="mail.cobro.d3.p1">El segundo intento también fue rechazado (cupo insuficiente, 4051) y la deuda sigue en $51.990. Nada se cobró todavía.</p>
+          <div class="summary">
+            <div class="row"><span data-i18n="mail.cobro.d3.nextL">Último reintento</span><b data-i18n="mail.cobro.d3.nextV">24 de diciembre, 09:00</b></div>
+            <div class="row"><span data-i18n="mail.cobro.d3.accessL">Acceso completo hasta</span><b data-i18n="mail.cobro.d3.accessV">25 de diciembre</b></div>
+          </div>
+          <div><a class="cta" href="#" data-i18n="mail.cobro.d3.cta">Pagar ahora $51.990</a><a class="cta2" href="#" data-i18n="mail.cobro.d3.cta2">Cambiar tarjeta</a></div>
+          <p class="small" data-i18n="mail.cobro.d3.p2">Con «Pagar ahora» el cobro se hace en el momento, con la tarjeta que se elija. La agenda, las fichas y los comprobantes no se tocan.</p>
+        </div>
+        <div class="mail__foot">
+          <p data-i18n="mail.cobro.d3.foot">Bookwise · Soporte soporte@bookwise.cl</p>
+        </div>
+      </div>
+      <p class="rule" data-i18n="mail.cobro.d3.rule">Solo si la suscripción sigue en <code>past_due</code>, y como máximo uno cada 48 h. Si el pago entró, el correo se cancela en la cola; no se envía «corregido» después.</p>
+    </div>
+
+    <!-- 4 · ÚLTIMO AVISO DÍA 7 -->
+    <div class="cell">
+      <div class="cell__meta"><span>04 · <span data-i18n="mail.cobro.d7.name">Último aviso</span></span><span class="chip chip--bad" data-i18n="mail.cobro.d7.when">24 dic · 09:05</span></div>
+      <div class="inbox">
+        <span class="inbox__av" aria-hidden="true">BW</span>
+        <div>
+          <div class="inbox__from"><b>Bookwise</b><span data-i18n="mail.cobro.d7.at">09:05</span></div>
+          <div class="inbox__subj" data-i18n="mail.cobro.d7.subject">Último intento hoy: mañana se suspende el acceso</div>
+          <div class="inbox__pre" data-i18n="mail.cobro.d7.pre">Después del 25 no se puede agendar hasta pagar.</div>
+        </div>
+      </div>
+      <div class="mail">
+        <div class="mail__top"><span class="mail__logo"><i>BW</i>Bookwise</span><span class="mail__step" data-i18n="mail.cobro.d7.step">Gracia · día 7</span></div>
+        <div class="mail__body">
+          <h3 data-i18n="mail.cobro.d7.h">Hoy es el último reintento: mañana se suspende el acceso</h3>
+          <p data-i18n="mail.cobro.d7.p1">Este es el tercero y último reintento automatico del período 17 dic – 16 ene. Si no pasa, el 25 de diciembre la cuenta se suspende. Esto es lo que cambia y lo que no:</p>
+          <div class="summary">
+            <div class="row"><span data-i18n="mail.cobro.d7.loseL">Se detiene</span><b data-i18n="mail.cobro.d7.loseV">Agendar y reservas nuevas<br />Recordatorios automaticos</b></div>
+            <div class="row"><span data-i18n="mail.cobro.d7.keepL">Se conserva</span><b data-i18n="mail.cobro.d7.keepV">Agenda, fichas y comprobantes<br />Usuarios y datos fiscales</b></div>
+            <div class="row"><span data-i18n="mail.cobro.d7.exportL">Exportación</span><b data-i18n="mail.cobro.d7.exportV">disponible ahora y después</b></div>
+          </div>
+          <p data-i18n="mail.cobro.d7.p2">La exportación completa no depende del pago: se pide desde Facturación y llega un enlace de descarga por correo. La deuda no secuestra tus datos.</p>
+          <div><a class="cta" href="#" data-i18n="mail.cobro.d7.cta">Pagar ahora</a></div>
+          <p class="small" data-i18n="mail.cobro.d7.p3">Si el cobro entra hoy, la suspensión se cancela sola y llega el correo de cobro confirmado.</p>
+        </div>
+        <div class="mail__foot">
+          <p data-i18n="mail.cobro.d7.foot">Bookwise · Soporte soporte@bookwise.cl</p>
+        </div>
+      </div>
+      <p class="rule" data-i18n="mail.cobro.d7.rule">La fecha del asunto y del cuerpo es la del reintento real: si cae domingo o feriado, se corre al día hábil siguiente y el correo dice esa fecha. Regla de plantilla: nunca «hoy», siempre la fecha de <code>next_retry_at</code>.</p>
+    </div>
+
+    <!-- 5 · SUSPENSIÓN -->
+    <div class="cell">
+      <div class="cell__meta"><span>05 · <span data-i18n="mail.cobro.susp.name">Suspensión</span></span><span class="chip chip--bad" data-i18n="mail.cobro.susp.when">25 dic · 09:05</span></div>
+      <div class="inbox">
+        <span class="inbox__av" aria-hidden="true">BW</span>
+        <div>
+          <div class="inbox__from"><b>Bookwise</b><span data-i18n="mail.cobro.susp.at">09:05</span></div>
+          <div class="inbox__subj" data-i18n="mail.cobro.susp.subject">Tu cuenta quedó suspendida</div>
+          <div class="inbox__pre" data-i18n="mail.cobro.susp.pre">Se paga en cualquier momento: la cuenta se reactiva al instante.</div>
+        </div>
+      </div>
+      <div class="mail">
+        <div class="mail__top"><span class="mail__logo"><i>BW</i>Bookwise</span><span class="mail__step" data-i18n="mail.cobro.susp.step">Suspensión · día 8</span></div>
+        <div class="mail__body">
+          <h3 data-i18n="mail.cobro.susp.h">La cuenta quedó suspendida, no borrada</h3>
+          <p data-i18n="mail.cobro.susp.p1">Se agotaron los 8 días de gracia y el cobro de $51.990 no pasó. La cuenta se reactiva en cualquier momento: el pago se cobra al instante y el acceso vuelve en el acto.</p>
+          <div class="summary">
+            <div class="row"><span data-i18n="mail.cobro.susp.debtL">Deuda</span><b data-i18n="mail.cobro.susp.debtV">$51.990 · período 17 dic – 16 ene</b></div>
+            <div class="row"><span data-i18n="mail.cobro.susp.offL">Lo que no se puede</span><b data-i18n="mail.cobro.susp.offV">agendar y recibir reservas</b></div>
+            <div class="row"><span data-i18n="mail.cobro.susp.keepL">Lo que se conserva</span><b data-i18n="mail.cobro.susp.keepV">agenda, fichas, comprobantes y usuarios</b></div>
+          </div>
+          <div><a class="cta" href="#" data-i18n="mail.cobro.susp.cta">Inscribir tarjeta y pagar</a></div>
+          <p class="note" data-i18n="mail.cobro.susp.note">No hay prueba nueva: la semana gratis es una sola vez por cuenta y esto no la reinicia. Reactivar es pagar el período adeudado, ni un día más.</p>
+          <p class="small" data-i18n="mail.cobro.susp.p2">Mientras la cuenta está suspendida no se borra nada: cuando se paga, vuelve todo como estaba. Las fichas clínicas tienen su propio plazo legal de conservación.</p>
+        </div>
+        <div class="mail__foot">
+          <p data-i18n="mail.cobro.susp.foot">Bookwise · Soporte soporte@bookwise.cl</p>
+        </div>
+      </div>
+      <p class="rule" data-i18n="mail.cobro.susp.rule">Sale por el evento <code>subscription.suspended</code>, no por «8 días desde tal fecha» contados en la plantilla. Se cancela si el pago entra en la misma cola: nadie recibe «suspendida» y «reactivada» con dos minutos de diferencia.</p>
+    </div>
+
+    <!-- 6 · REACTIVACIÓN -->
+    <div class="cell">
+      <div class="cell__meta"><span>06 · <span data-i18n="mail.cobro.react.name">Reactivación</span></span><span class="chip chip--ok" data-i18n="mail.cobro.react.when">inmediato · tras el pago</span></div>
+      <div class="inbox">
+        <span class="inbox__av" aria-hidden="true">BW</span>
+        <div>
+          <div class="inbox__from"><b>Bookwise</b><span data-i18n="mail.cobro.react.at">09:41</span></div>
+          <div class="inbox__subj" data-i18n="mail.cobro.react.subject">Cuenta reactivada: la agenda vuelve a estar abierta</div>
+          <div class="inbox__pre" data-i18n="mail.cobro.react.pre">Próximo cobro: 17 de enero de 2027.</div>
+        </div>
+      </div>
+      <div class="mail">
+        <div class="mail__top"><span class="mail__logo"><i>BW</i>Bookwise</span><span class="mail__step" data-i18n="mail.cobro.react.step">Reactivación</span></div>
+        <div class="mail__body">
+          <h3 data-i18n="mail.cobro.react.h">Tu cuenta está activa otra vez</h3>
+          <p data-i18n="mail.cobro.react.p1">El pago de $51.990 entró y la deuda quedó saldada. La agenda volvió a estar abierta: se puede agendar y recibir reservas.</p>
+          <div class="summary">
+            <div class="row"><span data-i18n="mail.cobro.react.paidL">Cobrado</span><b data-i18n="mail.cobro.react.paidV">$51.990 IVA incluido</b></div>
+            <div class="row"><span data-i18n="mail.cobro.react.periodL">Período en curso</span><b data-i18n="mail.cobro.react.periodV">hasta el 16 de enero de 2027</b></div>
+            <div class="row"><span data-i18n="mail.cobro.react.nextL">Próximo cobro</span><b data-i18n="mail.cobro.react.nextV">17 de enero de 2027</b></div>
+            <div class="row"><span data-i18n="mail.cobro.react.cardL">Tarjeta</span><b data-i18n="mail.cobro.react.cardV">Visa ···· 4242</b></div>
+          </div>
+          <div><a class="cta" href="#" data-i18n="mail.cobro.react.cta">Entrar a Bookwise</a></div>
+          <p class="small" data-i18n="mail.cobro.react.p2">Si el pago se hizo con otra tarjeta, la anterior quedó revocada en Transbank. El período pagado ya está activo y el próximo cobro es el que figura arriba.</p>
+        </div>
+        <div class="mail__foot">
+          <p data-i18n="mail.cobro.react.foot">Bookwise · Soporte soporte@bookwise.cl</p>
+        </div>
+      </div>
+      <p class="rule" data-i18n="mail.cobro.react.rule">Solo si la cuenta estaba <code>suspended</code> o en gracia. Un cobro normal dispara «Cobro confirmado», no este: son dos plantillas y no se manda la más optimista de las dos.</p>
+    </div>
+
+    <!-- 7 · TARJETA ACTUALIZADA -->
+    <div class="cell">
+      <div class="cell__meta"><span>07 · <span data-i18n="mail.cobro.card.name">Tarjeta actualizada</span></span><span class="chip chip--info" data-i18n="mail.cobro.card.when">evento · cambio de tarjeta</span></div>
+      <div class="inbox">
+        <span class="inbox__av" aria-hidden="true">BW</span>
+        <div>
+          <div class="inbox__from"><b>Bookwise</b><span data-i18n="mail.cobro.card.at">11:12</span></div>
+          <div class="inbox__subj" data-i18n="mail.cobro.card.subject">Cambió la tarjeta de tus cobros</div>
+          <div class="inbox__pre" data-i18n="mail.cobro.card.pre">Ahora es la que termina en 1881. La anterior quedó revocada en Transbank.</div>
+        </div>
+      </div>
+      <div class="mail">
+        <div class="mail__top"><span class="mail__logo"><i>BW</i>Bookwise</span><span class="mail__step" data-i18n="mail.cobro.card.step">Medio de pago</span></div>
+        <div class="mail__body">
+          <h3 data-i18n="mail.cobro.card.h">La tarjeta de los cobros cambió</h3>
+          <p data-i18n="mail.cobro.card.p1">Se inscribió una tarjeta nueva para los cobros de Clínica Andes. La anterior (···· 4242) quedó revocada en Transbank y no se puede volver a usar, ni aquí ni en otro comercio.</p>
+          <div class="summary">
+            <div class="row"><span data-i18n="mail.cobro.card.nowL">Tarjeta de cobro</span><b data-i18n="mail.cobro.card.nowV">Visa ···· 1881</b></div>
+            <div class="row"><span data-i18n="mail.cobro.card.oldL">Antes</span><b data-i18n="mail.cobro.card.oldV">Visa ···· 4242 · revocada</b></div>
+            <div class="row"><span data-i18n="mail.cobro.card.nextL">Próximo cobro</span><b data-i18n="mail.cobro.card.nextV">17 de enero de 2027 · $51.990</b></div>
+            <div class="row"><span data-i18n="mail.cobro.card.whenL">Cambio registrado</span><b data-i18n="mail.cobro.card.whenV">25 dic 2026, 11:12</b></div>
+          </div>
+          <div><a class="cta" href="#" data-i18n="mail.cobro.card.cta">Ver facturación</a></div>
+          <p class="note" data-i18n="mail.cobro.card.security">Si el cambio no es tuyo, hay que escribir a soporte@bookwise.cl y revisar los accesos: se cambia la clave y se cierran las sesiones abiertas. Cambiar la tarjeta no cobra por sí solo.</p>
+        </div>
+        <div class="mail__foot">
+          <p data-i18n="mail.cobro.card.foot">Bookwise · Soporte soporte@bookwise.cl</p>
+        </div>
+      </div>
+      <p class="rule" data-i18n="mail.cobro.card.rule">Sale por <code>payment_method.replaced</code>, tope 3 al día por cuenta: un bucle de tokenización de Webpay no puede llenar la bandeja. No se envía si el cambio se deshizo en menos de 5 minutos.</p>
+    </div>
+
+    <!-- 8 · BAJA -->
+    <div class="cell">
+      <div class="cell__meta"><span>08 · <span data-i18n="mail.cobro.exit.name">Baja confirmada</span></span><span class="chip chip--muted" data-i18n="mail.cobro.exit.when">evento · baja</span></div>
+      <div class="inbox">
+        <span class="inbox__av" aria-hidden="true">BW</span>
+        <div>
+          <div class="inbox__from"><b>Bookwise</b><span data-i18n="mail.cobro.exit.at">10:40</span></div>
+          <div class="inbox__subj" data-i18n="mail.cobro.exit.subject">La suscripción quedó dada de baja</div>
+          <div class="inbox__pre" data-i18n="mail.cobro.exit.pre">El acceso se mantiene hasta el 16 de enero. Más abajo, cómo exportar.</div>
+        </div>
+      </div>
+      <div class="mail">
+        <div class="mail__top"><span class="mail__logo"><i>BW</i>Bookwise</span><span class="mail__step" data-i18n="mail.cobro.exit.step">Suscripción</span></div>
+        <div class="mail__body">
+          <h3 data-i18n="mail.cobro.exit.h">La suscripción quedó dada de baja</h3>
+          <p data-i18n="mail.cobro.exit.p1">La baja quedó registrada el 31 de diciembre. El acceso se mantiene completo hasta el <span class="hl">16 de enero de 2027</span>, que es el final del período que ya se pagó: el siguiente no se cobra.</p>
+          <div class="summary">
+            <div class="row"><span data-i18n="mail.cobro.exit.endL">Fin del acceso</span><b data-i18n="mail.cobro.exit.endV">16 de enero de 2027, 23:59</b></div>
+            <div class="row"><span data-i18n="mail.cobro.exit.chargeL">Próximo cobro</span><b data-i18n="mail.cobro.exit.chargeV">ninguno</b></div>
+            <div class="row"><span data-i18n="mail.cobro.exit.authL">Autorización de cobro</span><b data-i18n="mail.cobro.exit.authV">revocada en Transbank</b></div>
+            <div class="row"><span data-i18n="mail.cobro.exit.backL">Para volver</span><b data-i18n="mail.cobro.exit.backV">en cualquier momento, pagando un período nuevo</b></div>
+          </div>
+          <div><a class="cta" href="#" data-i18n="mail.cobro.exit.cta">Exportar mis datos</a><a class="cta2" href="#" data-i18n="mail.cobro.exit.cta2">Reactivar</a></div>
+          <p class="note" data-i18n="mail.cobro.exit.note">La exportación se pide en Facturación → Exportar mis datos y llega un enlace de descarga por correo, válido 7 días. Incluye agenda, fichas y comprobantes.</p>
+          <p class="small" data-i18n="mail.cobro.exit.p2">Reactivar es inscribir la tarjeta otra vez: no hay prueba nueva ni período gratis. Lo que ya se exportó no se pierde.</p>
+        </div>
+        <div class="mail__foot">
+          <p data-i18n="mail.cobro.exit.foot">Bookwise · Soporte soporte@bookwise.cl · Santiago, Chile</p>
+        </div>
+      </div>
+      <p class="rule" data-i18n="mail.cobro.exit.rule">Uno por baja, idempotente por <code>subscription_id</code>. No se envía si la baja se revirtió antes de que el correo salga: la plantilla lee el estado de la suscripción, no el clic del usuario.</p>
+    </div>
+  </div>
+
+  <section class="sect" aria-labelledby="matrix-h">
+    <div class="overline" data-i18n="mail.cobro.matrix.overline">Disparador y deduplicación</div>
+    <h2 id="matrix-h" data-i18n="mail.cobro.matrix.h">Qué dispara cada correo, cuándo se cancela y cuántos puede recibir una cuenta</h2>
+    <p data-i18n="mail.cobro.matrix.lead">La regla es una sola: el estado manda. Ningún correo se envía por fecha agendada si el estado cambió antes, y ninguno se «corrige» con un segundo envío.</p>
+  </section>
+  <div class="matrix">
+    <table aria-labelledby="matrix-h">
+      <thead>
+        <tr>
+          <th data-i18n="mail.cobro.matrix.colMail">Correo</th>
+          <th data-i18n="mail.cobro.matrix.colTrigger">Evento que lo dispara</th>
+          <th data-i18n="mail.cobro.matrix.colCancel">Se cancela si…</th>
+          <th data-i18n="mail.cobro.matrix.colCap">Tope</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="m-n">01</span><b data-i18n="mail.cobro.matrix.r1.mail">Cobro confirmado</b></td>
+          <td data-i18n="mail.cobro.matrix.r1.trigger"><code>charge.approved</code> en cualquier período</td>
+          <td data-i18n="mail.cobro.matrix.r1.cancel">el cobro se revierte antes del envío (<code>charge.refunded</code>)</td>
+          <td data-i18n="mail.cobro.matrix.r1.cap">1 por <code>charge_id</code>, para siempre</td>
+        </tr>
+        <tr>
+          <td><span class="m-n">02</span><b data-i18n="mail.cobro.matrix.r2.mail">Primer rechazo</b></td>
+          <td data-i18n="mail.cobro.matrix.r2.trigger"><code>charge.failed</code> sobre suscripción <code>active</code></td>
+          <td data-i18n="mail.cobro.matrix.r2.cancel">pagó o inscribió otra tarjeta antes del envío</td>
+          <td data-i18n="mail.cobro.matrix.r2.cap">1 por episodio <code>past_due</code></td>
+        </tr>
+        <tr>
+          <td><span class="m-n">03</span><b data-i18n="mail.cobro.matrix.r3.mail">Recordatorio día 3</b></td>
+          <td data-i18n="mail.cobro.matrix.r3.trigger">sigue en <code>past_due</code> y hay <code>next_retry_at</code></td>
+          <td data-i18n="mail.cobro.matrix.r3.cancel">el estado ya no es <code>past_due</code></td>
+          <td data-i18n="mail.cobro.matrix.r3.cap">1 por episodio · máx. 1 cada 48 h</td>
+        </tr>
+        <tr>
+          <td><span class="m-n">04</span><b data-i18n="mail.cobro.matrix.r4.mail">Último aviso día 7</b></td>
+          <td data-i18n="mail.cobro.matrix.r4.trigger">24 h antes de <code>grace_until</code>, con el último reintento agendado</td>
+          <td data-i18n="mail.cobro.matrix.r4.cancel">pagó, cambió tarjeta o la gracia se corrió por feriado</td>
+          <td data-i18n="mail.cobro.matrix.r4.cap">1 por episodio</td>
+        </tr>
+        <tr>
+          <td><span class="m-n">05</span><b data-i18n="mail.cobro.matrix.r5.mail">Suspensión</b></td>
+          <td data-i18n="mail.cobro.matrix.r5.trigger"><code>subscription.suspended</code> (gracia agotada)</td>
+          <td data-i18n="mail.cobro.matrix.r5.cancel">el pago entra en la misma cola de envío</td>
+          <td data-i18n="mail.cobro.matrix.r5.cap">1 por episodio de suspensión</td>
+        </tr>
+        <tr>
+          <td><span class="m-n">06</span><b data-i18n="mail.cobro.matrix.r6.mail">Reactivación</b></td>
+          <td data-i18n="mail.cobro.matrix.r6.trigger"><code>charge.approved</code> sobre una cuenta <code>suspended</code></td>
+          <td data-i18n="mail.cobro.matrix.r6.cancel">no hubo suspensión previa (es un cobro normal)</td>
+          <td data-i18n="mail.cobro.matrix.r6.cap">1 por reactivación</td>
+        </tr>
+        <tr>
+          <td><span class="m-n">07</span><b data-i18n="mail.cobro.matrix.r7.mail">Tarjeta actualizada</b></td>
+          <td data-i18n="mail.cobro.matrix.r7.trigger"><code>payment_method.replaced</code></td>
+          <td data-i18n="mail.cobro.matrix.r7.cancel">el cambio se deshizo en menos de 5 minutos</td>
+          <td data-i18n="mail.cobro.matrix.r7.cap">1 por cambio · máx. 3 al día</td>
+        </tr>
+        <tr>
+          <td><span class="m-n">08</span><b data-i18n="mail.cobro.matrix.r8.mail">Baja confirmada</b></td>
+          <td data-i18n="mail.cobro.matrix.r8.trigger"><code>subscription.canceled</code></td>
+          <td data-i18n="mail.cobro.matrix.r8.cancel">la baja se revirtió antes del envío</td>
+          <td data-i18n="mail.cobro.matrix.r8.cap">1 por baja</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <section class="sect" aria-labelledby="gaps-h">
+    <div class="overline" data-i18n="mail.cobro.gaps.overline">Bordes</div>
+    <h2 id="gaps-h" data-i18n="mail.cobro.gaps.h">Lo que este set destapa</h2>
+    <p data-i18n="mail.cobro.gaps.lead">Tres huecos que no se arreglan con copy: son cosas que el correo promete y el backend todavía no puede cumplir.</p>
+  </section>
+  <div class="cards3">
+    <div class="card">
+      <h2><span class="letter" aria-hidden="true">a</span><span data-i18n="mail.cobro.gaps.a.h">El comprobante no existe como recurso</span></h2>
+      <p data-i18n="mail.cobro.gaps.a.p">El DTE no está modelado: no hay recurso, ni estado, ni endpoint de descarga. Mientras siga así, los correos 01 y 02 no pueden prometer un adjunto. La versión honesta reserva el lugar del comprobante y dice «en camino» hasta que exista el archivo.</p>
+      <ul class="list">
+        <li data-i18n="mail.cobro.gaps.a.1">Falta <code>receipt</code> con estado propio: <code>pending</code>, <code>issued</code>, <code>failed</code>.</li>
+        <li data-i18n="mail.cobro.gaps.a.2">Sin eso, el correo de cobro confirmado es el único comprobante, y no lo es.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2><span class="letter" aria-hidden="true">b</span><span data-i18n="mail.cobro.gaps.b.h">Si el correo del negocio rebota, no llega ningún aviso</span></h2>
+      <p data-i18n="mail.cobro.gaps.b.p">Todos los avisos de cobro —rechazo, recordatorio, último intento, suspensión— van a la casilla del dueño de la cuenta y a ninguna otra. Un rebote deja la cuenta en mora sin que nadie se entere hasta que se corta el acceso.</p>
+      <ul class="list">
+        <li data-i18n="mail.cobro.gaps.b.1">No hay aviso de rebote ni reintento de entrega visible.</li>
+        <li data-i18n="mail.cobro.gaps.b.2">No hay canal alterno: ni SMS, ni aviso dentro del producto que sobreviva al bloqueo.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2><span class="letter" aria-hidden="true">c</span><span data-i18n="mail.cobro.gaps.c.h">La fecha del reintento no es «hoy»</span></h2>
+      <p data-i18n="mail.cobro.gaps.c.p">El reintento del día 7 puede caer domingo o feriado y se corre al siguiente hábil. La plantilla no puede escribir «hoy»: tiene que decir la fecha real que manda <code>next_retry_at</code>. Y falta un correo: el de «activación exitosa durante la prueba», para quien paga antes del día 7.</p>
+      <ul class="list">
+        <li data-i18n="mail.cobro.gaps.c.1">Hoy la fecha se escribe a mano en el asunto: en diciembre se rompe.</li>
+        <li data-i18n="mail.cobro.gaps.c.2">Quien paga al día 3 recibe el correo de cobro, pero ninguno le dice que su prueba terminó antes.</li>
+      </ul>
+    </div>
+  </div>
+
+  <p class="annot" data-i18n="mail.cobro.annot">Depende de backend, estado real: no hay endpoint de cobro. El resultado se lee de <code>GET /api/v1/subscription</code> —<code>status</code> más <code>last_payment{id,status,failure_code,paid_at}</code>—, con los códigos renombrados a <code>first_period_charge_rejected</code> / <code>_failed</code>. La baja es <code>POST /api/v1/subscription/cancel</code> al fin del período, con <code>cancel_effective_at</code>. No existe comprobante/DTE, ni <code>next_retry_at</code>, ni <code>attempts[]</code>, ni reemplazo atómico de tarjeta, ni política de retención ni endpoint de exportación: los correos no prometen plazos ni adjuntos hasta que eso exista.</p>
+</div>
+<script>
+document.getElementById('keys').addEventListener('change', function (e) {
+  document.documentElement.classList.toggle('show-keys', e.target.checked);
+});
+</script>
+</body>
+</html>

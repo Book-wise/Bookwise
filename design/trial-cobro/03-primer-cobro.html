@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Primer cobro — éxito y rechazo</title>
+<style>
+:root{
+--sidebar-text-active:#ffffff;
+--bw-900:#012663;--bw-800:#042661;--bw-700:#0a2862;--bw-600:#083d96;--bw-500:#0b3d95;--bw-400:#0e3b8b;
+--bw-300:#046af4;--bw-200:#60a7f0;--bw-100:#dbeafe;--bw-50:#f0f6ff;
+--surface-ground:#f0f5ff;--surface-card:#ffffff;--surface-border:#e5e7eb;--bw-surface-muted:#f3f4f6;
+--text-color:#1a2744;--text-color-secondary:#6b7280;--text-heading:#111827;--text-label:#374151;--bw-text-on-brand:#ffffff;
+--bw-payment-paid:#1FB27C;--bw-payment-partial:#ECBE51;--bw-payment-unpaid:#FD8991;
+--bw-chip-text-success:#166534;--bw-chip-text-warning:#92400e;--bw-chip-text-danger:#991b1b;--bw-chip-text-primary:#0b3d95;--bw-chip-text-secondary:#374151;
+--bw-radius-sm:4px;--bw-radius-md:6px;--bw-radius-lg:8px;--bw-radius-xl:12px;--bw-radius-pill:999px;
+--bw-text-2xs:.6875rem;--bw-text-xs:.75rem;--bw-text-sm:.875rem;--bw-text-base:1rem;--bw-text-lg:1.125rem;--bw-text-xl:1.25rem;--bw-text-2xl:1.5rem;--bw-text-3xl:1.875rem;
+--bw-control-height:2.5rem;--bw-shadow-card:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+--bw-transition-fast:.15s;
+--link:var(--bw-500);
+--font:'Roboto',system-ui,-apple-system,'Segoe UI',sans-serif;--mono:ui-monospace,'SFMono-Regular','Menlo',monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--font);background:var(--surface-ground);color:var(--text-color);font-size:var(--bw-text-base);line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,p{margin:0}
+a{color:var(--link)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--bw-300);outline-offset:2px}
+.app{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}
+.sidebar{background:linear-gradient(180deg,var(--bw-900),var(--bw-600));color:rgba(255,255,255,.68);padding:16px 12px;display:flex;flex-direction:column;gap:2px;font-size:var(--bw-text-sm)}
+.brand{display:flex;align-items:center;gap:8px;color:var(--sidebar-text-active);font-weight:600;padding:4px 8px 16px;font-size:var(--bw-text-base)}
+.brand i{width:26px;height:26px;border-radius:var(--bw-radius-md);background:var(--bw-300);display:grid;place-items:center;font-size:.6875rem;font-style:normal;font-weight:700}
+.nav a{display:block;padding:8px 10px;border-radius:var(--bw-radius-md);color:inherit;text-decoration:none;border-left:2px solid transparent}
+.nav a[aria-current]{background:rgba(255,255,255,.14);color:var(--sidebar-text-active);border-left-color:var(--bw-300)}
+.shop{margin-top:auto;padding:10px;border-radius:var(--bw-radius-md);background:rgba(255,255,255,.08);font-size:var(--bw-text-xs);line-height:1.35}
+.shop b{display:block;color:var(--sidebar-text-active);font-weight:500}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 24px;border-bottom:1px solid var(--surface-border);background:var(--surface-card);position:sticky;top:0;z-index:5}
+.topbar h2{font-size:var(--bw-text-lg);font-weight:500;color:var(--text-heading)}
+.crumb{font-size:var(--bw-text-xs);color:var(--text-color-secondary)}
+.keystoggle{display:inline-flex;align-items:center;gap:6px;font-size:var(--bw-text-xs);color:var(--text-color-secondary);cursor:pointer;border:1px solid var(--surface-border);border-radius:var(--bw-radius-pill);padding:4px 10px;background:var(--surface-card)}
+.keystoggle input{accent-color:var(--bw-300);margin:0}
+html.show-keys [data-i18n]::after{content:attr(data-i18n);font-family:var(--mono);font-size:9px;line-height:1.4;color:var(--bw-chip-text-primary);background:color-mix(in srgb,var(--bw-300) 12%,var(--surface-card));border:1px solid color-mix(in srgb,var(--bw-300) 26%,var(--surface-border));border-radius:var(--bw-radius-sm);padding:0 4px;margin-left:6px;vertical-align:middle;white-space:nowrap;letter-spacing:0;text-transform:none}
+.content{padding:24px 32px 48px;display:grid;gap:20px}
+.pagehead{display:grid;gap:6px}
+.overline{font-size:var(--bw-text-2xs);text-transform:uppercase;letter-spacing:.06em;font-weight:600;color:var(--bw-500)}
+.pagehead h1{font-size:var(--bw-text-2xl);font-weight:500;color:var(--text-heading)}
+.lead{color:var(--text-color-secondary);font-size:var(--bw-text-sm);max-width:80ch}
+.outcomes{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.card{background:var(--surface-card);border:1px solid var(--surface-border);border-radius:var(--bw-radius-xl);box-shadow:var(--bw-shadow-card);padding:24px}
+.card--ok{border-top:3px solid var(--bw-payment-paid)}
+.card--bad{border-top:3px solid var(--bw-payment-unpaid)}
+.card__k{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:var(--bw-text-2xs);text-transform:uppercase;letter-spacing:.06em;color:var(--text-color-secondary);font-weight:600;margin-bottom:16px}
+.badge{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-size:26px;line-height:1;margin-bottom:14px}
+.badge--ok{background:color-mix(in srgb,var(--bw-payment-paid) 16%,var(--surface-card));color:var(--bw-chip-text-success)}
+.badge--bad{background:color-mix(in srgb,var(--bw-payment-unpaid) 18%,var(--surface-card));color:var(--bw-chip-text-danger)}
+.card h3{font-size:var(--bw-text-xl);font-weight:500;color:var(--text-heading);margin-bottom:4px}
+.card .sub{font-size:var(--bw-text-sm);color:var(--text-color-secondary);margin-bottom:16px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:var(--bw-radius-pill);font-size:var(--bw-text-xs);font-weight:500;white-space:nowrap}
+.chip .dot{width:7px;height:7px;border-radius:50%;flex:none}
+.chip--ok{background:color-mix(in srgb,var(--bw-payment-paid) 18%,var(--surface-card));color:var(--bw-chip-text-success)}
+.chip--warn{background:color-mix(in srgb,var(--bw-payment-partial) 18%,var(--surface-card));color:var(--bw-chip-text-warning)}
+.chip--bad{background:color-mix(in srgb,var(--bw-payment-unpaid) 18%,var(--surface-card));color:var(--bw-chip-text-danger)}
+.chip--muted{background:var(--bw-surface-muted);color:var(--bw-chip-text-secondary)}
+.chip--info{background:color-mix(in srgb,var(--bw-300) 12%,var(--surface-card));color:var(--bw-chip-text-primary)}
+.api{display:inline-flex;align-items:center;font-family:var(--mono);font-size:9px;color:var(--bw-chip-text-primary);background:color-mix(in srgb,var(--bw-300) 10%,var(--surface-card));border:1px solid color-mix(in srgb,var(--bw-300) 24%,var(--surface-border));border-radius:var(--bw-radius-sm);padding:1px 5px;white-space:nowrap;vertical-align:2px}
+.kv{width:100%;border-collapse:collapse;font-size:var(--bw-text-sm);font-variant-numeric:tabular-nums}
+.kv th{text-align:left;font-weight:400;color:var(--text-color-secondary);padding:7px 0;vertical-align:top;width:50%}
+.kv td{text-align:right;padding:7px 0}
+.kv tr + tr th,.kv tr + tr td{border-top:1px solid color-mix(in srgb,var(--surface-border) 60%,transparent)}
+.kv tr.total th,.kv tr.total td{border-top:1px solid var(--surface-border);font-weight:600;color:var(--text-heading);padding-top:10px}
+.btn{height:var(--bw-control-height);padding:0 16px;border:1px solid transparent;border-radius:var(--bw-radius-md);font:inherit;font-size:var(--bw-text-sm);font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;background:transparent;color:var(--text-color);text-decoration:none}
+.btn-primary{background:linear-gradient(180deg,color-mix(in srgb,var(--bw-text-on-brand) 10%,transparent),transparent 60%),var(--bw-300);color:var(--bw-text-on-brand);box-shadow:0 1px 2px color-mix(in srgb,var(--bw-900) 22%,transparent),inset 0 1px 0 color-mix(in srgb,var(--bw-text-on-brand) 22%,transparent)}
+.btn-outline{background:var(--surface-card);border-color:var(--surface-border)}
+.btn-ghost{color:var(--link);padding:0 8px;height:auto}
+.btn[disabled]{background:var(--bw-surface-muted);color:var(--text-color-secondary);border-color:var(--surface-border);box-shadow:none;cursor:not-allowed}
+.btn-sm{height:2rem;padding:0 12px;font-size:var(--bw-text-xs)}
+.btn-block{width:100%}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;padding-top:18px;border-top:1px solid var(--surface-border)}
+.alert{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;padding:12px;border-radius:var(--bw-radius-lg);border:1px solid;font-size:var(--bw-text-xs);line-height:1.45}
+.alert b{display:block;font-size:var(--bw-text-sm);font-weight:600;margin-bottom:2px}
+.alert--bad{background:color-mix(in srgb,var(--bw-payment-unpaid) 12%,var(--surface-card));border-color:color-mix(in srgb,var(--bw-payment-unpaid) 40%,var(--surface-border));color:var(--bw-chip-text-danger)}
+.alert--warn{background:color-mix(in srgb,var(--bw-payment-partial) 14%,var(--surface-card));border-color:color-mix(in srgb,var(--bw-payment-partial) 45%,var(--surface-border));color:var(--bw-chip-text-warning)}
+.alert--info{background:color-mix(in srgb,var(--bw-300) 7%,var(--surface-card));border-color:color-mix(in srgb,var(--bw-300) 28%,var(--surface-border));color:var(--bw-chip-text-primary)}
+.alert--ok{background:color-mix(in srgb,var(--bw-payment-paid) 12%,var(--surface-card));border-color:color-mix(in srgb,var(--bw-payment-paid) 40%,var(--surface-border));color:var(--bw-chip-text-success)}
+.alert__icon{width:20px;height:20px;border-radius:var(--bw-radius-pill);display:grid;place-items:center;font-weight:700;background:color-mix(in srgb,currentColor 16%,var(--surface-card));font-size:11px}
+.annot{font-size:var(--bw-text-xs);color:var(--text-color-secondary);border-left:2px solid var(--surface-border);padding-left:10px;line-height:1.45}
+.annot code{font-family:var(--mono);font-size:10px;color:var(--bw-chip-text-secondary);background:var(--bw-surface-muted);border-radius:var(--bw-radius-sm);padding:1px 4px}
+.muted{color:var(--text-color-secondary)}
+.small{font-size:var(--bw-text-xs)}
+ul.list{display:grid;gap:8px;margin:0;padding:0;list-style:none;font-size:var(--bw-text-sm)}
+ul.list li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:8px;align-items:start}
+ul.list li::before{content:"";width:18px;height:18px;border-radius:var(--bw-radius-pill);margin-top:1px;background:color-mix(in srgb,var(--bw-300) 14%,var(--surface-card));border:1px solid color-mix(in srgb,var(--bw-300) 30%,var(--surface-border))}
+.frames{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.frame{border:1px dashed var(--surface-border);border-radius:var(--bw-radius-lg);background:var(--surface-card);padding:14px;display:grid;gap:8px;align-content:start}
+.frame h4{font-size:var(--bw-text-2xs);text-transform:uppercase;letter-spacing:.06em;color:var(--text-color-secondary);font-weight:600}
+.frame p{font-size:var(--bw-text-xs);color:var(--text-color-secondary);line-height:1.45}
+.acct{display:inline-flex;align-items:center;gap:8px;padding:3px 8px 3px 3px;border:1px solid var(--surface-border);border-radius:var(--bw-radius-pill);background:var(--surface-card);color:var(--text-color);font-size:var(--bw-text-xs);cursor:pointer}
+.acct__sec{padding:1px 8px;border-radius:var(--bw-radius-pill);background:color-mix(in srgb,var(--bw-300) 14%,var(--surface-card));color:var(--bw-chip-text-primary);font-weight:600}
+.chev{color:var(--text-color-secondary);font-size:9px}
+
+@media (max-width:1100px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .sidebar{display:none}
+  .chrome{position:static}
+  .topbar{flex-wrap:wrap;gap:10px;padding:10px 14px}
+  .content,.wrap{padding:14px 14px 40px;max-width:none}
+  .cols,.grid2,.grid,.outcomes,.cards2,.cards3,.trio,.roles,.states,.frames{grid-template-columns:minmax(0,1fr)!important}
+  .pagehead{display:grid;gap:10px}
+  .seg{grid-template-columns:1fr}
+  .mail{width:100%}
+  .kv,.cmp,.matrix{display:block;overflow-x:auto}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><i>BW</i>Bookwise</div>
+    <nav class="nav">
+      <a href="#">Agenda</a><a href="#">Reservas</a><a href="#">Servicios</a>
+      <a href="#">Configuraciones</a>
+    </nav>
+    <div class="shop"><b>Clínica Andes</b>Kinesiología · 2 sucursales</div>
+  </aside>
+
+  <main>
+    <header class="topbar">
+      <div>
+        <div class="crumb" data-i18n="common.billing.crumb">Facturación</div>
+        <h2 data-i18n="charge.result.crumb">Resultado de la activación</h2>
+      </div>
+      <div style="display:flex;align-items:center;gap:14px">
+        <label class="keystoggle"><input type="checkbox" id="keys" /> <span data-i18n="common.i18n.toggle">Ver claves i18n</span></label><button class="acct" type="button"><span class="avatar">CF</span><span>Camila</span><span class="acct__sec" aria-current="page">Facturación</span><span class="chev" aria-hidden="true">▾</span></button>
+        <div class="chip chip--info">Premium</div>
+      </div>
+    </header>
+
+    <div class="content">
+      <div class="pagehead">
+        <div class="overline" data-i18n="charge.result.overline">Primer cobro del periodo</div>
+        <h1 data-i18n="charge.result.h1">Dos finales posibles, ninguno mudo</h1>
+        <p class="lead" data-i18n="charge.result.lead">El cobro ocurre en el momento de la activación. La pantalla siempre dice qué pasó con el dinero, qué pasa con el acceso y cuándo es el próximo movimiento.</p>
+      </div>
+
+      <div class="outcomes">
+        <!-- ============ ÉXITO ============ -->
+        <section class="card card--ok" aria-labelledby="ok-h">
+          <div class="card__k"><span data-i18n="charge.ok.k">Estado · cobro aprobado</span><span class="chip chip--ok"><span class="dot" style="background:var(--bw-payment-paid)"></span><span data-i18n="charge.ok.state">Activa</span></span></div>
+          <div class="badge badge--ok" aria-hidden="true">✓</div>
+          <h3 id="ok-h" data-i18n="charge.ok.title">Tu cuenta está activa</h3>
+          <p class="sub" data-i18n="charge.ok.sub">Cobramos el primer mes y tu plan ya está vigente. Nada de lo que se creó se perdió.</p>
+
+          <table class="kv">
+            <tbody>
+              <tr><th data-i18n="charge.ok.plan">Plan</th><td>Premium · <span data-i18n="charge.ok.monthly">mensual</span></td></tr>
+              <tr><th data-i18n="charge.ok.charged">Cobrado hoy</th><td>$51.990</td></tr>
+              <tr><th data-i18n="charge.ok.tax">Neto + IVA</th><td>$43.689 + $8.301</td></tr>
+              <tr><th data-i18n="charge.ok.card">Tarjeta</th><td>Visa ···· 4242 <span class="chip chip--muted">Webpay</span></td></tr>
+              <tr class="total"><th data-i18n="charge.ok.next">Próximo cobro</th><td>17 ene 2027</td></tr>
+            </tbody>
+          </table>
+
+          <div class="alert alert--info" style="margin-top:12px">
+            <span class="alert__icon">i</span>
+            <div>
+              <b data-i18n="charge.ok.capsT">Lo que se desbloqueó con Premium</b>
+              <span data-i18n="charge.ok.capsB">Hasta 5 sucursales y 12 profesionales</span> <span class="api">api</span>
+              <span data-i18n="charge.ok.capsB2">· recordatorios automáticos y reportes activos.</span>
+            </div>
+          </div>
+
+          <div class="acts">
+            <button class="btn btn-primary btn-sm" type="button" data-i18n="charge.ok.cta">Ir a la agenda</button>
+            <button class="btn btn-outline btn-sm" type="button" data-i18n="charge.ok.cta2">Ver facturación</button>
+          </div>
+        </section>
+
+        <!-- ============ RECHAZO ============ -->
+        <section class="card card--bad" aria-labelledby="bad-h">
+          <div class="card__k"><span data-i18n="charge.bad.k">Estado · cobro rechazado</span><span class="chip chip--warn"><span class="dot" style="background:var(--bw-payment-partial)"></span><span data-i18n="charge.bad.state">Sigue en prueba</span></span></div>
+          <div class="badge badge--bad" aria-hidden="true">✕</div>
+          <h3 id="bad-h" data-i18n="charge.bad.title">El cobro no pasó</h3>
+          <p class="sub" data-i18n="charge.bad.sub">El banco rechazó el cargo de $51.990. No se cobró nada y tu cuenta sigue igual que ayer.</p>
+
+          <div class="alert alert--bad">
+            <span class="alert__icon">!</span>
+            <div>
+              <b data-i18n="charge.bad.reasonT">Motivo informado por el banco</b>
+              <span data-i18n="charge.bad.reasonB">«Tarjeta sin cupo disponible» · código 4051</span>
+            </div>
+          </div>
+
+          <div class="alert alert--warn" style="margin-top:10px">
+            <span class="alert__icon">!</span>
+            <div>
+              <b data-i18n="charge.bad.windowT">Tu prueba vence el 17 de diciembre</b>
+              <span data-i18n="charge.bad.windowB">Si no se completa el pago antes de esa fecha, el viernes 18 la cuenta pasa al plan Gratis: sigue funcionando, con 10 reservas vivas por semana y sin reportes nuevos. Esta ventana no se extiende: los 8 días de gracia son solo para quien ya pagó un período.</span>
+            </div>
+          </div>
+
+          <p class="small muted" style="margin-top:14px" data-i18n="charge.bad.why">Suele pasar por cupo, por una tarjeta vencida o por un bloqueo del banco para compras en línea.</p>
+
+          <div class="acts">
+            <button class="btn btn-primary btn-sm" type="button" data-i18n="charge.bad.ctaNew">Pagar con otra tarjeta</button>
+            <button class="btn btn-outline btn-sm" type="button" data-i18n="charge.bad.ctaRetry">Reintentar con la misma</button>
+          </div>
+          <p class="annot" style="margin-top:10px" data-i18n="charge.bad.retryNote">Reintentar con la misma tarjeta tiene espera de 5 minutos y un máximo de 3 intentos por hora; pasados esos, solo otra tarjeta.</p>
+        </section>
+      </div>
+
+      <p class="annot" style="max-width:88ch" data-i18n="charge.receiptInternal">Nota interna, no se muestra al cliente: no existe recurso de comprobante ni DTE, así que la pantalla no tiene fila de boleta. Cuando exista, vuelve con estado propio (pendiente / emitida / falló) y el pago nunca se invalida porque el DTE falle.</p>
+
+      <h2 class="overline" style="margin-top:4px" data-i18n="charge.states.h">Bordes que cambian la pantalla</h2>
+      <div class="frames" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+        <div class="frame">
+          <h4 data-i18n="charge.st.verifying">Verificando el cobro</h4>
+          <p data-i18n="charge.st.verifyingB">El resultado no llegó del banco. No se muestra éxito ni error: «estamos verificando», con salida a Facturación y correo de confirmación.</p>
+          <span class="chip chip--info" data-i18n="charge.st.verifyingTag">nunca dos respuestas</span>
+        </div>
+        <div class="frame">
+          <h4 data-i18n="charge.st.dupe">Doble submit en el éxito</h4>
+          <p data-i18n="charge.st.dupeB">Al volver atrás en el navegador se ve el éxito otra vez, pero no se recobra: la pantalla es idempotente por <code>charge_id</code>.</p>
+          <span class="chip chip--muted" data-i18n="charge.st.dupeTag">una pantalla, un cobro</span>
+        </div>
+      </div>
+
+      <p class="annot" style="max-width:88ch" data-i18n="charge.contract">Contrato real: no hay endpoint de cobro suelto. El rechazo del primer período llega como error <b>402</b> de <code>POST /api/v1/subscription/checkout</code>, con <code>{error, detail, data{subscription, payment}}</code> y el código <code>first_period_charge_rejected</code>. No crea un estado nuevo: <code>data.status</code> sigue <code>trialing</code> (o <code>pending</code>) y la señal queda en <code>last_payment.status = failed</code> más <code>last_payment.failure_code</code>, que es el código del proveedor. El badge de «cobro rechazado» se pinta desde <code>last_payment</code>, nunca mapeando <code>data.status</code>. No existe recurso de comprobante ni DTE.</p>
+    </div>
+  </main>
+</div>
+<script>
+document.getElementById('keys').addEventListener('change', function (e) {
+  document.documentElement.classList.toggle('show-keys', e.target.checked);
+});
+</script>
+</body>
+</html>

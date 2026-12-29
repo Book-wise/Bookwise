@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Baja self-service y reenvío de verificación con cooldown</title>
+<style>
+:root{
+--bw-900:#012663;--bw-800:#042661;--bw-700:#0a2862;--bw-600:#083d96;--bw-500:#0b3d95;--bw-400:#0e3b8b;
+--bw-300:#046af4;--bw-200:#60a7f0;--bw-100:#dbeafe;--bw-50:#f0f6ff;
+--surface-ground:#f0f5ff;--surface-card:#ffffff;--surface-border:#e5e7eb;--bw-surface-muted:#f3f4f6;
+--text-color:#1a2744;--text-color-secondary:#6b7280;--text-heading:#111827;--text-label:#374151;--bw-text-on-brand:#ffffff;
+--bw-payment-paid:#1FB27C;--bw-payment-partial:#ECBE51;--bw-payment-unpaid:#FD8991;
+--bw-chip-text-success:#166534;--bw-chip-text-warning:#92400e;--bw-chip-text-danger:#991b1b;--bw-chip-text-primary:#0b3d95;--bw-chip-text-secondary:#374151;
+--bw-radius-sm:4px;--bw-radius-md:6px;--bw-radius-lg:8px;--bw-radius-xl:12px;--bw-radius-pill:999px;
+--bw-text-2xs:.6875rem;--bw-text-xs:.75rem;--bw-text-sm:.875rem;--bw-text-base:1rem;--bw-text-lg:1.125rem;--bw-text-xl:1.25rem;--bw-text-2xl:1.5rem;
+--bw-control-height:2.5rem;--bw-shadow-card:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);--bw-shadow-popover:0 4px 12px rgba(0,0,0,.15);
+--link:var(--bw-500);
+--font:'Roboto',system-ui,-apple-system,'Segoe UI',sans-serif;--mono:ui-monospace,'SFMono-Regular','Menlo',monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--font);background:var(--surface-ground);color:var(--text-color);font-size:var(--bw-text-base);line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,p{margin:0}
+a{color:var(--link)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--bw-300);outline-offset:2px}
+.wrap{padding:28px 32px 56px;display:grid;gap:22px;max-width:1440px;margin:0 auto}
+.pagehead{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap}
+.overline{font-size:var(--bw-text-2xs);text-transform:uppercase;letter-spacing:.06em;font-weight:600;color:var(--bw-500)}
+.pagehead h1{font-size:var(--bw-text-2xl);font-weight:500;color:var(--text-heading);margin-top:4px}
+.lead{color:var(--text-color-secondary);font-size:var(--bw-text-sm);max-width:78ch;margin-top:6px}
+.keystoggle{display:inline-flex;align-items:center;gap:6px;font-size:var(--bw-text-xs);color:var(--text-color-secondary);cursor:pointer;border:1px solid var(--surface-border);border-radius:var(--bw-radius-pill);padding:4px 10px;background:var(--surface-card);white-space:nowrap}
+.keystoggle input{accent-color:var(--bw-300);margin:0}
+html.show-keys [data-i18n]::after{content:attr(data-i18n);font-family:var(--mono);font-size:9px;line-height:1.4;color:var(--bw-chip-text-primary);background:color-mix(in srgb,var(--bw-300) 12%,var(--surface-card));border:1px solid color-mix(in srgb,var(--bw-300) 26%,var(--surface-border));border-radius:var(--bw-radius-sm);padding:0 4px;margin-left:6px;vertical-align:middle;white-space:nowrap;letter-spacing:0;text-transform:none}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:start}
+.card{background:var(--surface-card);border:1px solid var(--surface-border);border-radius:var(--bw-radius-xl);box-shadow:var(--bw-shadow-card);padding:20px;display:grid;gap:14px;align-content:start}
+.card h2{font-size:var(--bw-text-lg);font-weight:600;color:var(--text-heading)}
+.card > p{font-size:var(--bw-text-sm);color:var(--text-color-secondary)}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:var(--bw-radius-pill);font-size:var(--bw-text-xs);font-weight:500;white-space:nowrap}
+.chip .dot{width:7px;height:7px;border-radius:50%;flex:none}
+.chip--ok{background:color-mix(in srgb,var(--bw-payment-paid) 18%,var(--surface-card));color:var(--bw-chip-text-success)}
+.chip--warn{background:color-mix(in srgb,var(--bw-payment-partial) 18%,var(--surface-card));color:var(--bw-chip-text-warning)}
+.chip--bad{background:color-mix(in srgb,var(--bw-payment-unpaid) 18%,var(--surface-card));color:var(--bw-chip-text-danger)}
+.chip--muted{background:var(--bw-surface-muted);color:var(--bw-chip-text-secondary)}
+.chip--info{background:color-mix(in srgb,var(--bw-300) 12%,var(--surface-card));color:var(--bw-chip-text-primary)}
+.btn{height:var(--bw-control-height);padding:0 16px;border:1px solid transparent;border-radius:var(--bw-radius-md);font:inherit;font-size:var(--bw-text-sm);font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;background:transparent;color:var(--text-color);text-decoration:none}
+.btn-primary{background:linear-gradient(180deg,color-mix(in srgb,var(--bw-text-on-brand) 10%,transparent),transparent 60%),var(--bw-300);color:var(--bw-text-on-brand);box-shadow:0 1px 2px color-mix(in srgb,var(--bw-900) 22%,transparent),inset 0 1px 0 color-mix(in srgb,var(--bw-text-on-brand) 22%,transparent)}
+.btn-outline{background:var(--surface-card);border-color:var(--surface-border)}
+.btn-ghost{color:var(--link);padding:0 8px;height:auto}
+.btn-danger{color:var(--bw-chip-text-danger);border-color:color-mix(in srgb,var(--bw-payment-unpaid) 45%,var(--surface-border));background:var(--surface-card)}
+.btn[disabled]{background:var(--bw-surface-muted);color:var(--text-color-secondary);border-color:var(--surface-border);box-shadow:none;cursor:not-allowed}
+.btn-sm{height:2rem;padding:0 12px;font-size:var(--bw-text-xs)}
+.btn-block{width:100%}
+.optrow{display:grid;grid-template-columns:16px minmax(0,1fr);gap:12px;align-items:start;padding:12px 14px;border:1px solid var(--surface-border);border-radius:var(--bw-radius-lg);cursor:pointer;font-size:var(--bw-text-sm)}
+.optrow input{accent-color:var(--bw-300);margin:2px 0 0;width:16px;height:16px}
+.optrow--on{border-color:var(--bw-300);background:color-mix(in srgb,var(--bw-300) 5%,var(--surface-card));box-shadow:inset 0 0 0 1px var(--bw-300)}
+.optrow b{display:block;font-weight:500;color:var(--text-heading)}
+.optrow span{display:block;font-size:var(--bw-text-xs);color:var(--text-color-secondary);margin-top:2px;line-height:1.45}
+.kv{width:100%;border-collapse:collapse;font-size:var(--bw-text-sm)}
+.kv th{text-align:left;font-weight:400;color:var(--text-color-secondary);padding:7px 0;vertical-align:top;width:48%}
+.kv td{text-align:right;padding:7px 0}
+.kv tr + tr th,.kv tr + tr td{border-top:1px solid color-mix(in srgb,var(--surface-border) 60%,transparent)}
+.alert{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;padding:12px;border-radius:var(--bw-radius-lg);border:1px solid;font-size:var(--bw-text-xs);line-height:1.45}
+.alert b{display:block;font-size:var(--bw-text-sm);font-weight:600;margin-bottom:2px}
+.alert--bad{background:color-mix(in srgb,var(--bw-payment-unpaid) 12%,var(--surface-card));border-color:color-mix(in srgb,var(--bw-payment-unpaid) 40%,var(--surface-border));color:var(--bw-chip-text-danger)}
+.alert--warn{background:color-mix(in srgb,var(--bw-payment-partial) 14%,var(--surface-card));border-color:color-mix(in srgb,var(--bw-payment-partial) 45%,var(--surface-border));color:var(--bw-chip-text-warning)}
+.alert--info{background:color-mix(in srgb,var(--bw-300) 7%,var(--surface-card));border-color:color-mix(in srgb,var(--bw-300) 28%,var(--surface-border));color:var(--bw-chip-text-primary)}
+.alert--ok{background:color-mix(in srgb,var(--bw-payment-paid) 12%,var(--surface-card));border-color:color-mix(in srgb,var(--bw-payment-paid) 40%,var(--surface-border));color:var(--bw-chip-text-success)}
+.alert__icon{width:20px;height:20px;border-radius:var(--bw-radius-pill);display:grid;place-items:center;font-weight:700;background:color-mix(in srgb,currentColor 16%,var(--surface-card));font-size:11px}
+.annot{font-size:var(--bw-text-xs);color:var(--text-color-secondary);border-left:2px solid var(--surface-border);padding-left:10px;line-height:1.45}
+.annot code{font-family:var(--mono);font-size:10px;color:var(--bw-chip-text-secondary);background:var(--bw-surface-muted);border-radius:var(--bw-radius-sm);padding:1px 4px}
+.muted{color:var(--text-color-secondary)}
+.small{font-size:var(--bw-text-xs)}
+ul.list{display:grid;gap:8px;margin:0;padding:0;list-style:none;font-size:var(--bw-text-sm)}
+ul.list li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:8px;align-items:start}
+ul.list li::before{content:"";width:18px;height:18px;border-radius:var(--bw-radius-pill);margin-top:1px;background:color-mix(in srgb,var(--bw-300) 14%,var(--surface-card));border:1px solid color-mix(in srgb,var(--bw-300) 30%,var(--surface-border))}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:var(--bw-text-xs);font-weight:500;color:var(--text-label)}
+.control{height:var(--bw-control-height);border:1px solid var(--surface-border);border-radius:var(--bw-radius-md);padding:0 12px;background:var(--surface-card);color:var(--text-color);font:inherit;font-size:var(--bw-text-sm);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.control:focus-visible{outline:2px solid var(--bw-300);outline-offset:2px}
+.helper{font-size:var(--bw-text-xs);color:var(--text-color-secondary)}
+.timer{font-family:var(--mono);font-size:var(--bw-text-xs);color:var(--text-color-secondary);font-variant-numeric:tabular-nums}
+.login{display:grid;gap:16px;padding:22px;border:1px solid var(--surface-border);border-radius:var(--bw-radius-xl);background:var(--surface-card);box-shadow:var(--bw-shadow-card)}
+.login h3{font-size:var(--bw-text-xl);font-weight:500;color:var(--text-heading)}
+.login p{font-size:var(--bw-text-sm);color:var(--text-color-secondary)}
+.mailico{width:44px;height:44px;border-radius:var(--bw-radius-lg);background:color-mix(in srgb,var(--bw-payment-partial) 18%,var(--surface-card));color:var(--bw-chip-text-warning);display:grid;place-items:center;font-size:18px}
+.states{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.mini{border:1px dashed var(--surface-border);border-radius:var(--bw-radius-lg);padding:14px;display:grid;gap:8px;align-content:start;background:var(--surface-card)}
+.mini h4{font-size:var(--bw-text-2xs);text-transform:uppercase;letter-spacing:.06em;color:var(--text-color-secondary);font-weight:600}
+.mini p{font-size:var(--bw-text-xs);color:var(--text-color-secondary);line-height:1.45}
+.dialog{border:1px solid var(--surface-border);border-radius:var(--bw-radius-xl);box-shadow:var(--bw-shadow-popover);background:var(--surface-card);overflow:hidden}
+.dialog__head{padding:14px 16px;border-bottom:1px solid var(--surface-border);font-size:var(--bw-text-sm);font-weight:600;color:var(--text-heading);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.dialog__body{padding:16px;background:var(--surface-ground);display:grid;gap:12px}
+.dialog__foot{padding:12px 16px;display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--surface-border);align-items:center}
+.hr{height:1px;background:var(--surface-border);margin:2px 0}
+
+@media (max-width:1100px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .sidebar{display:none}
+  .chrome{position:static}
+  .topbar{flex-wrap:wrap;gap:10px;padding:10px 14px}
+  .content,.wrap{padding:14px 14px 40px;max-width:none}
+  .cols,.grid2,.grid,.outcomes,.cards2,.cards3,.trio,.roles,.states,.frames{grid-template-columns:minmax(0,1fr)!important}
+  .pagehead{display:grid;gap:10px}
+  .seg{grid-template-columns:1fr}
+  .mail{width:100%}
+  .kv,.cmp,.matrix{display:block;overflow-x:auto}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="pagehead">
+    <div>
+      <div class="overline" data-i18n="exit.overline">Bordes del ciclo · baja y verificación</div>
+      <h1 data-i18n="exit.h1">Salir tiene que costar lo mismo que entrar</h1>
+      <p class="lead" data-i18n="exit.lead">La baja no pide llamar, ni escribir, ni «hablar con un asesor». Y la verificación de correo no puede ser un callejón: hoy el login bloquea con 403 y no ofrece reenviar nada.</p>
+    </div>
+    <label class="keystoggle"><input type="checkbox" id="keys" /> <span data-i18n="common.i18n.toggle">Ver claves i18n</span></label>
+  </div>
+
+  <div class="cols">
+    <!-- ================= BAJA ================= -->
+    <div style="display:grid;gap:20px">
+      <section class="card" aria-labelledby="cancel-h">
+        <div class="head">
+          <h2 id="cancel-h" data-i18n="exit.cancel.h">Dar de baja la suscripción</h2>
+          <span class="chip chip--muted" data-i18n="exit.cancel.tag">2 pasos</span>
+        </div>
+        <p data-i18n="exit.cancel.lead">Ya existe: el botón está para owner y billing, sin body y sin retención telefónica. Un clic, una fecha de fin, y la posibilidad de revertirlo hasta esa fecha.</p>
+
+        <table class="kv">
+          <tbody>
+            <tr><th data-i18n="exit.cancel.plan">Plan actual</th><td>Premium mensual · $51.990</td></tr>
+            <tr><th data-i18n="exit.cancel.paid">Período pagado</th><td data-i18n="exit.cancel.paidV">17 dic – 16 ene</td></tr>
+            <tr><th data-i18n="exit.cancel.next">Próximo cobro</th><td data-i18n="exit.cancel.nextV">17 ene 2027</td></tr>
+          </tbody>
+        </table>
+
+        <div style="display:grid;gap:10px">
+          <label class="optrow optrow--on">
+            <input type="radio" name="when" checked />
+            <span><b data-i18n="exit.cancel.opt1">Al terminar el período pagado</b><span data-i18n="exit.cancel.opt1s">El acceso se mantiene completo hasta el <code>cancel_effective_at</code>. No se cobra nada más.</span></span>
+          </label>
+          <p class="annot" data-i18n="exit.cancel.noNow">No hay baja inmediata ni reembolso: la API cancela al final del período (<code>cancel_at_period_end</code>). Cortar antes no existe como operación, así que el diseño no la ofrece.</p>
+        </div>
+
+        <fieldset style="border:0;padding:0;margin:0;display:grid;gap:6px">
+          <legend class="small muted" data-i18n="exit.cancel.reason">Motivo (opcional, no bloquea la baja)</legend>
+          <div class="control"><span class="small muted" data-i18n="exit.cancel.reasonPh">Elegir un motivo…</span><span aria-hidden="true">▾</span></div>
+        </fieldset>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <button class="btn btn-danger" type="button" data-i18n="exit.cancel.cta">Dar de baja</button>
+          <button class="btn btn-outline" type="button" data-i18n="exit.cancel.keep">Seguir con Premium</button>
+        </div>
+        <p class="annot" data-i18n="exit.cancel.legal">El 200 responde <code>{message, data}</code> y deja <code>cancel_at_period_end = true</code>. El acceso no se corta en el momento y no hay reembolso. En <code>trialing</code> el mensaje habla de la prueba, no del período; en <code>pending</code> la API responde 409 <code>subscription_pending</code>, y sin fila viva 409 <code>subscription_inactive</code>.</p>
+      </section>
+
+      <section class="card card--flat" aria-labelledby="vis-h">
+        <div class="head">
+          <h2 id="vis-h" data-i18n="exit.vis.h">Dónde aparece el botón</h2>
+          <span class="chip chip--muted" data-i18n="exit.vis.tag">owner | billing</span>
+        </div>
+        <table class="kv">
+          <tbody>
+            <tr><th data-i18n="exit.vis.trialing">trialing</th><td data-i18n="exit.vis.trialingV">visible · «se cancela la prueba el 17 de diciembre»</td></tr>
+            <tr><th data-i18n="exit.vis.active">active</th><td data-i18n="exit.vis.activeV">visible · «se cancela el 16 de enero»</td></tr>
+            <tr><th data-i18n="exit.vis.past">past_due</th><td data-i18n="exit.vis.pastV">visible · la fecha sale de <code>grace_until</code></td></tr>
+            <tr><th data-i18n="exit.vis.pending">pending</th><td data-i18n="exit.vis.pendingV">oculto · 409 <code>subscription_pending</code></td></tr>
+            <tr><th data-i18n="exit.vis.susp">suspended</th><td data-i18n="exit.vis.suspV">oculto · el camino es tarjeta y pago</td></tr>
+            <tr><th data-i18n="exit.vis.canc">cancelled</th><td data-i18n="exit.vis.cancV">oculto · no queda nada que cancelar</td></tr>
+          </tbody>
+        </table>
+        <p class="annot" data-i18n="exit.vis.note">La fecha que se muestra es siempre <code>cancel_effective_at</code>: la API la deriva de <code>trial_ends_at</code>, <code>grace_until</code> o <code>current_period_end</code> según el estado. No se combinan los tres a mano, y no se usa <code>current_period_end</code> en <code>past_due</code>, donde ya está en el pasado.</p>
+      </section>
+
+      <section class="card card--flat" aria-labelledby="cancel-state-h">
+        <div class="head">
+          <h2 id="cancel-state-h" data-i18n="exit.cancel.stateH">Después de la baja</h2>
+          <span class="chip chip--warn"><span class="dot" style="background:var(--bw-payment-partial)"></span><span data-i18n="exit.cancel.stateTag">programada</span></span>
+        </div>
+        <div class="alert alert--warn">
+          <span class="alert__icon">!</span>
+          <div>
+            <b data-i18n="exit.cancel.stateT">Se cancela el <code>cancel_effective_at</code></b>
+            <span data-i18n="exit.cancel.stateB"><code>cancel_at_period_end = true</code>. Hasta esa fecha funciona igual. «Revertir baja» llama a <code>POST /api/v1/subscription/reactivate</code> y deshace la marca, también durante la prueba.</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn btn-primary btn-sm" type="button" data-i18n="exit.cancel.reactivate">Revertir baja</button>
+          <button class="btn btn-outline btn-sm" type="button" data-i18n="exit.cancel.advance">Cerrar ahora</button>
+          <button class="btn btn-ghost btn-sm" type="button" data-i18n="exit.cancel.export">Exportar mis datos</button>
+        </div>
+        <div class="alert alert--info" style="margin-top:12px">
+          <span class="alert__icon">i</span>
+          <div>
+            <b data-i18n="exit.cancel.afterPayT">Si la cuenta se paga estando de baja</b>
+            <span data-i18n="exit.cancel.afterPayB">La cuenta queda <code>active</code> pero <b>conserva</b> <code>cancel_at_period_end</code>: la baja sigue programada. El cobro del primer período no la deshace, así que hay que seguir mostrando «se cancela el &lt;cancel_effective_at&gt;» con su botón de revertir. Es el caso que más fácil se olvida.</span>
+          </div>
+        </div>
+        <p class="annot" data-i18n="exit.cancel.trialNote">En la prueba la baja también se marca al final: cuando la prueba vence con <code>cancel_at_period_end</code>, la fila pasa a <code>cancelled</code> y no a <code>active</code>. Revertir antes de esa fecha deja la prueba corriendo.</p>
+      </section>
+    </div>
+
+    <!-- ================= VERIFICACIÓN ================= -->
+    <div style="display:grid;gap:20px">
+      <section class="card" aria-labelledby="ver-h">
+        <div class="head">
+          <h2 id="ver-h" data-i18n="exit.verify.h">Reenvío de verificación</h2>
+          <span class="chip chip--bad"><span class="dot" style="background:var(--bw-payment-unpaid)"></span><span data-i18n="exit.verify.state">403 email_not_verified + resend_available_at</span></span>
+        </div>
+        <p data-i18n="exit.verify.lead">Hoy el login responde «correo no verificado» y no ofrece nada más. El usuario queda encerrado si el correo se perdió o el enlace venció.</p>
+
+        <div class="login">
+          <span class="mailico" aria-hidden="true">✉</span>
+          <h3 data-i18n="exit.verify.title">Correo sin verificar</h3>
+          <p data-i18n="exit.verify.body">Se envió un enlace a <b>camila@clinicaandes.cl</b>. Si no aparece, se puede revisar spam o pedir otro.</p>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <button class="btn btn-primary btn-sm" type="button" disabled data-i18n="exit.verify.cta">Reenviar a las 21:34</button>
+            <span class="timer" data-i18n="exit.verify.cooldown">se puede pedir otro a las 21:34</span>
+          </div>
+          <div class="hr"></div>
+          <div style="display:grid;gap:6px">
+            <label class="small muted" data-i18n="exit.verify.wrongEmail">¿El correo no es el correcto?</label>
+            <div class="control"><span class="small">camila@clinicaandes.cl</span><button class="btn btn-ghost btn-sm" type="button" data-i18n="exit.verify.change">Cambiar</button></div>
+          </div>
+          <p class="annot" data-i18n="exit.verify.rules">Cooldown de <b>5 minutos</b> por usuario y <b>5 envíos por minuto por IP</b>. La API responde <b>202 siempre</b> —email inexistente, cuenta ya verificada, credencial de servicio o dentro del cooldown— así que la pantalla nunca revela si la cuenta existe. El 403 del login ya trae <code>resend_available_at</code>: la espera se muestra sin pedir nada más.</p>
+        </div>
+
+        <div class="states">
+          <div class="mini">
+            <h4 data-i18n="exit.verify.okH">Reenviado</h4>
+            <div class="alert alert--ok" style="padding:10px">
+              <span class="alert__icon">✓</span>
+              <div><b data-i18n="exit.verify.okT">Listo, el correo se envió de nuevo</b><span data-i18n="exit.verify.okB">Puede tardar hasta 2 minutos.</span></div>
+            </div>
+            <p data-i18n="exit.verify.okN">El acuse se queda en la pantalla: no es un toast de 3 s que se va antes de leerlo.</p>
+          </div>
+          <div class="mini">
+            <h4 data-i18n="exit.verify.limitH">429 por IP</h4>
+            <div class="alert alert--warn" style="padding:10px">
+              <span class="alert__icon">!</span>
+              <div><b data-i18n="exit.verify.limitT">Demasiados intentos desde esta red</b><span data-i18n="exit.verify.limitB">5 por minuto. El reintento se puede hacer cuando pase el minuto; no es un problema de tu cuenta.</span></div>
+            </div>
+            <a class="btn btn-outline btn-sm" href="mailto:soporte@bookwise.cl">soporte@bookwise.cl</a>
+          </div>
+          <div class="mini">
+            <h4 data-i18n="exit.verify.doneH">No se puede saber</h4>
+            <div class="alert alert--info" style="padding:10px">
+              <span class="alert__icon">i</span>
+              <div><b data-i18n="exit.verify.doneT">La API no distingue casos</b><span data-i18n="exit.verify.doneB">Verificada, inexistente o en cooldown: mismo 202 y mismo texto. Cualquier mensaje distinto sería una forma de enumerar cuentas.</span></div>
+            </div>
+            <p data-i18n="exit.verify.doneN">Estado 409: nunca «reenviado» si no se envió.</p>
+          </div>
+          <div class="mini">
+            <h4 data-i18n="exit.verify.expiredH">Enlace vencido</h4>
+            <div class="alert alert--bad" style="padding:10px">
+              <span class="alert__icon">!</span>
+              <div><b data-i18n="exit.verify.expiredT">El enlace venció (24 h)</b><span data-i18n="exit.verify.expiredB">Se puede pedir uno nuevo desde aquí.</span></div>
+            </div>
+            <p data-i18n="exit.verify.expiredN">El token usado o vencido no dice «inválido»: dice qué hacer.</p>
+          </div>
+        </div>
+
+        <div class="alert alert--warn">
+          <span class="alert__icon">!</span>
+          <div>
+            <b data-i18n="exit.verify.tenantT">Hueco encontrado: el correo del negocio no es el del usuario</b>
+            <span data-i18n="exit.verify.tenantB">El onboarding exige el correo del negocio, pero el login verifica el correo de la persona. Si el negocio usa <code>contacto@clinica.cl</code> y el owner se registró con <code>gmail</code>, hay dos correos y ningún aviso dice cuál se verificó.</span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="dialog" style="max-width:760px">
+    <div class="dialog__head"><span data-i18n="exit.confirm.h">Confirmar baja</span><span class="chip chip--muted" data-i18n="exit.confirm.tag">una vez, sin sorpresas</span></div>
+    <div class="dialog__body">
+      <p class="small" data-i18n="exit.confirm.body">La baja se registra para el <code>cancel_effective_at</code>. Hasta entonces todo funciona igual y no se cobra el período siguiente.</p>
+      <div class="field">
+        <label for="confirmWord" data-i18n="exit.confirm.label">La baja queda registrada al final del período</label>
+        <span class="helper" data-i18n="exit.confirm.helper">No se escribe nada: un clic confirma. El acceso sigue hasta el 16 de enero y no se cobra el período siguiente.</span>
+      </div>
+    </div>
+    <div class="dialog__foot">
+      <button class="btn btn-ghost btn-sm" type="button" data-i18n="exit.confirm.back">Volver</button>
+      <button class="btn btn-danger btn-sm" type="button" data-i18n="exit.confirm.cta">Confirmar baja</button>
+    </div>
+  </div>
+
+  <p class="annot" style="max-width:92ch" data-i18n="exit.contract">Contrato real: <code>POST /api/v1/subscription/cancel</code> sin body, gate owner|billing, 200 → <code>{message, data}</code> con <code>cancel_at_period_end = true</code>; 409 <code>subscription_pending</code> en <code>pending</code> y 409 <code>subscription_inactive</code> sin fila viva. <code>cancel_effective_at</code> es la única fecha que se muestra, y revertir usa <code>POST /api/v1/subscription/reactivate</code>. No se promete ningún plazo de retención de datos: la API no define política de borrado ni endpoint de exportación, así que el diseño no lo inventa.</p>
+</div>
+<script>
+document.getElementById('keys').addEventListener('change', function (e) {
+  document.documentElement.classList.toggle('show-keys', e.target.checked);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mobile 390 — Dirección A · la conversación vende</title>
+<style>
+:root{
+--bw-900:#012663;--bw-600:#083d96;--bw-500:#0b3d95;--bw-300:#046af4;--bw-100:#dbeafe;--bw-50:#f0f6ff;
+--surface-ground:#f0f5ff;--surface-card:#ffffff;--surface-border:#e5e7eb;--bw-surface-muted:#f3f4f6;
+--text-color:#1a2744;--text-color-secondary:#6b7280;--text-heading:#111827;--bw-text-on-brand:#ffffff;
+--bw-payment-paid:#1FB27C;--bw-chip-text-success:#166534;--bw-chip-text-primary:#0b3d95;
+--wa-out:#dcf8c6;--wa-in:#f0f0f0;--wa-bg:#e5ddd5;
+--bw-radius-sm:4px;--bw-radius-md:6px;--bw-radius-lg:8px;--bw-radius-xl:12px;--bw-radius-pill:999px;
+--bw-text-2xs:.6875rem;--bw-text-xs:.75rem;--bw-text-sm:.875rem;--bw-text-base:1rem;--bw-text-lg:1.125rem;--bw-text-xl:1.25rem;--bw-text-2xl:1.5rem;
+--bw-control-height:2.5rem;--bw-shadow-card:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+--font:'Roboto',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--font);background:var(--surface-ground);color:var(--text-color);font-size:var(--bw-text-base);line-height:1.55;padding:20px 0 40px}
+h1,h2,h3,h4,p{margin:0}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--bw-300);outline-offset:2px}
+.head{padding:0 20px 16px;max-width:390px}
+.overline{font-size:var(--bw-text-2xs);text-transform:uppercase;letter-spacing:.06em;font-weight:600;color:var(--bw-500)}
+.head h1{font-size:var(--bw-text-xl);font-weight:500;color:var(--text-heading);margin-top:4px;line-height:1.3}
+.lead{color:var(--text-color-secondary);font-size:var(--bw-text-xs);margin-top:6px;line-height:1.5}
+.wrap{padding:0 20px;display:grid;gap:26px;max-width:430px}
+.scrlabel{font-size:var(--bw-text-2xs);text-transform:uppercase;letter-spacing:.06em;color:var(--text-color-secondary);font-weight:600;margin-bottom:8px}
+.scr{width:390px;max-width:100%;background:var(--surface-card);border:1px solid var(--surface-border);border-radius:var(--bw-radius-xl);box-shadow:var(--bw-shadow-card);overflow:hidden}
+.navm{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--surface-border);font-size:var(--bw-text-xs)}
+.navm b{display:flex;align-items:center;gap:6px;color:var(--bw-900)}
+.navm b i{width:22px;height:22px;border-radius:5px;background:var(--bw-900);color:#fff;display:grid;place-items:center;font-style:normal;font-size:9px}
+.navm .btn{height:2rem;font-size:var(--bw-text-2xs);padding:0 12px}
+.btn{height:var(--bw-control-height);padding:0 16px;border-radius:var(--bw-radius-md);display:inline-flex;align-items:center;justify-content:center;font-weight:500;font-size:var(--bw-text-sm);text-decoration:none;border:0;width:100%;cursor:pointer}
+.btn--primary{background:var(--bw-300);color:var(--bw-text-on-brand)}
+.btn--outline{border:1px solid var(--surface-border);background:var(--surface-card);color:var(--text-heading)}
+.btn--lg{height:3rem;font-size:var(--bw-text-base)}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:var(--bw-radius-pill);background:var(--bw-50);border:1px solid color-mix(in srgb,var(--bw-300) 30%,var(--surface-border));font-size:var(--bw-text-2xs);font-weight:500;color:var(--bw-chip-text-primary)}
+.badge .dot{width:6px;height:6px;border-radius:50%;background:var(--bw-payment-paid)}
+.hero{padding:18px 14px;background:linear-gradient(180deg,var(--bw-50),var(--surface-card));display:grid;gap:12px}
+h1{font-size:var(--bw-text-2xl);font-weight:700;color:var(--text-heading);letter-spacing:-.02em;line-height:1.15}
+h1 span{color:var(--bw-500)}
+.hero p{font-size:var(--bw-text-sm);color:var(--text-color-secondary)}
+.trial-note{font-size:var(--bw-text-2xs);color:var(--text-color-secondary)}
+.phone{background:#111b21;border-radius:16px;padding:8px;box-shadow:0 10px 24px color-mix(in srgb,var(--bw-900) 20%,transparent)}
+.phone__screen{background:var(--wa-bg);border-radius:11px;overflow:hidden}
+.phone__head{background:var(--bw-900);color:#fff;padding:9px 12px;display:flex;align-items:center;gap:8px;font-size:11px}
+.phone__head .av{width:24px;height:24px;border-radius:50%;background:var(--bw-300);color:var(--bw-text-on-brand);display:grid;place-items:center;font-weight:700;font-size:9px}
+.chat{padding:10px;display:grid;gap:7px;font-size:12px;line-height:1.4;color:#111}
+.bubble{max-width:86%;padding:7px 9px;border-radius:9px;box-shadow:0 1px 1px rgba(0,0,0,.08);color:#0b1f2a;font-weight:500}
+.bubble--in{background:#f7f9fb;justify-self:start}
+.bubble--out{background:#c9f7d4;justify-self:end}
+.bubble time{display:block;font-size:8px;color:#3d5266;text-align:right;margin-top:2px;font-weight:600}
+.bubble .price{display:inline-block;background:#d9fdd3;border:1px solid #b8e0b0;border-radius:5px;padding:3px 6px;margin-top:4px;font-weight:600}
+.card{padding:16px 14px;display:grid;gap:8px;border-top:1px solid var(--surface-border)}
+.card h3{font-size:var(--bw-text-sm);font-weight:600;color:var(--text-heading)}
+.card p{font-size:var(--bw-text-2xs);color:var(--text-color-secondary);line-height:1.5}
+.shot{border:1px solid var(--surface-border);border-radius:var(--bw-radius-md);background:var(--bw-surface-muted);padding:10px;font-size:var(--bw-text-2xs);line-height:1.45}
+.shot__t{font-size:9px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-color-secondary);font-weight:700;margin-bottom:4px}
+.before{color:var(--bw-chip-text-danger);text-decoration:line-through}
+.after{color:var(--bw-chip-text-success);font-weight:500}
+.band{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--surface-border)}
+.band__c{background:var(--surface-card);text-align:center;padding:12px 6px}
+.band__c b{display:block;font-size:var(--bw-text-lg);color:var(--bw-900);font-variant-numeric:tabular-nums}
+.band__c span{font-size:9px;color:var(--text-color-secondary);line-height:1.3;display:block}
+.plans{display:grid;gap:8px;padding:14px}
+.plan{border:1px solid var(--surface-border);border-radius:var(--bw-radius-md);padding:12px;display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:baseline}
+.plan--rec{border-color:var(--bw-300);background:color-mix(in srgb,var(--bw-300) 6%,var(--surface-card))}
+.plan h3{font-size:var(--bw-text-xs);font-weight:600;color:var(--text-heading)}
+.plan .amount{font-size:var(--bw-text-base);font-weight:700;color:var(--text-heading);font-variant-numeric:tabular-nums;grid-row:span 2}
+.plan .per{grid-column:1;font-size:9px;color:var(--text-color-secondary)}
+.plan .tag{grid-column:1;font-size:8px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--bw-chip-text-primary)}
+.q{border-top:1px solid var(--surface-border);padding:12px 14px;font-size:var(--bw-text-xs);color:var(--text-color-secondary)}
+.q b{display:block;color:var(--text-heading);margin-bottom:3px;font-size:var(--bw-text-sm)}
+.annot{font-size:var(--bw-text-2xs);color:var(--text-color-secondary);border-left:2px solid var(--surface-border);padding-left:8px;line-height:1.5;max-width:390px}
+</style>
+</head>
+<body>
+  <div class="head">
+    <div class="overline">Mobile 390 · Dirección A · la conversación vende</div>
+    <h1>La landing en el ancho donde llega la mitad de las visitas</h1>
+    <p class="lead">El CTA vive en el nav, en el hero y en el cierre. La conversación del agente es el hero visual, no una captura estática: scroll a la izquierda, prueba a la derecha.</p>
+  </div>
+
+  <div class="wrap">
+    <div>
+      <div class="scrlabel">Landing completa a 390</div>
+      <div class="scr">
+        <div class="navm"><b><i>BW</i>Bookwise</b><a class="btn btn--primary" href="#">Probar gratis</a></div>
+        <div class="hero">
+          <span class="badge"><span class="dot"></span>El agente agenda y recuerda solo</span>
+          <h1>Tu agenda se llena sola. <span>Tu equipo solo atiende.</span></h1>
+          <p>La reserva se confirma por WhatsApp y el recordatorio llega antes de cada cita.</p>
+          <a class="btn btn--primary btn--lg" href="#">Comenzar prueba gratis</a>
+          <span class="trial-note">7 días · cupos completos · sin tarjeta</span>
+          <div class="phone">
+            <div class="phone__screen">
+              <div class="phone__head"><span class="av">BW</span><div>Bookwise · Estética Andes</div></div>
+              <div class="chat">
+                <div class="bubble bubble--in">Hola! Tienen hora para mañana?<time>18:42</time></div>
+                <div class="bubble bubble--out">Sí, 10:00 con Ana · $31.990.<time>18:42</time></div>
+                <div class="bubble bubble--in">Dale, agéndame ✋<time>18:43</time></div>
+                <div class="bubble bubble--out">Listo: mañana 10:00 con Ana.<time>18:43</time></div>
+                <div class="bubble bubble--in">✓ Pago recibido<time>18:44</time></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="band">
+          <div class="band__c"><b>&lt;1 min</b><span>en responder el WhatsApp</span></div>
+          <div class="band__c"><b>7 días</b><span>de prueba sin tarjeta</span></div>
+          <div class="band__c"><b>0</b><span>planillas de caja</span></div>
+        </div>
+
+        <div class="card">
+          <h3>El WhatsApp responde solo</h3>
+          <div class="shot"><div class="shot__t">Antes</div><span class="before">“¿Tienen hora mañana?” — sin respuesta hasta la noche.</span></div>
+          <div class="shot"><div class="shot__t">Con Bookwise</div><span class="after">El agente propone horario, manda el link y agenda en el minuto.</span></div>
+          <p>Con tus horarios y servicios reales. Lo dudoso queda en tu bandeja.</p>
+        </div>
+        <div class="card">
+          <h3>Las ausencias bajan</h3>
+          <div class="shot"><div class="shot__t">Antes</div><span class="before">Confirmar a mano cada cita; el hueco se descubre tarde.</span></div>
+          <div class="shot"><div class="shot__t">Con Bookwise</div><span class="after">Recordatorio automático y confirmación con un toque.</span></div>
+        </div>
+        <div class="card">
+          <h3>La caja cuadra sola</h3>
+          <div class="shot"><div class="shot__t">Antes</div><span class="before">Contador contra cuaderno al cierre, todos los días.</span></div>
+          <div class="shot"><div class="shot__t">Con Bookwise</div><span class="after">Cada pago queda en la ficha: link, Webpay o mostrador.</span></div>
+        </div>
+
+        <div class="plans" aria-label="Planes">
+          <div class="plan"><h3>Individual</h3><div class="amount">$13.990</div><span class="per">al mes · IVA</span></div>
+          <div class="plan"><h3>Básico</h3><div class="amount">$31.990</div><span class="per">al mes · IVA</span></div>
+          <div class="plan plan--rec"><span class="tag">el más elegido</span><h3>Premium</h3><div class="amount">$51.990</div><span class="per">al mes · IVA</span></div>
+          <div class="plan"><h3>Pro</h3><div class="amount">$228.990</div><span class="per">al mes · IVA</span></div>
+          <p class="q" style="border:0;padding:8px 2px 0">Montos leídos de GET /api/v1/plans; la página no los escribe.</p>
+        </div>
+
+        <div class="q"><b>¿Qué pasa cuando termina la prueba?</b>Si no se agrega tarjeta, la cuenta pasa al plan gratuito: agenda con tope de 10 reservas por semana y todos los datos conservados.</div>
+        <div class="q"><b>¿Puedo salirme cuando quiera?</b>La baja se pide desde Facturación y llega al final del período pagado.</div>
+        <div class="q"><b>¿La IA responde sola?</b>Responde con tus horarios reales y deja en tu bandeja lo que no puede resolver.</div>
+
+        <div class="card" style="background:var(--bw-900);border:0">
+          <h3 style="color:#fff">La próxima reserva se agenda sola</h3>
+          <p style="color:#9fc0f5">Prueba con tus datos reales; nada se pierde si después se activa.</p>
+          <a class="btn btn--primary" href="#" style="margin-top:6px">Comenzar prueba gratis</a>
+          <span class="trial-note" style="color:#8fb0e8;text-align:center">7 días · sin tarjeta</span>
+        </div>
+      </div>
+    </div>
+
+    <p class="annot">Decisiones a 390: el CTA del nav pasa a «Probar gratis» corto, la conversación del agente va dentro del hero (no después) porque es la prueba, los tres beneficios quedan con antes/después en dos shots de un solo tramo, los planes se apilan con Premium destacado por borde y no por fondo, y el cierre repite el CTA con fondo navy para que el último toque sea sobre la marca.</p>
+  </div>
+</body>
+</html>

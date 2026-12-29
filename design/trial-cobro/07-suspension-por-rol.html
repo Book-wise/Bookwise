@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Suspensión — qué ve el owner, el admin local y el profesional</title>
+<style>
+:root{
+--bw-900:#012663;--bw-800:#042661;--bw-700:#0a2862;--bw-600:#083d96;--bw-500:#0b3d95;--bw-400:#0e3b8b;
+--bw-300:#046af4;--bw-200:#60a7f0;--bw-100:#dbeafe;--bw-50:#f0f6ff;
+--surface-ground:#f0f5ff;--surface-card:#ffffff;--surface-border:#e5e7eb;--bw-surface-muted:#f3f4f6;
+--text-color:#1a2744;--text-color-secondary:#6b7280;--text-heading:#111827;--text-label:#374151;--bw-text-on-brand:#ffffff;
+--bw-payment-paid:#1FB27C;--bw-payment-partial:#ECBE51;--bw-payment-unpaid:#FD8991;
+--bw-chip-text-success:#166534;--bw-chip-text-warning:#92400e;--bw-chip-text-danger:#991b1b;--bw-chip-text-primary:#0b3d95;--bw-chip-text-secondary:#374151;
+--bw-radius-sm:4px;--bw-radius-md:6px;--bw-radius-lg:8px;--bw-radius-xl:12px;--bw-radius-pill:999px;
+--bw-text-2xs:.6875rem;--bw-text-xs:.75rem;--bw-text-sm:.875rem;--bw-text-base:1rem;--bw-text-lg:1.125rem;--bw-text-xl:1.25rem;--bw-text-2xl:1.5rem;--bw-text-3xl:1.875rem;
+--bw-control-height:2.5rem;--bw-shadow-card:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);--bw-shadow-popover:0 4px 12px rgba(0,0,0,.15);
+--link:var(--bw-500);
+--font:'Roboto',system-ui,-apple-system,'Segoe UI',sans-serif;--mono:ui-monospace,'SFMono-Regular','Menlo',monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--font);background:var(--surface-ground);color:var(--text-color);font-size:var(--bw-text-base);line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,p{margin:0}
+a{color:var(--link)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--bw-300);outline-offset:2px}
+.wrap{padding:28px 32px 56px;display:grid;gap:22px;max-width:1440px;margin:0 auto}
+.pagehead{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap}
+.overline{font-size:var(--bw-text-2xs);text-transform:uppercase;letter-spacing:.06em;font-weight:600;color:var(--bw-500)}
+.pagehead h1{font-size:var(--bw-text-2xl);font-weight:500;color:var(--text-heading);margin-top:4px}
+.lead{color:var(--text-color-secondary);font-size:var(--bw-text-sm);max-width:78ch;margin-top:6px}
+.keystoggle{display:inline-flex;align-items:center;gap:6px;font-size:var(--bw-text-xs);color:var(--text-color-secondary);cursor:pointer;border:1px solid var(--surface-border);border-radius:var(--bw-radius-pill);padding:4px 10px;background:var(--surface-card);white-space:nowrap}
+.keystoggle input{accent-color:var(--bw-300);margin:0}
+html.show-keys [data-i18n]::after{content:attr(data-i18n);font-family:var(--mono);font-size:9px;line-height:1.4;color:var(--bw-chip-text-primary);background:color-mix(in srgb,var(--bw-300) 12%,var(--surface-card));border:1px solid color-mix(in srgb,var(--bw-300) 26%,var(--surface-border));border-radius:var(--bw-radius-sm);padding:0 4px;margin-left:6px;vertical-align:middle;white-space:nowrap;letter-spacing:0;text-transform:none}
+.roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start}
+.role{display:grid;gap:0;border:1px solid var(--surface-border);border-radius:var(--bw-radius-xl);overflow:hidden;background:var(--surface-card);box-shadow:var(--bw-shadow-card)}
+.role__head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;background:var(--bw-surface-muted);border-bottom:1px solid var(--surface-border)}
+.role__who{display:flex;align-items:center;gap:10px;font-size:var(--bw-text-sm);font-weight:500;color:var(--text-heading)}
+.avatar{width:28px;height:28px;border-radius:var(--bw-radius-pill);background:var(--bw-100);color:var(--bw-chip-text-primary);display:grid;place-items:center;font-size:10px;font-weight:700;flex:none}
+.role__screen{display:grid;gap:14px;padding:18px 16px;min-height:330px;align-content:start}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:var(--bw-radius-pill);font-size:var(--bw-text-xs);font-weight:500;white-space:nowrap}
+.chip .dot{width:7px;height:7px;border-radius:50%;flex:none}
+.chip--ok{background:color-mix(in srgb,var(--bw-payment-paid) 18%,var(--surface-card));color:var(--bw-chip-text-success)}
+.chip--warn{background:color-mix(in srgb,var(--bw-payment-partial) 18%,var(--surface-card));color:var(--bw-chip-text-warning)}
+.chip--bad{background:color-mix(in srgb,var(--bw-payment-unpaid) 18%,var(--surface-card));color:var(--bw-chip-text-danger)}
+.chip--muted{background:var(--bw-surface-muted);color:var(--bw-chip-text-secondary)}
+.chip--info{background:color-mix(in srgb,var(--bw-300) 12%,var(--surface-card));color:var(--bw-chip-text-primary)}
+.btn{height:var(--bw-control-height);padding:0 16px;border:1px solid transparent;border-radius:var(--bw-radius-md);font:inherit;font-size:var(--bw-text-sm);font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;background:transparent;color:var(--text-color);text-decoration:none}
+.btn-primary{background:linear-gradient(180deg,color-mix(in srgb,var(--bw-text-on-brand) 10%,transparent),transparent 60%),var(--bw-300);color:var(--bw-text-on-brand);box-shadow:0 1px 2px color-mix(in srgb,var(--bw-900) 22%,transparent),inset 0 1px 0 color-mix(in srgb,var(--bw-text-on-brand) 22%,transparent)}
+.btn-outline{background:var(--surface-card);border-color:var(--surface-border)}
+.btn-ghost{color:var(--link);padding:0 8px;height:auto}
+.btn-sm{height:2rem;padding:0 12px;font-size:var(--bw-text-xs)}
+.btn-block{width:100%}
+.badge{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:24px;line-height:1;background:color-mix(in srgb,var(--bw-payment-unpaid) 16%,var(--surface-card));color:var(--bw-chip-text-danger)}
+.badge--lock{background:color-mix(in srgb,var(--bw-payment-unpaid) 12%,var(--surface-card))}
+.role__screen h3{font-size:var(--bw-text-lg);font-weight:500;color:var(--text-heading);line-height:1.25}
+.role__screen p{font-size:var(--bw-text-sm);color:var(--text-color-secondary);line-height:1.5}
+.role__screen ul{margin:0;padding-left:18px;display:grid;gap:6px;font-size:var(--bw-text-sm);color:var(--text-color-secondary)}
+.role__foot{display:grid;gap:8px;padding:14px 16px;border-top:1px solid var(--surface-border);background:var(--surface-card)}
+.kv{width:100%;border-collapse:collapse;font-size:var(--bw-text-sm)}
+.kv th{text-align:left;font-weight:400;color:var(--text-color-secondary);padding:6px 0;vertical-align:top;width:52%}
+.kv td{text-align:right;padding:6px 0;font-variant-numeric:tabular-nums}
+.kv tr + tr th,.kv tr + tr td{border-top:1px solid color-mix(in srgb,var(--surface-border) 60%,transparent)}
+.alert{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;padding:12px;border-radius:var(--bw-radius-lg);border:1px solid;font-size:var(--bw-text-xs);line-height:1.45}
+.alert b{display:block;font-size:var(--bw-text-sm);font-weight:600;margin-bottom:2px}
+.alert--bad{background:color-mix(in srgb,var(--bw-payment-unpaid) 12%,var(--surface-card));border-color:color-mix(in srgb,var(--bw-payment-unpaid) 40%,var(--surface-border));color:var(--bw-chip-text-danger)}
+.alert--warn{background:color-mix(in srgb,var(--bw-payment-partial) 14%,var(--surface-card));border-color:color-mix(in srgb,var(--bw-payment-partial) 45%,var(--surface-border));color:var(--bw-chip-text-warning)}
+.alert--info{background:color-mix(in srgb,var(--bw-300) 7%,var(--surface-card));border-color:color-mix(in srgb,var(--bw-300) 28%,var(--surface-border));color:var(--bw-chip-text-primary)}
+.alert--ok{background:color-mix(in srgb,var(--bw-payment-paid) 12%,var(--surface-card));border-color:color-mix(in srgb,var(--bw-payment-paid) 40%,var(--surface-border));color:var(--bw-chip-text-success)}
+.alert__icon{width:20px;height:20px;border-radius:var(--bw-radius-pill);display:grid;place-items:center;font-weight:700;background:color-mix(in srgb,currentColor 16%,var(--surface-card));font-size:11px}
+.card{background:var(--surface-card);border:1px solid var(--surface-border);border-radius:var(--bw-radius-xl);box-shadow:var(--bw-shadow-card);padding:20px;display:grid;gap:14px;align-content:start}
+.card h2{font-size:var(--bw-text-lg);font-weight:600;color:var(--text-heading)}
+.card p{font-size:var(--bw-text-sm);color:var(--text-color-secondary)}
+.cards2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:start}
+.matrix{width:100%;border-collapse:collapse;font-size:var(--bw-text-sm)}
+.matrix th,.matrix td{padding:9px 8px;text-align:left;vertical-align:top}
+.matrix thead th{font-size:var(--bw-text-2xs);text-transform:uppercase;letter-spacing:.06em;color:var(--text-color-secondary);font-weight:600;border-bottom:1px solid var(--surface-border)}
+.matrix tbody tr + tr td,.matrix tbody tr + tr th{border-top:1px solid color-mix(in srgb,var(--surface-border) 60%,transparent)}
+.matrix tbody th{font-weight:400;color:var(--text-color-secondary);width:34%}
+.matrix td{font-size:var(--bw-text-xs)}
+.yes{color:var(--bw-chip-text-success);font-weight:600}
+.no{color:var(--bw-chip-text-danger);font-weight:600}
+.annot{font-size:var(--bw-text-xs);color:var(--text-color-secondary);border-left:2px solid var(--surface-border);padding-left:10px;line-height:1.45}
+.annot code{font-family:var(--mono);font-size:10px;color:var(--bw-chip-text-secondary);background:var(--bw-surface-muted);border-radius:var(--bw-radius-sm);padding:1px 4px}
+.muted{color:var(--text-color-secondary)}
+.small{font-size:var(--bw-text-xs)}
+.dialog{border:1px solid var(--surface-border);border-radius:var(--bw-radius-xl);box-shadow:var(--bw-shadow-popover);background:var(--surface-card);overflow:hidden}
+.dialog__head{padding:14px 16px;border-bottom:1px solid var(--surface-border);font-size:var(--bw-text-sm);font-weight:600;color:var(--text-heading);box-shadow:0 6px 10px -6px rgba(0,0,0,.08);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.dialog__body{padding:16px;background:var(--surface-ground);display:grid;gap:10px}
+.dialog__foot{padding:12px 16px;display:flex;justify-content:flex-end;gap:8px;border-top:1px solid var(--surface-border)}
+
+@media (max-width:1100px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .sidebar{display:none}
+  .chrome{position:static}
+  .topbar{flex-wrap:wrap;gap:10px;padding:10px 14px}
+  .content,.wrap{padding:14px 14px 40px;max-width:none}
+  .cols,.grid2,.grid,.outcomes,.cards2,.cards3,.trio,.roles,.states,.frames{grid-template-columns:minmax(0,1fr)!important}
+  .pagehead{display:grid;gap:10px}
+  .seg{grid-template-columns:1fr}
+  .mail{width:100%}
+  .kv,.cmp,.matrix{display:block;overflow-x:auto}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="pagehead">
+    <div>
+      <div class="overline" data-i18n="susp.overline">Suspensión · gracia agotada el 25 de diciembre</div>
+      <h1 data-i18n="susp.h1">La misma cuenta caída, vista por tres roles</h1>
+      <p class="lead" data-i18n="susp.lead">Suspender no es borrar. Cada rol ve el mismo hecho con acciones distintas: el owner paga y exporta, el admin local no puede pagar pero sí ve su sucursal, y el profesional no ve datos de pacientes que no puede sostener.</p>
+    </div>
+    <label class="keystoggle"><input type="checkbox" id="keys" /> <span data-i18n="common.i18n.toggle">Ver claves i18n</span></label>
+  </div>
+
+  <div class="roles">
+    <!-- ============ OWNER ============ -->
+    <div class="role">
+      <div class="role__head">
+        <div class="role__who"><span class="avatar">CF</span><span data-i18n="susp.owner.who">Camila · owner</span></div>
+        <span class="chip chip--bad"><span class="dot" style="background:var(--bw-payment-unpaid)"></span><span data-i18n="susp.suspended">Suspendida</span></span>
+      </div>
+      <div class="role__screen">
+        <div class="dialog">
+          <div class="dialog__head"><span data-i18n="susp.owner.dlg">Tu suscripción está suspendida</span><span class="chip chip--muted">402</span></div>
+          <div class="dialog__body">
+            <table class="kv">
+              <tbody>
+                <tr><th data-i18n="susp.owner.amount">Deuda</th><td>$51.990</td></tr>
+                <tr><th data-i18n="susp.owner.card">Tarjeta</th><td>Visa ···· 4242</td></tr>
+                <tr><th data-i18n="susp.owner.last">Último intento</th><td>24 dic · 4051</td></tr>
+                <tr><th data-i18n="susp.owner.until">Suspendida desde</th><td>25 dic 2026</td></tr>
+              </tbody>
+            </table>
+            <p class="small" data-i18n="susp.owner.why">El banco rechazó los tres reintentos por «cupo insuficiente». No es un problema de Bookwise y no se cobró nada.</p>
+          </div>
+          <div class="dialog__foot">
+            <button class="btn btn-outline btn-sm" type="button" data-i18n="susp.owner.export">Exportar datos</button>
+            <button class="btn btn-primary btn-sm" type="button" data-i18n="susp.owner.cta">Inscribir tarjeta y pagar</button>
+          </div>
+        </div>
+        <p data-i18n="susp.owner.body">Al pagar se reactiva al instante, con las mismas reservas y la misma base. No hace falta escribir a soporte ni esperar un proceso manual.</p>
+        <div class="alert alert--info">
+          <span class="alert__icon">i</span>
+          <div><b data-i18n="susp.owner.hintT">Dos caminos, el mismo cobro</b><span data-i18n="susp.owner.hintB">«Inscribir tarjeta y pagar» y «Pagar la deuda» disparan el mismo cobro idempotente.</span></div>
+        </div>
+      </div>
+      <div class="role__foot">
+        <button class="btn btn-primary btn-sm btn-block" type="button" data-i18n="susp.owner.cta">Inscribir tarjeta y pagar</button>
+        <button class="btn btn-outline btn-sm btn-block" type="button" data-i18n="susp.owner.support">Escribir a soporte@bookwise.cl</button>
+      </div>
+    </div>
+
+    <!-- ============ ADMIN LOCAL ============ -->
+    <div class="role">
+      <div class="role__head">
+        <div class="role__who"><span class="avatar">JM</span><span data-i18n="susp.admin.who">Jorge · admin de Providencia</span></div>
+        <span class="chip chip--warn"><span class="dot" style="background:var(--bw-payment-partial)"></span><span data-i18n="susp.readonly">Solo lectura</span></span>
+      </div>
+      <div class="role__screen">
+        <div class="badge badge--lock" aria-hidden="true">🔒</div>
+        <h3 data-i18n="susp.admin.title">La cuenta de Clínica Andes está suspendida</h3>
+        <p data-i18n="susp.admin.body">La agenda de tu sucursal queda disponible en solo lectura: no se pueden crear ni mover reservas hasta que se regularice el pago. Solo el responsable de la cuenta puede pagar.</p>
+        <ul>
+          <li data-i18n="susp.admin.1">Agenda de Providencia: visible, en solo lectura.</li>
+          <li data-i18n="susp.admin.2">Fichas clínicas: visibles las ya completadas; sin crear nuevas.</li>
+          <li data-i18n="susp.admin.3">Pacientes nuevos: no se pueden agendar.</li>
+        </ul>
+        <div class="alert alert--warn">
+          <span class="alert__icon">!</span>
+          <div><b data-i18n="susp.admin.contactT">Hay que avisarle a Camila Ferrada (owner)</b><span data-i18n="susp.admin.contactB">Es la única persona con permiso de cobro en esta cuenta.</span></div>
+        </div>
+        <p class="annot" data-i18n="susp.admin.note">Hoy el 402 le aparece igual que al owner, con botones de planes que su rol no puede usar. El diseño lo separa: sin acciones de cobro y con el contacto.</p>
+      </div>
+      <div class="role__foot">
+        <button class="btn btn-outline btn-sm btn-block" type="button" data-i18n="susp.admin.cta">Copiar el contacto del owner</button>
+        <button class="btn btn-ghost btn-sm" type="button" data-i18n="susp.admin.download">Descargar mi agenda de esta semana</button>
+      </div>
+    </div>
+
+    <!-- ============ PROVIDER ============ -->
+    <div class="role">
+      <div class="role__head">
+        <div class="role__who"><span class="avatar">AP</span><span data-i18n="susp.pro.who">Andrea · kinesióloga</span></div>
+        <span class="chip chip--muted" data-i18n="susp.pro.state">Sin acceso</span>
+      </div>
+      <div class="role__screen">
+        <div class="badge badge--lock" aria-hidden="true">—</div>
+        <h3 data-i18n="susp.pro.title">Tu agenda está en pausa</h3>
+        <p data-i18n="susp.pro.body">La cuenta de tu centro tiene un problema de pago. Hasta que se resuelva, la información de pacientes no se muestra ni se puede cargar.</p>
+        <ul>
+          <li data-i18n="susp.pro.1">No se muestran nombres, fichas ni historias clínicas.</li>
+          <li data-i18n="susp.pro.2">Tus horas agendadas siguen guardadas; no se borran.</li>
+          <li data-i18n="susp.pro.3">Los recordatorios a pacientes de esta cuenta quedan en pausa.</li>
+        </ul>
+        <p class="annot" data-i18n="susp.pro.note">Un profesional es un dato clínico de terceros: la pantalla de suspensión no puede exponer pacientes a alguien que perdió el acceso a la cuenta.</p>
+      </div>
+      <div class="role__foot">
+        <button class="btn btn-outline btn-sm btn-block" type="button" data-i18n="susp.pro.cta">Avisar al administrador</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="cards2">
+    <section class="card" aria-labelledby="mx-h">
+      <h2 id="mx-h" data-i18n="susp.matrix.h">Quién puede qué, estando suspendido</h2>
+      <table class="matrix">
+        <thead>
+          <tr>
+            <th scope="col" data-i18n="susp.matrix.act">Acción</th>
+            <th scope="col">owner</th>
+            <th scope="col">billing</th>
+            <th scope="col" data-i18n="susp.matrix.admin">admin local</th>
+            <th scope="col">provider</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row" data-i18n="susp.matrix.pay">Ver deuda y pagar</th><td class="yes">✓</td><td class="yes">✓</td><td class="no">—</td><td class="no">—</td></tr>
+          <tr><th scope="row" data-i18n="susp.matrix.card">Inscribir o cambiar tarjeta</th><td class="yes">✓</td><td class="yes">✓</td><td class="no">—</td><td class="no">—</td></tr>
+          <tr><th scope="row" data-i18n="susp.matrix.export">Exportar datos de la cuenta</th><td class="yes">✓</td><td class="yes">✓</td><td class="no">—</td><td class="no">—</td></tr>
+          <tr><th scope="row" data-i18n="susp.matrix.agenda">Ver agenda en lectura</th><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+          <tr><th scope="row" data-i18n="susp.matrix.clinic">Ver fichas clínicas</th><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">—</td></tr>
+          <tr><th scope="row" data-i18n="susp.matrix.baja">Dar de baja la cuenta</th><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td></tr>
+        </tbody>
+      </table>
+      <p class="annot" data-i18n="susp.matrix.note">La exportación es un <code>.zip</code> con agenda, pacientes, fichas y comprobantes; el enlace vence en 24 h y queda registrado quién lo pidió. En suspensión no se ofrece la baja: la API responde 409 <code>subscription_inactive</code> y el único camino es inscribir tarjeta y pagar.</p>
+    </section>
+
+    <div style="display:grid;gap:20px">
+      <section class="card" aria-labelledby="rec-h">
+        <h2 id="rec-h" data-i18n="susp.rec.h">Reactivar no es volver a empezar</h2>
+        <p data-i18n="susp.rec.body">El pago reactiva la cuenta en el acto, con la misma base, los mismos usuarios y las reservas intactas. La prueba no se repite: <code>trial_used_at</code> ya tiene fecha.</p>
+        <div class="alert alert--ok">
+          <span class="alert__icon">✓</span>
+          <div><b data-i18n="susp.rec.stateT">Después de pagar</b><span data-i18n="susp.rec.stateB">Banner «Cuenta reactivada · próximo cobro 17 de enero» durante 24 h, luego se retira solo.</span></div>
+        </div>
+        <p class="annot" data-i18n="susp.rec.note">El periodo que se cobra arranca el día del pago, no el día en que se suspendió: los días sin servicio no se facturan.</p>
+      </section>
+
+      <section class="card card--flat" aria-labelledby="open-h">
+        <h2 id="open-h" data-i18n="susp.open.h">Lo que esta pantalla destapa</h2>
+        <ul class="list" style="display:grid;gap:10px;margin:0;padding:0;list-style:none;font-size:var(--bw-text-sm)">
+          <li data-i18n="susp.open.1">Las reservas de mañana no tienen recordatorio: la suspensión también pausa los avisos a pacientes, y la clínica se come el ausentismo sin saberlo.</li>
+          <li data-i18n="susp.open.2">Un admin local no puede avisarle al owner desde el producto si el owner no tiene correo válido.</li>
+          <li data-i18n="susp.open.3">No está definido si el profesional puede descargar sus horas antes de perder el acceso.</li>
+        </ul>
+      </section>
+    </div>
+  </div>
+
+  <p class="annot" style="max-width:92ch" data-i18n="susp.contract">Contrato real: <code>suspended</code> es el antiguo <code>paused</code> de la base y <code>cancelled</code> cubre <code>cancelled</code> y <code>expired</code>. El 402 sigue siendo transversal: la API no distingue rol, así que el filtrado por <code>role</code> es del front. El diálogo hoy no recibe motivo ni deuda; <code>last_payment.failure_code</code> y <code>total_price_clp</code> ya vienen en <code>GET /api/v1/subscription</code> y se le pueden pasar.</p>
+</div>
+<script>
+document.getElementById('keys').addEventListener('change', function (e) {
+  document.documentElement.classList.toggle('show-keys', e.target.checked);
+});
+</script>
+</body>
+</html>

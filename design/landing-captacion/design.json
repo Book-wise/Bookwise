@@ -1,0 +1,34 @@
+{
+  "title": "Landing de captación — tres direcciones",
+  "brief": "Rediseño de la landing pública de Bookwise para captar clientes: agendapro.com/es se analizó con ego-browser (hero de resultado, demo como conversación real, cifras con contexto, FAQ de objeciones, prueba sin tarjeta dicha dos veces) y la landing actual se probó en el dev server (hero con badge de IA que no se demuestra, sin prueba social, link «Cómo Funciona» apuntando a #features, pricing caído con el estado de error y 2.611 px de alto contra 9.356 del competidor). El prompt profesional anti-slop quedó en docs/landing-captacion-prompt.md con la regla del cambio de marca: si una frase sigue siendo cierta al reemplazar Bookwise por AgendaPro, se descarta. Registro neutro chileno, precios del catálogo real (GET /api/v1/plans: individual 13.990 / basico 31.990 / premium 51.990 / pro 228.990), sin marketplace que no existe, mobile primero a 390.",
+  "artboards": [
+    {
+      "file": "01-conversacion-vende.html",
+      "title": "Dirección A · La conversación vende (laptop con agenda real + panel de control)",
+      "tradeoff": "Hero con laptop que muestra la agenda real de Bookwise y el teléfono del agente superpuesto (patrón devconcept.cl), más panel de control animado estilo AgendaPro con elementos que ya existen (agenda, pack de sesiones, recordatorios, cobro, ocupación). Es la más completa; exige que el copy del agente sea impecable porque la conversación es lo primero que se lee, y las cifras flotantes son de diseño hasta tener datos verificados.",
+      "width": 1440,
+      "height": 4700
+    },
+    {
+      "file": "02-dia-en-dos-actos.html",
+      "title": "Dirección B · El día en dos actos",
+      "tradeoff": "El antes/después del mismo día cuenta el valor sin hablar del producto, y la agenda debajo muestra el resultado mezclando orígenes (Google, web, agente). Más narrativo y menos técnico: pierde especificidad sobre cómo funciona el agente.",
+      "width": 1440,
+      "height": 3000
+    },
+    {
+      "file": "03-agenda-se-llena-sola.html",
+      "title": "Dirección C · La agenda se llena sola (narrativa oscura)",
+      "tradeoff": "Página narrativa en tema oscuro de marca: tres minutos del día con la mini agenda que se llena junto a la conversación. Es la más memorable y la más riesgosa: el pricing claro dentro de una página oscura rompe el ritmo si se implementa sin cuidado, y el dark es fondo, no tema del producto.",
+      "width": 1440,
+      "height": 3400
+    },
+    {
+      "file": "04-mobile-390.html",
+      "title": "Mobile 390 · Dirección A completa",
+      "tradeoff": "La dirección recomendada a 390 real: la conversación dentro del hero, planes apilados con Premium por borde, FAQ de objeciones y cierre navy. Las direcciones B y C comparten las mismas decisiones de apilado.",
+      "width": 390,
+      "height": 3900
+    }
+  ]
+}

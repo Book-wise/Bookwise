@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Correos del degradado — límite semanal y empujón al plan Básico</title>
+<style>
+:root{
+--bw-900:#012663;--bw-600:#083d96;--bw-500:#0b3d95;--bw-300:#046af4;--bw-200:#60a7f0;--bw-100:#dbeafe;--bw-50:#f0f6ff;
+--surface-ground:#f0f5ff;--surface-card:#ffffff;--surface-border:#e5e7eb;--bw-surface-muted:#f3f4f6;
+--text-color:#1a2744;--text-color-secondary:#6b7280;--text-heading:#111827;--text-label:#374151;
+--bw-payment-paid:#1FB27C;--bw-payment-partial:#ECBE51;--bw-payment-unpaid:#FD8991;
+--bw-chip-text-success:#166534;--bw-chip-text-warning:#92400e;--bw-chip-text-danger:#991b1b;--bw-chip-text-primary:#0b3d95;--bw-chip-text-secondary:#374151;
+--bw-radius-sm:4px;--bw-radius-md:6px;--bw-radius-lg:8px;--bw-radius-xl:12px;--bw-radius-pill:999px;
+--bw-text-2xs:.6875rem;--bw-text-xs:.75rem;--bw-text-sm:.875rem;--bw-text-base:1rem;--bw-text-lg:1.125rem;--bw-text-xl:1.25rem;--bw-text-2xl:1.5rem;
+--bw-shadow-card:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+--link:var(--bw-500);
+--font:'Roboto',system-ui,-apple-system,'Segoe UI',sans-serif;--mono:ui-monospace,'SFMono-Regular','Menlo',monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--font);background:var(--surface-ground);color:var(--text-color);font-size:var(--bw-text-base);line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,p{margin:0}
+a{color:var(--link)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--bw-300);outline-offset:2px}
+.wrap{padding:28px 32px 56px;display:grid;gap:22px;max-width:1440px;margin:0 auto}
+.pagehead{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap}
+.overline{font-size:var(--bw-text-2xs);text-transform:uppercase;letter-spacing:.06em;font-weight:600;color:var(--bw-500)}
+.pagehead h1{font-size:var(--bw-text-2xl);font-weight:500;color:var(--text-heading);margin-top:4px}
+.lead{color:var(--text-color-secondary);font-size:var(--bw-text-sm);max-width:84ch;margin-top:6px}
+.keystoggle{display:inline-flex;align-items:center;gap:6px;font-size:var(--bw-text-xs);color:var(--text-color-secondary);cursor:pointer;border:1px solid var(--surface-border);border-radius:var(--bw-radius-pill);padding:4px 10px;background:var(--surface-card);white-space:nowrap}
+.keystoggle input{accent-color:var(--bw-300);margin:0}
+html.show-keys [data-i18n]::after{content:attr(data-i18n);font-family:var(--mono);font-size:9px;line-height:1.4;color:var(--bw-chip-text-primary);background:color-mix(in srgb,var(--bw-300) 12%,var(--surface-card));border:1px solid color-mix(in srgb,var(--bw-300) 26%,var(--surface-border));border-radius:var(--bw-radius-sm);padding:0 4px;margin-left:6px;vertical-align:middle;white-space:nowrap;letter-spacing:0;text-transform:none}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+.cell{display:grid;gap:10px}
+.cell__meta{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:var(--bw-text-2xs);text-transform:uppercase;letter-spacing:.06em;color:var(--text-color-secondary);font-weight:600}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:var(--bw-radius-pill);font-size:var(--bw-text-xs);font-weight:500;white-space:nowrap;text-transform:none;letter-spacing:0}
+.chip .dot{width:7px;height:7px;border-radius:50%;flex:none}
+.chip--ok{background:color-mix(in srgb,var(--bw-payment-paid) 18%,var(--surface-card));color:var(--bw-chip-text-success)}
+.chip--warn{background:color-mix(in srgb,var(--bw-payment-partial) 18%,var(--surface-card));color:var(--bw-chip-text-warning)}
+.chip--bad{background:color-mix(in srgb,var(--bw-payment-unpaid) 18%,var(--surface-card));color:var(--bw-chip-text-danger)}
+.chip--muted{background:var(--bw-surface-muted);color:var(--bw-chip-text-secondary)}
+.chip--info{background:color-mix(in srgb,var(--bw-300) 12%,var(--surface-card));color:var(--bw-chip-text-primary)}
+.inbox{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;padding:10px 12px;background:var(--surface-card);border:1px solid var(--surface-border);border-radius:var(--bw-radius-lg) var(--bw-radius-lg) 0 0;border-bottom:0}
+.inbox__av{width:38px;height:38px;border-radius:var(--bw-radius-pill);background:var(--bw-900);color:#fff;display:grid;place-items:center;font-size:11px;font-weight:700}
+.inbox__from{font-size:var(--bw-text-xs);color:var(--text-color-secondary);display:flex;justify-content:space-between;gap:8px}
+.inbox__from b{color:var(--text-color);font-weight:600;font-size:var(--bw-text-sm)}
+.inbox__subj{font-size:var(--bw-text-sm);color:var(--text-heading);font-weight:600;line-height:1.35;margin-top:1px}
+.inbox__pre{font-size:var(--bw-text-xs);color:var(--text-color-secondary);line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mail{width:600px;max-width:100%;background:#fff;border:1px solid var(--surface-border);border-radius:0 0 var(--bw-radius-lg) var(--bw-radius-lg);overflow:hidden;color:#1a2744}
+.mail__top{padding:14px 24px;background:#012663;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mail__logo{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px}
+.mail__logo i{width:22px;height:22px;border-radius:5px;background:#046af4;display:grid;place-items:center;font-size:9px;font-style:normal;font-weight:700;color:#fff}
+.mail__step{font-size:11px;color:#9fc0f5;letter-spacing:.04em;text-transform:uppercase}
+.mail__body{padding:24px;display:grid;gap:14px}
+.mail h3{font-size:19px;line-height:1.3;font-weight:500;color:#111827;letter-spacing:-.01em}
+.mail .sub{font-size:13px;color:#6b7280}
+.mail p{font-size:14px;line-height:1.55;color:#374151}
+.mail .detail{border:1px solid #e5e7eb;border-radius:8px;padding:9px 12px;display:flex;justify-content:space-between;gap:12px;font-size:13px;color:#374151;background:#f8fafc}
+.mail .detail .label{color:#6b7280}
+.mail .detail .value{font-weight:600;color:#111827;text-align:right}
+.mail .detail.urgent{border-color:#f9b6b6;background:#fef2f2}
+.mail .detail.urgent .value{color:#991b1b}
+.mail .cta{display:inline-block;background:#2563eb;color:#fff;text-decoration:none;font-size:14px;font-weight:700;padding:13px 26px;border-radius:8px}
+.mail .link{font-size:12px;color:#0b3d95;word-break:break-all}
+.mail .small{font-size:12px;color:#6b7280;line-height:1.5}
+.mail__foot{padding:16px 24px;background:#f3f4f6;display:grid;gap:6px}
+.mail__foot p{font-size:11px;line-height:1.5;color:#6b7280}
+.rule{font-size:var(--bw-text-xs);color:var(--text-color-secondary);border-left:2px solid var(--surface-border);padding-left:10px;line-height:1.45}
+.rule code,.annot code{font-family:var(--mono);font-size:10px;color:var(--bw-chip-text-secondary);background:var(--bw-surface-muted);border-radius:var(--bw-radius-sm);padding:1px 4px}
+.card{background:var(--surface-card);border:1px solid var(--surface-border);border-radius:var(--bw-radius-xl);box-shadow:var(--bw-shadow-card);padding:20px;display:grid;gap:12px;align-content:start}
+.card h2{font-size:var(--bw-text-lg);font-weight:600;color:var(--text-heading)}
+.card p{font-size:var(--bw-text-sm);color:var(--text-color-secondary)}
+.matrix{width:100%;border-collapse:collapse;font-size:var(--bw-text-sm)}
+.matrix th,.matrix td{padding:9px 8px;text-align:left;vertical-align:top}
+.matrix thead th{font-size:var(--bw-text-2xs);text-transform:uppercase;letter-spacing:.06em;color:var(--text-color-secondary);font-weight:600;border-bottom:1px solid var(--surface-border)}
+.matrix tbody tr + tr td,.matrix tbody tr + tr th{border-top:1px solid color-mix(in srgb,var(--surface-border) 60%,transparent)}
+.matrix tbody th{font-weight:500;color:var(--text-heading);width:20%}
+.matrix td{font-size:var(--bw-text-xs);color:var(--text-color-secondary)}
+.matrix code{font-family:var(--mono);font-size:10px;color:var(--bw-chip-text-secondary);background:var(--bw-surface-muted);border-radius:var(--bw-radius-sm);padding:1px 4px}
+.cards3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+ul.list{display:grid;gap:6px;margin:0;padding-left:16px;font-size:var(--bw-text-xs);color:var(--text-color-secondary)}
+.annot{font-size:var(--bw-text-xs);color:var(--text-color-secondary);border-left:2px solid var(--surface-border);padding-left:10px;line-height:1.45}
+.muted{color:var(--text-color-secondary)}
+
+@media (max-width:1100px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .sidebar{display:none}
+  .chrome{position:static}
+  .topbar{flex-wrap:wrap;gap:10px;padding:10px 14px}
+  .content,.wrap{padding:14px 14px 40px;max-width:none}
+  .cols,.grid2,.grid,.outcomes,.cards2,.cards3,.trio,.roles,.states,.frames{grid-template-columns:minmax(0,1fr)!important}
+  .pagehead{display:grid;gap:10px}
+  .seg{grid-template-columns:1fr}
+  .mail{width:100%}
+  .kv,.cmp,.matrix{display:block;overflow-x:auto}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="pagehead">
+    <div>
+      <div class="overline" data-i18n="dm.overline">Correos del degradado · 6 envíos</div>
+      <h1 data-i18n="dm.h1">El límite semanal y el empujón al plan Básico</h1>
+      <p class="lead" data-i18n="dm.lead">Los seis correos existen y están en <code>develop</code>: los dos avisos de cuenta (fin de prueba y tope alcanzado) y la serie de tres empujones al plan Básico, que se autorizó y se implementó después. La serie corre diaria a las 03:25 con un máximo de un correo cada 48 h y termina en el paso 3.</p>
+    </div>
+    <label class="keystoggle"><input type="checkbox" id="keys" /> <span data-i18n="common.i18n.toggle">Ver claves i18n</span></label>
+  </div>
+
+  <div class="grid">
+    <!-- 1 · inicio -->
+    <div class="cell">
+      <div class="cell__meta"><span>01 · <span data-i18n="dm.start.name">Inicio del degradado</span></span><span class="chip chip--muted" data-i18n="dm.start.when">día 8 · 09:05</span></div>
+      <div class="inbox">
+        <span class="inbox__av" aria-hidden="true">BW</span>
+        <div>
+          <div class="inbox__from"><b>Bookwise</b><span>09:05</span></div>
+          <div class="inbox__subj" data-i18n="dm.start.subj">Tu prueba terminó: la cuenta continúa en el plan Gratis — Bookwise</div>
+          <div class="inbox__pre" data-i18n="dm.start.pre">Ahora se pueden crear 10 reservas por semana. Nada se borró.</div>
+        </div>
+      </div>
+      <div class="mail">
+        <div class="mail__top"><span class="mail__logo"><i>BW</i>Bookwise</span><span class="mail__step" data-i18n="dm.start.step">Cuenta sin plan de pago</span></div>
+        <div class="mail__body">
+          <h3 data-i18n="dm.start.h">Tu prueba terminó y la cuenta sigue</h3>
+          <p class="sub" data-i18n="dm.start.s">Ahora se pueden crear 10 reservas por semana</p>
+          <p data-i18n="dm.start.p">Hola <b>Camila</b>. No se borró nada: tus sucursales, profesionales, servicios y fichas están donde quedaron. Lo que cambia es el ritmo con el que se pueden crear reservas.</p>
+          <div class="detail"><span class="label">Negocio</span><span class="value">Clínica Andes</span></div>
+          <div class="detail"><span class="label">Reservas esta semana</span><span class="value">0 de 10</span></div>
+          <div class="detail"><span class="label">El cupo se renueva</span><span class="value">lunes 22 de diciembre</span></div>
+          <p data-i18n="dm.start.aside">La agenda, las reservas ya tomadas y las fichas siguen funcionando igual. Lo que se pausó son los recordatorios automáticos y los reportes programados.</p>
+          <div style="text-align:center"><a class="cta" href="#" data-i18n="dm.start.cta">Ver mis planes</a></div>
+          <p class="link">bookwise.cl/admin/planes/administrar</p>
+          <p data-i18n="dm.start.aside2">La activación se hace en cualquier momento: el plan Básico cuesta $31.990 al mes con IVA incluido y se paga con tarjeta en Webpay.</p>
+        </div>
+        <div class="mail__foot"><p data-i18n="dm.foot">Bookwise — Tu negocio, gestionado con Bookwise · © 2026 Bookwise. Todos los derechos reservados.</p></div>
+      </div>
+      <p class="rule" data-i18n="dm.start.rule">Disparo: transición a <code>degraded</code>. Uno por cuenta, nunca por calendario. Si la cuenta activa antes de que salga, se cancela.</p>
+    </div>
+
+    <!-- 2 · 80% -->
+    <div class="cell">
+      <div class="cell__meta"><span>02 · <span data-i18n="dm.near.name">Al 80% del cupo</span></span><span class="chip chip--warn" data-i18n="dm.near.when">reserva 8 de 10</span></div>
+      <div class="inbox">
+        <span class="inbox__av" aria-hidden="true">BW</span>
+        <div>
+          <div class="inbox__from"><b>Bookwise</b><span>11:42</span></div>
+          <div class="inbox__subj" data-i18n="dm.near.subj">Quedan 2 reservas esta semana</div>
+          <div class="inbox__pre" data-i18n="dm.near.pre">Van 8 de 10. Al llegar al tope, las reservas nuevas esperan al lunes.</div>
+        </div>
+      </div>
+      <div class="mail">
+        <div class="mail__top"><span class="mail__logo"><i>BW</i>Bookwise</span><span class="mail__step" data-i18n="dm.near.step">8 de 10 esta semana</span></div>
+        <div class="mail__body">
+          <h3 data-i18n="dm.near.h">Quedan 2 reservas esta semana</h3>
+          <p class="sub" data-i18n="dm.near.s">Van 8 de 10 en tu cuenta</p>
+          <p data-i18n="dm.near.p">Hola <b>Camila</b>. Tu cuenta está en el ritmo del plan Gratis: 10 reservas por semana. Al llegar al tope, las reservas nuevas esperan al lunes 22 de diciembre.</p>
+          <div class="detail"><span class="label">Reservas esta semana</span><span class="value">8 de 10</span></div>
+          <div class="detail"><span class="label">El cupo se renueva</span><span class="value">lunes 22 de diciembre</span></div>
+          <p data-i18n="dm.near.aside">Las reservas que ya están tomadas no se tocan, y cancelar una no devuelve el cupo de la semana.</p>
+          <div style="text-align:center"><a class="cta" href="#" data-i18n="dm.near.cta">Activar mi cuenta</a></div>
+          <p data-i18n="dm.near.aside2">Con un plan de pago no hay tope semanal y vuelven los recordatorios automáticos a tus pacientes.</p>
+        </div>
+        <div class="mail__foot"><p data-i18n="dm.foot">Bookwise — Tu negocio, gestionado con Bookwise · © 2026 Bookwise. Todos los derechos reservados.</p></div>
+      </div>
+      <p class="rule" data-i18n="dm.near.rule">Disparo: al crear la reserva 8. Máximo uno por semana, y no se envía si el negocio ya activó.</p>
+    </div>
+
+    <!-- 3 · tope -->
+    <div class="cell">
+      <div class="cell__meta"><span>03 · <span data-i18n="dm.top.name">Cupo agotado</span></span><span class="chip chip--bad" data-i18n="dm.top.when">reserva 11 · 429</span></div>
+      <div class="inbox">
+        <span class="inbox__av" aria-hidden="true">BW</span>
+        <div>
+          <div class="inbox__from"><b>Bookwise</b><span>16:08</span></div>
+          <div class="inbox__subj" data-i18n="dm.top.subj">Se alcanzó el tope de 10 reservas de la semana — Bookwise</div>
+          <div class="inbox__pre" data-i18n="dm.top.pre">Se renueva el lunes 22 de diciembre. Tu agenda sigue intacta.</div>
+        </div>
+      </div>
+      <div class="mail">
+        <div class="mail__top"><span class="mail__logo"><i>BW</i>Bookwise</span><span class="mail__step" data-i18n="dm.top.step">Tope alcanzado</span></div>
+        <div class="mail__body">
+          <h3 data-i18n="dm.top.h">Se llegó al límite de esta semana</h3>
+          <p class="sub" data-i18n="dm.top.s">Se renueva el lunes 22 de diciembre</p>
+          <p data-i18n="dm.top.p">Hola <b>Camila</b>. Se usaron las 10 reservas de esta semana. Hasta el domingo 20 no se pueden crear reservas nuevas; las que ya estaban agendadas siguen tal cual.</p>
+          <div class="detail urgent"><span class="label">Reservas esta semana</span><span class="value">10 de 10</span></div>
+          <div class="detail"><span class="label">Se renueva</span><span class="value">lunes 22 de diciembre</span></div>
+          <p data-i18n="dm.top.aside">Tu agenda, tus fichas y tus datos no se borran. Solo se frena la creación de reservas nuevas.</p>
+          <div style="text-align:center"><a class="cta" href="#" data-i18n="dm.top.cta">Activar mi cuenta</a></div>
+          <p data-i18n="dm.top.aside2">El plan Básico elimina el tope: $31.990 al mes, IVA incluido, con tarjeta en Webpay.</p>
+        </div>
+        <div class="mail__foot"><p data-i18n="dm.foot">Bookwise — Tu negocio, gestionado con Bookwise · © 2026 Bookwise. Todos los derechos reservados.</p></div>
+      </div>
+      <p class="rule" data-i18n="dm.top.rule">Disparo: 429 <code>booking_weekly_limit_reached</code>. Máximo uno por semana: si el usuario insiste cinco veces, no recibe cinco correos.</p>
+    </div>
+
+    <!-- 4 · nudge 1 -->
+    <div class="cell">
+      <div class="cell__meta"><span>04 · <span data-i18n="dm.n1.name">Empujón 1 · el precio</span></span><span class="chip chip--info" data-i18n="dm.n1.when">día 2</span></div>
+      <div class="inbox">
+        <span class="inbox__av" aria-hidden="true">BW</span>
+        <div>
+          <div class="inbox__from"><b>Bookwise</b><span>10:00</span></div>
+          <div class="inbox__subj" data-i18n="dm.n1.subj">Dejar de contar reservas: Básico por $31.990 al mes — Bookwise</div>
+          <div class="inbox__pre" data-i18n="dm.n1.pre">Se inscribe la tarjeta en Webpay y el tope desaparece.</div>
+        </div>
+      </div>
+      <div class="mail">
+        <div class="mail__top"><span class="mail__logo"><i>BW</i>Bookwise</span><span class="mail__step" data-i18n="dm.n1.step">1 de 3 · plan Básico</span></div>
+        <div class="mail__body">
+          <h3 data-i18n="dm.n1.h">Sin contar reservas: Básico por $31.990 al mes</h3>
+          <p class="sub" data-i18n="dm.n1.s">Se inscribe la tarjeta en Webpay y el tope desaparece</p>
+          <p data-i18n="dm.n1.p">Hola <b>Camila</b>. Tu cuenta está en 10 reservas por semana. Con Básico se crean las que se necesiten, vuelven los recordatorios automáticos a tus pacientes y el cupo de profesionales deja de ser el de la prueba.</p>
+          <div class="detail"><span class="value">Sin tope semanal de reservas</span></div>
+          <div class="detail"><span class="value">Recordatorios automáticos por correo y WhatsApp</span></div>
+          <div class="detail"><span class="value">$31.990 al mes, IVA incluido, sin contrato mínimo</span></div>
+          <div style="text-align:center"><a class="cta" href="#" data-i18n="dm.n1.cta">Activar Básico</a></div>
+          <p class="link">bookwise.cl/admin/facturacion/activar</p>
+          <p data-i18n="dm.n1.closing">Se inscribe la tarjeta una vez y los cobros son automáticos. El plan se cambia y la baja se hace en cualquier momento, sin llamar ni escribir.</p>
+          <p class="small" data-i18n="dm.n1.stop">Este correo llega porque tu cuenta Clínica Andes está sin plan de pago. <a href="#">No quiero más recordatorios de plan</a>.</p>
+        </div>
+        <div class="mail__foot"><p data-i18n="dm.foot">Bookwise — Tu negocio, gestionado con Bookwise · © 2026 Bookwise. Todos los derechos reservados.</p></div>
+      </div>
+      <p class="rule" data-i18n="dm.n1.rule">Día 2 del degradado. Sale por <code>billing:send-plan-nudges</code> (diario 03:25) con <code>PlanUpgradeNudge</code> y vista <code>plan-upgrade-nudge</code>. El precio se interpola del catálogo: nunca se escribe a mano.</p>
+    </div>
+
+    <!-- 5 · nudge 2 -->
+    <div class="cell">
+      <div class="cell__meta"><span>05 · <span data-i18n="dm.n2.name">Empujón 2 · lo perdido</span></span><span class="chip chip--info" data-i18n="dm.n2.when">día 4</span></div>
+      <div class="inbox">
+        <span class="inbox__av" aria-hidden="true">BW</span>
+        <div>
+          <div class="inbox__from"><b>Bookwise</b><span>10:00</span></div>
+          <div class="inbox__subj" data-i18n="dm.n2.subj">Lo que dejaron de recibir tus pacientes</div>
+          <div class="inbox__pre" data-i18n="dm.n2.pre">Los recordatorios automáticos están en pausa desde el 17.</div>
+        </div>
+      </div>
+      <div class="mail">
+        <div class="mail__top"><span class="mail__logo"><i>BW</i>Bookwise</span><span class="mail__step" data-i18n="dm.n2.step">2 de 3 · plan Básico</span></div>
+        <div class="mail__body">
+          <h3 data-i18n="dm.n2.h">Lo que dejaron de recibir tus pacientes</h3>
+          <p class="sub" data-i18n="dm.n2.s">Los recordatorios automáticos están en pausa desde el 17</p>
+          <p data-i18n="dm.n2.p">Hola <b>Camila</b>. Cada reserva que se agenda con recordatorio tiene menos ausentismo que una sin aviso. En tu cuenta esos avisos están pausados desde que terminó la prueba.</p>
+          <div class="detail urgent"><span class="value">Recordatorios por correo y WhatsApp: en pausa</span></div>
+          <div class="detail urgent"><span class="value">Reportes programados: en pausa</span></div>
+          <div class="detail"><span class="value">Reservas nuevas: 7 de 10 esta semana</span></div>
+          <div style="text-align:center"><a class="cta" href="#" data-i18n="dm.n2.cta">Activar Básico por $31.990</a></div>
+          <p data-i18n="dm.n2.closing">La agenda y las fichas siguen intactas. Lo que se apagó son los avisos y los reportes.</p>
+          <p class="small" data-i18n="dm.n2.stop">Este correo llega porque tu cuenta Clínica Andes está sin plan de pago. <a href="#">No quiero más recordatorios de plan</a>.</p>
+        </div>
+        <div class="mail__foot"><p data-i18n="dm.foot">Bookwise — Tu negocio, gestionado con Bookwise · © 2026 Bookwise. Todos los derechos reservados.</p></div>
+      </div>
+      <p class="rule" data-i18n="dm.n2.rule">Día 4. El ángulo cambia —habla del paciente, no del precio— y el envío respeta la misma ventana de 48 h. Si la cuenta activó, tiene plan programado o pidió la baja, no sale.</p>
+    </div>
+
+    <!-- 6 · nudge 3 -->
+    <div class="cell">
+      <div class="cell__meta"><span>06 · <span data-i18n="dm.n3.name">Empujón 3 · cierre de la serie</span></span><span class="chip chip--muted" data-i18n="dm.n3.when">día 6 · último</span></div>
+      <div class="inbox">
+        <span class="inbox__av" aria-hidden="true">BW</span>
+        <div>
+          <div class="inbox__from"><b>Bookwise</b><span>10:00</span></div>
+          <div class="inbox__subj" data-i18n="dm.n3.subj">Último recordatorio sobre tu plan</div>
+          <div class="inbox__pre" data-i18n="dm.n3.pre">Si no es el momento, no pasa nada. Tu cuenta sigue igual.</div>
+        </div>
+      </div>
+      <div class="mail">
+        <div class="mail__top"><span class="mail__logo"><i>BW</i>Bookwise</span><span class="mail__step" data-i18n="dm.n3.step">3 de 3 · cierra la serie</span></div>
+        <div class="mail__body">
+          <h3 data-i18n="dm.n3.h">Último recordatorio sobre tu plan</h3>
+          <p class="sub" data-i18n="dm.n3.s">Si no es el momento, no pasa nada</p>
+          <p data-i18n="dm.n3.p">Hola <b>Camila</b>. No habrá más correos por esto. Tu cuenta queda como está: agenda abierta, datos completos y 10 reservas por semana, que se renuevan el lunes 22 de diciembre.</p>
+          <div class="detail"><span class="value">Tu trabajo no se borra en ningún caso</span></div>
+          <div class="detail"><span class="value">Básico se puede activar cualquier día</span></div>
+          <div class="detail"><span class="value">Este es el último correo de esta serie</span></div>
+          <div style="text-align:center"><a class="cta" href="#" data-i18n="dm.n3.cta">Ver planes</a></div>
+          <p data-i18n="dm.n3.closing">Si no se quieren recibir correos de plan, hay un enlace abajo y no vuelve a llegar.</p>
+          <p class="small" data-i18n="dm.n3.stop">Este correo llega porque tu cuenta Clínica Andes está sin plan de pago. <a href="#">No quiero más recordatorios de plan</a>.</p>
+        </div>
+        <div class="mail__foot"><p data-i18n="dm.foot">Bookwise — Tu negocio, gestionado con Bookwise · © 2026 Bookwise. Todos los derechos reservados.</p></div>
+      </div>
+      <p class="rule" data-i18n="dm.n3.rule">Día 6 y fin de la serie: no hay paso 4. La cadencia cuenta días calendario, no instantes —con el cron de las 03:25 un umbral exacto correría los pasos a 3/5/7—.</p>
+    </div>
+  </div>
+
+  <div class="cards3">
+    <div class="card">
+      <h2 data-i18n="dm.cad.h">Cadencia y topes</h2>
+      <table class="matrix">
+        <tbody>
+          <tr><th data-i18n="dm.cad.d8">Día 8</th><td data-i18n="dm.cad.d8v">inicio · 1 por cuenta</td></tr>
+          <tr><th data-i18n="dm.cad.w8">reserva 8/10</th><td data-i18n="dm.cad.w8v">cerca · 1 por semana</td></tr>
+          <tr><th data-i18n="dm.cad.w10">reserva 11</th><td data-i18n="dm.cad.w10v">tope · 1 por semana</td></tr>
+          <tr><th data-i18n="dm.cad.d2">Día 2 · 4 · 6</th><td data-i18n="dm.cad.d2v">empujón 1, 2 y 3 · 1 cada uno</td></tr>
+          <tr><th data-i18n="dm.cad.space">Separación</th><td data-i18n="dm.cad.spaceV">nunca dos en el mismo día, mínimo 48 h entre envíos de la serie</td></tr>
+          <tr><th data-i18n="dm.cad.stop">Se detiene si</th><td data-i18n="dm.cad.stopV">activa un plan, tiene un plan pago programado, pidió la baja o llega al paso 3</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2 data-i18n="dm.impl.h">Dónde vive</h2>
+      <ul class="list">
+        <li data-i18n="dm.impl.1">Vistas para la serie: <code>resources/views/email/plan-upgrade-nudge.blade.php</code> (sistema A, registro neutro). Las dos Blade de <code>design/trial-cobro/blade/</code> quedan como referencia, no integradas.</li>
+        <li data-i18n="dm.impl.2">Mailable <code>PlanUpgradeNudge</code> (pasos 1, 2 y 3), servicio <code>PlanNudgeSender</code> y comando <code>billing:send-plan-nudges</code>, diario 03:25 después de <code>billing:expire-trials</code>.</li>
+        <li data-i18n="dm.impl.3">Dedupe por <code>plan_nudge_notices</code> con UNIQUE <code>(cuenta, paso)</code>, más <code>subscriptions.degraded_since</code> como origen de la cuenta de días.</li>
+        <li data-i18n="dm.impl.4">Baja real: <code>GET /api/plan-emails/unsubscribe/{account}</code>, URL firmada y pública, ruta <code>plan-notices.unsubscribe</code>, confirmación en <code>email/plan-nudge-unsubscribed</code>. La supresión va a <code>plan_notice_suppressions</code> (una fila por cuenta, <code>source</code> link o sernac) y corta en el acto, incluido el paso siguiente.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2 data-i18n="dm.risk.h">Lo que este set no puede prometer</h2>
+      <ul class="list">
+        <li data-i18n="dm.risk.1">El tope lo aplica el backend con 429 en <code>POST /api/v1/bookings</code>; si no, el correo del día 8 miente.</li>
+        <li data-i18n="dm.risk.2">El contador necesita <code>window_end</code> de <code>GET /api/v1/subscription/usage</code>: sin esa fecha no hay «se renueva el lunes».</li>
+        <li data-i18n="dm.risk.3">La baja es inmediata y definitiva: si <code>APP_URL</code> no es el host público del destinatario, todos los enlaces de baja responden 403. Es un ítem de despliegue, no de código.</li>
+        <li data-i18n="dm.risk.4">El cotejo con el Sistema No Molestar del SERNAC es operativo, sin API: la tabla acepta carga manual con <code>source=sernac</code>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <p class="annot" style="max-width:92ch" data-i18n="dm.note">Nota de producto: el empujón funciona porque el camino de vuelta es barato —inscribir tarjeta, dos minutos— y porque nunca se amenaza con borrar datos. Si el límite se percibe como castigo sin salida, el correo del día 2 es el que convierte: dice el precio, no la culpa.</p>
+</div>
+<script>
+document.getElementById('keys').addEventListener('change', function (e) {
+  document.documentElement.classList.toggle('show-keys', e.target.checked);
+});
+</script>
+</body>
+</html>
