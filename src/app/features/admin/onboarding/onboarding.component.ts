@@ -76,6 +76,18 @@ export class OnboardingComponent {
   private router = inject(Router);
   readonly lang = inject(LanguageService);
 
+  ngOnInit(): void {
+    // Salida del onboarding ya completo: los guards sólo deciden al ENTRAR a
+    // rutas protegidas, así que refrescar sobre /onboarding con el negocio ya
+    // creado dejaba al usuario atrapado en esta pantalla. Si /auth/me muestra
+    // un negocio con nombre, esta vista no tiene nada que hacer.
+    this.auth.loadMe().subscribe(() => {
+      if (!this.auth.needsOnboarding()) {
+        this.router.navigate(['/admin']);
+      }
+    });
+  }
+
   /** Opciones del select de rubro, traducidas según el idioma activo. */
   readonly businessTypeOptions = computed<PlanOption[]>(() =>
     BUSINESS_TYPE_CATALOG.map((o) => ({ label: this.lang.t(o.labelKey), value: o.value })),

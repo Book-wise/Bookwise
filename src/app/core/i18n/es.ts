@@ -240,7 +240,7 @@ export const ES: Record<string, string> = {
   'account.business_primary': 'Empresas',
 
   // Nav — admin
-  'nav.dashboard': 'Dashboard',
+  'nav.dashboard': 'Reportes',
   'nav.locations': 'Ubicaciones',
   'nav.providers': 'Profesionales',
   'nav.calendar': 'Agenda',
@@ -1018,7 +1018,7 @@ export const ES: Record<string, string> = {
   'dashboard.chart.total': 'Citas (total)',
   'dashboard.chart.citas': 'Citas',
   'dashboard.chart.all_locations': 'Todas las sucursales',
-  'dashboard.title': 'Dashboard Administrador',
+  'dashboard.title': 'Reportes',
   'dashboard.welcome': 'Bienvenido, {{name}}',
   'header.plan.trial_days': "Prueba \u00b7 quedan {{n}} d\u00edas",
   'header.plan.trial': "Prueba",

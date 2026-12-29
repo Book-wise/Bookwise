@@ -40,6 +40,7 @@ describe('OnboardingComponent', () => {
     me: ReturnType<typeof signal<AuthMeData | null>>;
     meLoaded: ReturnType<typeof signal<boolean>>;
     loadMe: ReturnType<typeof vi.fn>;
+    needsOnboarding: ReturnType<typeof vi.fn>;
   };
   let httpError: { handle: ReturnType<typeof vi.fn> };
   let fixture: ReturnType<typeof TestBed.createComponent<OnboardingComponent>>;
@@ -51,7 +52,8 @@ describe('OnboardingComponent', () => {
     auth = {
       me: signal(meData(null)),
       meLoaded: signal(true),
-      loadMe: vi.fn(),
+      loadMe: vi.fn(() => of(meData(null))),
+      needsOnboarding: vi.fn(() => true),
     };
     httpError = { handle: vi.fn() };
 
@@ -69,6 +71,14 @@ describe('OnboardingComponent', () => {
 
     fixture = TestBed.createComponent(OnboardingComponent);
     component = fixture.componentInstance;
+  });
+
+  it('redirige a /admin al montar si el onboarding ya está completo (refresco sobre /onboarding)', () => {
+    auth.needsOnboarding.mockReturnValue(false);
+
+    fixture.detectChanges();
+
+    expect(router.navigate).toHaveBeenCalledWith(['/admin']);
   });
 
   it('monta el contenedor de toasts global (sin layout, los errores del alta deben verse)', () => {
