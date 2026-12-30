@@ -69,4 +69,14 @@ export interface BookingsReportPeriod {
   clients: { new: number; recurrent: number };
   /** Full range, one row per day. */
   series: { date: string; bookings: number; estimated_revenue: number }[];
+  /**
+   * One row per day. `occupancy_pct` is null on days without capacity (closed), even with booked minutes.
+   * Missing until the backend that adds it is deployed.
+   */
+  occupancy_by_day?: {
+    date: string;
+    occupancy_pct: number | null;
+    booked_minutes: number;
+    capacity_minutes: number;
+  }[];
 }

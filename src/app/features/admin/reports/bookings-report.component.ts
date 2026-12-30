@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import type { ChartOptions } from 'chart.js';
+import ChartDataLabels from 'chartjs-plugin-datalabels';
+import { DateTime } from 'luxon';
 import { ButtonModule } from 'primeng/button';
 import { ChartModule } from 'primeng/chart';
 import { SkeletonModule } from 'primeng/skeleton';
@@ -34,6 +36,9 @@ const STATUS_POLARITY: Partial<Record<BookingsReportStatus, Polarity>> = {
   no_asistio: 'lower',
   cancelado: 'lower',
 };
+
+/** Longest range where every bar has room for its value and weekday. */
+const MAX_LABELLED_DAYS = 14;
 
 @Component({
   selector: 'bw-bookings-report',
@@ -216,6 +221,73 @@ export class BookingsReportComponent {
           beginAtZero: true,
           grid: { display: false },
           ticks: { color: text, maxTicksLimit: 6, callback: (value) => formatCompact(Number(value)) },
+        },
+      },
+    };
+  });
+
+  readonly occupancyPlugins = [ChartDataLabels];
+
+  /** Null until the backend sends the daily occupancy. */
+  readonly occupancyChart = computed(() => {
+    const days = this.data()?.current.occupancy_by_day;
+    if (!days?.length) return null;
+    void this.theme.appearance;
+    const labelled = days.length <= MAX_LABELLED_DAYS;
+    return {
+      labels: days.map((day): string | string[] => {
+        if (!labelled) return shortDate(day.date);
+        const weekday = DateTime.fromISO(day.date).setLocale(this.lang.lang()).toFormat('ccc');
+        const label = [weekday, shortDate(day.date)];
+        return day.occupancy_pct === null ? [...label, this.lang.t('reports.bookings.no_data')] : label;
+      }),
+      datasets: [
+        {
+          label: this.lang.t('reports.bookings.kpi.occupancy_pct'),
+          data: days.map((day) => day.occupancy_pct),
+          backgroundColor: cssColor('--bw-300'),
+          maxBarThickness: 48,
+        },
+      ],
+    };
+  });
+
+  /** Closed days have no bar: say why, so that a gap is not read as 0%. */
+  readonly closedDaysText = computed(() => {
+    const closed = this.data()?.current.occupancy_by_day?.filter((day) => day.occupancy_pct === null).length ?? 0;
+    if (closed === 0) return null;
+    return this.lang.t(closed === 1 ? 'reports.bookings.closed_one' : 'reports.bookings.closed_many', {
+      n: formatInteger(closed),
+    });
+  });
+
+  readonly occupancyOptions = computed<ChartOptions<'bar'>>(() => {
+    void this.theme.appearance;
+    const { text, grid, options } = chartBase();
+    const labelled = (this.data()?.current.occupancy_by_day?.length ?? 0) <= MAX_LABELLED_DAYS;
+    return {
+      ...options,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: (item) => formatPercent(item.parsed.y ?? 0) } },
+        datalabels: {
+          display: labelled,
+          anchor: 'end',
+          align: 'end',
+          offset: 0,
+          color: text,
+          formatter: (value: number | null) => (value === null ? '' : `${formatInteger(value)}%`),
+        },
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: text, autoSkip: !labelled, maxTicksLimit: 14, maxRotation: 0 } },
+        // Overbooked days go past 100, so the axis grows with them.
+        y: {
+          beginAtZero: true,
+          suggestedMax: 100,
+          grace: '10%',
+          grid: { color: grid },
+          ticks: { color: text, maxTicksLimit: 6, callback: (value) => `${value}%` },
         },
       },
     };

@@ -17,6 +17,7 @@ class ChartStubComponent {
   readonly type = input<string>();
   readonly data = input<unknown>();
   readonly options = input<unknown>();
+  readonly plugins = input<unknown[]>();
   readonly ariaLabel = input<string>();
 }
 
@@ -177,6 +178,32 @@ describe('BookingsReportComponent', () => {
     const chart = fixture.componentInstance.hourChart()!;
     expect(chart.labels).toEqual(['08:00', '09:00', '10:00', '11:00', '12:00']);
     expect(chart.datasets.map((d) => d.data)).toEqual([[0, 100, 0, 0, 83], [181, 0, 0, 0, 0]]);
+  });
+
+  it('hides the occupancy by day while the backend does not send it', async () => {
+    await render();
+    expect(find('occupancy-by-day')).toBeNull();
+  });
+
+  it('charts the occupancy of each day and never shows a closed day as 0%', async () => {
+    const day = (date: string, occupancy_pct: number | null) => ({ date, occupancy_pct, booked_minutes: 60, capacity_minutes: 0 });
+    const occupancy_by_day = [day('2026-12-26', 110.4), day('2026-12-27', null), day('2026-12-28', 60)];
+    getBookingsReport.mockReturnValue(of(response(period({ occupancy_by_day }))));
+    await render();
+    const chart = fixture.componentInstance.occupancyChart()!;
+    expect(chart.datasets[0].data).toEqual([110.4, null, 60]);
+    expect(chart.labels).toEqual([['sáb', '26/12'], ['dom', '27/12', 'Sin datos'], ['lun', '28/12']]);
+    expect(text('occupancy-by-day')).toMatch(/Ocupación por día.*1 día sin horario de atención/);
+  });
+
+  it('keeps the labels short when the range is too long to print a value per bar', async () => {
+    const occupancy_by_day = Array.from({ length: 15 }, (_, i) => ({
+      date: `2026-12-${String(i + 1).padStart(2, '0')}`, occupancy_pct: 50, booked_minutes: 30, capacity_minutes: 60,
+    }));
+    getBookingsReport.mockReturnValue(of(response(period({ occupancy_by_day }))));
+    await render();
+    expect(fixture.componentInstance.occupancyChart()!.labels[0]).toBe('01/12');
+    expect(text('occupancy-by-day')).not.toContain('sin horario');
   });
 
   it('shows an empty state when neither period has bookings', async () => {

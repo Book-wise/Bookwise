@@ -46,6 +46,23 @@
     />
   </section>
 
+  @if (occupancyChart(); as occupancy) {
+    <section class="card" data-testid="occupancy-by-day">
+      <h2>{{ lang.t('reports.bookings.occupancy_by_day') }}</h2>
+      <p-chart
+        type="bar"
+        class="chart"
+        [data]="occupancy"
+        [options]="occupancyOptions()"
+        [plugins]="occupancyPlugins"
+        [ariaLabel]="lang.t('reports.bookings.occupancy_by_day')"
+      />
+      @if (closedDaysText(); as closed) {
+        <p class="note">{{ closed }}</p>
+      }
+    </section>
+  }
+
   <div class="panels panels--even">
     <section class="card" data-testid="by-status">
       <h2>{{ lang.t('reports.bookings.by_status') }}</h2>
