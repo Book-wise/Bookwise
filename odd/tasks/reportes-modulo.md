@@ -25,8 +25,8 @@ S8 — «no cambies el estilo de los cards de los productos que ya existe, solo 
 - T1 (S5, S6) — Referencias capturadas: `agendapro-reportes-resumen.png`, `agendapro-reporte-reservas.png`, `agendapro-reporte-ventas.png` (+ resumen de ventas de caja). Commit: docs.
 - T2 (S1-S6) — Direcciones de diseño en `design/reportes-modulo/` (3 direcciones desktop + mobile), canvas abierto para revisión del humano. Commit: docs(design).
 - T3 (S6) — Handoff del artboard elegido e implementación en el worktree `feat/dashboard-reportes` (:4201), con datos reales de la API local. Commit(s): feat(reports).
-- T4 (S1, S2, S6) — **ABIERTA por handoff del dueño**: implementar artboard `01-tabs-kpis-hero.html` (Ventas con KPIs héroe) en el stack real (Angular + PrimeNG + tokens system.md), con pestañas Resumen|Reservas|Ventas, Resumen conservando el dashboard actual (S4). Cableado de datos real queda para el contrato de BE REPORTES (`reports/sales`, `reports/bookings` — contrato enviado a 01a2bfd7 el 2026-12-27).
-- T5 (S1, S2, S5) — Pestaña Ventas contra el endpoint real `reports/sales` (BE REPORTES, `2c717ea`): prueba de punta a punta pendiente.
+- T4 (S1, S2, S6) — **HECHA** (`d47edba`, `4ebc64c`): implementar artboard `01-tabs-kpis-hero.html` (Ventas con KPIs héroe) en el stack real (Angular + PrimeNG + tokens system.md), con pestañas Resumen|Reservas|Ventas, Resumen conservando el dashboard actual (S4). Cableado de datos real queda para el contrato de BE REPORTES (`reports/sales`, `reports/bookings` — contrato enviado a 01a2bfd7 el 2026-12-27).
+- T5 (S1, S2, S5) — Pestaña Ventas contra el endpoint real `reports/sales` (BE REPORTES, `2c717ea`): **HECHA**, ver L11.
 - T6 (S2, S5) — Pestaña Reservas con `reports/bookings`: pendiente de la entrega del backend; hoy muestra «en preparación».
 
 ## Log
@@ -50,3 +50,5 @@ L8 — (2026-12-30) T4 implementada: `features/admin/reports/` (pestañas en `?t
 L9 — (2026-12-30) Verificado en pantalla con respuesta simulada de `reports/sales`: 456 px y 1280 px, URL directa, recarga, filtro por sucursal. Hallazgos previos a este cambio, sin tocar: (a) si `/auth/me` falla, `onboardingGuard` manda a «Configura tu negocio» a quien ya tiene negocio; (b) si falla la carga de citas, Resumen queda a medio dibujar.
 
 L10 — (2026-12-30) Suite completa: 1451/1453, build OK. Los 2 fallos son de `booking-detail-dialog.component.spec.ts` (30 s agotados), también aislados y también en develop `f57f95a` sin estos cambios: previos, causa sin investigar. La suite mostró además un error sin capturar en `/onboarding` cuando falla `/auth/me`, introducido en `3962609`: corregido. API real `reports/sales` (`2c717ea`) comparada con `GET /sales` en 30 días, 30 anteriores y un año: mismos totales.
+
+L11 — (2026-12-30) T5 verificada en pantalla contra el servidor real de BE REPORTES (copia de `2c717ea`), cuenta demo, solo lectura: totales, variaciones, gráfico, filtro por sucursal, mismo período del año anterior y rango personalizado; todas las consultas respondieron 200 y los montos coinciden con `GET /sales`. No se probó en pantalla el tema oscuro ni el skin Kinesilk. Orden de entrega: el backend debe llegar a develop antes o junto con el front; sin el endpoint, Ventas muestra «No pudimos cargar el reporte».
