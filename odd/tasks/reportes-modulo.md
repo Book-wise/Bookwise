@@ -77,3 +77,5 @@ Próximos pasos, en orden:
 Decisión pendiente del dueño: arreglar `onboardingGuard`, que muestra «Configura tu negocio» a quien ya tiene negocio si falla `/auth/me`. Recomendado: aviso con botón para reintentar.
 
 WooCommerce ya no es de esta sesión. Cuidado con la memoria de WSL: no correr suites en paralelo.
+
+L15 — (2026-12-30) La sesión de diseño (01a2619a) confirmó T7: va en Reservas, sigue el período de los filtros, título «Ocupación por día»; es criterio de diseño, no palabras del dueño. Dos ajustes a revisar al verla en pantalla: valor sobre la barra hasta unos 10 días (hoy 14) y «Sin datos» en el tooltip de los días sin capacidad (hoy va en la etiqueta del eje en rangos cortos y en una nota al pie). Al terminar, pasarle rama y sha para contrastar con la landing.
