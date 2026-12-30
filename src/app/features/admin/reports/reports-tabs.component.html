@@ -14,7 +14,7 @@
 
   <p-tabpanels>
     <p-tabpanel value="resumen">
-      @if (visited().has('resumen')) {
+      @if (summaryVisited()) {
         <bw-admin-dashboard />
       }
     </p-tabpanel>
@@ -29,7 +29,7 @@
 
     @if (canSeeSales()) {
       <p-tabpanel value="ventas">
-        @if (visited().has('ventas')) {
+        @if (activeTab() === 'ventas') {
           <bw-sales-report />
         }
       </p-tabpanel>

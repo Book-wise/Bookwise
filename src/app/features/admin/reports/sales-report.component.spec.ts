@@ -10,6 +10,7 @@ import { ReportsApiService } from '@services/api/reports-api.service';
 import { AuthService } from '@services/auth.service';
 import { ThemeService } from '@services/theme.service';
 import { TimezoneService } from '@services/timezone.service';
+import { ReportFiltersStore } from './report-filters.store';
 import { SalesReportComponent } from './sales-report.component';
 
 @Component({ selector: 'p-chart', template: '' })
@@ -58,12 +59,14 @@ const response = (cur = current, comp: SalesReportPeriod | null = comparative): 
 
 describe('SalesReportComponent', () => {
   let fixture: ComponentFixture<SalesReportComponent>;
+  let filters: ReportFiltersStore;
   const getSalesReport = vi.fn();
   const me = signal({ business: { id: 3 } });
   const zone = 'America/Santiago';
   const today = DateTime.now().setZone(zone);
 
   async function render() {
+    filters = TestBed.inject(ReportFiltersStore);
     fixture = TestBed.createComponent(SalesReportComponent);
     await settle();
   }
@@ -83,6 +86,7 @@ describe('SalesReportComponent', () => {
       imports: [SalesReportComponent],
       providers: [
         provideNoopAnimations(),
+        ReportFiltersStore,
         { provide: ReportsApiService, useValue: { getSalesReport } },
         { provide: ReferenceStore, useValue: { locations: signal([{ id: 4, name: 'Providencia' }]) } },
         { provide: AuthService, useValue: { me } },
@@ -117,7 +121,7 @@ describe('SalesReportComponent', () => {
   it('shows no change at all without comparison', async () => {
     getSalesReport.mockReturnValue(of(response(current, null)));
     await render();
-    fixture.componentInstance.comparison.set('none');
+    filters.comparison.set('none');
     await settle();
     const query = getSalesReport.mock.lastCall![0];
     expect(query.compare_from).toBeUndefined();
@@ -128,26 +132,28 @@ describe('SalesReportComponent', () => {
 
   it('reloads with the chosen location and when the active business changes', async () => {
     await render();
-    fixture.componentInstance.locationId.set(4);
+    filters.locationId.set(4);
     await settle();
     expect(getSalesReport.mock.lastCall![0].location_id).toBe(4);
     me.set({ business: { id: 9 } });
     await settle();
     expect(getSalesReport).toHaveBeenCalledTimes(3);
+    // The location belongs to the previous business: sending it would be a 422.
+    expect(getSalesReport.mock.lastCall![0].location_id).toBeUndefined();
   });
 
   it('does not request an incomplete or too long custom range', async () => {
     await render();
-    fixture.componentInstance.preset.set('custom');
+    filters.preset.set('custom');
     await settle();
-    fixture.componentInstance.customRange.set([new Date(2026, 0, 1), null]);
+    filters.customRange.set([new Date(2026, 0, 1), null]);
     await settle();
-    fixture.componentInstance.customRange.set([new Date(2025, 0, 1), new Date(2026, 11, 1)]);
+    filters.customRange.set([new Date(2025, 0, 1), new Date(2026, 11, 1)]);
     await settle();
     expect(getSalesReport).toHaveBeenCalledTimes(1);
     expect(text('range-error')).toContain('366');
 
-    fixture.componentInstance.customRange.set([new Date(2026, 0, 1), new Date(2026, 0, 31)]);
+    filters.customRange.set([new Date(2026, 0, 1), new Date(2026, 0, 31)]);
     await settle();
     expect(getSalesReport.mock.lastCall![0]).toMatchObject({ from: '2026-01-01', to: '2026-01-31' });
   });
@@ -163,7 +169,7 @@ describe('SalesReportComponent', () => {
 
     const withCategory = { ...current, by_category: [{ category: 'Facial', amount: 2464819, count: 58 }] };
     getSalesReport.mockReturnValue(of(response(withCategory, null)));
-    fixture.componentInstance.comparison.set('none');
+    filters.comparison.set('none');
     await settle();
     expect(text('by-category')).toMatch(/Facial.*100%/);
   });
@@ -179,7 +185,7 @@ describe('SalesReportComponent', () => {
   it('warns that packs are left out when filtering by location', async () => {
     await render();
     expect(text('packs-excluded')).toBeUndefined();
-    fixture.componentInstance.locationId.set(4);
+    filters.locationId.set(4);
     await settle();
     expect(text('packs-excluded')).toContain('no incluyen packs');
   });

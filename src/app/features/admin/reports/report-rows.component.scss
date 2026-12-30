@@ -1,0 +1,62 @@
+.rows {
+  // One grid for the whole list: bars must share a width to be comparable between rows.
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  column-gap: var(--bw-space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  row-gap: var(--bw-space-xs);
+  align-items: center;
+  padding: var(--bw-space-sm) 0;
+  font-size: var(--bw-text-sm);
+  border-bottom: 1px solid var(--bw-surface-muted);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+
+  &__label {
+    overflow-wrap: anywhere;
+  }
+
+  &__value {
+    text-align: right;
+    font-weight: var(--bw-weight-semibold);
+    font-variant-numeric: tabular-nums;
+    color: var(--text-heading);
+  }
+
+  &__detail {
+    min-width: 4.5rem;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-color-secondary);
+  }
+
+  &__bar {
+    height: 0.3rem;
+    overflow: hidden;
+    border-radius: var(--bw-radius-pill);
+    background: var(--bw-surface-muted);
+
+    i {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--bw-200);
+    }
+  }
+
+  &__delta {
+    grid-column: 2 / 4;
+    justify-self: end;
+    font-size: var(--bw-text-xs);
+  }
+}

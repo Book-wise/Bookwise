@@ -7,6 +7,7 @@ import { AuthService } from '@services/auth.service';
 import { LanguageService } from '@services/language.service';
 import { ABILITIES } from '@shared/config/abilities.config';
 import { AdminDashboardComponent } from '@features/admin/dashboard/admin-dashboard.component';
+import { ReportFiltersStore } from './report-filters.store';
 import { SalesReportComponent } from './sales-report.component';
 
 type ReportTab = 'resumen' | 'reservas' | 'ventas';
@@ -16,6 +17,7 @@ type ReportTab = 'resumen' | 'reservas' | 'ventas';
   selector: 'bw-reports-tabs',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ButtonModule, TabsModule, AdminDashboardComponent, SalesReportComponent],
+  providers: [ReportFiltersStore],
   templateUrl: './reports-tabs.component.html',
   styleUrl: './reports-tabs.component.scss',
 })
@@ -36,10 +38,10 @@ export class ReportsTabsComponent {
     return 'resumen';
   });
 
-  /** Tabs load on first visit and stay mounted, so their filters survive a switch. */
-  readonly visited = linkedSignal<ReportTab, ReadonlySet<ReportTab>>({
+  /** Resumen loads on first visit and stays mounted: its filters live inside the dashboard. */
+  readonly summaryVisited = linkedSignal<ReportTab, boolean>({
     source: this.activeTab,
-    computation: (tab, previous) => new Set([...(previous?.value ?? []), tab]),
+    computation: (tab, previous) => previous?.value || tab === 'resumen',
   });
 
   goTo(tab: string | number | undefined): void {

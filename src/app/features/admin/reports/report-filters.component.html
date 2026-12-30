@@ -1,0 +1,56 @@
+<section class="card filters" [attr.aria-label]="lang.t('reports.period.label')">
+  <div class="field">
+    <label for="report-period">{{ lang.t('reports.period.label') }}</label>
+    <p-select
+      inputId="report-period"
+      [options]="filters.presetOptions()"
+      [(ngModel)]="filters.preset"
+      optionLabel="label"
+      optionValue="value"
+    />
+  </div>
+  @if (filters.preset() === 'custom') {
+    <div class="field">
+      <label for="report-range">{{ lang.t('reports.period.range') }}</label>
+      <p-datepicker
+        inputId="report-range"
+        selectionMode="range"
+        [(ngModel)]="filters.customRange"
+        dateFormat="dd/mm/yy"
+        [showIcon]="true"
+        [readonlyInput]="true"
+        appendTo="body"
+      />
+    </div>
+  }
+  <div class="field">
+    <label for="report-comparison">{{ lang.t('reports.compare.label') }}</label>
+    <p-select
+      inputId="report-comparison"
+      [options]="filters.comparisonOptions()"
+      [(ngModel)]="filters.comparison"
+      optionLabel="label"
+      optionValue="value"
+    />
+  </div>
+  <div class="field">
+    <label for="report-location">{{ lang.t('reports.location.label') }}</label>
+    <p-select
+      inputId="report-location"
+      [options]="filters.locationOptions()"
+      [(ngModel)]="filters.locationId"
+      optionLabel="label"
+      optionValue="value"
+    />
+  </div>
+  @if (filters.rangeError(); as message) {
+    <p class="hint" role="status" data-testid="range-error">{{ message }}</p>
+  } @else {
+    <p class="hint">
+      {{ lang.t('reports.showing') }} <b>{{ filters.rangeText() }}</b>
+      @if (filters.comparedText(); as compared) {
+        · {{ lang.t('reports.compared') }} <b>{{ compared }}</b>
+      }
+    </p>
+  }
+</section>

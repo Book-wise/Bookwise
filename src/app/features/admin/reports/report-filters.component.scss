@@ -1,0 +1,40 @@
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--bw-space-md);
+  padding-block: var(--bw-space-md);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bw-space-xs);
+  min-width: 12rem;
+
+  label {
+    font-size: var(--bw-text-xs);
+    color: var(--text-label);
+  }
+}
+
+.hint {
+  margin-left: auto;
+  font-size: var(--bw-text-xs);
+  color: var(--text-color-secondary);
+
+  b {
+    font-weight: var(--bw-weight-medium);
+    color: var(--text-label);
+  }
+}
+
+@media (max-width: 900px) {
+  .field {
+    flex: 1 1 100%;
+  }
+
+  .hint {
+    margin-left: 0;
+  }
+}
