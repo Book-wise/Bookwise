@@ -6,7 +6,9 @@
 <p-tabs [value]="activeTab()" (valueChange)="goTo($event)">
   <p-tablist>
     <p-tab value="resumen">{{ lang.t('reports.tab.resumen') }}</p-tab>
-    <p-tab value="reservas">{{ lang.t('reports.tab.reservas') }}</p-tab>
+    @if (canSeeBookings()) {
+      <p-tab value="reservas">{{ lang.t('reports.tab.reservas') }}</p-tab>
+    }
     @if (canSeeSales()) {
       <p-tab value="ventas">{{ lang.t('reports.tab.ventas') }}</p-tab>
     }
@@ -19,13 +21,13 @@
       }
     </p-tabpanel>
 
-    <p-tabpanel value="reservas">
-      <section class="pending">
-        <h2>{{ lang.t('reports.bookings.pending.title') }}</h2>
-        <p>{{ lang.t('reports.bookings.pending.text') }}</p>
-        <p-button [label]="lang.t('reports.bookings.pending.action')" [outlined]="true" (onClick)="goTo('resumen')" />
-      </section>
-    </p-tabpanel>
+    @if (canSeeBookings()) {
+      <p-tabpanel value="reservas">
+        @if (activeTab() === 'reservas') {
+          <bw-bookings-report />
+        }
+      </p-tabpanel>
+    }
 
     @if (canSeeSales()) {
       <p-tabpanel value="ventas">

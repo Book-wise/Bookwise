@@ -33,26 +33,3 @@
 :host ::ng-deep bw-admin-dashboard .dashboard > h1 {
   display: none;
 }
-
-.pending {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--bw-space-sm);
-  padding: var(--bw-space-xl) var(--bw-space-lg);
-  text-align: center;
-  background: var(--surface-card);
-  border: 1px solid var(--surface-border);
-  border-radius: var(--bw-radius-lg);
-
-  h2 {
-    margin: 0;
-    font-size: var(--bw-text-lg);
-    color: var(--text-heading);
-  }
-
-  p {
-    margin: 0 0 var(--bw-space-sm);
-    color: var(--text-color-secondary);
-  }
-}

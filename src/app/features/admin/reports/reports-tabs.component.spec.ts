@@ -5,6 +5,7 @@ import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { AuthService } from '@services/auth.service';
 import { AdminDashboardComponent } from '@features/admin/dashboard/admin-dashboard.component';
+import { BookingsReportComponent } from './bookings-report.component';
 import { ReportsTabsComponent } from './reports-tabs.component';
 import { SalesReportComponent } from './sales-report.component';
 
@@ -19,6 +20,8 @@ globalThis.ResizeObserver ??= class {
 class DashboardStubComponent {}
 @Component({ selector: 'bw-sales-report', template: 'SALES' })
 class SalesStubComponent {}
+@Component({ selector: 'bw-bookings-report', template: 'BOOKINGS' })
+class BookingsStubComponent {}
 
 describe('ReportsTabsComponent', () => {
   const hasPermission = vi.fn();
@@ -34,8 +37,8 @@ describe('ReportsTabsComponent', () => {
       ],
     });
     TestBed.overrideComponent(ReportsTabsComponent, {
-      remove: { imports: [AdminDashboardComponent, SalesReportComponent] },
-      add: { imports: [DashboardStubComponent, SalesStubComponent] },
+      remove: { imports: [AdminDashboardComponent, BookingsReportComponent, SalesReportComponent] },
+      add: { imports: [DashboardStubComponent, BookingsStubComponent, SalesStubComponent] },
     });
   });
 
@@ -75,8 +78,19 @@ describe('ReportsTabsComponent', () => {
     expect(tab((await open('/admin?tab=nope')).routeNativeElement!, 'Resumen').getAttribute('aria-selected')).toBe('true');
   });
 
-  it('tells that Reservas is not available yet', async () => {
-    expect((await open('/admin?tab=reservas')).routeNativeElement!.textContent).toContain('Reporte de reservas en preparación');
+  it('opens Reservas and loads only that report', async () => {
+    const el = (await open('/admin?tab=reservas')).routeNativeElement!;
+    expect(tab(el, 'Reservas').getAttribute('aria-selected')).toBe('true');
+    expect(el.textContent).toContain('BOOKINGS');
+    expect(el.textContent).not.toContain('SALES');
+  });
+
+  it('hides Reservas without the bookings.view permission, even from the URL', async () => {
+    hasPermission.mockImplementation((permission: string) => permission !== 'bookings.view');
+    const el = (await open('/admin?tab=reservas')).routeNativeElement!;
+    expect(tab(el, 'Reservas')).toBeUndefined();
+    expect(tab(el, 'Resumen').getAttribute('aria-selected')).toBe('true');
+    expect(el.textContent).not.toContain('BOOKINGS');
   });
 
   it('hides Ventas without the sales.view permission, even from the URL', async () => {

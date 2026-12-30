@@ -36,4 +36,13 @@ describe('ReportsApiService', () => {
     expect(req.request.params.toString()).toBe('from=2026-12-01&to=2026-12-29');
     req.flush({});
   });
+
+  it('getBookingsReport calls the bookings endpoint with the same query', () => {
+    service.getBookingsReport({ from: '2026-12-01', to: '2026-12-29', location_id: 4 }).subscribe();
+
+    const req = httpMock.expectOne((r) => r.url === `${environment.apiUrl}/reports/bookings`);
+    expect(req.request.method).toBe('GET');
+    expect(req.request.params.toString()).toBe('from=2026-12-01&to=2026-12-29&location_id=4');
+    req.flush({});
+  });
 });

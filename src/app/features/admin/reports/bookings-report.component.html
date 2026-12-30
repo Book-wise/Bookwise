@@ -1,0 +1,81 @@
+<bw-report-filters />
+
+@if (report.isLoading()) {
+  <div class="kpis" aria-busy="true">
+    @for (i of [1, 2, 3, 4]; track i) {
+      <p-skeleton height="7.5rem" />
+    }
+  </div>
+  <p-skeleton height="20rem" />
+} @else if (report.error()) {
+  <section class="card state" role="alert" data-testid="bookings-error">
+    <p>{{ lang.t('reports.bookings.error') }}</p>
+    <p-button [label]="lang.t('reports.retry')" [outlined]="true" (onClick)="report.reload()" />
+  </section>
+} @else if (isEmpty()) {
+  <section class="card state" data-testid="bookings-empty">
+    <h2>{{ lang.t('reports.bookings.empty.title') }}</h2>
+    <p>{{ lang.t('reports.empty.text') }}</p>
+  </section>
+} @else if (seriesChart(); as chart) {
+  <div class="kpis">
+    @for (kpi of kpis(); track kpi.id) {
+      <section class="card kpi" [attr.data-testid]="'kpi-' + kpi.id">
+        <h2 class="kpi__label">{{ kpi.label }}</h2>
+        <p class="kpi__value">{{ kpi.value }}</p>
+        @if (kpi.previous !== null) {
+          <p class="kpi__versus">
+            <bw-report-delta [delta]="kpi.delta" />
+            <span>{{ lang.t('reports.previous') }} {{ kpi.previous }}</span>
+          </p>
+        }
+      </section>
+    }
+  </div>
+  <p class="note">{{ lang.t('reports.bookings.occupancy_note') }}</p>
+
+  <section class="card" data-testid="series">
+    <h2>{{ lang.t('reports.bookings.series') }}</h2>
+    <p class="note">{{ revenueText() }}</p>
+    <p-chart
+      type="line"
+      class="chart"
+      [data]="chart"
+      [options]="seriesOptions()"
+      [ariaLabel]="lang.t('reports.bookings.series')"
+    />
+  </section>
+
+  <div class="panels panels--even">
+    <section class="card" data-testid="by-status">
+      <h2>{{ lang.t('reports.bookings.by_status') }}</h2>
+      <bw-report-rows [rows]="statusRows()" />
+    </section>
+    <section class="card">
+      <h2>{{ lang.t('reports.bookings.by_hour') }}</h2>
+      <p-chart
+        type="bar"
+        class="chart"
+        [data]="hourChart()"
+        [options]="hourOptions()"
+        [ariaLabel]="lang.t('reports.bookings.by_hour')"
+      />
+    </section>
+    <section class="card" data-testid="by-origin">
+      <h2>{{ lang.t('reports.bookings.by_origin') }}</h2>
+      <bw-report-rows [rows]="originRows()" />
+    </section>
+    <section class="card" data-testid="clients">
+      <h2>{{ lang.t('reports.bookings.clients') }}</h2>
+      <bw-report-rows [rows]="clientRows()" />
+    </section>
+    <section class="card" data-testid="by-service">
+      <h2>{{ lang.t('reports.bookings.by_service') }}</h2>
+      <bw-report-rows [rows]="serviceRows()" />
+    </section>
+    <section class="card" data-testid="top-clients">
+      <h2>{{ lang.t('reports.bookings.top_clients') }}</h2>
+      <bw-report-rows [rows]="topClientRows()" />
+    </section>
+  </div>
+}

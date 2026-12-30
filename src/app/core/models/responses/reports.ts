@@ -34,3 +34,39 @@ export interface SalesReportPeriod {
   /** Full range, days without sales come as 0. */
   series: { date: string; amount: number; count: number }[];
 }
+
+export type BookingsReportOrigin = 'agenda' | 'web' | 'agent' | 'unknown';
+export type BookingsReportStatus =
+  | 'reservado'
+  | 'confirmado'
+  | 'asiste'
+  | 'no_asistio'
+  | 'pendiente'
+  | 'en_espera'
+  | 'cancelado';
+
+export interface BookingsReportPeriod {
+  totals: {
+    /** Cancelled ones included, as in every count below. */
+    bookings: number;
+    attendances: number;
+    no_shows: number;
+    /** Null when there is no capacity to compare with. Overbooking can take it past 100. */
+    occupancy_pct: number | null;
+    /** Over the bookings that were not cancelled. */
+    no_show_rate_pct: number;
+  };
+  /** Always 24 rows, "00:00" to "23:00". */
+  by_hour: { hour: string; count: number }[];
+  /** Always the four origins. WhatsApp bookings come as `agent`. */
+  by_origin: { origin: BookingsReportOrigin; count: number }[];
+  /** Always the seven statuses. */
+  by_status: { status_id: number; status: BookingsReportStatus; count: number }[];
+  /** Top 10. The comparative period lists these same services, with 0 when there were none. */
+  by_service_top: { service_id: number; name: string; count: number }[];
+  /** Each period's own top 10: rows are not comparable between periods. */
+  top_clients: { client_id: number; name: string; count: number }[];
+  clients: { new: number; recurrent: number };
+  /** Full range, one row per day. */
+  series: { date: string; bookings: number; estimated_revenue: number }[];
+}
