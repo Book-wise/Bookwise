@@ -81,10 +81,14 @@ export class OnboardingComponent {
     // rutas protegidas, así que refrescar sobre /onboarding con el negocio ya
     // creado dejaba al usuario atrapado en esta pantalla. Si /auth/me muestra
     // un negocio con nombre, esta vista no tiene nada que hacer.
-    this.auth.loadMe().subscribe(() => {
-      if (!this.auth.needsOnboarding()) {
-        this.router.navigate(['/admin']);
-      }
+    this.auth.loadMe().subscribe({
+      next: () => {
+        if (!this.auth.needsOnboarding()) {
+          this.router.navigate(['/admin']);
+        }
+      },
+      // Sin respuesta no se puede saber si el negocio existe: se queda en el formulario.
+      error: () => undefined,
     });
   }
 
