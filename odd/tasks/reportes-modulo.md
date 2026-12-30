@@ -18,6 +18,8 @@ S6 — Diseño con nuestro system (`design/system.md`, tokens `_tokens.scss` + `
 
 S7 — El humano monitorea riesgos: la vista se prueba contra datos reales del cliente; nada de toques de datos en la plataforma externa.
 
+S9 — «este dile al front que lo añada en reportes y que le diga al agente del backend para que se lo cablee» (comentario nf1v5y99 sobre «Ocupación de la semana», 2026-12-30).
+
 S8 — «no cambies el estilo de los cards de los productos que ya existe, solo adiciona lo que es nuevo, donde veas que corresponda. ten cuidado con la usabilidad y user experience» (2026-12-30).
 
 ## Tasks
@@ -28,6 +30,7 @@ S8 — «no cambies el estilo de los cards de los productos que ya existe, solo 
 - T4 (S1, S2, S6) — **HECHA** (`d47edba`, `4ebc64c`): implementar artboard `01-tabs-kpis-hero.html` (Ventas con KPIs héroe) en el stack real (Angular + PrimeNG + tokens system.md), con pestañas Resumen|Reservas|Ventas, Resumen conservando el dashboard actual (S4). Cableado de datos real queda para el contrato de BE REPORTES (`reports/sales`, `reports/bookings` — contrato enviado a 01a2bfd7 el 2026-12-27).
 - T5 (S1, S2, S5) — Pestaña Ventas contra el endpoint real `reports/sales` (BE REPORTES, `2c717ea`): **HECHA**, ver L11.
 - T6 (S2, S5) — Pestaña Reservas con `reports/bookings`: implementada en `feat/reports-bookings-tab` (`22ac5aa`, `1b2235e`); falta la prueba contra el endpoint real.
+- T7 (S9) — «Ocupación por día» en Reservas y período «Últimos 7 días»: código en `feat/reports-occupancy-by-day` (`87d3fff`); espera `occupancy_by_day` del backend.
 
 ## Log
 
@@ -56,3 +59,21 @@ L11 — (2026-12-30) T5 verificada en pantalla contra el servidor real de BE REP
 L12 — (2026-12-30) Entrega para el consolidador (01a25277), cuya sesión estaba cerrada y no recibió el mensaje. Front: `feat/dashboard-reportes`, sin conflictos con develop `f57f95a`, sin push. Backend: `feat/reports-sales-bookings` @ `2c717ea`, que entra antes o junto con el front y trae una migración tenant (índice en `sales.created_at`). La suite completa se corrió antes del fix `567bd34`; después solo el spec de onboarding (11/11). Código compartido tocado: `AdminLayoutComponent.isActive` ignora los parámetros de la URL.
 
 L13 — (2026-12-30) BE REPORTES entregó `reports/bookings` (`feat/reports-sales-bookings` @ `8911b25`) e informó que asumió la consolidación; Ventas (`574a28a`) quedó entregada a esa sesión. Reservas va en `feat/reports-bookings-tab`, que sale de `574a28a`. Decisiones: filtros compartidos entre Ventas y Reservas (`ReportFiltersStore`); el color de la variación indica si es bueno o malo para el negocio, no el signo; ocupación nula se muestra «Sin datos»; barras en vez de los gráficos circulares del artboard 02, porque los colores de estado claros no se distinguen; sin «top profesional», que el backend no entrega. Suite 1467/1469 (los mismos 2 fallos de L10), build OK. Corregido en `22ac5aa`: al cambiar de negocio quedaba filtrada la sucursal del anterior.
+
+L14 — (2026-12-30) PUNTO DE RETOMA. El dueño salió y pidió guardar el estado: «ok mete a memoria lo que estes haciendo para continuar en la proxima sesion, tengo que salir».
+
+Ramas del front (worktree `Bookwise-reportes`, sin push), una sale de la otra:
+1. `feat/dashboard-reportes` @ `574a28a` — Ventas. Entregada a BE REPORTES (01a2bfd7, ahora consolidador) para mergear. No confirmé si ya la mergeó.
+2. `feat/reports-bookings-tab` @ `c5743e2` — Reservas. Build OK, suite 1467/1469 (los 2 fallos de `booking-detail-dialog` también están en develop). FALTA la prueba en pantalla con datos reales; el consolidador sabe que no debe mergearla antes.
+3. `feat/reports-occupancy-by-day` @ `87d3fff` — Ocupación por día. 42/42 del módulo; sin suite completa, sin build y sin ver en pantalla. La tarjeta queda oculta si el backend no manda el dato.
+
+Backend: `reports/sales` y `reports/bookings` mergeados en develop de la API (`7b29663`, PR #201). `occupancy_by_day` está especificado (S9 de `reportes-agendapro.md`), sin código; va después de WooCommerce PR2.
+
+Próximos pasos, en orden:
+1. Probar Reservas en pantalla. Al guardar esto había un servidor escuchando en 127.0.0.1:9996 (pedido a BE REPORTES con `7b29663`; no verifiqué qué versión corre). El front llama a :9999: usar un puente :9999 → :9996 y `ng serve --port 4201`. Cuenta demo `owner.operaciones@demo.bookwise.cl`, solo lectura. Mirar tema oscuro y skin Kinesilk, también en Ventas.
+2. Entregar Reservas al consolidador con hash y tests, y avisarle que apague :9996.
+3. Integrar Ocupación por día cuando llegue el sha del backend: suite, build y prueba en pantalla.
+
+Decisión pendiente del dueño: arreglar `onboardingGuard`, que muestra «Configura tu negocio» a quien ya tiene negocio si falla `/auth/me`. Recomendado: aviso con botón para reintentar.
+
+WooCommerce ya no es de esta sesión. Cuidado con la memoria de WSL: no correr suites en paralelo.
