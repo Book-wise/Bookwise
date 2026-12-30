@@ -1,0 +1,58 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.reports-head {
+  margin-bottom: var(--bw-space-md);
+
+  h1 {
+    margin: 0;
+    color: var(--text-heading);
+  }
+
+  p {
+    margin: var(--bw-space-xs) 0 0;
+    font-size: var(--bw-text-sm);
+    color: var(--text-color-secondary);
+  }
+}
+
+// Doubled class: PrimeNG injects its own rules after ours with the same specificity.
+:host ::ng-deep .p-tablist.p-tablist,
+:host ::ng-deep .p-tablist-tab-list.p-tablist-tab-list {
+  background: transparent;
+}
+
+:host ::ng-deep .p-tabpanels.p-tabpanels {
+  background: transparent;
+  padding: var(--bw-space-lg) 0 0;
+}
+
+// The shell already carries the same page title; everything else in the dashboard stays as it was.
+:host ::ng-deep bw-admin-dashboard .dashboard > h1 {
+  display: none;
+}
+
+.pending {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--bw-space-sm);
+  padding: var(--bw-space-xl) var(--bw-space-lg);
+  text-align: center;
+  background: var(--surface-card);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--bw-radius-lg);
+
+  h2 {
+    margin: 0;
+    font-size: var(--bw-text-lg);
+    color: var(--text-heading);
+  }
+
+  p {
+    margin: 0 0 var(--bw-space-sm);
+    color: var(--text-color-secondary);
+  }
+}

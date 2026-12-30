@@ -1,0 +1,150 @@
+<ng-template #deltaTpl let-delta>
+  @if (delta) {
+    <span
+      class="delta"
+      [class.delta--up]="delta.direction === 'up'"
+      [class.delta--down]="delta.direction === 'down'"
+    >{{ delta.label }}</span>
+  }
+</ng-template>
+
+<ng-template #rowsTpl let-rows>
+  <ul class="rows">
+    @for (row of rows; track row.key) {
+      <li class="row">
+        <span class="row__label">{{ row.label }}</span>
+        <span class="row__amount">{{ row.amount }}</span>
+        <span class="row__detail">{{ row.detail }}</span>
+        <span class="row__bar" aria-hidden="true"><i [style.width.%]="row.share"></i></span>
+        <span class="row__delta">
+          <ng-container [ngTemplateOutlet]="deltaTpl" [ngTemplateOutletContext]="{ $implicit: row.delta }" />
+        </span>
+      </li>
+    }
+  </ul>
+</ng-template>
+
+<section class="card filters" [attr.aria-label]="lang.t('reports.period.label')">
+  <div class="field">
+    <label for="sales-period">{{ lang.t('reports.period.label') }}</label>
+    <p-select
+      inputId="sales-period"
+      [options]="presetOptions()"
+      [(ngModel)]="preset"
+      optionLabel="label"
+      optionValue="value"
+    />
+  </div>
+  @if (preset() === 'custom') {
+    <div class="field">
+      <label for="sales-range">{{ lang.t('reports.period.range') }}</label>
+      <p-datepicker
+        inputId="sales-range"
+        selectionMode="range"
+        [(ngModel)]="customRange"
+        dateFormat="dd/mm/yy"
+        [showIcon]="true"
+        [readonlyInput]="true"
+        appendTo="body"
+      />
+    </div>
+  }
+  <div class="field">
+    <label for="sales-comparison">{{ lang.t('reports.compare.label') }}</label>
+    <p-select
+      inputId="sales-comparison"
+      [options]="comparisonOptions()"
+      [(ngModel)]="comparison"
+      optionLabel="label"
+      optionValue="value"
+    />
+  </div>
+  <div class="field">
+    <label for="sales-location">{{ lang.t('reports.location.label') }}</label>
+    <p-select
+      inputId="sales-location"
+      [options]="locationOptions()"
+      [(ngModel)]="locationId"
+      optionLabel="label"
+      optionValue="value"
+    />
+  </div>
+  @if (rangeError(); as message) {
+    <p class="hint" role="status" data-testid="range-error">{{ message }}</p>
+  } @else {
+    <p class="hint">
+      {{ lang.t('reports.showing') }} <b>{{ rangeText() }}</b>
+      @if (comparedText(); as compared) {
+        · {{ lang.t('reports.compared') }} <b>{{ compared }}</b>
+      }
+    </p>
+  }
+</section>
+
+@if (report.isLoading()) {
+  <div class="kpis" aria-busy="true">
+    @for (i of [1, 2, 3]; track i) {
+      <p-skeleton height="7.5rem" />
+    }
+  </div>
+  <p-skeleton height="20rem" />
+} @else if (report.error()) {
+  <section class="card state" role="alert" data-testid="sales-error">
+    <p>{{ lang.t('reports.sales.error') }}</p>
+    <p-button [label]="lang.t('reports.retry')" [outlined]="true" (onClick)="report.reload()" />
+  </section>
+} @else if (isEmpty()) {
+  <section class="card state" data-testid="sales-empty">
+    <h2>{{ lang.t('reports.sales.empty.title') }}</h2>
+    <p>{{ lang.t('reports.sales.empty.text') }}</p>
+  </section>
+} @else if (chartData(); as chart) {
+  <div class="kpis">
+    @for (kpi of kpis(); track kpi.key) {
+      <section class="card kpi" [attr.data-testid]="'kpi-' + kpi.key">
+        <h2 class="kpi__label">{{ kpi.label }}</h2>
+        <p class="kpi__value">{{ kpi.value }}</p>
+        @if (kpi.previous !== null) {
+          <p class="kpi__versus">
+            <ng-container [ngTemplateOutlet]="deltaTpl" [ngTemplateOutletContext]="{ $implicit: kpi.delta }" />
+            <span>{{ lang.t('reports.previous') }} {{ kpi.previous }}</span>
+          </p>
+        }
+      </section>
+    }
+  </div>
+
+  @if (locationId() !== null) {
+    <p class="note" data-testid="packs-excluded">{{ lang.t('reports.sales.packs_excluded') }}</p>
+  }
+
+  <div class="panels">
+    <section class="card">
+      <h2>{{ lang.t('reports.sales.series') }}</h2>
+      <p-chart
+        type="line"
+        class="chart"
+        [data]="chart"
+        [options]="chartOptions()"
+        [ariaLabel]="lang.t('reports.sales.series')"
+      />
+    </section>
+    <section class="card" data-testid="by-type">
+      <h2>{{ lang.t('reports.sales.by_type') }}</h2>
+      <ng-container [ngTemplateOutlet]="rowsTpl" [ngTemplateOutletContext]="{ $implicit: typeRows() }" />
+    </section>
+  </div>
+
+  <div [class.panels]="categoryRows().length > 0">
+    <section class="card" data-testid="by-service">
+      <h2>{{ lang.t('reports.sales.by_service') }}</h2>
+      <ng-container [ngTemplateOutlet]="rowsTpl" [ngTemplateOutletContext]="{ $implicit: serviceRows() }" />
+    </section>
+    @if (categoryRows().length > 0) {
+      <section class="card" data-testid="by-category">
+        <h2>{{ lang.t('reports.sales.by_category') }}</h2>
+        <ng-container [ngTemplateOutlet]="rowsTpl" [ngTemplateOutletContext]="{ $implicit: categoryRows() }" />
+      </section>
+    }
+  </div>
+}

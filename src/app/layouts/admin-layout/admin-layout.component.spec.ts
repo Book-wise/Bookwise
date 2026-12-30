@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZonelessChangeDetection, signal } from '@angular/core';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { of } from 'rxjs';
 import { MessageService } from 'primeng/api';
 import { AdminLayoutComponent } from './admin-layout.component';
@@ -112,6 +112,15 @@ describe('AdminLayoutComponent — panel de navegación', () => {
   }
 
   /** PRESERVE: la cabecera conserva negocio + tema + cuenta, en ese orden. */
+  it('keeps Reportes active in the menu when a report tab is in the URL', async () => {
+    const url = vi.spyOn(TestBed.inject(Router), 'url', 'get');
+    url.mockReturnValue('/admin?tab=ventas');
+    expect(component.isActive('/admin')).toBe(true);
+    expect(component.isActive('/admin/clients')).toBe(false);
+    url.mockReturnValue('/admin/clients');
+    expect(component.isActive('/admin')).toBe(false);
+  });
+
   it('conserva el selector de negocio, el tema y la cuenta en el orden final', () => {
     const lang = TestBed.inject(LanguageService);
     const menuBtn = menuButton();

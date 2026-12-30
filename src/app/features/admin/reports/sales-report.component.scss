@@ -1,0 +1,216 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bw-space-md);
+  min-width: 0;
+}
+
+h2,
+p {
+  margin: 0;
+}
+
+.card {
+  min-width: 0;
+  padding: var(--bw-space-lg);
+  background: var(--surface-card);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--bw-radius-lg);
+  box-shadow: var(--bw-shadow-card);
+
+  > h2 {
+    margin-bottom: var(--bw-space-md);
+    font-size: var(--bw-text-lg);
+    font-weight: var(--bw-weight-medium);
+    color: var(--text-heading);
+  }
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--bw-space-md);
+  padding-block: var(--bw-space-md);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bw-space-xs);
+  min-width: 12rem;
+
+  label {
+    font-size: var(--bw-text-xs);
+    color: var(--text-label);
+  }
+}
+
+.hint,
+.note {
+  font-size: var(--bw-text-xs);
+  color: var(--text-color-secondary);
+}
+
+.hint {
+  margin-left: auto;
+
+  b {
+    font-weight: var(--bw-weight-medium);
+    color: var(--text-label);
+  }
+}
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--bw-space-md);
+}
+
+.kpi {
+  padding-block: var(--bw-space-md);
+
+  > .kpi__label {
+    margin-bottom: 0;
+    font-size: var(--bw-text-2xs);
+    letter-spacing: var(--bw-tracking-overline);
+    text-transform: uppercase;
+    color: var(--text-color-secondary);
+  }
+
+  &__value {
+    font-size: var(--bw-font-kpi);
+    font-weight: var(--bw-weight-bold);
+    letter-spacing: var(--bw-tracking-tight);
+    color: var(--text-heading);
+  }
+
+  &__versus {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--bw-space-sm);
+    font-size: var(--bw-text-sm);
+    color: var(--text-color-secondary);
+  }
+}
+
+.delta {
+  padding: 0 var(--bw-space-sm);
+  border-radius: var(--bw-radius-pill);
+  font-weight: var(--bw-weight-semibold);
+  color: var(--bw-chip-text-secondary);
+  background: color-mix(in srgb, currentColor 12%, transparent);
+
+  &--up {
+    color: var(--bw-chip-text-success);
+  }
+
+  &--down {
+    color: var(--bw-chip-text-danger);
+  }
+}
+
+.panels {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--bw-space-md);
+}
+
+.chart {
+  display: block;
+  position: relative;
+  height: 16rem;
+}
+
+.rows {
+  // One grid for the whole list: bars must share a width to be comparable between rows.
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  column-gap: var(--bw-space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  row-gap: var(--bw-space-xs);
+  align-items: center;
+  padding: var(--bw-space-sm) 0;
+  font-size: var(--bw-text-sm);
+  border-bottom: 1px solid var(--bw-surface-muted);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+
+  &__label {
+    overflow-wrap: anywhere;
+  }
+
+  &__amount {
+    text-align: right;
+    font-weight: var(--bw-weight-semibold);
+    font-variant-numeric: tabular-nums;
+    color: var(--text-heading);
+  }
+
+  &__detail {
+    min-width: 4.5rem;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-color-secondary);
+  }
+
+  &__bar {
+    height: 0.3rem;
+    overflow: hidden;
+    border-radius: var(--bw-radius-pill);
+    background: var(--bw-surface-muted);
+
+    i {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--bw-200);
+    }
+  }
+
+  &__delta {
+    grid-column: 2 / 4;
+    justify-self: end;
+    font-size: var(--bw-text-xs);
+  }
+}
+
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--bw-space-sm);
+  padding: var(--bw-space-xl) var(--bw-space-lg);
+  text-align: center;
+  color: var(--text-color-secondary);
+
+  > h2 {
+    margin: 0;
+  }
+}
+
+@media (max-width: 900px) {
+  .kpis,
+  .panels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .field {
+    flex: 1 1 100%;
+  }
+
+  .hint {
+    margin-left: 0;
+  }
+}
