@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Tema oscuro — el mismo flujo de prueba y cobro</title>
+<style>
+:root{
+--sidebar-text-active:#ffffff;
+--bw-900:#012663;--bw-800:#042661;--bw-700:#0a2862;--bw-600:#083d96;--bw-500:#0b3d95;--bw-400:#0e3b8b;
+--bw-300:#046af4;--bw-200:#60a7f0;--bw-100:#dbeafe;--bw-50:#f0f6ff;
+--surface-ground:#f0f5ff;--surface-card:#ffffff;--surface-border:#e5e7eb;--bw-surface-muted:#f3f4f6;
+--text-color:#1a2744;--text-color-secondary:#6b7280;--text-heading:#111827;--text-label:#374151;--bw-text-on-brand:#ffffff;
+--bw-payment-paid:#1FB27C;--bw-payment-partial:#ECBE51;--bw-payment-unpaid:#FD8991;
+--bw-chip-text-online:#1d4ed8;--bw-chip-text-remaining:#9a3412;--bw-chip-text-success:#166534;--bw-chip-text-warning:#92400e;
+--bw-chip-text-danger:#991b1b;--bw-chip-text-secondary:#374151;--bw-chip-text-primary:#0b3d95;
+--bw-radius-sm:4px;--bw-radius-md:6px;--bw-radius-lg:8px;--bw-radius-xl:12px;--bw-radius-pill:999px;
+--bw-space-xs:.25rem;--bw-space-sm:.5rem;--bw-space-md:1rem;--bw-space-lg:1.5rem;--bw-space-xl:2rem;
+--bw-text-2xs:.6875rem;--bw-text-xs:.75rem;--bw-text-sm:.875rem;--bw-text-base:1rem;--bw-text-lg:1.125rem;--bw-text-xl:1.25rem;--bw-text-2xl:1.5rem;--bw-text-3xl:1.875rem;
+--bw-control-height:2.5rem;--bw-shadow-card:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+--bw-transition-fast:.15s;--bw-transition-base:.2s;
+--link:var(--bw-500);
+--font:'Roboto',system-ui,-apple-system,'Segoe UI',sans-serif;--mono:ui-monospace,'SFMono-Regular','Menlo',monospace;
+}
+/* ===== scope de tema oscuro: lo que en el producto pone body.dark-theme ===== */
+.dark{
+--surface-ground:#0f172a;--surface-card:#1e293b;--surface-0:#1e293b;--surface-border:#334155;--bw-surface-muted:#263449;
+--text-color:#e4e4e7;--text-color-secondary:#94a3b8;--text-heading:var(--text-color);--text-label:#cbd5e1;
+--bw-100:rgba(4,106,244,.22);--bw-50:rgba(4,106,244,.1);
+--bw-chip-text-online:#93c5fd;--bw-chip-text-remaining:#fdba74;--bw-chip-text-success:#86efac;--bw-chip-text-warning:#fcd34d;
+--bw-chip-text-danger:#fca5a5;--bw-chip-text-secondary:#cbd5e1;--bw-chip-text-primary:#93c5fd;
+--link:var(--bw-chip-text-primary);
+background:var(--surface-ground);color:var(--text-color);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--font);background:var(--surface-ground);color:var(--text-color);font-size:var(--bw-text-base);line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,p{margin:0}
+a{color:var(--link)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--bw-300);outline-offset:2px}
+.app{width:1440px;max-width:100%;margin:0 auto;display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}
+/* ===== chrome (siempre oscuro, no participa del tema) ===== */
+.sidebar{background:linear-gradient(180deg,var(--bw-900),var(--bw-600));color:rgba(255,255,255,.68);padding:16px 12px;display:flex;flex-direction:column;gap:2px;font-size:var(--bw-text-sm)}
+.brand{display:flex;align-items:center;gap:8px;color:var(--sidebar-text-active);font-weight:600;padding:4px 8px 16px;font-size:var(--bw-text-base)}
+.brand i{width:26px;height:26px;border-radius:var(--bw-radius-md);background:var(--bw-300);display:grid;place-items:center;font-size:.6875rem;font-style:normal;font-weight:700}
+.nav a{display:block;padding:8px 10px;border-radius:var(--bw-radius-md);color:inherit;text-decoration:none;border-left:2px solid transparent}
+.nav a:hover{background:rgba(255,255,255,.08);color:var(--sidebar-text-active)}
+.nav a[aria-current]{background:rgba(255,255,255,.14);color:var(--sidebar-text-active);border-left-color:var(--bw-300)}
+.shop{margin-top:auto;padding:10px;border-radius:var(--bw-radius-md);background:rgba(255,255,255,.08);font-size:var(--bw-text-xs);line-height:1.35}
+.shop b{display:block;color:var(--sidebar-text-active);font-weight:500}
+.chrome{position:sticky;top:0;z-index:5}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 24px;border-bottom:1px solid var(--surface-border);background:var(--surface-card)}
+.topbar h2{font-size:var(--bw-text-lg);font-weight:500;color:var(--text-heading)}
+.crumb{font-size:var(--bw-text-xs);color:var(--text-color-secondary)}
+.who{display:flex;align-items:center;gap:8px;font-size:var(--bw-text-sm)}
+.avatar{width:28px;height:28px;border-radius:var(--bw-radius-pill);background:var(--bw-100);color:var(--bw-chip-text-primary);display:grid;place-items:center;font-size:var(--bw-text-xs);font-weight:600}
+.keystoggle{display:inline-flex;align-items:center;gap:6px;font-size:var(--bw-text-xs);color:var(--text-color-secondary);cursor:pointer;border:1px solid var(--surface-border);border-radius:var(--bw-radius-pill);padding:4px 10px;background:var(--surface-card)}
+.keystoggle input{accent-color:var(--bw-300);margin:0}
+html.show-keys [data-i18n]::after{content:attr(data-i18n);font-family:var(--mono);font-size:9px;line-height:1.4;color:var(--bw-chip-text-primary);background:color-mix(in srgb,var(--bw-300) 12%,var(--surface-card));border:1px solid color-mix(in srgb,var(--bw-300) 26%,var(--surface-border));border-radius:var(--bw-radius-sm);padding:0 4px;margin-left:6px;vertical-align:middle;white-space:nowrap;letter-spacing:0;text-transform:none}
+.content{padding:24px 32px 56px;display:grid;gap:22px}
+/* ===== cabecera ===== */
+.pagehead{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.overline{font-size:var(--bw-text-2xs);text-transform:uppercase;letter-spacing:.06em;font-weight:600;color:var(--bw-500)}
+.pagehead h1{font-size:var(--bw-text-2xl);font-weight:500;color:var(--text-heading);margin-top:4px}
+.lead{color:var(--text-color-secondary);font-size:var(--bw-text-sm);max-width:74ch;margin-top:6px}
+.legend{display:flex;align-items:flex-start;gap:8px;font-size:var(--bw-text-xs);color:var(--text-color-secondary);border-left:2px solid var(--surface-border);padding-left:10px;max-width:40ch;line-height:1.45}
+/* ===== marcos 2x2 ===== */
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.shot{border:1px solid var(--surface-border);border-radius:var(--bw-radius-xl);overflow:hidden;box-shadow:var(--bw-shadow-card);display:grid;align-content:start}
+.shot__top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;border-bottom:1px solid var(--surface-border);background:var(--bw-surface-muted);font-size:var(--bw-text-xs);color:var(--text-color-secondary)}
+.shot__top b{font-weight:600;color:var(--text-color)}
+.shot__body{padding:16px;display:grid;gap:12px}
+/* ===== base de componentes (tokens, nunca hex) ===== */
+.card{background:var(--surface-card);border:1px solid var(--surface-border);border-radius:var(--bw-radius-xl);box-shadow:var(--bw-shadow-card);padding:16px;display:grid;gap:12px;align-content:start}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:var(--bw-radius-pill);font-size:var(--bw-text-xs);font-weight:500;white-space:nowrap}
+.chip .dot{width:7px;height:7px;border-radius:50%;flex:none}
+.chip--ok{background:color-mix(in srgb,var(--bw-payment-paid) 18%,var(--surface-card));color:var(--bw-chip-text-success)}
+.chip--warn{background:color-mix(in srgb,var(--bw-payment-partial) 18%,var(--surface-card));color:var(--bw-chip-text-warning)}
+.chip--bad{background:color-mix(in srgb,var(--bw-payment-unpaid) 18%,var(--surface-card));color:var(--bw-chip-text-danger)}
+.chip--muted{background:var(--bw-surface-muted);color:var(--bw-chip-text-secondary)}
+.chip--info{background:color-mix(in srgb,var(--bw-300) 12%,var(--surface-card));color:var(--bw-chip-text-primary)}
+.chip--remain{background:color-mix(in srgb,var(--bw-payment-partial) 18%,var(--surface-card));color:var(--bw-chip-text-remaining)}
+.api{display:inline-flex;align-items:center;font-family:var(--mono);font-size:9px;color:var(--bw-chip-text-primary);background:color-mix(in srgb,var(--bw-300) 10%,var(--surface-card));border:1px solid color-mix(in srgb,var(--bw-300) 24%,var(--surface-border));border-radius:var(--bw-radius-sm);padding:1px 5px;white-space:nowrap;vertical-align:2px}
+.btn{height:var(--bw-control-height);padding:0 16px;border:1px solid transparent;border-radius:var(--bw-radius-md);font:inherit;font-size:var(--bw-text-sm);font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;background:transparent;color:var(--text-color);text-decoration:none;white-space:nowrap}
+.btn-primary{background:linear-gradient(180deg,color-mix(in srgb,var(--bw-text-on-brand) 10%,transparent),transparent 60%),var(--bw-300);color:var(--bw-text-on-brand);box-shadow:0 1px 2px color-mix(in srgb,var(--bw-900) 22%,transparent),inset 0 1px 0 color-mix(in srgb,var(--bw-text-on-brand) 22%,transparent)}
+.btn-outline{background:var(--surface-card);border-color:var(--surface-border)}
+.btn-ghost{color:var(--link);padding:0 8px;height:auto}
+.btn[disabled]{background:var(--bw-surface-muted);color:var(--text-color-secondary);border-color:var(--surface-border);box-shadow:none;cursor:not-allowed}
+.btn-sm{height:2rem;padding:0 12px;font-size:var(--bw-text-xs)}
+.btn-icon{width:2rem;height:2rem;padding:0;border-radius:var(--bw-radius-md);color:var(--text-color-secondary);background:transparent;border-color:transparent}
+/* anillo de foco demostrado: misma regla que :focus-visible */
+.is-focus{outline:2px solid var(--bw-300);outline-offset:2px}
+/* ===== banda de prueba / sonido de estado ===== */
+.band{display:flex;align-items:center;gap:12px;padding:10px 14px;border:1px solid;border-radius:var(--bw-radius-lg);font-size:var(--bw-text-sm);flex-wrap:wrap}
+.band__ico{width:2rem;height:2rem;border-radius:var(--bw-radius-pill);display:grid;place-items:center;flex:none;font-weight:700;font-size:13px;background:color-mix(in srgb,currentColor 16%,var(--surface-card))}
+.band b{font-weight:600}
+.band .push{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.band__body{display:grid;gap:2px;min-width:0}
+.band__sub{font-size:var(--bw-text-xs);font-weight:400;opacity:.9}
+.band[data-s="trial"]{background:color-mix(in srgb,var(--bw-300) 8%,var(--surface-card));border-color:color-mix(in srgb,var(--bw-300) 28%,var(--surface-border));color:var(--bw-chip-text-primary)}
+.band[data-s="degraded"]{background:color-mix(in srgb,var(--bw-payment-partial) 14%,var(--surface-card));border-color:color-mix(in srgb,var(--bw-payment-partial) 45%,var(--surface-border));color:var(--bw-chip-text-warning)}
+.phantom{border:1px dashed var(--surface-border);border-radius:var(--bw-radius-lg);padding:12px;display:grid;gap:8px;font-size:var(--bw-text-xs);color:var(--text-color-secondary);background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--surface-border) 40%,transparent) 0 10px,transparent 10px 20px)}
+/* ===== activación ===== */
+.rec{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:var(--bw-radius-lg);background:color-mix(in srgb,var(--bw-300) 7%,var(--surface-card));border:1px solid color-mix(in srgb,var(--bw-300) 24%,var(--surface-border))}
+.rec__who{display:flex;align-items:center;gap:10px;font-size:var(--bw-text-sm)}
+.rec__who b{color:var(--text-heading);font-weight:600}
+.rec__badge{display:inline-flex;align-items:center;gap:6px;font-size:var(--bw-text-2xs);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--bw-chip-text-primary);background:var(--surface-card);border:1px solid color-mix(in srgb,var(--bw-300) 30%,var(--surface-border));border-radius:var(--bw-radius-pill);padding:3px 10px}
+.price{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.amount{font-size:var(--bw-text-3xl);font-weight:500;color:var(--text-heading);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.interval{font-size:var(--bw-text-sm);color:var(--text-color-secondary)}
+.taxline{font-size:var(--bw-text-xs);color:var(--text-color-secondary);font-variant-numeric:tabular-nums}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg-opt{display:block;position:relative}
+.seg-opt input{position:absolute;opacity:0;width:1px;height:1px}
+.seg-body{display:grid;gap:2px;padding:10px 12px;border:1px solid var(--surface-border);border-radius:var(--bw-radius-lg);background:var(--surface-card);cursor:pointer;transition:border-color var(--bw-transition-fast),background var(--bw-transition-fast)}
+.seg-opt input:checked + .seg-body{border-color:var(--bw-300);background:color-mix(in srgb,var(--bw-300) 6%,var(--surface-card));box-shadow:inset 0 0 0 1px var(--bw-300)}
+.seg-opt input:focus-visible + .seg-body{outline:2px solid var(--bw-300);outline-offset:2px}
+.seg-title{display:flex;align-items:center;gap:8px;font-size:var(--bw-text-sm);font-weight:600;color:var(--text-heading)}
+.seg-price{font-size:var(--bw-text-lg);color:var(--text-heading);font-variant-numeric:tabular-nums}
+.seg-note{font-size:var(--bw-text-xs);color:var(--text-color-secondary);font-variant-numeric:tabular-nums}
+.consent{display:grid;grid-template-columns:16px minmax(0,1fr);gap:10px;font-size:var(--bw-text-xs);color:var(--text-color-secondary);line-height:1.5}
+.consent input{width:16px;height:16px;margin:2px 0 0;accent-color:var(--bw-300)}
+.consent b{color:var(--text-color);font-weight:500}
+.ver{font-family:var(--mono);font-size:9px;color:var(--text-color-secondary);background:var(--bw-surface-muted);border-radius:var(--bw-radius-sm);padding:1px 5px}
+/* ===== gating ===== */
+.gate{display:grid;gap:10px;padding:12px;border:1px solid var(--surface-border);border-radius:var(--bw-radius-lg);background:var(--bw-surface-muted)}
+.gate__row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.gate__label{font-size:var(--bw-text-sm);color:var(--text-color-secondary)}
+.gate__note{font-size:var(--bw-text-xs);color:var(--bw-chip-text-warning);display:flex;align-items:center;gap:6px}
+.quota{display:flex;align-items:center;gap:8px;font-size:var(--bw-text-sm);font-variant-numeric:tabular-nums;color:var(--text-color)}
+.quota__bar{width:84px;height:6px;border-radius:var(--bw-radius-pill);background:color-mix(in srgb,var(--bw-payment-unpaid) 32%,var(--surface-card));overflow:hidden}
+.quota__bar span{display:block;height:100%;width:100%;background:var(--bw-payment-unpaid)}
+ul.list{display:grid;gap:8px;margin:0;padding:0;list-style:none;font-size:var(--bw-text-sm)}
+ul.list li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:8px;align-items:start}
+ul.list li::before{content:"";width:18px;height:18px;border-radius:var(--bw-radius-pill);margin-top:1px;background:color-mix(in srgb,var(--bw-300) 14%,var(--surface-card));border:1px solid color-mix(in srgb,var(--bw-300) 30%,var(--surface-border))}
+ul.list--keep li::before{background:color-mix(in srgb,var(--bw-payment-paid) 18%,var(--surface-card));border-color:color-mix(in srgb,var(--bw-payment-paid) 40%,var(--surface-border))}
+/* ===== reintentos past_due ===== */
+.retries{display:grid;margin:0}
+.retry{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0}
+.retry + .retry{border-top:1px solid color-mix(in srgb,var(--surface-border) 60%,transparent)}
+.retry__dot{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;background:var(--bw-surface-muted);color:var(--text-color-secondary);border:1px solid var(--surface-border)}
+.retry[data-s="failed"] .retry__dot{background:color-mix(in srgb,var(--bw-payment-unpaid) 20%,var(--surface-card));color:var(--bw-chip-text-danger);border-color:color-mix(in srgb,var(--bw-payment-unpaid) 45%,var(--surface-border))}
+.retry[data-s="next"] .retry__dot{background:color-mix(in srgb,var(--bw-300) 14%,var(--surface-card));color:var(--bw-chip-text-primary);border-color:color-mix(in srgb,var(--bw-300) 40%,var(--surface-border))}
+.retry[data-s="skipped"] .retry__dot{background:transparent;border-style:dashed;color:var(--text-color-secondary)}
+.retry__t{font-size:var(--bw-text-sm);font-weight:500;color:var(--text-heading)}
+.retry__m{font-size:var(--bw-text-xs);color:var(--text-color-secondary)}
+/* ===== tira de contraste y foco ===== */
+.strip{border:1px solid var(--surface-border);border-radius:var(--bw-radius-xl);padding:18px;display:grid;gap:16px;box-shadow:var(--bw-shadow-card)}
+.strip__head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.strip__head h2{font-size:var(--bw-text-lg);font-weight:600;color:var(--text-heading)}
+.strip__head p{font-size:var(--bw-text-xs);color:var(--text-color-secondary);max-width:64ch;margin-top:4px}
+.strip__row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.spec{display:grid;gap:6px;align-content:start;justify-items:start;padding:10px;border:1px solid var(--surface-border);border-radius:var(--bw-radius-lg);background:var(--surface-card)}
+.spec__cap{font-family:var(--mono);font-size:9px;color:var(--text-color-secondary);line-height:1.5;word-break:break-word}
+.spec__tag{font-size:var(--bw-text-2xs);text-transform:uppercase;letter-spacing:.06em;font-weight:700;color:var(--bw-chip-text-primary)}
+.spec__tag--off{color:var(--text-color-secondary)}
+.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.field{display:grid;gap:6px}
+.field label{font-size:var(--bw-text-xs);color:var(--text-label);font-weight:500}
+.input{height:var(--bw-control-height);padding:0 12px;border-radius:var(--bw-radius-md);border:1px solid var(--surface-border);background:var(--surface-card);color:var(--text-color);font:inherit;font-size:var(--bw-text-sm);width:100%}
+.input::placeholder{color:var(--text-color-secondary)}
+/* ===== documentación ===== */
+.docs{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+.card__head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.card__head h2{font-size:var(--bw-text-lg);font-weight:600;color:var(--text-heading)}
+.card__head h3{font-size:var(--bw-text-sm);font-weight:600;color:var(--text-heading)}
+.tbl{width:100%;border-collapse:collapse;font-size:var(--bw-text-xs);font-variant-numeric:tabular-nums}
+.tbl th,.tbl td{padding:6px 8px;text-align:left;vertical-align:top}
+.tbl thead th{font-size:var(--bw-text-2xs);text-transform:uppercase;letter-spacing:.06em;color:var(--text-color-secondary);font-weight:600;border-bottom:1px solid var(--surface-border)}
+.tbl tbody tr + tr th,.tbl tbody tr + tr td{border-top:1px solid color-mix(in srgb,var(--surface-border) 60%,transparent)}
+.tbl tbody th{font-weight:400;font-family:var(--mono);font-size:10px;color:var(--text-color-secondary)}
+.tbl td{font-family:var(--mono);font-size:10px;color:var(--text-color)}
+.tbl td + td{color:var(--text-color)}
+.chipgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chiprow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;font-size:var(--bw-text-xs)}
+.chiprow__k{font-family:var(--mono);font-size:9px;color:var(--text-color-secondary);line-height:1.45;word-break:break-all}
+.chiprow__v{font-family:var(--mono);font-size:9px;color:var(--text-color);text-align:right}
+.pill-swatch{display:inline-flex;align-items:center;gap:6px;padding:2px 8px;border-radius:var(--bw-radius-pill);font-size:var(--bw-text-xs);font-weight:500;white-space:nowrap}
+.scope-dark-demo{display:grid;gap:10px;padding:12px;border-radius:var(--bw-radius-lg);border:1px solid var(--surface-border)}
+.tints{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tint{display:grid;gap:6px;padding:12px;border-radius:var(--bw-radius-lg);border:1px dashed;background:var(--surface-ground)}
+.tint__cap{color:var(--text-color-secondary);font-family:var(--mono);font-size:9px;line-height:1.5}
+.tint--bad{border-color:color-mix(in srgb,var(--bw-payment-unpaid) 45%,var(--surface-border))}
+.tint--ok{border-color:color-mix(in srgb,var(--bw-payment-paid) 40%,var(--surface-border))}
+.tint .chip--wrong{background:color-mix(in srgb,var(--bw-payment-unpaid) 18%,white);color:var(--bw-chip-text-danger)}
+.lnks{display:grid;gap:8px}
+.lnkrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;font-size:var(--bw-text-sm)}
+.lnk{color:var(--bw-500);text-decoration:underline}
+.lnk--good{color:var(--bw-chip-text-primary)}
+.ghost--bad{color:var(--bw-500);padding:0 8px;height:auto;text-decoration:none}
+.ghost--good{color:var(--bw-chip-text-primary);padding:0 8px;height:auto;text-decoration:none}
+.mono{font-family:var(--mono);font-size:9px;color:var(--text-color-secondary);line-height:1.5}
+.annot{font-size:var(--bw-text-xs);color:var(--text-color-secondary);border-left:2px solid var(--surface-border);padding-left:10px;line-height:1.45}
+.annot code{font-family:var(--mono);font-size:10px;color:var(--bw-chip-text-secondary);background:var(--bw-surface-muted);border-radius:var(--bw-radius-sm);padding:1px 4px}
+.quote{font-size:var(--bw-text-xs);color:var(--text-color-secondary);border-left:2px solid var(--bw-300);padding-left:10px;line-height:1.45;font-style:italic}
+.flags{display:grid;gap:6px;margin:0;padding:0;list-style:none;font-size:var(--bw-text-xs)}
+.flags li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:8px;align-items:start;color:var(--text-color-secondary);line-height:1.5}
+.flags li::before{content:"";width:8px;height:8px;border-radius:50%;margin-top:6px;background:color-mix(in srgb,var(--bw-payment-partial) 70%,var(--surface-card));border:1px solid var(--bw-payment-partial)}
+.flags b{color:var(--text-color);font-weight:500;font-variant-numeric:tabular-nums}
+.code{display:block;font-family:var(--mono);font-size:10px;line-height:1.6;color:var(--text-color);background:var(--bw-surface-muted);border:1px solid var(--surface-border);border-radius:var(--bw-radius-md);padding:8px 10px;overflow-x:auto;white-space:pre}
+.muted{color:var(--text-color-secondary)}
+.small{font-size:var(--bw-text-xs)}
+.acct{display:inline-flex;align-items:center;gap:8px;padding:3px 8px 3px 3px;border:1px solid var(--surface-border);border-radius:var(--bw-radius-pill);background:var(--surface-card);color:var(--text-color);font-size:var(--bw-text-xs);cursor:pointer}
+.acct__sec{padding:1px 8px;border-radius:var(--bw-radius-pill);background:color-mix(in srgb,var(--bw-300) 14%,var(--surface-card));color:var(--bw-chip-text-primary);font-weight:600}
+.chev{color:var(--text-color-secondary);font-size:9px}
+
+@media (max-width:1100px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .sidebar{display:none}
+  .chrome{position:static}
+  .topbar{flex-wrap:wrap;gap:10px;padding:10px 14px}
+  .content,.wrap{padding:14px 14px 40px;max-width:none}
+  .cols,.grid2,.grid,.outcomes,.cards2,.cards3,.trio,.roles,.states,.frames{grid-template-columns:minmax(0,1fr)!important}
+  .pagehead{display:grid;gap:10px}
+  .seg{grid-template-columns:1fr}
+  .mail{width:100%}
+  .kv,.cmp,.matrix{display:block;overflow-x:auto}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><i>BW</i>Bookwise</div>
+    <nav class="nav">
+      <a href="#" data-i18n="common.nav.agenda">Agenda</a>
+      <a href="#" data-i18n="common.nav.reservas">Reservas</a>
+      <a href="#" data-i18n="common.nav.servicios">Servicios</a>
+      <a href="#" aria-current="page" data-i18n="common.nav.configuraciones">Configuraciones</a>
+    </nav>
+    <div class="shop"><b>Clínica Andes</b><span data-i18n="dark.shop.sub">Preferencias · tema oscuro</span></div>
+  </aside>
+
+  <main>
+    <div class="chrome">
+      <header class="topbar">
+        <div>
+          <div class="crumb" data-i18n="common.prefs.crumb">Preferencias</div>
+          <h2 data-i18n="dark.topbar.title">Tema oscuro</h2>
+        </div>
+        <div style="display:flex;align-items:center;gap:14px">
+          <label class="keystoggle"><input type="checkbox" id="keys" /> <span data-i18n="common.i18n.toggle">Ver claves i18n</span></label>
+          <button class="acct" type="button"><span class="avatar">CF</span><span>Camila</span><span class="chev" aria-hidden="true">▾</span></button><span class="chip chip--muted" data-i18n="common.role.owner">owner</span>
+        </div>
+      </header>
+    </div>
+
+    <div class="content">
+      <div class="pagehead">
+        <div>
+          <div class="overline" data-i18n="dark.overline">Tema oscuro</div>
+          <h1 data-i18n="dark.h1">El mismo flujo, sin contraste regalado</h1>
+          <p class="lead" data-i18n="dark.lead">El modo oscuro no es una paleta invertida: las superficies suben de nivel (−ground, card, muted−), el texto de los chips cambia de tinte porque el de tema claro no sobrevive sobre #1e293b, y el lenguaje de estados de reserva y pago se queda exactamente donde está. Estos cuatro marcos repiten los tableros 01, 05 y 06 con el scope oscuro aplicado: no hay pantallas nuevas, hay un tema nuevo.</p>
+        </div>
+        <div class="legend"><span aria-hidden="true">⌥</span><span data-i18n="dark.legend">Cada marco declara <code>.dark</code>; en el producto ese scope lo pone <code>body.dark-theme</code>, una clase que se togglea. Nunca el media query del sistema operativo: el tema es una preferencia de la persona, no del sistema.</span></div>
+      </div>
+
+      <!-- ===================== 2×2 ===================== -->
+      <div class="grid2">
+
+        <!-- a) banda día 3 -->
+        <section class="shot dark" aria-labelledby="f-a">
+          <div class="shot__top">
+            <b id="f-a" data-i18n="dark.a.label">01 · banda de prueba · día 3</b>
+            <span class="chip chip--info"><span class="dot" style="background:var(--bw-300)"></span><span data-i18n="dark.a.state">trialing</span></span>
+          </div>
+          <div class="shot__body">
+            <div class="band" data-s="trial" role="status">
+              <span class="band__ico" aria-hidden="true">7</span>
+              <div class="band__body">
+                <span><b data-i18n="dark.a.title">Tu prueba termina el miércoles 17 de diciembre.</b></span>
+                <span class="band__sub" data-i18n="dark.a.sub">Después la cuenta pasa al plan Gratis; tus sucursales, profesionales y reservas no se borran.</span>
+              </div>
+              <div class="push">
+                <button class="btn btn-primary btn-sm" type="button" data-i18n="dark.cta.activate">Activar mi cuenta</button>
+                <button class="btn btn-icon btn-sm" type="button" aria-label="Ocultar aviso" data-i18n-aria="dark.a.dismiss">×</button>
+              </div>
+            </div>
+            <div class="phantom">
+              <span data-i18n="dark.a.phantom">contenido de la agenda</span>
+              <div class="chip chip--muted" style="justify-self:start"><span class="dot" style="background:var(--bw-status-reservado)"></span><span data-i18n="dark.a.reserved">Reservado</span></div>
+            </div>
+            <p class="annot" data-i18n="dark.a.note">La banda usa tinte al 18% sobre <code>var(--surface-card)</code>, así que en oscuro oscurece en vez de lavarse. La fecha no cambia de formato por el tema: se dice completa y en la zona del negocio.</p>
+          </div>
+        </section>
+
+        <!-- b) activation card -->
+        <section class="shot dark" aria-labelledby="f-b">
+          <div class="shot__top">
+            <b id="f-b" data-i18n="dark.b.label">02 · activación · tarjeta y periodo</b>
+            <span class="chip chip--ok"><span class="dot" style="background:var(--bw-payment-paid)"></span><span data-i18n="dark.b.state">recomendado</span></span>
+          </div>
+          <div class="shot__body">
+            <div class="card">
+              <div class="rec">
+                <div class="rec__who">
+                  <span class="rec__badge" data-i18n="dark.b.badge">Recomendado para tu cuenta</span>
+                  <span><b>Premium</b> · <span class="muted" data-i18n="dark.b.basis">según tu uso de la semana</span></span>
+                </div>
+              </div>
+
+              <div class="price">
+                <span class="amount">$51.990</span>
+                <span class="api">api</span>
+                <span class="interval" data-i18n="dark.b.perMonth">por mes</span>
+                <span class="chip chip--ok"><span class="dot" style="background:var(--bw-payment-paid)"></span><span data-i18n="dark.b.vat">IVA incluido</span></span>
+              </div>
+              <p class="taxline" data-i18n="dark.b.tax">Neto $43.689 + IVA 19% $8.301</p>
+
+              <div class="seg" role="radiogroup" aria-label="Periodo de cobro">
+                <label class="seg-opt">
+                  <input type="radio" name="period-dark" value="monthly" />
+                  <span class="seg-body">
+                    <span class="seg-title" data-i18n="dark.b.monthly">Mensual</span>
+                    <span class="seg-price">$51.990</span>
+                    <span class="seg-note" data-i18n="dark.b.monthlyNote">por mes · IVA incluido · se cobra hoy</span>
+                  </span>
+                </label>
+                <label class="seg-opt">
+                  <input type="radio" name="period-dark" value="yearly" checked />
+                  <span class="seg-body">
+                    <span class="seg-title"><span data-i18n="dark.b.yearly">Anual</span> <span class="chip chip--ok"><span class="dot" style="background:var(--bw-payment-paid)"></span><span data-i18n="dark.b.free2">2 meses gratis</span></span></span>
+                    <span class="seg-price">$519.900</span>
+                    <span class="seg-note" data-i18n="dark.b.yearlyNote">por año · equivale a $43.325 al mes · IVA incluido</span>
+                  </span>
+                </label>
+              </div>
+
+              <button class="btn btn-primary" type="button" data-i18n="dark.b.cta">Inscribir tarjeta y activar</button>
+
+              <div class="consent">
+                <input type="checkbox" id="consent-dark" checked />
+                <label for="consent-dark">
+                  <span data-i18n="dark.b.consent">Autorizo el cobro automatico de <b>$519.900 al año</b> hasta que cancele, y el cargo inicial hoy.</span>
+                  <br />
+                  <span class="muted" data-i18n="dark.b.tc">Acepto T&amp;C</span> <span class="ver">v2026-12-01</span>
+                  <span class="muted" data-i18n="dark.b.stored">· la versión aceptada queda registrada con fecha, hora y usuario</span>
+                </label>
+              </div>
+            </div>
+            <p class="annot" data-i18n="dark.b.note">La opción elegida se marca con <code>--bw-300</code> en borde y anillo interior, no con un fondo claro: el estado seleccionado no depende del tema. El checkbox conserva <code>accent-color: var(--bw-300)</code>.</p>
+          </div>
+        </section>
+
+        <!-- c) degradado -->
+        <section class="shot dark" aria-labelledby="f-c">
+          <div class="shot__top">
+            <b id="f-c" data-i18n="dark.c.label">03 · degradado · sin tarjeta</b>
+            <span class="chip chip--warn"><span class="dot" style="background:var(--bw-payment-partial)"></span><span data-i18n="dark.c.state">degraded</span></span>
+          </div>
+          <div class="shot__body">
+            <div class="band" data-s="degraded" role="status">
+              <span class="band__ico" aria-hidden="true">!</span>
+              <div class="band__body">
+                <span><b data-i18n="dark.c.title">Tu prueba terminó el 17 de diciembre.</b></span>
+                <span class="band__sub" data-i18n="dark.c.sub">La cuenta sigue funcionando en el plan Gratis. Se activa en cualquier momento: no se borra nada y se vuelve a los mismos cupos.</span>
+              </div>
+              <div class="push">
+                <button class="btn btn-primary btn-sm" type="button" data-i18n="dark.cta.activate">Activar mi cuenta</button>
+              </div>
+            </div>
+
+            <div class="gate">
+              <div class="gate__row">
+                <span class="gate__label" data-i18n="dark.c.locations">Sucursales</span>
+                <div class="quota">
+                  <span class="quota__bar" aria-hidden="true"><span></span></span>
+                  <span>2 / 1</span>
+                </div>
+              </div>
+              <div class="gate__row">
+                <div class="gate__note"><span aria-hidden="true">!</span><span data-i18n="dark.c.gateNote">La cuenta está en el tope de 10 reservas vivas de la semana; el cupo de sucursales no cambió.</span></div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <button class="btn btn-outline btn-sm" type="button" disabled data-i18n="dark.c.newLocation">Nueva sucursal</button>
+                  <button class="btn btn-primary btn-sm" type="button" data-i18n="dark.c.expand">Ampliar el plan</button>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <h3 class="overline" style="color:var(--text-color-secondary)" data-i18n="dark.c.keepH">Lo que se conserva</h3>
+              <ul class="list list--keep" style="margin-top:8px">
+                <li data-i18n="dark.c.keep1">Las 2 sucursales y 3 profesionales siguen ahí: el cupo no baja al degradar.</li>
+              </ul>
+            </div>
+            <p class="annot" data-i18n="dark.c.note">El bloque de gating vive sobre <code>--bw-surface-muted</code> #263449, que en oscuro es más claro que la tarjeta: si queda igual que el fondo, el límite desaparece. El botón bloqueado sigue teniendo al lado el camino de salida.</p>
+          </div>
+        </section>
+
+        <!-- d) past_due -->
+        <section class="shot dark" aria-labelledby="f-d">
+          <div class="shot__top">
+            <b id="f-d" data-i18n="dark.d.label">04 · past_due · en gracia</b>
+            <span class="chip chip--bad"><span class="dot" style="background:var(--bw-payment-unpaid)"></span><span data-i18n="dark.d.state">past_due</span></span>
+          </div>
+          <div class="shot__body">
+            <div class="card" style="padding:14px">
+              <div class="card__head">
+                <h3 data-i18n="dark.d.h">Los tres reintentos</h3>
+                <span class="chip chip--muted" data-i18n="dark.d.tz">09:00 · America/Santiago</span>
+              </div>
+              <div class="retries">
+                <div class="retry" data-s="failed">
+                  <span class="retry__dot" aria-hidden="true">1</span>
+                  <div><div class="retry__t">18 dic · día 1</div><div class="retry__m" data-i18n="dark.d.d1">Rechazado · cupo insuficiente (4051)</div></div>
+                  <span class="chip chip--bad" data-i18n="dark.d.failed">Falló</span>
+                </div>
+                <div class="retry" data-s="skipped">
+                  <span class="retry__dot" aria-hidden="true">3</span>
+                  <div><div class="retry__t">21 dic · día 3 <span class="chip chip--muted" data-i18n="dark.d.moved">corrido del domingo</span></div><div class="retry__m" data-i18n="dark.d.d3">Rechazado · mismo motivo</div></div>
+                  <span class="chip chip--bad" data-i18n="dark.d.failed">Falló</span>
+                </div>
+                <div class="retry" data-s="next">
+                  <span class="retry__dot" aria-hidden="true">7</span>
+                  <div><div class="retry__t">24 dic · día 7 <span class="chip chip--info" data-i18n="dark.d.last">último intento</span></div><div class="retry__m" data-i18n="dark.d.d7">Si falla, el 25 la cuenta se suspende</div></div>
+                  <span class="chip chip--warn" data-i18n="dark.d.scheduled">Programado</span>
+                </div>
+              </div>
+            </div>
+            <p class="annot" data-i18n="dark.d.note">Los chips de reintento usan <code>--bw-payment-unpaid</code> y <code>--bw-payment-partial</code>, que no cambian entre temas: el rojo de «falló» es el mismo a 1,65:1 de luminancia que en claro. Solo cambia el texto, y solo porque <code>--bw-chip-text-danger</code> se re-declara.</p>
+          </div>
+        </section>
+      </div>
+
+      <!-- ===================== tira de contraste y foco ===================== -->
+      <section class="strip dark" aria-labelledby="strip-h">
+        <div class="strip__head">
+          <div>
+            <div class="overline" style="color:var(--bw-chip-text-primary)" data-i18n="dark.strip.overline">Contraste y foco</div>
+            <h2 id="strip-h" data-i18n="dark.strip.h">Lo que el tema oscuro no puede regalar</h2>
+            <p data-i18n="dark.strip.lead">Chips, botones, enlace, radio e input sobre <code>--surface-card</code>. El anillo es el mismo del contrato —2 px <code>--bw-300</code>, offset 2 px— y se muestra encendido en una instancia por tipo de control.</p>
+          </div>
+          <span class="chip chip--muted" data-i18n="dark.strip.tag">WCAG AA · medido, no estimado</span>
+        </div>
+
+        <div class="strip__row">
+          <div class="spec">
+            <span class="chip chip--ok"><span class="dot" style="background:var(--bw-payment-paid)"></span><span data-i18n="dark.strip.success">Pagado</span></span>
+            <span class="spec__cap">--bw-chip-text-success #86efac<br />7,8:1 sobre tinte 18%</span>
+          </div>
+          <div class="spec">
+            <span class="chip chip--warn"><span class="dot" style="background:var(--bw-payment-partial)"></span><span data-i18n="dark.strip.warning">Parcial</span></span>
+            <span class="spec__cap">--bw-chip-text-warning #fcd34d<br />6,8:1 sobre tinte 18%</span>
+          </div>
+          <div class="spec">
+            <span class="chip chip--bad"><span class="dot" style="background:var(--bw-payment-unpaid)"></span><span data-i18n="dark.strip.danger">Impago</span></span>
+            <span class="spec__cap">--bw-chip-text-danger #fca5a5<br />5,6:1 sobre tinte 18%</span>
+          </div>
+          <div class="spec">
+            <span class="chip chip--muted"><span class="dot" style="background:var(--bw-status-cancelado)"></span><span data-i18n="dark.strip.muted">Cancelado</span></span>
+            <span class="spec__cap">--bw-chip-text-secondary #cbd5e1<br />8,5:1 sobre --bw-surface-muted</span>
+          </div>
+          <div class="spec">
+            <span class="chip chip--info"><span class="dot" style="background:var(--bw-300)"></span><span data-i18n="dark.strip.info">Prueba</span></span>
+            <span class="spec__cap">--bw-chip-text-primary #93c5fd<br />7,3:1 sobre tinte 12%</span>
+          </div>
+        </div>
+
+        <div class="controls">
+          <div class="spec">
+            <span class="spec__tag" data-i18n="dark.strip.focus">foco</span>
+            <button class="btn btn-primary is-focus" type="button" data-i18n="dark.strip.primary">Inscribir tarjeta y activar</button>
+            <span class="spec__cap">.btn-primary:focus-visible<br />2px --bw-300 · offset 2px</span>
+          </div>
+          <div class="spec">
+            <span class="spec__tag" data-i18n="dark.strip.focus">foco</span>
+            <button class="btn btn-outline is-focus" type="button" data-i18n="dark.strip.outline">Ampliar el plan</button>
+            <span class="spec__cap">.btn-outline:focus-visible<br />borde --surface-border + anillo</span>
+          </div>
+          <div class="spec">
+            <span class="spec__tag spec__tag--off" data-i18n="dark.strip.noFocus">sin foco</span>
+            <button class="btn btn-outline" type="button" disabled data-i18n="dark.c.newLocation">Nueva sucursal</button>
+            <span class="spec__cap">.btn[disabled] · no es focusable<br />nunca muestra el anillo</span>
+          </div>
+          <div class="spec">
+            <span class="spec__tag" data-i18n="dark.strip.focus">foco</span>
+            <a class="is-focus" href="#" style="font-size:var(--bw-text-sm)" data-i18n="dark.strip.link">Cambiar la tarjeta</a>
+            <span class="spec__cap">a:focus-visible · color --link<br />#93c5fd sobre card = 8,1:1</span>
+          </div>
+          <div class="spec">
+            <span class="spec__tag" data-i18n="dark.strip.focus">foco</span>
+            <label class="seg-opt">
+              <input type="radio" name="radio-card-demo" checked />
+              <span class="seg-body is-focus">
+                <span class="seg-title" data-i18n="dark.strip.radioTitle">Anual</span>
+                <span class="seg-note" data-i18n="dark.strip.radioNote">$519.900 · IVA incluido</span>
+              </span>
+            </label>
+            <span class="spec__cap">input:focus-visible + .seg-body<br />el input está oculto, el anillo va en la card</span>
+          </div>
+          <div class="spec">
+            <span class="spec__tag" data-i18n="dark.strip.focus">foco</span>
+            <div class="field">
+              <label for="input-demo" data-i18n="dark.strip.inputLabel">Correo de facturación</label>
+              <input class="input is-focus" id="input-demo" type="email" value="facturacion@clinicaandes.cl" />
+            </div>
+            <span class="spec__cap">.input:focus-visible<br />borde + anillo; nunca solo el color</span>
+          </div>
+        </div>
+
+        <p class="annot" data-i18n="dark.strip.note">Medido: el anillo <code>--bw-300</code> da 3,05:1 sobre <code>--surface-card</code> y solo 2,62:1 sobre <code>--bw-surface-muted</code>; el mínimo para un indicador de foco es 3:1. Pasa raspando sobre la tarjeta y no pasa sobre el muted. El contrato sigue siendo <code>--bw-300</code>; la pregunta abierta es si oscuro necesita <code>--bw-200</code> (#60a7f0, 5,8:1 sobre card) para el anillo. Un <code>disabled</code> no recibe foco: si la acción tiene que poder explicarse, <code>aria-disabled</code> en un botón habilitado conserva foco y anillo.</p>
+      </section>
+
+      <!-- ===================== documentación ===================== -->
+      <div class="docs">
+        <!-- nota de tokens -->
+        <section class="card" aria-labelledby="note-h">
+          <div class="card__head">
+            <h2 id="note-h" data-i18n="dark.note.h">Qué cambia en oscuro y qué no</h2>
+            <span class="chip chip--muted" data-i18n="dark.note.src">design/system.md</span>
+          </div>
+          <p class="quote" data-i18n="dark.note.quote">«Regla madre: los componentes no usan valores literales. Solo var(--bw-*), var(--surface-*) y var(--text-*).»</p>
+
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th scope="col" data-i18n="dark.note.colToken">token</th>
+                <th scope="col" data-i18n="dark.note.colLight">claro</th>
+                <th scope="col" data-i18n="dark.note.colDark">oscuro</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">--surface-ground</th><td>#f0f5ff</td><td>#0f172a</td></tr>
+              <tr><th scope="row">--surface-card</th><td>#ffffff</td><td>#1e293b</td></tr>
+              <tr><th scope="row">--surface-border</th><td>#e5e7eb</td><td>#334155</td></tr>
+              <tr><th scope="row">--bw-surface-muted</th><td>#f3f4f6</td><td>#263449</td></tr>
+              <tr><th scope="row">--text-color</th><td>#1a2744</td><td>#e4e4e7</td></tr>
+              <tr><th scope="row">--text-color-secondary</th><td>#6b7280</td><td>#94a3b8</td></tr>
+              <tr><th scope="row">--text-label</th><td>#374151</td><td>#cbd5e1</td></tr>
+              <tr><th scope="row">--bw-100</th><td>#dbeafe</td><td>rgba(4,106,244,.22)</td></tr>
+              <tr><th scope="row">--bw-50</th><td>#f0f6ff</td><td>rgba(4,106,244,.1)</td></tr>
+            </tbody>
+          </table>
+          <p class="annot" data-i18n="dark.note.tints"><code>--bw-100</code> y <code>--bw-50</code> dejan de ser tintes claros y pasan a ser tintes translúcidos de marca: sobre oscuro no aclaran, encienden. Ningún componente tiene que saberlo porque los dos se consumen por token.</p>
+
+          <div class="card__head" style="margin-top:4px"><h3 data-i18n="dark.note.chipH">Texto de chip: invierte para sobrevivir</h3></div>
+          <div class="chipgrid">
+            <div class="chiprow"><span class="chiprow__k">--bw-chip-text-online</span><span class="chiprow__v">#1d4ed8 → #93c5fd</span></div>
+            <div class="chiprow"><span class="chiprow__k">--bw-chip-text-remaining</span><span class="chiprow__v">#9a3412 → #fdba74</span></div>
+            <div class="chiprow"><span class="chiprow__k">--bw-chip-text-success</span><span class="chiprow__v">#166534 → #86efac</span></div>
+            <div class="chiprow"><span class="chiprow__k">--bw-chip-text-warning</span><span class="chiprow__v">#92400e → #fcd34d</span></div>
+            <div class="chiprow"><span class="chiprow__k">--bw-chip-text-danger</span><span class="chiprow__v">#991b1b → #fca5a5</span></div>
+            <div class="chiprow"><span class="chiprow__k">--bw-chip-text-secondary</span><span class="chiprow__v">#374151 → #cbd5e1</span></div>
+            <div class="chiprow"><span class="chiprow__k">--bw-chip-text-primary</span><span class="chiprow__v">#0b3d95 → #93c5fd</span></div>
+            <div class="chiprow"><span class="chiprow__k">--bw-chip-text-remaining (uso)</span><span class="pill-swatch chip--remain">#fdba74</span></div>
+          </div>
+
+          <div class="card__head" style="margin-top:4px"><h3 data-i18n="dark.note.statesH">Estados: no cambian</h3></div>
+          <div class="chipgrid">
+            <div class="chiprow"><span class="chiprow__k">--bw-status-reservado</span><span class="chiprow__v">#77D0FA</span></div>
+            <div class="chiprow"><span class="chiprow__k">--bw-status-confirmado</span><span class="chiprow__v">#ECBE51</span></div>
+            <div class="chiprow"><span class="chiprow__k">--bw-status-asiste</span><span class="chiprow__v">#1FB27C</span></div>
+            <div class="chiprow"><span class="chiprow__k">--bw-status-no-asistio</span><span class="chiprow__v">#FCCAC2</span></div>
+            <div class="chiprow"><span class="chiprow__k">--bw-status-pendiente</span><span class="chiprow__v">#FD8991</span></div>
+            <div class="chiprow"><span class="chiprow__k">--bw-status-en-espera</span><span class="chiprow__v">#1FB27C</span></div>
+            <div class="chiprow"><span class="chiprow__k">--bw-status-cancelado</span><span class="chiprow__v">#E3E7ED</span></div>
+            <div class="chiprow"><span class="chiprow__k">--bw-payment-paid</span><span class="chiprow__v">#1FB27C</span></div>
+            <div class="chiprow"><span class="chiprow__k">--bw-payment-partial</span><span class="chiprow__v">#ECBE51</span></div>
+            <div class="chiprow"><span class="chiprow__k">--bw-payment-unpaid</span><span class="chiprow__v">#FD8991</span></div>
+          </div>
+          <p class="annot" data-i18n="dark.note.statesBody"><code>--bw-status-*</code> y <code>--bw-payment-*</code> no cambian: <code>body.dark-theme</code> (<code>src/styles.scss:84</code>) no re-declara ni un estado, solo superficies, texto y chip text. Es el mismo principio que el skin Kinesilk: cambia la marca, no el lenguaje de estados. Reservado sigue siendo el celeste y pendiente el rojo, en los dos temas.</p>
+
+          <div class="card__head" style="margin-top:4px"><h3 data-i18n="dark.note.sidebarH">El sidebar no participa</h3></div>
+          <p class="small muted" data-i18n="dark.note.sidebarBody">El chrome del sidebar es siempre oscuro y no depende del skin ni del tema: gradiente <code>--bw-900</code> → <code>--bw-600</code>, texto <code>rgba(255,255,255,.68)</code>, ítem activo con borde <code>--bw-300</code>. Cambia la app alrededor, no la barra. En este tablero el sidebar no se toca: está igual en claro y en oscuro.</p>
+
+          <div class="card__head" style="margin-top:4px"><h3 data-i18n="dark.note.flagsH">Pares al límite, dichos y no escondidos</h3></div>
+          <ul class="flags">
+            <li data-i18n="dark.note.flag1"><span><code>--surface-border</code> #334155 sobre <code>--surface-card</code> #1e293b: <b>1,41:1</b>. El borde no separa nada por sí solo; la elevación la tiene que cargar la sombra y el cambio de superficie.</span></li>
+            <li data-i18n="dark.note.flag2"><span><code>--bw-surface-muted</code> #263449 sobre la card: <b>1,16:1</b>. Sirve como fondo de hover, no como indicador de estado: para eso están los bordes y los chips.</span></li>
+            <li data-i18n="dark.note.flag3"><span>Blanco sobre <code>--bw-300</code> #046af4 (CTA): <b>4,80:1</b>. Pasa AA por 0,3, no por margen. No bajar de 14 px ni de peso 500.</span></li>
+            <li data-i18n="dark.note.flag4"><span>Anillo <code>--bw-300</code> sobre card: <b>3,05:1</b>; sobre muted: <b>2,62:1</b>. El mínimo de un indicador no textual es 3:1 — ver la tira de foco.</span></li>
+            <li data-i18n="dark.note.flag5"><span>Texto principal <code>--text-color</code> #e4e4e7 sobre card: <b>11,5:1</b>; secundario #94a3b8: <b>5,8:1</b>. Los dos seguros, incluido el secundario en 12 px.</span></li>
+          </ul>
+        </section>
+
+        <!-- defecto -->
+        <section class="card" aria-labelledby="def-h">
+          <div class="card__head">
+            <h2 id="def-h" data-i18n="dark.def.h">El tinte se mezcla con la superficie, no con blanco</h2>
+            <span class="chip chip--bad" data-i18n="dark.def.tag">reparado</span>
+          </div>
+          <p class="small muted" data-i18n="dark.def.evidence">45 tintes en 9 tableros mezclaban con <code>white</code>: en oscuro el chip quedaba casi blanco sobre una tarjeta casi negra. Ya están reparados —ahora todos mezclan con <code>var(--surface-card)</code>—, y en claro no cambió un pixel porque ahí ese token vale #ffffff. El par de abajo conserva el error a propósito: es la prueba de qué cambia y qué no.</p>
+          <span class="code">background: color-mix(in srgb, var(--tone) 18%, white);                 /* mal */
+background: color-mix(in srgb, var(--tone) 18%, var(--surface-card));  /* bien */</span>
+
+          <div class="dark scope-dark-demo">
+            <div class="tints">
+              <div class="tint tint--bad">
+                <span class="chip chip--wrong"><span class="dot" style="background:var(--bw-payment-unpaid)"></span><span data-i18n="dark.def.pastDue">Impago</span></span>
+                <span class="tint__cap" data-i18n="dark.def.mal">mal · 18% + white<br />fondo #ffeaeb · texto 1,65:1</span>
+              </div>
+              <div class="tint tint--ok">
+                <span class="chip chip--bad"><span class="dot" style="background:var(--bw-payment-unpaid)"></span><span data-i18n="dark.def.pastDue">Impago</span></span>
+                <span class="tint__cap" data-i18n="dark.def.bien">bien · 18% + var(--surface-card)<br />fondo #463a4a · texto 5,61:1</span>
+              </div>
+            </div>
+            <p class="mono" data-i18n="dark.def.measure">Mismo token, mismo 18%, mismo texto: lo único que cambia es el color con el que se mezcla.</p>
+          </div>
+
+          <div class="card__head" style="margin-top:4px"><h3 data-i18n="dark.def.linkH">--link en oscuro no puede ser --bw-500</h3></div>
+          <p class="small muted" data-i18n="dark.def.linkBody">En los tableros el alias es <code>--link: var(--bw-500)</code>, y en claro está bien. Dentro de un scope oscuro hay que re-declararlo: #0b3d95 sobre #1e293b da <b>1,48:1</b>. El valor correcto es <code>var(--bw-chip-text-primary)</code> —#93c5fd, <b>8,11:1</b> sobre la card y <b>9,89:1</b> sobre el ground—, que ya es el token que el sistema define para texto de chip sobre oscuro. El bloque <code>.dark</code> de <code>design/kit-componentes/07-estados-sistema.html</code> ya lo re-declara.</p>
+          <div class="dark scope-dark-demo">
+            <div class="lnks">
+              <div class="lnkrow">
+                <a class="lnk" href="#" data-i18n="dark.def.linkText">Cambiar la tarjeta</a>
+                <span class="tint__cap">--bw-500 · 1,48:1</span>
+              </div>
+              <div class="lnkrow">
+                <a class="lnk--good" href="#" data-i18n="dark.def.linkText">Cambiar la tarjeta</a>
+                <span class="tint__cap">#93c5fd · 8,11:1</span>
+              </div>
+            </div>
+          </div>
+
+          <p class="small muted" data-i18n="dark.def.ghostBody">El ghost tiene el mismo problema, porque también usa <code>--link</code>: sobre <code>--surface-ground</code> un ghost con <code>--bw-500</code> mide <b>1,80:1</b>. Es el botón que el tablero 05 usa para «Ver facturación» y el 06 para «Qué cambió». Con el token re-declarado en el scope oscuro no desaparece, y ningún botón necesita su propio color.</p>
+          <div class="dark scope-dark-demo">
+            <div class="lnks">
+              <div class="lnkrow">
+                <button class="btn btn-ghost btn-sm ghost--bad" type="button" data-i18n="dark.def.ghostText">Ver facturación</button>
+                <span class="tint__cap">ghost --bw-500 · 1,80:1</span>
+              </div>
+              <div class="lnkrow">
+                <button class="btn btn-ghost btn-sm ghost--good" type="button" data-i18n="dark.def.ghostText">Ver facturación</button>
+                <span class="tint__cap">ghost #93c5fd · 9,89:1</span>
+              </div>
+            </div>
+          </div>
+          <p class="annot" data-i18n="dark.def.note">Ninguno de los valores es nuevo: #93c5fd ya está en la tabla de chip text oscuro de <code>design/system.md</code>. <code>--link</code> no existe ni en <code>design/system.md</code> ni en <code>src/styles.scss</code>: es un alias de tablero, así que la corrección vive en el scope oscuro y no en cada botón.<br />Los cuatro tableros de <code>facturacion-periodos</code> tenían además seis tokens auto-referentes (<code>--bw-chip-text-success: var(--bw-chip-text-success)</code>, <code>--bw-danger: var(--bw-danger)</code>, <code>--bw-cta-hover</code> y <code>--bw-toolbar</code>): se declaraban iguales a sí mismos, o sea no valían nada. Ya tienen sus valores reales.</p>
+        </section>
+      </div>
+
+      <p class="annot" style="max-width:88ch" data-i18n="dark.footnote">El tema oscuro es una preferencia de la persona, no del tenant: dos usuarios de la misma clínica pueden ver la app distinta y ninguno tiene que ver un dato distinto. Por eso ningún tablero que lo muestre puede fijar un fondo, un borde o un texto con un hex: todo sale de <code>var(--surface-*)</code>, <code>var(--text-*)</code> y <code>var(--bw-chip-text-*)</code>. Si un componente necesita un valor literal para verse bien en oscuro, el problema es del token, no del componente.</p>
+    </div>
+  </main>
+</div>
+<script>
+document.getElementById('keys').addEventListener('change', function (e) {
+  document.documentElement.classList.toggle('show-keys', e.target.checked);
+});
+</script>
+</body>
+</html>

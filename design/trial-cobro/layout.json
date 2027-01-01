@@ -1,0 +1,69 @@
+{
+  "arrangement": "column",
+  "positions": {
+    "system": {
+      "x": 0,
+      "y": 0
+    },
+    "01-activacion-dia-7.html": {
+      "x": 0,
+      "y": 1351
+    },
+    "02-enrollment-oneclick.html": {
+      "x": 0,
+      "y": 3471
+    },
+    "03-primer-cobro.html": {
+      "x": 0,
+      "y": 5281
+    },
+    "04-past-due-gracia.html": {
+      "x": 0,
+      "y": 6731
+    },
+    "05-banner-y-ultimo-dia.html": {
+      "x": 0,
+      "y": 8621
+    },
+    "06-dia-8-degradado.html": {
+      "x": 0,
+      "y": 10651
+    },
+    "07-suspension-por-rol.html": {
+      "x": 0,
+      "y": 12441
+    },
+    "08-baja-y-verificacion.html": {
+      "x": 0,
+      "y": 13911
+    },
+    "09-emails-prueba.html": {
+      "x": 0,
+      "y": 15581
+    },
+    "10-emails-cobro.html": {
+      "x": 0,
+      "y": 17971
+    },
+    "11-mobile-p0.html": {
+      "x": 0,
+      "y": 20401
+    },
+    "12-mobile-estados.html": {
+      "x": 0,
+      "y": 24789
+    },
+    "13-tema-oscuro.html": {
+      "x": 0,
+      "y": 30298
+    },
+    "14-emails-degradado.html": {
+      "x": 0,
+      "y": 32168
+    },
+    "15-kinesilk.html": {
+      "x": 0,
+      "y": 34818
+    }
+  }
+}

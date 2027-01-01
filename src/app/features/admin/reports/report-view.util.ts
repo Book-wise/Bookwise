@@ -59,15 +59,16 @@ export function deltaView(
   return { label: signed(change, '%'), tone: tone(change, polarity) };
 }
 
-/** Difference between two percentages, in points. */
+/** Difference between two percentages, in points. `unit` is the translated abbreviation. */
 export function pointsView(
   current: number | null,
   previous: number | null | undefined,
+  unit: string,
   polarity: Polarity = 'higher',
 ): DeltaView | null {
   if (current === null || previous === null || previous === undefined) return null;
   const change = Math.round((current - previous) * 10) / 10;
-  return { label: signed(change, ' pts'), tone: tone(change, polarity) };
+  return { label: signed(change, ` ${unit}`), tone: tone(change, polarity) };
 }
 
 /** Options shared by every report chart. Colors are read from the CSS tokens of the active theme. */

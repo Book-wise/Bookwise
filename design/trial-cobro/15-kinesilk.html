@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Skin Kinesilk — las mismas pantallas del flujo, con marca salmón</title>
+<style>
+:root{
+--bw-900:#012663;--bw-600:#083d96;--bw-500:#0b3d95;--bw-300:#046af4;--bw-200:#60a7f0;--bw-100:#dbeafe;--bw-50:#f0f6ff;
+--surface-ground:#f0f5ff;--surface-card:#ffffff;--surface-border:#e5e7eb;--bw-surface-muted:#f3f4f6;
+--text-color:#1a2744;--text-color-secondary:#6b7280;--text-heading:#111827;--text-label:#374151;--bw-text-on-brand:#ffffff;
+--bw-payment-paid:#1FB27C;--bw-payment-partial:#ECBE51;--bw-payment-unpaid:#FD8991;
+--bw-chip-text-success:#166534;--bw-chip-text-warning:#92400e;--bw-chip-text-danger:#991b1b;--bw-chip-text-primary:#0b3d95;--bw-chip-text-secondary:#374151;
+--side-from:#012663;--side-to:#083d96;--side-text:rgba(255,255,255,.68);--side-text-active:#ffffff;--side-hover:rgba(255,255,255,.08);--side-active:rgba(255,255,255,.14);--side-divider:rgba(255,255,255,.1);
+--link:var(--bw-500);--focus:var(--bw-300);
+--bw-radius-sm:4px;--bw-radius-md:6px;--bw-radius-lg:8px;--bw-radius-xl:12px;--bw-radius-pill:999px;
+--bw-text-2xs:.6875rem;--bw-text-xs:.75rem;--bw-text-sm:.875rem;--bw-text-base:1rem;--bw-text-lg:1.125rem;--bw-text-xl:1.25rem;--bw-text-2xl:1.5rem;--bw-text-3xl:1.875rem;
+--bw-control-height:2.5rem;--bw-shadow-card:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+--font:'Roboto',system-ui,-apple-system,'Segoe UI',sans-serif;--mono:ui-monospace,'SFMono-Regular','Menlo',monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--font);background:var(--surface-ground);color:var(--text-color);font-size:var(--bw-text-base);line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,p{margin:0}
+a{color:var(--link)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+/* ---------- Kinesilk: sólo marca, superficies y chrome ---------- */
+.ks{
+--surface-ground:#fcf9ea;--surface-card:#fffdf7;--surface-border:#ece4cb;--bw-surface-muted:#f5f1de;
+--text-color:#3f3f33;--text-color-secondary:#6f6f5c;--text-heading:#2f2f26;--text-label:#4a4a3c;
+--bw-300:#fea4a4;--bw-200:#ffbdbe;--bw-100:#badede;--bw-50:#eaf5f4;
+--bw-text-on-brand:#2f2f26;--bw-chip-text-primary:#8a4a4a;
+--side-from:#badede;--side-to:#a9d3d2;--side-text:rgba(47,47,38,.72);--side-text-active:#2f2f26;--side-hover:rgba(47,47,38,.06);--side-active:rgba(47,47,38,.12);--side-divider:rgba(47,47,38,.12);
+--link:#8a4a4a;--focus:#2f5d5a;
+--bw-shadow-card:0 1px 3px rgba(47,47,38,.08),0 1px 2px rgba(47,47,38,.05);
+}
+/* ---------- Oscuro, para la comparación ---------- */
+.dk{
+--surface-ground:#0f172a;--surface-card:#1e293b;--surface-border:#334155;--bw-surface-muted:#263449;
+--text-color:#e4e4e7;--text-color-secondary:#94a3b8;--text-heading:#e4e4e7;--text-label:#cbd5e1;
+--bw-100:rgba(4,106,244,.22);--bw-50:rgba(4,106,244,.1);
+--bw-chip-text-success:#86efac;--bw-chip-text-warning:#fcd34d;--bw-chip-text-danger:#fca5a5;--bw-chip-text-secondary:#cbd5e1;--bw-chip-text-primary:#93c5fd;
+--side-text-active:#ffffff;--link:#93c5fd;--focus:#046af4;
+}
+.wrap{padding:28px 32px 56px;display:grid;gap:22px;max-width:1440px;margin:0 auto}
+.pagehead{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap}
+.overline{font-size:var(--bw-text-2xs);text-transform:uppercase;letter-spacing:.06em;font-weight:600;color:var(--bw-500)}
+.pagehead h1{font-size:var(--bw-text-2xl);font-weight:500;color:var(--text-heading);margin-top:4px}
+.lead{color:var(--text-color-secondary);font-size:var(--bw-text-sm);max-width:84ch;margin-top:6px}
+.keystoggle{display:inline-flex;align-items:center;gap:6px;font-size:var(--bw-text-xs);color:var(--text-color-secondary);cursor:pointer;border:1px solid var(--surface-border);border-radius:var(--bw-radius-pill);padding:4px 10px;background:var(--surface-card);white-space:nowrap}
+.keystoggle input{accent-color:var(--bw-300);margin:0}
+html.show-keys [data-i18n]::after{content:attr(data-i18n);font-family:var(--mono);font-size:9px;line-height:1.4;color:var(--bw-chip-text-primary);background:color-mix(in srgb,var(--bw-300) 12%,var(--surface-card));border:1px solid color-mix(in srgb,var(--bw-300) 26%,var(--surface-border));border-radius:var(--bw-radius-sm);padding:0 4px;margin-left:6px;vertical-align:middle;white-space:nowrap;letter-spacing:0;text-transform:none}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.shot{border:1px solid var(--surface-border);border-radius:var(--bw-radius-xl);overflow:hidden;background:var(--surface-card);box-shadow:var(--bw-shadow-card)}
+.shot__bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;background:var(--bw-surface-muted);border-bottom:1px solid var(--surface-border);font-size:var(--bw-text-2xs);text-transform:uppercase;letter-spacing:.06em;color:var(--text-color-secondary);font-weight:600}
+.shot__body{background:var(--surface-ground);display:grid}
+.scr{display:grid;background:var(--surface-ground)}
+.side{display:flex;align-items:center;gap:8px;padding:10px 14px;background:linear-gradient(180deg,var(--side-from),var(--side-to));color:var(--side-text);font-size:var(--bw-text-xs);border-bottom:1px solid var(--side-divider)}
+.side b{display:flex;align-items:center;gap:6px;color:var(--side-text-active);font-weight:600}
+.side b i{width:20px;height:20px;border-radius:5px;background:var(--bw-300);color:var(--bw-text-on-brand);display:grid;place-items:center;font-size:9px;font-style:normal;font-weight:700}
+.side .cur{border-left:2px solid #2f5d5a;padding-left:6px;color:var(--side-text-active)}
+.ks .side .cur{border-left-color:#2f5d5a}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:var(--surface-card);border-bottom:1px solid var(--surface-border);font-size:var(--bw-text-xs);color:var(--text-color-secondary)}
+.top strong{font-size:var(--bw-text-sm);color:var(--text-heading);font-weight:500}
+.body{padding:16px;display:grid;gap:12px}
+.band{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid;flex-wrap:wrap;font-size:var(--bw-text-xs)}
+.band b{font-size:var(--bw-text-sm);font-weight:600;display:block}
+.band__ico{width:24px;height:24px;border-radius:var(--bw-radius-pill);background:color-mix(in srgb,currentColor 16%,var(--surface-card));display:grid;place-items:center;font-weight:700;font-size:11px;flex:none}
+.band[data-s="trial"]{background:color-mix(in srgb,var(--bw-300) 14%,var(--surface-card));border-color:color-mix(in srgb,var(--bw-300) 40%,var(--surface-border));color:var(--text-color)}
+.band[data-s="deg"]{background:color-mix(in srgb,var(--bw-payment-partial) 16%,var(--surface-card));border-color:color-mix(in srgb,var(--bw-payment-partial) 45%,var(--surface-border));color:var(--bw-chip-text-warning)}
+.band .push{margin-left:auto;display:flex;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:var(--bw-radius-pill);font-size:var(--bw-text-2xs);font-weight:500;white-space:nowrap}
+.chip .dot{width:6px;height:6px;border-radius:50%;flex:none}
+.chip--ok{background:color-mix(in srgb,var(--bw-payment-paid) 18%,var(--surface-card));color:var(--bw-chip-text-success)}
+.chip--warn{background:color-mix(in srgb,var(--bw-payment-partial) 18%,var(--surface-card));color:var(--bw-chip-text-warning)}
+.chip--bad{background:color-mix(in srgb,var(--bw-payment-unpaid) 18%,var(--surface-card));color:var(--bw-chip-text-danger)}
+.chip--muted{background:var(--bw-surface-muted);color:var(--bw-chip-text-secondary)}
+.chip--info{background:color-mix(in srgb,var(--bw-300) 18%,var(--surface-card));color:var(--bw-chip-text-primary)}
+.btn{height:var(--bw-control-height);padding:0 14px;border:1px solid transparent;border-radius:var(--bw-radius-md);font:inherit;font-size:var(--bw-text-sm);font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;background:transparent;color:var(--text-color);text-decoration:none;white-space:nowrap}
+.btn-primary{background:linear-gradient(180deg,color-mix(in srgb,var(--bw-text-on-brand) 10%,transparent),transparent 60%),var(--bw-300);color:var(--bw-text-on-brand);box-shadow:0 1px 2px color-mix(in srgb,#000 18%,transparent),inset 0 1px 0 color-mix(in srgb,var(--bw-text-on-brand) 18%,transparent)}
+.btn-outline{background:var(--surface-card);border-color:var(--surface-border)}
+.btn-ghost{color:var(--link);border:0;height:auto;padding:6px 0;font-size:var(--bw-text-xs)}
+.btn[disabled]{background:var(--bw-surface-muted);color:var(--text-color-secondary);border-color:var(--surface-border);box-shadow:none;cursor:not-allowed}
+.btn-sm{height:2rem;padding:0 10px;font-size:var(--bw-text-2xs)}
+.card{background:var(--surface-card);border:1px solid var(--surface-border);border-radius:var(--bw-radius-lg);box-shadow:var(--bw-shadow-card);padding:14px;display:grid;gap:10px}
+.rec{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:var(--bw-text-xs)}
+.badge{font-size:8px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--bw-chip-text-primary);background:color-mix(in srgb,var(--bw-300) 16%,var(--surface-card));border:1px solid color-mix(in srgb,var(--bw-300) 40%,var(--surface-border));border-radius:var(--bw-radius-pill);padding:2px 7px}
+.amount{font-size:var(--bw-text-3xl);font-weight:500;color:var(--text-heading);font-variant-numeric:tabular-nums;line-height:1.1}
+.tax{font-size:var(--bw-text-2xs);color:var(--text-color-secondary);font-variant-numeric:tabular-nums}
+.seg{display:grid;gap:8px}
+.seg-opt{display:block;position:relative}
+.seg-opt input{position:absolute;opacity:0;width:1px;height:1px}
+.seg-body{display:grid;gap:1px;padding:9px 11px;border:1px solid var(--surface-border);border-radius:var(--bw-radius-md);cursor:pointer;background:var(--surface-card)}
+.seg-opt input:checked + .seg-body{border-color:var(--bw-300);box-shadow:inset 0 0 0 1px var(--bw-300);background:color-mix(in srgb,var(--bw-300) 10%,var(--surface-card))}
+.seg-opt input:focus-visible + .seg-body{outline:2px solid var(--focus);outline-offset:2px}
+.seg-t{display:flex;align-items:center;gap:6px;font-size:var(--bw-text-xs);font-weight:600;color:var(--text-heading)}
+.seg-p{font-size:var(--bw-text-sm);color:var(--text-heading);font-variant-numeric:tabular-nums}
+.seg-n{font-size:var(--bw-text-2xs);color:var(--text-color-secondary)}
+.kv{width:100%;border-collapse:collapse;font-size:var(--bw-text-xs);font-variant-numeric:tabular-nums}
+.kv th{text-align:left;font-weight:400;color:var(--text-color-secondary);padding:5px 0;width:52%}
+.kv td{text-align:right;padding:5px 0;color:var(--text-color)}
+.kv tr + tr th,.kv tr + tr td{border-top:1px solid color-mix(in srgb,var(--surface-border) 70%,transparent)}
+.quota{display:flex;align-items:center;gap:8px;font-size:var(--bw-text-xs);font-variant-numeric:tabular-nums}
+.quota__bar{width:70px;height:6px;border-radius:var(--bw-radius-pill);background:var(--bw-surface-muted);overflow:hidden;border:1px solid var(--surface-border)}
+.quota__bar span{display:block;height:100%;width:100%;background:var(--bw-payment-unpaid)}
+.retries{display:grid}
+.retry{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 0;font-size:var(--bw-text-xs)}
+.retry + .retry{border-top:1px solid color-mix(in srgb,var(--surface-border) 70%,transparent)}
+.retry__d{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:700;background:var(--bw-surface-muted);color:var(--text-color-secondary);border:1px solid var(--surface-border)}
+.retry[data-s="failed"] .retry__d{background:color-mix(in srgb,var(--bw-payment-unpaid) 20%,var(--surface-card));color:var(--bw-chip-text-danger);border-color:color-mix(in srgb,var(--bw-payment-unpaid) 45%,var(--surface-border))}
+.retry[data-s="next"] .retry__d{background:color-mix(in srgb,var(--bw-300) 18%,var(--surface-card));color:var(--bw-chip-text-primary);border-color:color-mix(in srgb,var(--bw-300) 45%,var(--surface-border))}
+.retry__m{font-size:var(--bw-text-2xs);color:var(--text-color-secondary)}
+.matrix{width:100%;border-collapse:collapse;font-size:var(--bw-text-sm)}
+.matrix th,.matrix td{padding:8px;text-align:left;vertical-align:top}
+.matrix thead th{font-size:var(--bw-text-2xs);text-transform:uppercase;letter-spacing:.06em;color:var(--text-color-secondary);font-weight:600;border-bottom:1px solid var(--surface-border)}
+.matrix tbody tr + tr td{border-top:1px solid color-mix(in srgb,var(--surface-border) 60%,transparent)}
+.matrix td{font-size:var(--bw-text-xs);color:var(--text-color-secondary)}
+.matrix code,.annot code{font-family:var(--mono);font-size:10px;color:var(--bw-chip-text-secondary);background:var(--bw-surface-muted);border-radius:var(--bw-radius-sm);padding:1px 4px}
+.cards2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.trio .cap{margin-top:8px;font-size:var(--bw-text-2xs);text-transform:uppercase;letter-spacing:.06em;color:var(--text-color-secondary);font-weight:600}
+.ring{display:grid;gap:6px;font-size:var(--bw-text-2xs);color:var(--text-color-secondary)}
+.ring b{font-size:var(--bw-text-xs);color:var(--text-heading);font-weight:600}
+.ring__demo{display:flex;gap:10px;align-items:center;margin-top:2px}
+.pill{padding:4px 10px;border-radius:var(--bw-radius-md);font-size:var(--bw-text-2xs);background:var(--surface-card);border:1px solid var(--surface-border)}
+.pill--focus{outline:2px solid var(--focus);outline-offset:2px}
+.pill--badfocus{outline:2px solid var(--bw-300);outline-offset:2px}
+.card h2{font-size:var(--bw-text-lg);font-weight:600;color:var(--text-heading)}
+.card p{font-size:var(--bw-text-sm);color:var(--text-color-secondary)}
+ul.list{display:grid;gap:6px;margin:0;padding-left:16px;font-size:var(--bw-text-xs);color:var(--text-color-secondary)}
+.annot{font-size:var(--bw-text-xs);color:var(--text-color-secondary);border-left:2px solid var(--surface-border);padding-left:10px;line-height:1.45}
+.muted{color:var(--text-color-secondary)}
+
+@media (max-width:1100px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .sidebar{display:none}
+  .chrome{position:static}
+  .topbar{flex-wrap:wrap;gap:10px;padding:10px 14px}
+  .content,.wrap{padding:14px 14px 40px;max-width:none}
+  .cols,.grid2,.grid,.outcomes,.cards2,.cards3,.trio,.roles,.states,.frames{grid-template-columns:minmax(0,1fr)!important}
+  .pagehead{display:grid;gap:10px}
+  .seg{grid-template-columns:1fr}
+  .mail{width:100%}
+  .kv,.cmp,.matrix{display:block;overflow-x:auto}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="pagehead">
+    <div>
+      <div class="overline" data-i18n="ks.overline">Skin Kinesilk · mismas pantallas, otra marca</div>
+      <h1 data-i18n="ks.h1">El flujo de prueba y cobro en la piel salmón</h1>
+      <p class="lead" data-i18n="ks.lead">Kinesilk cambia la marca y el chrome, no el lenguaje de estados: los colores de reserva y de pago quedan intactos a propósito. Las cuatro pantallas de abajo son las mismas que los tableros 01, 04, 05 y 06, con los tokens del skin. Tres reglas se rompen si se copia el tema claro tal cual: el texto sobre el CTA salmón, el sidebar claro con texto oscuro y el anillo de foco.</p>
+    </div>
+    <label class="keystoggle"><input type="checkbox" id="keys" /> <span data-i18n="common.i18n.toggle">Ver claves i18n</span></label>
+  </div>
+
+  <div class="grid2">
+    <!-- 1 · banda de prueba -->
+    <div class="ks">
+      <div class="shot">
+        <div class="shot__bar"><span data-i18n="ks.shot1">A · Banda de prueba · día 3</span><span class="chip" style="background:rgba(47,47,38,.12);color:#2f2f26">kinesilk</span></div>
+        <div class="scr">
+          <div class="side"><b><i>BW</i>Bookwise</b><span data-i18n="ks.agenda">Agenda</span><span data-i18n="ks.config">Configuraciones</span><span style="margin-left:auto" data-i18n="ks.shop">Clínica Andes</span></div>
+          <div class="band" data-s="trial" role="status">
+            <span class="band__ico" aria-hidden="true">7</span>
+            <div><b data-i18n="ks.bandT">Tu prueba termina el miércoles 17 de diciembre</b><span data-i18n="ks.bandB">Después la cuenta pasa al plan Gratis con los mismos cupos. Tus datos no se borran.</span></div>
+            <div class="push"><button class="btn btn-primary btn-sm" type="button" data-i18n="ks.activate">Activar mi cuenta</button></div>
+          </div>
+          <div class="body">
+            <div class="card">
+              <div class="rec"><span><span class="badge" data-i18n="ks.badge">Recomendado</span> <b style="color:var(--text-heading)" data-i18n="ks.premium">Premium</b></span><span class="chip chip--muted" data-i18n="ks.d7">día 3 de 7</span></div>
+              <div><div class="amount">$51.990</div><div class="tax"><span data-i18n="ks.tax">por mes · IVA incluido · neto $43.689 + IVA $8.301</span></div></div>
+              <div class="seg" role="radiogroup" aria-label="Periodo">
+                <label class="seg-opt"><input type="radio" name="k1" checked /><span class="seg-body"><span class="seg-t" data-i18n="ks.monthly">Mensual</span><span class="seg-p">$51.990</span></span></label>
+                <label class="seg-opt"><input type="radio" name="k1" /><span class="seg-body"><span class="seg-t"><span data-i18n="ks.yearly">Anual</span> <span class="chip chip--ok"><span class="dot" style="background:var(--bw-payment-paid)"></span><span data-i18n="ks.free2">2 meses gratis</span></span></span><span class="seg-p">$519.900</span></span></label>
+              </div>
+              <button class="btn btn-primary" type="button" data-i18n="ks.cta">Inscribir tarjeta y activar</button>
+              <p class="tax" data-i18n="ks.ctaNote">Texto oscuro sobre salmón: 7,11:1. En blanco daría 1,9:1 y no se lee.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2 · degradado -->
+    <div class="ks">
+      <div class="shot">
+        <div class="shot__bar"><span data-i18n="ks.shot2">B · Día 8 degradado · tope semanal</span><span class="chip" style="background:rgba(47,47,38,.12);color:#2f2f26">kinesilk</span></div>
+        <div class="scr">
+          <div class="side"><b><i>BW</i>Bookwise</b><span data-i18n="ks.agenda">Agenda</span><span class="cur" data-i18n="ks.config">Configuraciones</span><span style="margin-left:auto" data-i18n="ks.shop">Clínica Andes</span></div>
+          <div class="band" data-s="deg" role="status">
+            <span class="band__ico" aria-hidden="true">!</span>
+            <div><b data-i18n="ks.degT">Tu prueba terminó el 17 de diciembre</b><span data-i18n="ks.degB">La cuenta sigue con los mismos cupos. Se activa en cualquier momento.</span></div>
+            <div class="push"><button class="btn btn-primary btn-sm" type="button" data-i18n="ks.activate">Activar mi cuenta</button></div>
+          </div>
+          <div class="body">
+            <div class="card">
+              <div class="rec"><span style="font-size:var(--bw-text-xs);font-weight:600;color:var(--text-heading)" data-i18n="ks.wk">Reservas creadas esta semana</span><span class="quota"><span class="quota__bar" aria-hidden="true"><span></span></span>10 / 10</span></div>
+              <p class="tax" data-i18n="ks.wkNote">El ámbar de advertencia no lo toca el skin: el tope se lee igual que en el tema claro.</p>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button class="btn btn-outline btn-sm" type="button" disabled data-i18n="ks.new">Nueva reserva</button>
+                <button class="btn btn-primary btn-sm" type="button" data-i18n="ks.upgrade">Activar por $31.990</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3 · past_due -->
+    <div class="ks">
+      <div class="shot">
+        <div class="shot__bar"><span data-i18n="ks.shot3">C · past_due · reintentos</span><span class="chip" style="background:rgba(47,47,38,.12);color:#2f2f26">kinesilk</span></div>
+        <div class="scr">
+          <div class="side"><b><i>BW</i>Bookwise</b><span data-i18n="ks.agenda">Agenda</span><span data-i18n="ks.config">Configuraciones</span><span style="margin-left:auto" data-i18n="ks.shop">Clínica Andes</span></div>
+          <div class="body">
+            <div class="card">
+              <div class="rec"><span style="font-size:var(--bw-text-xs);font-weight:600;color:var(--text-heading)" data-i18n="ks.retryH">Los tres reintentos</span><span class="chip chip--warn"><span class="dot" style="background:var(--bw-payment-partial)"></span><span data-i18n="ks.pending">Pago pendiente</span></span></div>
+              <div class="retries">
+                <div class="retry" data-s="failed"><span class="retry__d">1</span><div><div style="color:var(--text-heading);font-weight:500">18 dic</div><div class="retry__m" data-i18n="ks.r1">Rechazado · cupo insuficiente (4051)</div></div><span class="chip chip--bad" data-i18n="ks.failed">Falló</span></div>
+                <div class="retry" data-s="failed"><span class="retry__d">3</span><div><div style="color:var(--text-heading);font-weight:500">21 dic</div><div class="retry__m" data-i18n="ks.r2">Rechazado · mismo motivo</div></div><span class="chip chip--bad" data-i18n="ks.failed">Falló</span></div>
+                <div class="retry" data-s="next"><span class="retry__d">7</span><div><div style="color:var(--text-heading);font-weight:500">24 dic <span class="chip chip--muted" data-i18n="ks.last">último</span></div><div class="retry__m" data-i18n="ks.r3">Si falla, se suspende el 25</div></div><span class="chip chip--warn" data-i18n="ks.next">Programado</span></div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button class="btn btn-primary btn-sm" type="button" data-i18n="ks.pay">Pagar ahora $51.990</button>
+                <button class="btn btn-outline btn-sm" type="button" data-i18n="ks.change">Cambiar tarjeta</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4 · foco y contrastes -->
+    <div class="ks">
+      <div class="shot">
+        <div class="shot__bar"><span data-i18n="ks.shot4">D · Foco y contraste del skin</span><span class="chip chip--bad" data-i18n="ks.def">un defecto</span></div>
+        <div class="scr"><div class="body">
+          <div class="card">
+            <h2 style="font-size:var(--bw-text-sm);color:var(--text-heading);font-weight:600;margin:0" data-i18n="ks.ringH">El anillo de foco no puede ser salmón</h2>
+            <p style="font-size:var(--bw-text-xs);color:var(--text-color-secondary);margin:0" data-i18n="ks.ringB">El contrato dice foco de 2 px con <code>--bw-300</code>. En Kinesilk ese token es <code>#fea4a4</code>: sobre el fondo crema da <b>1,80:1</b> y el anillo desaparece. El skin necesita un foco oscuro propio.</p>
+            <div class="ring">
+              <b data-i18n="ks.ringBad">Con el token del tema claro · 1,80:1</b>
+              <div class="ring__demo"><span class="pill pill--badfocus" data-i18n="ks.ringBadDemo">Foco invisible</span></div>
+              <b data-i18n="ks.ringGood">Con #2f5d5a, que el skin ya declara · 7,01:1</b>
+              <div class="ring__demo"><span class="pill pill--focus" data-i18n="ks.ringGoodDemo">Foco legible</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="rec"><span style="font-size:var(--bw-text-xs);font-weight:600;color:var(--text-heading)" data-i18n="ks.chipsH">Chips de estado: no cambian</span></div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <span class="chip chip--ok"><span class="dot" style="background:var(--bw-payment-paid)"></span><span data-i18n="ks.paid">Pagado</span></span>
+              <span class="chip chip--warn"><span class="dot" style="background:var(--bw-payment-partial)"></span><span data-i18n="ks.pending">Pago pendiente</span></span>
+              <span class="chip chip--bad"><span class="dot" style="background:var(--bw-payment-unpaid)"></span><span data-i18n="ks.failed">Falló</span></span>
+              <span class="chip chip--info"><span class="dot" style="background:var(--bw-300)"></span><span data-i18n="ks.trial">Prueba</span></span>
+            </div>
+            <p class="tax" data-i18n="ks.chipsB">Verde, ámbar y rojo son de pago y no de marca: por eso el chip de prueba sí toma el salmón y los otros no.</p>
+          </div>
+        </div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- comparación de los tres temas -->
+  <h2 class="overline" data-i18n="ks.cmpH">La misma tarjeta de activación en los tres temas</h2>
+  <div class="trio">
+    <div>
+      <div class="shot"><div class="shot__body"><div class="body">
+        <div class="card"><div class="rec"><span class="badge" style="color:#0b3d95;background:color-mix(in srgb,#046af4 12%,#fff);border-color:color-mix(in srgb,#046af4 30%,#e5e7eb)" data-i18n="ks.badge">Recomendado</span><b style="color:#111827;font-size:.75rem">Premium</b></div>
+        <div class="amount" style="color:#111827">$51.990</div>
+        <button class="btn btn-primary" type="button" style="background:#046af4;color:#fff;box-shadow:none" data-i18n="ks.cta">Inscribir tarjeta y activar</button></div>
+      </div></div></div>
+      <p class="cap" data-i18n="ks.capLight">Tema claro · CTA blanco sobre azul</p>
+    </div>
+    <div class="dk">
+      <div class="shot" style="background:#1e293b"><div class="shot__body" style="background:#0f172a"><div class="body">
+        <div class="card"><div class="rec"><span class="badge" style="color:#93c5fd;background:rgba(4,106,244,.18);border-color:rgba(4,106,244,.4)" data-i18n="ks.badge">Recomendado</span><b style="color:#e4e4e7;font-size:.75rem">Premium</b></div>
+        <div class="amount" style="color:#e4e4e7">$51.990</div>
+        <button class="btn btn-primary" type="button" style="background:#046af4;color:#fff;box-shadow:none" data-i18n="ks.cta">Inscribir tarjeta y activar</button></div>
+      </div></div></div>
+      <p class="cap" data-i18n="ks.capDark">Tema oscuro · CTA blanco sobre azul</p>
+    </div>
+    <div class="ks">
+      <div class="shot"><div class="shot__body"><div class="body">
+        <div class="card"><div class="rec"><span class="badge" data-i18n="ks.badge">Recomendado</span><b style="color:#2f2f26;font-size:.75rem">Premium</b></div>
+        <div class="amount" style="color:#2f2f26">$51.990</div>
+        <button class="btn btn-primary" type="button" data-i18n="ks.cta">Inscribir tarjeta y activar</button></div>
+      </div></div></div>
+      <p class="cap" data-i18n="ks.capKs">Kinesilk · CTA oscuro sobre salmón</p>
+    </div>
+  </div>
+
+  <div class="cards2">
+    <div class="card">
+      <h2 data-i18n="ks.tokensH">Qué cambia el skin y qué no</h2>
+      <table class="matrix">
+        <thead><tr><th data-i18n="ks.tok">Token</th><th data-i18n="ks.base">Tema claro</th><th>Kinesilk</th></tr></thead>
+        <tbody>
+          <tr><td><code>--bw-300</code> (CTA)</td><td>#046af4</td><td>#fea4a4</td></tr>
+          <tr><td><code>--bw-text-on-brand</code></td><td>#ffffff</td><td>#2f2f26</td></tr>
+          <tr><td><code>--surface-ground</code></td><td>#f0f5ff</td><td>#fcf9ea</td></tr>
+          <tr><td><code>--surface-card</code></td><td>#ffffff</td><td>#fffdf7</td></tr>
+          <tr><td><code>--surface-border</code></td><td>#e5e7eb</td><td>#ece4cb</td></tr>
+          <tr><td><code>--text-color</code></td><td>#1a2744</td><td>#3f3f33</td></tr>
+          <tr><td><code>--color-primary</code></td><td>#0b3d95</td><td>#e08f8f</td></tr>
+          <tr><td><code>--sidebar-bg</code></td><td>navy</td><td>#badede → #a9d3d2</td></tr>
+          <tr><td><code>--bw-status-*</code> / <code>--bw-payment-*</code></td><td>—</td><td data-i18n="ks.same">no cambian</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2 data-i18n="ks.riskH">Tres cosas que se rompen si se copia el claro</h2>
+      <ul class="list">
+        <li data-i18n="ks.risk1"><b>Texto sobre el CTA.</b> Blanco sobre salmón da 1,9:1. En este skin el label va oscuro (#2f2f26, 7,11:1). Los botones de severidad son la excepción y conservan label blanco.</li>
+        <li data-i18n="ks.risk2"><b>Sidebar.</b> Deja de ser navy: pasa a powder blue con texto oscuro. Un sidebar claro con texto blanco queda ilegible, y el control de colapsar invierte a #2f5d5a con texto blanco en hover.</li>
+        <li data-i18n="ks.risk3"><b>Foco.</b> <code>--bw-300</code> como anillo da 1,80:1 sobre crema. El skin necesita re-declarar el foco a #2f5d5a (7,01:1), igual que en oscuro se re-declara a azul claro.</li>
+      </ul>
+      <p class="annot" data-i18n="ks.note">El skin no debe tocar <code>--bw-payment-*</code> ni <code>--bw-status-*</code>: son el lenguaje de estados del producto, y una clínica que cambia de piel no puede confundir «pagado» con «marca».</p>
+    </div>
+  </div>
+
+  <p class="annot" style="max-width:92ch" data-i18n="ks.nav">Navegación: Facturación no vive en el sidebar — se entra desde el menú de cuenta de la barra superior, así que en estas pantallas el sidebar sólo marca Agenda o Configuraciones. Los marcos de skin muestran el chrome comprimido, sin el menú desplegable.</p>
+  <p class="annot" style="max-width:92ch" data-i18n="ks.footnote">Todos los valores salen de <code>design/system.md</code> › «Kinesilk skin». Si el skin se toca, esta tabla y estos tableros se re-sincronizan juntos. El tema se activa con la clase <code>theme-kinesilk</code> en el body, no con una preferencia del navegador.</p>
+</div>
+<script>
+document.getElementById('keys').addEventListener('change', function (e) {
+  document.documentElement.classList.toggle('show-keys', e.target.checked);
+});
+</script>
+</body>
+</html>

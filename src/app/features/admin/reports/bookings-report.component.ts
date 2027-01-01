@@ -85,7 +85,7 @@ export class BookingsReportComponent {
       label: this.lang.t(`reports.bookings.kpi.${id}`),
       value: percent(now[id]),
       previous: before ? percent(before[id]) : null,
-      delta: pointsView(now[id], before?.[id], polarity),
+      delta: pointsView(now[id], before?.[id], this.lang.t('reports.points_unit'), polarity),
     });
     return [count('bookings'), count('attendances'), rate('occupancy_pct', 'higher'), rate('no_show_rate_pct', 'lower')];
   });

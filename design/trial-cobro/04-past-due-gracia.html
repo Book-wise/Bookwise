@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>past_due — gracia de 8 días, cambio de tarjeta y pago manual</title>
+<style>
+:root{
+--sidebar-text-active:#ffffff;
+--bw-900:#012663;--bw-800:#042661;--bw-700:#0a2862;--bw-600:#083d96;--bw-500:#0b3d95;--bw-400:#0e3b8b;
+--bw-300:#046af4;--bw-200:#60a7f0;--bw-100:#dbeafe;--bw-50:#f0f6ff;
+--surface-ground:#f0f5ff;--surface-card:#ffffff;--surface-border:#e5e7eb;--bw-surface-muted:#f3f4f6;
+--text-color:#1a2744;--text-color-secondary:#6b7280;--text-heading:#111827;--text-label:#374151;--bw-text-on-brand:#ffffff;
+--bw-payment-paid:#1FB27C;--bw-payment-partial:#ECBE51;--bw-payment-unpaid:#FD8991;
+--bw-chip-text-success:#166534;--bw-chip-text-warning:#92400e;--bw-chip-text-danger:#991b1b;--bw-chip-text-primary:#0b3d95;--bw-chip-text-secondary:#374151;
+--bw-radius-sm:4px;--bw-radius-md:6px;--bw-radius-lg:8px;--bw-radius-xl:12px;--bw-radius-pill:999px;
+--bw-text-2xs:.6875rem;--bw-text-xs:.75rem;--bw-text-sm:.875rem;--bw-text-base:1rem;--bw-text-lg:1.125rem;--bw-text-xl:1.25rem;--bw-text-2xl:1.5rem;--bw-text-3xl:1.875rem;
+--bw-control-height:2.5rem;--bw-shadow-card:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);--bw-shadow-popover:0 4px 12px rgba(0,0,0,.15);
+--bw-transition-fast:.15s;
+--link:var(--bw-500);
+--font:'Roboto',system-ui,-apple-system,'Segoe UI',sans-serif;--mono:ui-monospace,'SFMono-Regular','Menlo',monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--font);background:var(--surface-ground);color:var(--text-color);font-size:var(--bw-text-base);line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,p{margin:0}
+a{color:var(--link)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--bw-300);outline-offset:2px}
+.app{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}
+.sidebar{background:linear-gradient(180deg,var(--bw-900),var(--bw-600));color:rgba(255,255,255,.68);padding:16px 12px;display:flex;flex-direction:column;gap:2px;font-size:var(--bw-text-sm)}
+.brand{display:flex;align-items:center;gap:8px;color:var(--sidebar-text-active);font-weight:600;padding:4px 8px 16px;font-size:var(--bw-text-base)}
+.brand i{width:26px;height:26px;border-radius:var(--bw-radius-md);background:var(--bw-300);display:grid;place-items:center;font-size:.6875rem;font-style:normal;font-weight:700}
+.nav a{display:block;padding:8px 10px;border-radius:var(--bw-radius-md);color:inherit;text-decoration:none;border-left:2px solid transparent}
+.nav a[aria-current]{background:rgba(255,255,255,.14);color:var(--sidebar-text-active);border-left-color:var(--bw-300)}
+.shop{margin-top:auto;padding:10px;border-radius:var(--bw-radius-md);background:rgba(255,255,255,.08);font-size:var(--bw-text-xs);line-height:1.35}
+.shop b{display:block;color:var(--sidebar-text-active);font-weight:500}
+.chrome{position:sticky;top:0;z-index:5}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 24px;border-bottom:1px solid var(--surface-border);background:var(--surface-card)}
+.topbar h2{font-size:var(--bw-text-lg);font-weight:500;color:var(--text-heading)}
+.crumb{font-size:var(--bw-text-xs);color:var(--text-color-secondary)}
+.keystoggle{display:inline-flex;align-items:center;gap:6px;font-size:var(--bw-text-xs);color:var(--text-color-secondary);cursor:pointer;border:1px solid var(--surface-border);border-radius:var(--bw-radius-pill);padding:4px 10px;background:var(--surface-card)}
+.keystoggle input{accent-color:var(--bw-300);margin:0}
+html.show-keys [data-i18n]::after{content:attr(data-i18n);font-family:var(--mono);font-size:9px;line-height:1.4;color:var(--bw-chip-text-primary);background:color-mix(in srgb,var(--bw-300) 12%,var(--surface-card));border:1px solid color-mix(in srgb,var(--bw-300) 26%,var(--surface-border));border-radius:var(--bw-radius-sm);padding:0 4px;margin-left:6px;vertical-align:middle;white-space:nowrap;letter-spacing:0;text-transform:none}
+/* banner de cuenta (patrón existente account-status-banner) */
+.bar{display:flex;align-items:center;gap:12px;padding:10px 24px;border-bottom:1px solid;font-size:var(--bw-text-sm);flex-wrap:wrap}
+.bar[data-state="past_due"]{background:color-mix(in srgb,var(--bw-payment-partial) 16%,var(--surface-card));border-color:color-mix(in srgb,var(--bw-payment-partial) 45%,var(--surface-border));color:var(--bw-chip-text-warning)}
+.bar__icon{width:2rem;height:2rem;border-radius:var(--bw-radius-pill);background:color-mix(in srgb,currentColor 18%,var(--surface-card));display:grid;place-items:center;flex:none;font-weight:700}
+.bar b{font-weight:600}
+.bar .push{margin-left:auto;display:flex;gap:8px;align-items:center}
+.content{padding:24px 32px 56px;display:grid;gap:20px}
+.pagehead{display:grid;gap:6px}
+.overline{font-size:var(--bw-text-2xs);text-transform:uppercase;letter-spacing:.06em;font-weight:600;color:var(--bw-500)}
+.pagehead h1{font-size:var(--bw-text-2xl);font-weight:500;color:var(--text-heading)}
+.lead{color:var(--text-color-secondary);font-size:var(--bw-text-sm);max-width:82ch}
+.cols{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px;align-items:start}
+.card{background:var(--surface-card);border:1px solid var(--surface-border);border-radius:var(--bw-radius-xl);box-shadow:var(--bw-shadow-card);padding:20px}
+.card--flat{box-shadow:none}
+.stack{display:grid;gap:16px}
+.card__head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.card__head h2{font-size:var(--bw-text-lg);font-weight:600;color:var(--text-heading)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:var(--bw-radius-pill);font-size:var(--bw-text-xs);font-weight:500;white-space:nowrap}
+.chip .dot{width:7px;height:7px;border-radius:50%;flex:none}
+.chip--ok{background:color-mix(in srgb,var(--bw-payment-paid) 18%,var(--surface-card));color:var(--bw-chip-text-success)}
+.chip--warn{background:color-mix(in srgb,var(--bw-payment-partial) 18%,var(--surface-card));color:var(--bw-chip-text-warning)}
+.chip--bad{background:color-mix(in srgb,var(--bw-payment-unpaid) 18%,var(--surface-card));color:var(--bw-chip-text-danger)}
+.chip--muted{background:var(--bw-surface-muted);color:var(--bw-chip-text-secondary)}
+.chip--info{background:color-mix(in srgb,var(--bw-300) 12%,var(--surface-card));color:var(--bw-chip-text-primary)}
+.kv{width:100%;border-collapse:collapse;font-size:var(--bw-text-sm);font-variant-numeric:tabular-nums}
+.kv th{text-align:left;font-weight:400;color:var(--text-color-secondary);padding:7px 0;vertical-align:top;width:48%}
+.kv td{text-align:right;padding:7px 0}
+.kv tr + tr th,.kv tr + tr td{border-top:1px solid color-mix(in srgb,var(--surface-border) 60%,transparent)}
+.kv tr.total th,.kv tr.total td{border-top:1px solid var(--surface-border);font-weight:600;color:var(--text-heading);padding-top:10px}
+.btn{height:var(--bw-control-height);padding:0 16px;border:1px solid transparent;border-radius:var(--bw-radius-md);font:inherit;font-size:var(--bw-text-sm);font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;background:transparent;color:var(--text-color);text-decoration:none}
+.btn-primary{background:linear-gradient(180deg,color-mix(in srgb,var(--bw-text-on-brand) 10%,transparent),transparent 60%),var(--bw-300);color:var(--bw-text-on-brand);box-shadow:0 1px 2px color-mix(in srgb,var(--bw-900) 22%,transparent),inset 0 1px 0 color-mix(in srgb,var(--bw-text-on-brand) 22%,transparent)}
+.btn-outline{background:var(--surface-card);border-color:var(--surface-border)}
+.btn-ghost{color:var(--link);padding:0 8px;height:auto}
+.btn[disabled]{background:var(--bw-surface-muted);color:var(--text-color-secondary);border-color:var(--surface-border);box-shadow:none;cursor:not-allowed}
+.btn-sm{height:2rem;padding:0 12px;font-size:var(--bw-text-xs)}
+.btn-block{width:100%}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;padding-top:18px;border-top:1px solid var(--surface-border)}
+.alert{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;padding:12px;border-radius:var(--bw-radius-lg);border:1px solid;font-size:var(--bw-text-xs);line-height:1.45}
+.alert b{display:block;font-size:var(--bw-text-sm);font-weight:600;margin-bottom:2px}
+.alert--bad{background:color-mix(in srgb,var(--bw-payment-unpaid) 12%,var(--surface-card));border-color:color-mix(in srgb,var(--bw-payment-unpaid) 40%,var(--surface-border));color:var(--bw-chip-text-danger)}
+.alert--warn{background:color-mix(in srgb,var(--bw-payment-partial) 14%,var(--surface-card));border-color:color-mix(in srgb,var(--bw-payment-partial) 45%,var(--surface-border));color:var(--bw-chip-text-warning)}
+.alert--info{background:color-mix(in srgb,var(--bw-300) 7%,var(--surface-card));border-color:color-mix(in srgb,var(--bw-300) 28%,var(--surface-border));color:var(--bw-chip-text-primary)}
+.alert--ok{background:color-mix(in srgb,var(--bw-payment-paid) 12%,var(--surface-card));border-color:color-mix(in srgb,var(--bw-payment-paid) 40%,var(--surface-border));color:var(--bw-chip-text-success)}
+.alert__icon{width:20px;height:20px;border-radius:var(--bw-radius-pill);display:grid;place-items:center;font-weight:700;background:color-mix(in srgb,currentColor 16%,var(--surface-card));font-size:11px}
+.annot{font-size:var(--bw-text-xs);color:var(--text-color-secondary);border-left:2px solid var(--surface-border);padding-left:10px;line-height:1.45}
+.annot code{font-family:var(--mono);font-size:10px;color:var(--bw-chip-text-secondary);background:var(--bw-surface-muted);border-radius:var(--bw-radius-sm);padding:1px 4px}
+.muted{color:var(--text-color-secondary)}
+.small{font-size:var(--bw-text-xs)}
+ul.list{display:grid;gap:8px;margin:0;padding:0;list-style:none;font-size:var(--bw-text-sm)}
+ul.list li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:8px;align-items:start}
+ul.list li::before{content:"";width:18px;height:18px;border-radius:var(--bw-radius-pill);margin-top:1px;background:color-mix(in srgb,var(--bw-300) 14%,var(--surface-card));border:1px solid color-mix(in srgb,var(--bw-300) 30%,var(--surface-border))}
+/* reintentos */
+.retries{display:grid;gap:0;margin-top:4px}
+.retry{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;position:relative}
+.retry + .retry{border-top:1px solid color-mix(in srgb,var(--surface-border) 60%,transparent)}
+.retry__dot{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;background:var(--bw-surface-muted);color:var(--text-color-secondary);border:1px solid var(--surface-border)}
+.retry[data-s="failed"] .retry__dot{background:color-mix(in srgb,var(--bw-payment-unpaid) 20%,var(--surface-card));color:var(--bw-chip-text-danger);border-color:color-mix(in srgb,var(--bw-payment-unpaid) 45%,var(--surface-border))}
+.retry[data-s="next"] .retry__dot{background:color-mix(in srgb,var(--bw-300) 14%,var(--surface-card));color:var(--bw-chip-text-primary);border-color:color-mix(in srgb,var(--bw-300) 40%,var(--surface-border))}
+.retry[data-s="skipped"] .retry__dot{background:transparent;border-style:dashed;color:var(--text-color-secondary)}
+.retry__t{font-size:var(--bw-text-sm);font-weight:500;color:var(--text-heading)}
+.retry__m{font-size:var(--bw-text-xs);color:var(--text-color-secondary)}
+/* tarjeta del medio de pago */
+.pm{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px;border:1px solid var(--surface-border);border-radius:var(--bw-radius-lg);background:var(--surface-card)}
+.pm__logo{width:44px;height:30px;border-radius:var(--bw-radius-sm);background:var(--bw-surface-muted);display:grid;place-items:center;font-size:10px;font-weight:700;letter-spacing:.04em;color:var(--bw-chip-text-secondary)}
+.pm__n{font-size:var(--bw-text-sm);font-weight:500;color:var(--text-heading);font-variant-numeric:tabular-nums}
+.pm__s{font-size:var(--bw-text-xs);color:var(--text-color-secondary)}
+.pm--selected{border-color:var(--bw-300);box-shadow:inset 0 0 0 1px var(--bw-300);background:color-mix(in srgb,var(--bw-300) 5%,var(--surface-card))}
+.radio{width:16px;height:16px;accent-color:var(--bw-300)}
+.optrow{display:grid;grid-template-columns:16px minmax(0,1fr);gap:12px;align-items:center;padding:12px;border:1px solid var(--surface-border);border-radius:var(--bw-radius-lg);cursor:pointer}
+.optrow input{accent-color:var(--bw-300);margin:0}
+.optrow--on{border-color:var(--bw-300);background:color-mix(in srgb,var(--bw-300) 5%,var(--surface-card));box-shadow:inset 0 0 0 1px var(--bw-300)}
+.frames{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.frame{border:1px dashed var(--surface-border);border-radius:var(--bw-radius-lg);background:var(--surface-card);padding:14px;display:grid;gap:8px;align-content:start}
+.frame h4{font-size:var(--bw-text-2xs);text-transform:uppercase;letter-spacing:.06em;color:var(--text-color-secondary);font-weight:600}
+.frame p{font-size:var(--bw-text-xs);color:var(--text-color-secondary);line-height:1.45}
+.dialog{border:1px solid var(--surface-border);border-radius:var(--bw-radius-xl);box-shadow:var(--bw-shadow-popover);background:var(--surface-card);overflow:hidden}
+.dialog__head{padding:14px 16px;border-bottom:1px solid var(--surface-border);font-size:var(--bw-text-sm);font-weight:600;color:var(--text-heading);box-shadow:0 6px 10px -6px rgba(0,0,0,.08)}
+.dialog__body{padding:16px;background:var(--surface-ground);font-size:var(--bw-text-xs);color:var(--text-color-secondary);line-height:1.5}
+.dialog__foot{padding:12px 16px;display:flex;justify-content:flex-end;gap:8px;border-top:1px solid var(--surface-border)}
+.acct{display:inline-flex;align-items:center;gap:8px;padding:3px 8px 3px 3px;border:1px solid var(--surface-border);border-radius:var(--bw-radius-pill);background:var(--surface-card);color:var(--text-color);font-size:var(--bw-text-xs);cursor:pointer}
+.acct__sec{padding:1px 8px;border-radius:var(--bw-radius-pill);background:color-mix(in srgb,var(--bw-300) 14%,var(--surface-card));color:var(--bw-chip-text-primary);font-weight:600}
+.chev{color:var(--text-color-secondary);font-size:9px}
+
+@media (max-width:1100px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .sidebar{display:none}
+  .chrome{position:static}
+  .topbar{flex-wrap:wrap;gap:10px;padding:10px 14px}
+  .content,.wrap{padding:14px 14px 40px;max-width:none}
+  .cols,.grid2,.grid,.outcomes,.cards2,.cards3,.trio,.roles,.states,.frames{grid-template-columns:minmax(0,1fr)!important}
+  .pagehead{display:grid;gap:10px}
+  .seg{grid-template-columns:1fr}
+  .mail{width:100%}
+  .kv,.cmp,.matrix{display:block;overflow-x:auto}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><i>BW</i>Bookwise</div>
+    <nav class="nav">
+      <a href="#">Agenda</a><a href="#">Reservas</a><a href="#">Servicios</a>
+      <a href="#">Configuraciones</a>
+    </nav>
+    <div class="shop"><b>Clínica Andes</b>Kinesiología · 2 sucursales</div>
+  </aside>
+
+  <main>
+    <div class="chrome">
+      <header class="topbar">
+        <div>
+          <div class="crumb" data-i18n="common.billing.crumb">Facturación</div>
+          <h2 data-i18n="grace.crumb">Estado de la cuenta</h2>
+        </div>
+        <div style="display:flex;align-items:center;gap:14px">
+          <label class="keystoggle"><input type="checkbox" id="keys" /> <span data-i18n="common.i18n.toggle">Ver claves i18n</span></label><button class="acct" type="button"><span class="avatar">CF</span><span>Camila</span><span class="acct__sec" aria-current="page">Facturación</span><span class="chev" aria-hidden="true">▾</span></button>
+          <span class="chip chip--warn"><span class="dot" style="background:var(--bw-payment-partial)"></span><span data-i18n="grace.state">Pago pendiente</span></span>
+        </div>
+      </header>
+      <div class="bar" data-state="past_due" role="status">
+        <span class="bar__icon" aria-hidden="true">!</span>
+        <div>
+          <b data-i18n="grace.banner.title">El cobro de diciembre no pasó.</b>
+          <span data-i18n="grace.banner.body">Reintentamos el 24 de diciembre, el último de los tres intentos. Tu cuenta sigue funcionando normalmente.</span>
+        </div>
+        <div class="push">
+          <button class="btn btn-primary btn-sm" type="button" data-i18n="grace.banner.pay">Pagar ahora</button>
+          <button class="btn btn-outline btn-sm" type="button" data-i18n="grace.banner.card">Cambiar tarjeta</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="pagehead">
+        <div class="overline" data-i18n="grace.overline">Renovación rechazada · día 4 de 8 de gracia</div>
+        <h1 data-i18n="grace.h1">Tu cuenta sigue activa hasta el 25 de diciembre</h1>
+        <p class="lead" data-i18n="grace.lead">El período ya pagado venció el 17. Reintentamos el cobro tres veces; si ninguna pasa, el 25 la cuenta se suspende. Esto no es lo mismo que la prueba: no hay días extra ni una prueba nueva.</p>
+      </div>
+
+      <div class="cols">
+        <div class="stack">
+          <section class="card" aria-labelledby="fail-h">
+            <div class="card__head">
+              <h2 id="fail-h" data-i18n="grace.fail.h">El cobro que no pasó</h2>
+              <span class="chip chip--bad"><span class="dot" style="background:var(--bw-payment-unpaid)"></span><span data-i18n="grace.fail.state">Rechazado</span></span>
+            </div>
+            <table class="kv">
+              <tbody>
+                <tr><th data-i18n="grace.fail.amount">Monto</th><td>$51.990 · Premium mensual</td></tr>
+                <tr><th data-i18n="grace.fail.date">Fecha del intento</th><td>17 dic 2026, 09:00</td></tr>
+                <tr><th data-i18n="grace.fail.card">Tarjeta</th><td>Visa ···· 4242</td></tr>
+                <tr><th data-i18n="grace.fail.code">Motivo</th><td><span data-i18n="grace.fail.codeValue">Cupo insuficiente (4051)</span></td></tr>
+                <tr class="total"><th data-i18n="grace.fail.next">Próximo reintento</th><td>24 dic 2026, 09:00</td></tr>
+              </tbody>
+            </table>
+
+            <div class="alert alert--warn" style="margin-top:14px">
+              <span class="alert__icon">!</span>
+              <div>
+                <b data-i18n="grace.fail.insuranceT">El mismo rechazo puede repetirse</b>
+                <span data-i18n="grace.fail.insuranceB">Si el motivo es de la tarjeta, reintentar no sirve. Con otra tarjeta antes del 24, el cobro se hace en el momento.</span>
+              </div>
+            </div>
+
+            <div class="acts">
+              <button class="btn btn-primary" type="button" data-i18n="grace.pay.cta">Pagar ahora $51.990</button>
+              <button class="btn btn-outline" type="button" data-i18n="grace.pay.card">Cambiar tarjeta</button>
+              <button class="btn btn-ghost btn-sm" type="button" data-i18n="grace.pay.history">Ver historial</button>
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="card-h">
+            <div class="card__head">
+              <h2 id="card-h" data-i18n="grace.card.h">Cambiar tarjeta</h2>
+              <span class="chip chip--info" data-i18n="grace.card.tag">reemplaza, no suma</span>
+            </div>
+            <p class="small muted" style="margin-bottom:12px" data-i18n="grace.card.lead">Al inscribir otra tarjeta, la anterior se revoca en Transbank y pasa a ser la de los cobros. Hoy esta pantalla solo permite <b>eliminar</b>: con una tarjeta rechazada el usuario queda sin salida.</p>
+
+            <div style="display:grid;gap:10px">
+              <label class="optrow">
+                <input type="radio" name="pm" checked />
+                <span style="display:grid;gap:2px">
+                  <span class="pm__n">Visa ···· 4242</span>
+                  <span class="pm__s" data-i18n="grace.card.current">Actual · falló el 17 dic (cupo insuficiente)</span>
+                </span>
+              </label>
+              <label class="optrow optrow--on">
+                <input type="radio" name="pm" />
+                <span style="display:grid;gap:2px">
+                  <span class="pm__n" data-i18n="grace.card.new">Inscribir otra tarjeta</span>
+                  <span class="pm__s" data-i18n="grace.card.newSub">Se abre Webpay; al volver se cobra el período pendiente</span>
+                </span>
+              </label>
+            </div>
+
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+              <button class="btn btn-primary btn-sm" type="button" data-i18n="grace.card.cta">Ir a Webpay</button>
+              <button class="btn btn-outline btn-sm" type="button" data-i18n="grace.card.cancel">Cancelar</button>
+            </div>
+            <p class="annot" style="margin-top:12px" data-i18n="grace.card.usecase">Cambiar la tarjeta no cobra por sí solo: el cobro se dispara con «Pagar ahora» o con el reintento programado.</p>
+          </section>
+
+          <section class="card card--flat" aria-labelledby="retry-h">
+            <div class="card__head">
+              <h2 id="retry-h" data-i18n="grace.retry.h">Los tres reintentos</h2>
+              <span class="chip chip--muted" data-i18n="grace.retry.tag">sin endpoint · 09:00 America/Santiago</span>
+            </div>
+            <div class="retries">
+              <div class="retry" data-s="failed">
+                <span class="retry__dot" aria-hidden="true">1</span>
+                <div><div class="retry__t">18 dic · día 1</div><div class="retry__m" data-i18n="grace.retry.d1">Rechazado · cupo insuficiente (4051)</div></div>
+                <span class="chip chip--bad" data-i18n="grace.retry.failed">Falló</span>
+              </div>
+              <div class="retry" data-s="skipped">
+                <span class="retry__dot" aria-hidden="true">3</span>
+                <div><div class="retry__t">21 dic · día 3 <span class="chip chip--muted" data-i18n="grace.retry.moved">corrido del domingo</span></div><div class="retry__m" data-i18n="grace.retry.d3">Rechazado · mismo motivo</div></div>
+                <span class="chip chip--bad" data-i18n="grace.retry.failed">Falló</span>
+              </div>
+              <div class="retry" data-s="next">
+                <span class="retry__dot" aria-hidden="true">7</span>
+                <div><div class="retry__t">24 dic · día 7 <span class="chip chip--info" data-i18n="grace.retry.last">último intento</span></div><div class="retry__m" data-i18n="grace.retry.d7">Si falla, el 25 la cuenta se suspende</div></div>
+                <span class="chip chip--warn" data-i18n="grace.retry.next">Programado</span>
+              </div>
+            </div>
+            <p class="annot" style="margin-top:12px" data-i18n="grace.retry.note">La fecha que se muestra es la del reintento real, no «en 3 días»: si el día cae domingo o feriado, se corre al siguiente hábil y la pantalla dice la fecha corrida.</p>
+          </section>
+        </div>
+
+        <div class="stack">
+          <section class="card" aria-labelledby="then-h">
+            <div class="card__head"><h2 id="then-h" data-i18n="grace.then.h">Si no se resuelve antes del 25</h2></div>
+            <ul class="list">
+              <li data-i18n="grace.then.1">La cuenta queda suspendida; no es el plan Gratis.</li>
+              <li data-i18n="grace.then.2">Se conservan reservas agendadas, fichas y comprobantes: nada se borra.</li>
+              <li data-i18n="grace.then.3">La agenda y las fichas se pueden exportar antes de que pase.</li>
+              <li data-i18n="grace.then.4">Para volver se inscribe una tarjeta y se paga el período; no hay prueba nueva.</li>
+            </ul>
+            <button class="btn btn-outline btn-sm btn-block" type="button" style="margin-top:14px" data-i18n="grace.then.export">Exportar mis datos</button>
+          </section>
+
+          <section class="card card--flat" aria-labelledby="copy-h">
+            <div class="card__head"><h2 id="copy-h" data-i18n="grace.copy.h">Degradado no es suspendido</h2></div>
+            <table class="kv">
+              <tbody>
+                <tr><th data-i18n="grace.copy.degraded">Degradado</th><td data-i18n="grace.copy.degradedV">nunca pagó</td></tr>
+                <tr><th data-i18n="grace.copy.grace">En gracia</th><td data-i18n="grace.copy.graceV">pagó, falló el reintento</td></tr>
+                <tr><th data-i18n="grace.copy.suspended">Suspendido</th><td data-i18n="grace.copy.suspendedV">se agotó la gracia</td></tr>
+              </tbody>
+            </table>
+            <p class="annot" style="margin-top:12px" data-i18n="grace.copy.note">Los tres usan copy distinto y nunca el mismo banner: «tu prueba venció» no describe a alguien que pagó.</p>
+          </section>
+
+          <section class="card card--flat" aria-labelledby="role-h">
+            <div class="card__head"><h2 id="role-h" data-i18n="grace.role.h">Quién ve los botones</h2></div>
+            <p class="small" data-i18n="grace.role.body">Owner y billing ven «Pagar ahora» y «Cambiar tarjeta». Admin local y profesional ven el mismo aviso, sin acciones de cobro y con el contacto del owner.</p>
+            <p class="annot" style="margin-top:10px" data-i18n="grace.role.note">Hoy ningún rol se distingue en Facturación: el 402 llega igual a todos.</p>
+          </section>
+        </div>
+      </div>
+
+      <h2 class="overline" style="margin-top:4px" data-i18n="grace.states.h">Estados de la gracia</h2>
+      <div class="frames">
+        <div class="frame">
+          <h4 data-i18n="grace.st.paying">Pagando</h4>
+          <p data-i18n="grace.st.payingB">Botón bloqueado con «Procesando el pago». Si el usuario recarga, la pantalla consulta el estado antes de ofrecer reintentar.</p>
+          <span class="chip chip--info" data-i18n="grace.st.payingTag">idempotente</span>
+        </div>
+        <div class="frame">
+          <h4 data-i18n="grace.st.ok">Pago aprobado</h4>
+          <p data-i18n="grace.st.okB">El banner pasa a verde: «Pago recibido. Tu próximo cobro es el 17 de enero». La gracia desaparece del panel.</p>
+          <span class="chip chip--ok" data-i18n="grace.st.okTag">renewed</span>
+        </div>
+        <div class="frame">
+          <h4 data-i18n="grace.st.declined">Tarjeta nueva también rechazada</h4>
+          <p data-i18n="grace.st.declinedB">Mismo camino, sin culpar al usuario: motivo del banco, nuevo intento permitido y aviso de que quedan 3 días.</p>
+          <span class="chip chip--bad" data-i18n="grace.st.declinedTag">reintento</span>
+        </div>
+        <div class="frame">
+          <h4 data-i18n="grace.st.suspended">Suspensión (402)</h4>
+          <p data-i18n="grace.st.suspendedB">El diálogo 402 existente, con el motivo y la fecha del último intento dentro. Hoy no dice por qué falló.</p>
+          <span class="chip chip--warn" data-i18n="grace.st.suspendedTag">402</span>
+        </div>
+      </div>
+
+      <p class="annot" style="max-width:88ch" data-i18n="grace.contract">Contrato real: <code>grace_until</code> viaja solo en <code>past_due</code> y el motivo sale de <code>last_payment.failure_code</code>. No existen <code>next_retry_at</code>, <code>attempts[]</code> ni un endpoint de «pagar ahora»: la tabla de reintentos y el pago manual quedan diseñados, sin backend. Cambiar la tarjeta depende de <code>replace_payment_method_id</code>, diferido.</p>
+    </div>
+  </main>
+</div>
+<script>
+document.getElementById('keys').addEventListener('change', function (e) {
+  document.documentElement.classList.toggle('show-keys', e.target.checked);
+});
+</script>
+</body>
+</html>

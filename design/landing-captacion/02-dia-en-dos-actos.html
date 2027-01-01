@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Dirección B — El día en dos actos</title>
+<style>
+:root{
+--bw-900:#012663;--bw-600:#083d96;--bw-500:#0b3d95;--bw-300:#046af4;--bw-100:#dbeafe;--bw-50:#f0f6ff;
+--surface-ground:#f0f5ff;--surface-card:#ffffff;--surface-border:#e5e7eb;--bw-surface-muted:#f3f4f6;
+--text-color:#1a2744;--text-color-secondary:#6b7280;--text-heading:#111827;--bw-text-on-brand:#ffffff;
+--bw-payment-paid:#1FB27C;--bw-payment-unpaid:#FD8991;--bw-chip-text-danger:#991b1b;--bw-chip-text-success:#166534;--bw-chip-text-primary:#0b3d95;
+--wa-out:#dcf8c6;--wa-in:#f0f0f0;
+--bw-radius-sm:4px;--bw-radius-md:6px;--bw-radius-lg:8px;--bw-radius-xl:12px;--bw-radius-pill:999px;
+--bw-text-2xs:.6875rem;--bw-text-xs:.75rem;--bw-text-sm:.875rem;--bw-text-base:1rem;--bw-text-lg:1.125rem;--bw-text-xl:1.25rem;--bw-text-2xl:1.5rem;--bw-text-3xl:1.875rem;--bw-text-4xl:2.25rem;
+--bw-control-height:2.5rem;--bw-shadow-card:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+--font:'Roboto',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--font);background:var(--surface-ground);color:var(--text-color);font-size:var(--bw-text-base);line-height:1.55}
+h1,h2,h3,h4,p{margin:0}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--bw-300);outline-offset:2px}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 32px;background:var(--surface-card);border-bottom:1px solid var(--surface-border);max-width:none}
+.nav__brand{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--bw-900);text-decoration:none}
+.nav__brand i{width:28px;height:28px;border-radius:6px;background:var(--bw-900);color:#fff;display:grid;place-items:center;font-style:normal;font-size:11px}
+.nav__acts{display:flex;align-items:center;gap:14px;font-size:var(--bw-text-sm)}
+.nav__acts a{color:var(--text-color-secondary);text-decoration:none}
+.btn{height:var(--bw-control-height);padding:0 18px;border-radius:var(--bw-radius-md);display:inline-flex;align-items:center;font-weight:500;font-size:var(--bw-text-sm);text-decoration:none;border:1px solid transparent}
+.btn--primary{background:var(--bw-300);color:var(--bw-text-on-brand)}
+.btn--lg{height:3rem;padding:0 26px;font-size:var(--bw-text-base)}
+.hero{padding:72px 32px 48px;text-align:center;background:linear-gradient(180deg,var(--bw-50),var(--surface-ground))}
+h1{font-size:var(--bw-text-4xl);font-weight:700;color:var(--text-heading);letter-spacing:-.02em;max-width:20ch;margin:14px auto 14px;line-height:1.12}
+.hero p{font-size:var(--bw-text-lg);color:var(--text-color-secondary);max-width:52ch;margin:0 auto 26px}
+.trial-note{font-size:var(--bw-text-xs);color:var(--text-color-secondary);margin-top:12px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 32px}
+h2{font-size:var(--bw-text-2xl);font-weight:700;color:var(--text-heading);letter-spacing:-.01em;margin-bottom:10px}
+/* dos actos */
+.acts{display:grid;grid-template-columns:1fr 64px 1fr;gap:0;align-items:stretch;padding:56px 0 64px}
+.act{display:grid;gap:14px;align-content:start}
+.act__k{font-size:var(--bw-text-2xs);text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.act--hoy .act__k{color:var(--bw-chip-text-danger)}
+.act--bw .act__k{color:var(--bw-chip-text-success)}
+.act h3{font-size:var(--bw-text-lg);font-weight:600;color:var(--text-heading)}
+.act p{font-size:var(--bw-text-sm);color:var(--text-color-secondary)}
+.mess{display:grid;gap:6px;background:var(--wa-in);border:1px solid var(--surface-border);border-radius:var(--bw-radius-lg);padding:12px;font-size:12px;line-height:1.4}
+.mess .m{max-width:88%;padding:7px 10px;border-radius:9px;background:#fff;border:1px solid var(--surface-border);color:#333}
+.mess .m--alert{background:color-mix(in srgb,var(--bw-payment-unpaid) 14%,#fff);border-color:color-mix(in srgb,var(--bw-payment-unpaid) 40%,var(--surface-border));color:var(--bw-chip-text-danger);font-weight:500}
+.mess .m--ok{background:var(--wa-out);border-color:#b8e0b0}
+.mess .clock{font-size:var(--bw-text-2xs);color:var(--text-color-secondary);font-weight:600}
+.arrow{display:grid;place-items:center;font-size:34px;color:var(--bw-300);font-weight:700}
+/* agenda que se llena */
+.agenda{background:var(--surface-card);border:1px solid var(--surface-border);border-radius:var(--bw-radius-xl);box-shadow:var(--bw-shadow-card);overflow:hidden}
+.agenda__head{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:var(--bw-900);color:#fff;font-size:var(--bw-text-sm)}
+.slot{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 16px;border-top:1px solid var(--surface-border);font-size:var(--bw-text-sm)}
+.slot time{font-weight:600;color:var(--bw-500);font-variant-numeric:tabular-nums}
+.slot .who b{display:block;color:var(--text-heading)}
+.slot .who span{color:var(--text-color-secondary);font-size:var(--bw-text-xs)}
+.slot .src{font-size:var(--bw-text-2xs);padding:2px 8px;border-radius:var(--bw-radius-pill);background:var(--bw-100);color:var(--bw-chip-text-primary);white-space:nowrap}
+.slot .src--wa{background:color-mix(in srgb,var(--bw-payment-paid) 16%,#fff);color:var(--bw-chip-text-success)}
+.slot .paid{font-size:var(--bw-text-xs);color:var(--bw-chip-text-success);font-weight:600}
+/* bandas */
+.band{padding:26px 0;background:var(--bw-50);border-block:1px solid var(--surface-border)}
+.band__in{display:flex;gap:32px;justify-content:center;flex-wrap:wrap}
+.band__item{text-align:center}
+.band__item b{display:block;font-size:var(--bw-text-2xl);color:var(--bw-900);font-variant-numeric:tabular-nums}
+.band__item span{font-size:var(--bw-text-xs);color:var(--text-color-secondary)}
+.band__item .src{display:block;font-size:var(--bw-text-2xs);color:var(--text-color-secondary);opacity:.7;margin-top:2px}
+/* secciones genéricas */
+.sec{padding:64px 0}
+.sec p.sub{color:var(--text-color-secondary);max-width:60ch}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:36px}
+.box{background:var(--surface-card);border:1px solid var(--surface-border);border-radius:var(--bw-radius-xl);box-shadow:var(--bw-shadow-card);padding:22px}
+.box h3{font-size:var(--bw-text-lg);font-weight:600;color:var(--text-heading);margin-bottom:8px}
+.box p{font-size:var(--bw-text-sm);color:var(--text-color-secondary)}
+/* pricing */
+.plans{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:36px}
+.plan{background:var(--surface-card);border:1px solid var(--surface-border);border-radius:var(--bw-radius-xl);padding:20px}
+.plan--rec{border-color:var(--bw-300);box-shadow:inset 0 0 0 1px var(--bw-300)}
+.plan h3{font-size:var(--bw-text-base);font-weight:600;margin-bottom:6px}
+.plan .amount{font-size:var(--bw-text-2xl);font-weight:700;color:var(--text-heading);font-variant-numeric:tabular-nums}
+.plan .per{font-size:var(--bw-text-2xs);color:var(--text-color-secondary)}
+.close{background:var(--bw-900);color:#fff;padding:60px 32px;text-align:center}
+.close h2{color:#fff}
+.close p{color:#9fc0f5;max-width:52ch;margin:10px auto 24px}
+.trial-note{font-size:var(--bw-text-xs);color:#9fc0f5;margin-top:12px}
+.footer{background:#011840;color:rgba(255,255,255,.6);padding:26px 32px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:var(--bw-text-xs)}
+@media (max-width:1100px){.acts{grid-template-columns:1fr}.arrow{padding:14px 0;transform:rotate(90deg)}.grid,.plans{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <a class="nav__brand" href="#"><i>BW</i>Bookwise</a>
+  <div class="nav__acts">
+    <a href="#precios">Precios</a>
+    <a href="/login">Iniciar sesión</a>
+    <a class="btn btn--primary" href="/register">Comenzar prueba gratis</a>
+  </div>
+</header>
+
+<section class="hero">
+  <h1>El mismo día, con y sin Bookwise</h1>
+  <p>Más abajo está tu jornada real: la de las planillas y la del agente que agenda y recuerda solo. La prueba corre 7 días con los cupos completos y sin tarjeta.</p>
+  <a class="btn btn--primary btn--lg" href="/register">Comenzar prueba gratis</a>
+  <p class="trial-note">Sin tarjeta · tus datos quedan si después se activa · baja al final del período</p>
+</section>
+
+<div class="wrap">
+  <div class="acts">
+    <div class="act act--hoy">
+      <span class="act__k">Hoy · a mano</span>
+      <h3>La tarde se va en mensajes</h3>
+      <div class="mess">
+        <span class="clock">17:40</span>
+        <div class="m">“¿Tienen hora mañana?” — queda sin respuesta</div>
+        <div class="m m--alert">El paciente no llegó y el hueco se descubrió recién a las 16:00</div>
+        <div class="m m--alert">Cuadrar la caja con el cuaderno: $31.990 que no aparecen</div>
+      </div>
+      <p>Cada mensaje, cada confirmación y cada cobro pasa por una persona. La agenda queda llena de huecos que nadie vio venir.</p>
+    </div>
+
+    <div class="arrow" aria-hidden="true">→</div>
+
+    <div class="act act--bw">
+      <span class="act__k">Con Bookwise · solo atiende</span>
+      <h3>El mismo día, con la agenda llena</h3>
+      <div class="mess">
+        <span class="clock">17:40</span>
+        <div class="m m--ok">Agente: “Sí, mañana 10:00 con Ana. Reserva confirmada ✓”</div>
+        <div class="m m--ok">Recordatorio enviado a las 4 reservas de mañana</div>
+        <div class="m m--ok">Caja del día cuadrada: 6 pagos, $191.940 en la ficha</div>
+      </div>
+      <p>Las reservas entran de WhatsApp, Google o tu web y quedan en la agenda. Los pagos con Transbank, sin cruzar planillas.</p>
+    </div>
+  </div>
+
+  <div class="agenda" aria-label="Agenda real con reservas de distintos orígenes">
+    <div class="agenda__head"><span>Miércoles 18 de diciembre</span><span>5 reservas · 1 del agente</span></div>
+    <div class="slot"><time>09:00</time><div class="who"><b>Rocío Alarcón</b><span>Limpieza facial · 45 min</span></div><span class="src">Google</span><span class="paid">$31.990 pagado</span></div>
+    <div class="slot"><time>10:00</time><div class="who"><b>Sofía Rojas</b><span>Consulta · 30 min</span></div><span class="src src--wa">Agente WhatsApp</span><span class="paid">$19.000 pagado</span></div>
+    <div class="slot"><time>11:15</time><div class="who"><b>Matías Pérez</b><span>Evaluación · 45 min</span></div><span class="src">Web propia</span><span class="paid">pendiente</span></div>
+    <div class="slot"><time>15:00</time><div class="who"><b>Carla Coler</b><span>Manicure · 60 min</span></div><span class="src src--wa">Agente WhatsApp</span><span class="paid">$15.000 pagado</span></div>
+  </div>
+</div>
+
+<div class="band" style="margin-top:48px">
+  <div class="band__in">
+    <div class="band__item"><b>&lt;1 min</b><span>en responder cada WhatsApp</span><span class="src">agente 24/7</span></div>
+    <div class="band__item"><b>7 días</b><span>de prueba con los cupos completos</span><span class="src">sin tarjeta</span></div>
+    <div class="band__item"><b>0</b><span>planillas de caja al cierre</span><span class="src">Transbank integrado</span></div>
+  </div>
+</div>
+
+<section class="sec" style="max-width:1200px;margin:0 auto">
+  <h2>Lo que el agente resuelve y lo que no toca</h2>
+  <p class="sub">La IA trabaja con tus horarios y servicios reales. Cuando algo queda dudoso, lo deja en tu bandeja: la última palabra sigue siendo del negocio.</p>
+  <div class="grid">
+    <div class="box"><h3>Agenda por sí solo</h3><p>Propone horario, agenda y deja la ficha lista. Si el cliente duda, responde con tus reglas.</p></div>
+    <div class="box"><h3>Recuerda por el negocio</h3><p>Cada cita lleva recordatorio automático; al cancelar, el hueco se libera al instante para otra reserva.</p></div>
+    <div class="box"><h3>Cobra y cuadra</h3><p>Webpay y los pagos del mostrador en la misma caja. La ficha del cliente guarda cada pago, sin planillas.</p></div>
+  </div>
+</section>
+
+<section class="sec" id="precios" style="background:var(--surface-card);border-block:1px solid var(--surface-border)">
+  <div class="wrap">
+    <h2>Precios sin sorpresa</h2>
+    <p class="sub">Mensual en CLP con IVA incluido. La prueba corre 7 días sobre cualquier plan y al final se pide la tarjeta solo si se sigue.</p>
+    <div class="plans">
+      <div class="plan"><h3>Individual</h3><div class="amount">$13.990</div><span class="per">al mes</span></div>
+      <div class="plan"><h3>Básico</h3><div class="amount">$31.990</div><span class="per">al mes</span></div>
+      <div class="plan plan--rec"><h3>Premium</h3><div class="amount">$51.990</div><span class="per">al mes · el más elegido</span></div>
+      <div class="plan"><h3>Pro</h3><div class="amount">$228.990</div><span class="per">al mes</span></div>
+    </div>
+    <p class="annot" style="margin-top:12px">En la implementación los montos se leen de GET /api/v1/plans; la página no escribe precios.</p>
+  </div>
+</section>
+
+<section class="close">
+  <h2>Pruébalo con tu agenda real</h2>
+  <p>La prueba corre con los datos reales del negocio: sus servicios, sus horarios, sus pacientes. Nada se pierde si después se activa un plan.</p>
+  <a class="btn btn--primary btn--lg" href="/register" style="background:var(--bw-300)">Comenzar prueba gratis</a>
+  <p class="trial-note">7 días · sin tarjeta · baja al final del período</p>
+</section>
+
+<footer class="footer"><span>© 2026 Bookwise · Santiago de Chile</span><span>soporte@bookwise.cl · Privacidad · Términos</span></footer>
+
+</body>
+</html>

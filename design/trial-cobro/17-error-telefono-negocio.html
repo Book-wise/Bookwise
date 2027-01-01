@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Negocio · el teléfono ya está tomado (409 business_phone_taken)</title>
+<style>
+:root{
+--bw-900:#012663;--bw-600:#083d96;--bw-500:#0b3d95;--bw-300:#046af4;--bw-100:#dbeafe;
+--surface-ground:#f0f5ff;--surface-card:#ffffff;--surface-border:#e5e7eb;--bw-surface-muted:#f3f4f6;
+--text-color:#1a2744;--text-color-secondary:#6b7280;--text-heading:#111827;--text-label:#374151;--bw-text-on-brand:#ffffff;
+--bw-payment-paid:#1FB27C;--bw-payment-partial:#ECBE51;--bw-payment-unpaid:#FD8991;
+--bw-chip-text-success:#166534;--bw-chip-text-warning:#92400e;--bw-chip-text-danger:#991b1b;--bw-chip-text-primary:#0b3d95;--bw-chip-text-secondary:#374151;
+--bw-radius-sm:4px;--bw-radius-md:6px;--bw-radius-lg:8px;--bw-radius-xl:12px;--bw-radius-pill:999px;
+--bw-text-2xs:.6875rem;--bw-text-xs:.75rem;--bw-text-sm:.875rem;--bw-text-base:1rem;--bw-text-lg:1.125rem;--bw-text-xl:1.25rem;--bw-text-2xl:1.5rem;
+--bw-control-height:2.5rem;--bw-shadow-card:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+--link:var(--bw-500);
+--font:'Roboto',system-ui,-apple-system,'Segoe UI',sans-serif;--mono:ui-monospace,'SFMono-Regular','Menlo',monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--font);background:var(--surface-ground);color:var(--text-color);font-size:var(--bw-text-base);line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,p{margin:0}
+a{color:var(--link)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--bw-300);outline-offset:2px}
+.wrap{padding:28px 32px 56px;display:grid;gap:22px;max-width:1440px;margin:0 auto}
+.pagehead{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap}
+.overline{font-size:var(--bw-text-2xs);text-transform:uppercase;letter-spacing:.06em;font-weight:600;color:var(--bw-500)}
+.pagehead h1{font-size:var(--bw-text-2xl);font-weight:500;color:var(--text-heading);margin-top:4px}
+.lead{color:var(--text-color-secondary);font-size:var(--bw-text-sm);max-width:84ch;margin-top:6px}
+.keystoggle{display:inline-flex;align-items:center;gap:6px;font-size:var(--bw-text-xs);color:var(--text-color-secondary);cursor:pointer;border:1px solid var(--surface-border);border-radius:var(--bw-radius-pill);padding:4px 10px;background:var(--surface-card)}
+.keystoggle input{accent-color:var(--bw-300);margin:0}
+html.show-keys [data-i18n]::after{content:attr(data-i18n);font-family:var(--mono);font-size:9px;line-height:1.4;color:var(--bw-chip-text-primary);background:color-mix(in srgb,var(--bw-300) 12%,var(--surface-card));border:1px solid color-mix(in srgb,var(--bw-300) 26%,var(--surface-border));border-radius:var(--bw-radius-sm);padding:0 4px;margin-left:6px;vertical-align:middle;white-space:nowrap;letter-spacing:0;text-transform:none}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.shot{border:1px solid var(--surface-border);border-radius:var(--bw-radius-xl);overflow:hidden;background:var(--surface-card);box-shadow:var(--bw-shadow-card)}
+.shot__bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 14px;background:var(--bw-surface-muted);border-bottom:1px solid var(--surface-border);font-size:var(--bw-text-2xs);text-transform:uppercase;letter-spacing:.06em;color:var(--text-color-secondary);font-weight:600}
+.shot__body{padding:18px;display:grid;gap:14px;background:var(--surface-ground)}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:var(--bw-radius-pill);font-size:var(--bw-text-2xs);font-weight:500;white-space:nowrap;text-transform:none;letter-spacing:0}
+.chip .dot{width:6px;height:6px;border-radius:50%;flex:none}
+.chip--ok{background:color-mix(in srgb,var(--bw-payment-paid) 18%,var(--surface-card));color:var(--bw-chip-text-success)}
+.chip--warn{background:color-mix(in srgb,var(--bw-payment-partial) 18%,var(--surface-card));color:var(--bw-chip-text-warning)}
+.chip--bad{background:color-mix(in srgb,var(--bw-payment-unpaid) 18%,var(--surface-card));color:var(--bw-chip-text-danger)}
+.chip--muted{background:var(--bw-surface-muted);color:var(--bw-chip-text-secondary)}
+.chip--info{background:color-mix(in srgb,var(--bw-300) 12%,var(--surface-card));color:var(--bw-chip-text-primary)}
+.card{background:var(--surface-card);border:1px solid var(--surface-border);border-radius:var(--bw-radius-xl);box-shadow:var(--bw-shadow-card);padding:18px;display:grid;gap:14px}
+.steps{display:flex;align-items:center;gap:8px;font-size:var(--bw-text-2xs);color:var(--text-color-secondary)}
+.steps b{color:var(--text-heading);font-weight:600}
+.steps .sep{width:14px;height:1px;background:var(--surface-border)}
+.field{display:grid;gap:6px}
+.field > label{font-size:var(--bw-text-xs);font-weight:500;color:var(--text-label)}
+.control{height:var(--bw-control-height);border:1px solid var(--surface-border);border-radius:var(--bw-radius-md);padding:0 12px;display:flex;align-items:center;background:var(--surface-card);font-size:var(--bw-text-sm);color:var(--text-color)}
+.control[data-invalid]{border-color:color-mix(in srgb,var(--bw-payment-unpaid) 70%,var(--surface-border));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--bw-payment-unpaid) 45%,transparent)}
+.helper{font-size:var(--bw-text-xs);color:var(--text-color-secondary);line-height:1.4}
+.error{display:grid;grid-template-columns:16px minmax(0,1fr);gap:8px;font-size:var(--bw-text-xs);color:var(--bw-chip-text-danger);line-height:1.45}
+.error i{width:16px;height:16px;border-radius:var(--bw-radius-pill);display:grid;place-items:center;background:color-mix(in srgb,var(--bw-payment-unpaid) 22%,var(--surface-card));font-size:10px;font-style:normal;font-weight:700}
+.btn{height:var(--bw-control-height);padding:0 16px;border:1px solid transparent;border-radius:var(--bw-radius-md);font:inherit;font-size:var(--bw-text-sm);font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;background:transparent;color:var(--text-color);text-decoration:none}
+.btn-primary{background:linear-gradient(180deg,color-mix(in srgb,var(--bw-text-on-brand) 10%,transparent),transparent 60%),var(--bw-300);color:var(--bw-text-on-brand);box-shadow:0 1px 2px color-mix(in srgb,var(--bw-900) 22%,transparent),inset 0 1px 0 color-mix(in srgb,var(--bw-text-on-brand) 22%,transparent)}
+.btn-outline{background:var(--surface-card);border-color:var(--surface-border)}
+.btn-ghost{color:var(--link);border:0;height:auto;padding:6px 0;font-size:var(--bw-text-xs)}
+.btn[disabled]{background:var(--bw-surface-muted);color:var(--text-color-secondary);border-color:var(--surface-border);box-shadow:none;cursor:not-allowed}
+.acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding-top:12px;border-top:1px solid var(--surface-border)}
+.card h2{font-size:var(--bw-text-lg);font-weight:600;color:var(--text-heading)}
+.card p{font-size:var(--bw-text-sm);color:var(--text-color-secondary)}
+.kv{width:100%;border-collapse:collapse;font-size:var(--bw-text-sm)}
+.kv th{text-align:left;font-weight:400;color:var(--text-color-secondary);padding:7px 0;vertical-align:top;width:44%}
+.kv td{text-align:left;padding:7px 0;color:var(--text-color)}
+.kv tr + tr th,.kv tr + tr td{border-top:1px solid color-mix(in srgb,var(--surface-border) 60%,transparent)}
+.kv code,.annot code{font-family:var(--mono);font-size:10px;color:var(--bw-chip-text-secondary);background:var(--bw-surface-muted);border-radius:var(--bw-radius-sm);padding:1px 4px}
+ul.list{display:grid;gap:7px;margin:0;padding-left:16px;font-size:var(--bw-text-xs);color:var(--text-color-secondary);line-height:1.5}
+.cards2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:start}
+.annot{font-size:var(--bw-text-xs);color:var(--text-color-secondary);border-left:2px solid var(--surface-border);padding-left:10px;line-height:1.45;max-width:92ch}
+.muted{color:var(--text-color-secondary)}
+.small{font-size:var(--bw-text-xs)}
+@media (max-width:1100px){.dos,.cards2{grid-template-columns:minmax(0,1fr)}.wrap{padding:16px 14px 40px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="pagehead">
+    <div>
+      <div class="overline" data-i18n="tel.overline">Negocio · un solo código nuevo</div>
+      <h1 data-i18n="tel.h1">El teléfono ya está tomado: error en el campo, no en un toast</h1>
+      <p class="lead" data-i18n="tel.lead">PATCH del negocio y alta de onboarding comparten la misma regla: un número que ya usa otro negocio devuelve 409. El error se queda pegado al campo, el resto del formulario no se limpia y el copy no revela de quién es el número.</p>
+    </div>
+    <label class="keystoggle"><input type="checkbox" id="keys" /> <span data-i18n="common.i18n.toggle">Ver claves i18n</span></label>
+  </div>
+
+  <div class="dos">
+    <!-- A · onboarding -->
+    <div class="shot">
+      <div class="shot__bar"><span data-i18n="tel.a">A · Onboarding, paso del negocio</span><span class="chip chip--bad">409</span></div>
+      <div class="shot__body">
+        <div class="card">
+          <div class="steps"><b data-i18n="tel.step1">Datos del negocio</b><span class="sep"></span><span data-i18n="tel.step2">Plan</span><span class="sep"></span><span data-i18n="tel.step3">Listo</span></div>
+
+          <div class="field">
+            <label data-i18n="tel.name">Nombre del negocio</label>
+            <div class="control">Clínica Andes</div>
+          </div>
+
+          <div class="field">
+            <label data-i18n="tel.phone">Teléfono del negocio</label>
+            <div class="control" data-invalid="1" aria-invalid="true">+56 9 8765 4321</div>
+            <div class="error"><i aria-hidden="true">!</i><span data-i18n="tel.err">Ese teléfono ya está registrado en otra cuenta. Se puede usar otro número o escribir a soporte@bookwise.cl.</span></div>
+            <span class="helper" data-i18n="tel.helper">Se usa para los avisos del negocio y para el asistente de WhatsApp.</span>
+          </div>
+
+          <div class="field">
+            <label data-i18n="tel.email">Correo del negocio</label>
+            <div class="control">contacto@clinicaandes.cl</div>
+            <span class="helper" data-i18n="tel.emailHelp">Acá llegan los avisos de cobro y los comprobantes.</span>
+          </div>
+
+          <div class="acts">
+            <button class="btn btn-primary" type="button" data-i18n="tel.retry">Reintentar con otro número</button>
+            <button class="btn btn-ghost" type="button" data-i18n="tel.back">Volver al paso anterior</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- B · edición del negocio -->
+    <div class="shot">
+      <div class="shot__bar"><span data-i18n="tel.b">B · Configuraciones › Negocio, edición</span><span class="chip chip--bad">409</span></div>
+      <div class="shot__body">
+        <div class="card">
+          <div class="steps"><b data-i18n="tel.edit">Editar negocio</b><span class="sep"></span><span class="chip chip--muted" data-i18n="tel.saved">cambios sin guardar</span></div>
+
+          <div class="field">
+            <label data-i18n="tel.phone">Teléfono del negocio</label>
+            <div class="control" data-invalid="1" aria-invalid="true">+56 9 8765 4321</div>
+            <div class="error"><i aria-hidden="true">!</i><span data-i18n="tel.err">Ese teléfono ya está registrado en otra cuenta. Se puede usar otro número o escribir a soporte@bookwise.cl.</span></div>
+            <span class="helper" data-i18n="tel.helperEdit">Al cambiarlo, el asistente de WhatsApp queda sin verificar hasta que Bookwise confirme el número nuevo.</span>
+          </div>
+
+          <div class="field">
+            <label data-i18n="tel.address">Dirección</label>
+            <div class="control">Av. Providencia 1234, Santiago</div>
+          </div>
+
+          <div class="acts">
+            <button class="btn btn-primary" type="button" disabled data-i18n="tel.save">Guardar cambios</button>
+            <button class="btn btn-outline" type="button" data-i18n="tel.cancel">Cancelar</button>
+          </div>
+          <p class="small muted" data-i18n="tel.saveWhy">Guardar queda bloqueado mientras el campo tenga el error: el resto de los cambios se conserva en pantalla.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cards2">
+    <div class="card">
+      <h2 data-i18n="tel.contractH">Qué dice la API, exacto</h2>
+      <table class="kv">
+        <tbody>
+          <tr><th data-i18n="tel.c.status">Código</th><td><code>409</code> <code>business_phone_taken</code></td></tr>
+          <tr><th data-i18n="tel.c.detail">Detail</th><td data-i18n="tel.c.detailV">«That phone number already belongs to another business.»</td></tr>
+          <tr><th data-i18n="tel.c.body">Cuerpo</th><td><code>{ error, detail }</code></td></tr>
+          <tr><th data-i18n="tel.c.reveal">Revela el dueño</th><td data-i18n="tel.c.revealV">No: ni nombre, ni id, ni cuenta</td></tr>
+          <tr><th data-i18n="tel.c.other">Otros duplicados</th><td data-i18n="tel.c.otherV">No existen: no hay códigos para RUT ni para correo. No inventarlos.</td></tr>
+        </tbody>
+      </table>
+      <p class="annot" data-i18n="tel.contractNote">El copy del campo está en español neutro; el <code>detail</code> de la API viene en inglés y no se muestra al usuario. El front traduce por <code>error</code>, nunca por el texto.</p>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="tel.outH">Fuera de alcance, a propósito</h2>
+      <ul class="list">
+        <li data-i18n="tel.out1"><b>Estado del canal / WhatsApp:</b> no existe ningún campo que exponga la verificación del número. La forma propuesta (<code>agent_channel</code>) no está aprobada, así que no se diseña ningún indicador de «sin verificar» en el negocio.</li>
+        <li data-i18n="tel.out2"><b>Aviso proactivo del canal:</b> sin campo, no hay pantalla. Cuando exista se diseña aparte.</li>
+        <li data-i18n="tel.out3">El helper de la pantalla B menciona que el canal queda sin verificar porque es la consecuencia conocida del cambio de número, pero no se pinta ningún estado: sólo texto informativo.</li>
+      </ul>
+    </div>
+  </div>
+
+  <p class="annot" data-i18n="tel.note">Regla de interacción: el 409 no vacía el formulario ni cierra el paso. El usuario ya escribió nombre, correo y dirección; perderlo por un número repetido convierte un error recuperable en abandono del onboarding.</p>
+</div>
+<script>
+document.getElementById('keys').addEventListener('change', function (e) {
+  document.documentElement.classList.toggle('show-keys', e.target.checked);
+});
+</script>
+</body>
+</html>

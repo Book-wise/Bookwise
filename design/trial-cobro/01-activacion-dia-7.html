@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Activación día 7 — plan recomendado, periodo y tarjeta</title>
+<style>
+:root{
+--sidebar-text-active:#ffffff;
+--bw-900:#012663;--bw-800:#042661;--bw-700:#0a2862;--bw-600:#083d96;--bw-500:#0b3d95;--bw-400:#0e3b8b;
+--bw-300:#046af4;--bw-200:#60a7f0;--bw-100:#dbeafe;--bw-50:#f0f6ff;
+--surface-ground:#f0f5ff;--surface-card:#ffffff;--surface-border:#e5e7eb;--bw-surface-muted:#f3f4f6;
+--text-color:#1a2744;--text-color-secondary:#6b7280;--text-heading:#111827;--text-label:#374151;--bw-text-on-brand:#ffffff;
+--bw-payment-paid:#1FB27C;--bw-payment-partial:#ECBE51;--bw-payment-unpaid:#FD8991;
+--bw-chip-text-success:#166534;--bw-chip-text-warning:#92400e;--bw-chip-text-danger:#991b1b;--bw-chip-text-primary:#0b3d95;--bw-chip-text-secondary:#374151;
+--bw-radius-sm:4px;--bw-radius-md:6px;--bw-radius-lg:8px;--bw-radius-xl:12px;--bw-radius-pill:999px;
+--bw-space-xs:.25rem;--bw-space-sm:.5rem;--bw-space-md:1rem;--bw-space-lg:1.5rem;--bw-space-xl:2rem;
+--bw-text-2xs:.6875rem;--bw-text-xs:.75rem;--bw-text-sm:.875rem;--bw-text-base:1rem;--bw-text-lg:1.125rem;--bw-text-xl:1.25rem;--bw-text-2xl:1.5rem;--bw-text-3xl:1.875rem;
+--bw-control-height:2.5rem;--bw-shadow-card:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+--bw-transition-fast:.15s;--bw-transition-base:.2s;
+--link:var(--bw-500);
+--font:'Roboto',system-ui,-apple-system,'Segoe UI',sans-serif;--mono:ui-monospace,'SFMono-Regular','Menlo',monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--font);background:var(--surface-ground);color:var(--text-color);font-size:var(--bw-text-base);line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,p{margin:0}
+a{color:var(--link)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--bw-300);outline-offset:2px}
+.app{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}
+.sidebar{background:linear-gradient(180deg,var(--bw-900),var(--bw-600));color:rgba(255,255,255,.68);padding:16px 12px;display:flex;flex-direction:column;gap:2px;font-size:var(--bw-text-sm)}
+.brand{display:flex;align-items:center;gap:8px;color:var(--sidebar-text-active);font-weight:600;padding:4px 8px 16px;font-size:var(--bw-text-base)}
+.brand i{width:26px;height:26px;border-radius:var(--bw-radius-md);background:var(--bw-300);display:grid;place-items:center;font-size:.6875rem;font-style:normal;font-weight:700}
+.nav a{display:block;padding:8px 10px;border-radius:var(--bw-radius-md);color:inherit;text-decoration:none;border-left:2px solid transparent}
+.nav a:hover{background:rgba(255,255,255,.08);color:var(--sidebar-text-active)}
+.nav a[aria-current]{background:rgba(255,255,255,.14);color:var(--sidebar-text-active);border-left-color:var(--bw-300)}
+.shop{margin-top:auto;padding:10px;border-radius:var(--bw-radius-md);background:rgba(255,255,255,.08);font-size:var(--bw-text-xs);line-height:1.35}
+.shop b{display:block;color:var(--sidebar-text-active);font-weight:500}
+.chrome{position:sticky;top:0;z-index:5}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 24px;border-bottom:1px solid var(--surface-border);background:var(--surface-card)}
+.topbar h2{font-size:var(--bw-text-lg);font-weight:500;color:var(--text-heading)}
+.crumb{font-size:var(--bw-text-xs);color:var(--text-color-secondary)}
+.who{display:flex;align-items:center;gap:8px;font-size:var(--bw-text-sm)}
+.avatar{width:28px;height:28px;border-radius:var(--bw-radius-pill);background:var(--bw-100);color:var(--bw-chip-text-primary);display:grid;place-items:center;font-size:var(--bw-text-xs);font-weight:600}
+.keystoggle{display:inline-flex;align-items:center;gap:6px;font-size:var(--bw-text-xs);color:var(--text-color-secondary);cursor:pointer;border:1px solid var(--surface-border);border-radius:var(--bw-radius-pill);padding:4px 10px;background:var(--surface-card)}
+.keystoggle input{accent-color:var(--bw-300);margin:0}
+html.show-keys [data-i18n]::after{content:attr(data-i18n);font-family:var(--mono);font-size:9px;line-height:1.4;color:var(--bw-chip-text-primary);background:color-mix(in srgb,var(--bw-300) 12%,var(--surface-card));border:1px solid color-mix(in srgb,var(--bw-300) 26%,var(--surface-border));border-radius:var(--bw-radius-sm);padding:0 4px;margin-left:6px;vertical-align:middle;white-space:nowrap;letter-spacing:0;text-transform:none}
+.content{padding:24px 32px 56px;display:grid;gap:20px}
+.pagehead{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.overline{font-size:var(--bw-text-2xs);text-transform:uppercase;letter-spacing:.06em;font-weight:600;color:var(--bw-500)}
+html.show-keys .overline{color:var(--bw-chip-text-primary)}
+.pagehead h1{font-size:var(--bw-text-2xl);font-weight:500;color:var(--text-heading);margin-top:4px}
+.lead{color:var(--text-color-secondary);font-size:var(--bw-text-sm);max-width:62ch;margin-top:6px}
+.legend{display:flex;align-items:center;gap:8px;font-size:var(--bw-text-xs);color:var(--text-color-secondary);border-left:2px solid var(--surface-border);padding-left:10px}
+.cols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start}
+.card{background:var(--surface-card);border:1px solid var(--surface-border);border-radius:var(--bw-radius-xl);box-shadow:var(--bw-shadow-card);padding:20px}
+.card--flat{box-shadow:none}
+.stack{display:grid;gap:16px}
+.card__head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}
+.card__head h2{font-size:var(--bw-text-lg);font-weight:600;color:var(--text-heading)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:var(--bw-radius-pill);font-size:var(--bw-text-xs);font-weight:500;white-space:nowrap}
+.chip .dot{width:7px;height:7px;border-radius:50%;flex:none}
+.chip--ok{background:color-mix(in srgb,var(--bw-payment-paid) 18%,var(--surface-card));color:var(--bw-chip-text-success)}
+.chip--warn{background:color-mix(in srgb,var(--bw-payment-partial) 18%,var(--surface-card));color:var(--bw-chip-text-warning)}
+.chip--bad{background:color-mix(in srgb,var(--bw-payment-unpaid) 18%,var(--surface-card));color:var(--bw-chip-text-danger)}
+.chip--muted{background:var(--bw-surface-muted);color:var(--bw-chip-text-secondary)}
+.api{display:inline-flex;align-items:center;gap:4px;font-family:var(--mono);font-size:9px;letter-spacing:.02em;color:var(--bw-chip-text-primary);background:color-mix(in srgb,var(--bw-300) 10%,var(--surface-card));border:1px solid color-mix(in srgb,var(--bw-300) 24%,var(--surface-border));border-radius:var(--bw-radius-sm);padding:1px 5px;white-space:nowrap;vertical-align:2px}
+.rec{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 14px;border-radius:var(--bw-radius-lg);background:color-mix(in srgb,var(--bw-300) 7%,var(--surface-card));border:1px solid color-mix(in srgb,var(--bw-300) 24%,var(--surface-border))}
+.rec__who{display:flex;align-items:center;gap:10px;font-size:var(--bw-text-sm)}
+.rec__who b{color:var(--text-heading);font-weight:600}
+.rec__badge{display:inline-flex;align-items:center;gap:6px;font-size:var(--bw-text-2xs);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--bw-chip-text-primary);background:var(--surface-card);border:1px solid color-mix(in srgb,var(--bw-300) 30%,var(--surface-border));border-radius:var(--bw-radius-pill);padding:3px 10px}
+.price{display:flex;align-items:baseline;gap:8px;margin:12px 0 2px;flex-wrap:wrap}
+.amount{font-size:var(--bw-text-3xl);font-weight:500;color:var(--text-heading);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.interval{font-size:var(--bw-text-sm);color:var(--text-color-secondary)}
+.taxline{font-size:var(--bw-text-xs);color:var(--text-color-secondary);font-variant-numeric:tabular-nums}
+.why{display:grid;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--surface-border)}
+.why__row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;font-size:var(--bw-text-sm);align-items:center}
+.why__bar{height:6px;border-radius:var(--bw-radius-pill);background:var(--bw-surface-muted);overflow:hidden;margin-top:4px}
+.why__bar span{display:block;height:100%;background:var(--bw-300);border-radius:inherit}
+.why__num{font-size:var(--bw-text-xs);color:var(--text-color-secondary);font-variant-numeric:tabular-nums}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
+.seg-opt{display:block;position:relative}
+.seg-opt input{position:absolute;opacity:0;width:1px;height:1px}
+.seg-body{display:grid;gap:2px;padding:12px 14px;border:1px solid var(--surface-border);border-radius:var(--bw-radius-lg);background:var(--surface-card);cursor:pointer;transition:border-color var(--bw-transition-fast),background var(--bw-transition-fast)}
+.seg-opt input:checked + .seg-body{border-color:var(--bw-300);background:color-mix(in srgb,var(--bw-300) 6%,var(--surface-card));box-shadow:inset 0 0 0 1px var(--bw-300)}
+.seg-opt input:focus-visible + .seg-body{outline:2px solid var(--bw-300);outline-offset:2px}
+.seg-title{display:flex;align-items:center;gap:8px;font-size:var(--bw-text-sm);font-weight:600;color:var(--text-heading)}
+.seg-price{font-size:var(--bw-text-lg);color:var(--text-heading);font-variant-numeric:tabular-nums}
+.seg-note{font-size:var(--bw-text-xs);color:var(--text-color-secondary);font-variant-numeric:tabular-nums}
+.kv{width:100%;border-collapse:collapse;font-size:var(--bw-text-sm);font-variant-numeric:tabular-nums}
+.kv th{text-align:left;font-weight:400;color:var(--text-color-secondary);padding:6px 0;vertical-align:top;width:46%}
+.kv td{text-align:right;padding:6px 0;color:var(--text-color)}
+.kv tr + tr th,.kv tr + tr td{border-top:1px solid color-mix(in srgb,var(--surface-border) 60%,transparent)}
+.kv tr.total th,.kv tr.total td{border-top:1px solid var(--surface-border);font-weight:600;color:var(--text-heading);padding-top:10px}
+.consent{display:grid;grid-template-columns:16px minmax(0,1fr);gap:10px;font-size:var(--bw-text-xs);color:var(--text-color-secondary);margin-top:14px;line-height:1.5}
+.consent input{width:16px;height:16px;margin:2px 0 0;accent-color:var(--bw-300)}
+.consent b{color:var(--text-color);font-weight:500}
+.ver{font-family:var(--mono);font-size:9px;color:var(--text-color-secondary);background:var(--bw-surface-muted);border-radius:var(--bw-radius-sm);padding:1px 5px}
+.cta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px;padding-top:18px;border-top:1px solid var(--surface-border)}
+.btn{height:var(--bw-control-height);padding:0 16px;border:1px solid transparent;border-radius:var(--bw-radius-md);font:inherit;font-size:var(--bw-text-sm);font-weight:500;display:inline-flex;align-items:center;gap:8px;cursor:pointer;background:transparent;color:var(--text-color);text-decoration:none}
+.btn-primary{background:linear-gradient(180deg,color-mix(in srgb,var(--bw-text-on-brand) 10%,transparent),transparent 60%),var(--bw-300);color:var(--bw-text-on-brand);box-shadow:0 1px 2px color-mix(in srgb,var(--bw-900) 22%,transparent),inset 0 1px 0 color-mix(in srgb,var(--bw-text-on-brand) 22%,transparent)}
+.btn-outline{background:var(--surface-card);border-color:var(--surface-border)}
+.btn-ghost{color:var(--link);padding:0 8px}
+.btn[disabled]{background:var(--bw-surface-muted);color:var(--text-color-secondary);border-color:var(--surface-border);box-shadow:none;cursor:not-allowed}
+.btn-sm{height:2rem;padding:0 12px;font-size:var(--bw-text-xs)}
+.hint{font-size:var(--bw-text-xs);color:var(--text-color-secondary);display:flex;align-items:center;gap:6px}
+.list{display:grid;gap:10px;margin:0;padding:0;list-style:none;font-size:var(--bw-text-sm)}
+.list li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:8px;align-items:start}
+.list li::before{content:"";width:18px;height:18px;border-radius:var(--bw-radius-pill);margin-top:1px;background:color-mix(in srgb,var(--bw-300) 14%,var(--surface-card));border:1px solid color-mix(in srgb,var(--bw-300) 30%,var(--surface-border))}
+.list--keep li::before{background:color-mix(in srgb,var(--bw-payment-paid) 18%,var(--surface-card));border-color:color-mix(in srgb,var(--bw-payment-paid) 40%,var(--surface-border))}
+.list--lose li::before{background:color-mix(in srgb,var(--bw-payment-unpaid) 20%,var(--surface-card));border-color:color-mix(in srgb,var(--bw-payment-unpaid) 45%,var(--surface-border))}
+.rule{height:1px;background:var(--surface-border);margin:14px 0}
+.muted{color:var(--text-color-secondary)}
+.small{font-size:var(--bw-text-xs)}
+.frames{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.frame{border:1px dashed var(--surface-border);border-radius:var(--bw-radius-lg);background:var(--surface-card);padding:12px;display:grid;gap:10px;align-content:start;font-size:var(--bw-text-xs)}
+.frame h4{font-size:var(--bw-text-2xs);text-transform:uppercase;letter-spacing:.06em;color:var(--text-color-secondary);font-weight:600}
+.skel{height:10px;border-radius:var(--bw-radius-pill);background:linear-gradient(90deg,var(--bw-surface-muted),color-mix(in srgb,var(--surface-border) 60%,var(--bw-surface-muted)),var(--bw-surface-muted));background-size:200% 100%;animation:shine 1.6s linear infinite}
+.skel.w60{width:60%}.skel.w80{width:80%}.skel.h18{height:18px}
+@keyframes shine{from{background-position:200% 0}to{background-position:-200% 0}}
+.alert{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;padding:10px 12px;border-radius:var(--bw-radius-lg);border:1px solid;font-size:var(--bw-text-xs);line-height:1.45}
+.alert b{display:block;font-size:var(--bw-text-sm);font-weight:600;margin-bottom:2px}
+.alert--bad{background:color-mix(in srgb,var(--bw-payment-unpaid) 12%,var(--surface-card));border-color:color-mix(in srgb,var(--bw-payment-unpaid) 40%,var(--surface-border));color:var(--bw-chip-text-danger)}
+.alert--warn{background:color-mix(in srgb,var(--bw-payment-partial) 14%,var(--surface-card));border-color:color-mix(in srgb,var(--bw-payment-partial) 45%,var(--surface-border));color:var(--bw-chip-text-warning)}
+.alert--info{background:color-mix(in srgb,var(--bw-300) 7%,var(--surface-card));border-color:color-mix(in srgb,var(--bw-300) 28%,var(--surface-border));color:var(--bw-chip-text-primary)}
+.alert__icon{width:20px;height:20px;border-radius:var(--bw-radius-pill);display:grid;place-items:center;font-weight:700;background:color-mix(in srgb,currentColor 16%,var(--surface-card));font-size:11px}
+.annot{font-size:var(--bw-text-xs);color:var(--text-color-secondary);border-left:2px solid var(--surface-border);padding-left:10px;line-height:1.45}
+.annot code{font-family:var(--mono);font-size:10px;color:var(--bw-chip-text-secondary);background:var(--bw-surface-muted);border-radius:var(--bw-radius-sm);padding:1px 4px}
+@media (prefers-reduced-motion:reduce){.skel{animation:none}}
+.acct{display:inline-flex;align-items:center;gap:8px;padding:3px 8px 3px 3px;border:1px solid var(--surface-border);border-radius:var(--bw-radius-pill);background:var(--surface-card);color:var(--text-color);font-size:var(--bw-text-xs);cursor:pointer}
+.acct__sec{padding:1px 8px;border-radius:var(--bw-radius-pill);background:color-mix(in srgb,var(--bw-300) 14%,var(--surface-card));color:var(--bw-chip-text-primary);font-weight:600}
+.chev{color:var(--text-color-secondary);font-size:9px}
+
+@media (max-width:1100px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .sidebar{display:none}
+  .chrome{position:static}
+  .topbar{flex-wrap:wrap;gap:10px;padding:10px 14px}
+  .content,.wrap{padding:14px 14px 40px;max-width:none}
+  .cols,.grid2,.grid,.outcomes,.cards2,.cards3,.trio,.roles,.states,.frames{grid-template-columns:minmax(0,1fr)!important}
+  .pagehead{display:grid;gap:10px}
+  .seg{grid-template-columns:1fr}
+  .mail{width:100%}
+  .kv,.cmp,.matrix{display:block;overflow-x:auto}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><i>BW</i>Bookwise</div>
+    <nav class="nav">
+      <a href="#">Agenda</a>
+      <a href="#">Reservas</a>
+      <a href="#">Servicios</a>
+            <a href="#">Configuraciones</a>
+    </nav>
+    <div class="shop"><b>Clínica Andes</b>Kinesiología · 2 sucursales</div>
+  </aside>
+
+  <main>
+    <div class="chrome">
+      <header class="topbar">
+        <div>
+          <div class="crumb" data-i18n="common.billing.crumb">Facturación</div>
+          <h2 data-i18n="trial.activation.title">Activación de tu cuenta</h2>
+        </div>
+        <div style="display:flex;align-items:center;gap:14px">
+          <label class="keystoggle"><input type="checkbox" id="keys" /> <span data-i18n="common.i18n.toggle">Ver claves i18n</span></label>
+          <button class="acct" type="button"><span class="avatar">CF</span><span>Camila</span><span class="acct__sec" aria-current="page">Facturación</span><span class="chev" aria-hidden="true">▾</span></button><span class="chip chip--muted">owner</span>
+        </div>
+      </header>
+    </div>
+
+    <div class="content">
+      <div class="pagehead">
+        <div>
+          <div class="overline" data-i18n="trial.activation.step">Prueba gratuita · día 7 de 7</div>
+          <h1 data-i18n="trial.activation.h1">Tu prueba termina hoy: se elige cómo seguir</h1>
+          <p class="lead" data-i18n="trial.activation.lead">Hoy se cobra el primer periodo del plan elegido. El plan y el periodo se pueden cambiar ahora o después, desde Facturación. Tus sucursales, profesionales y reservas no se tocan.</p>
+        </div>
+        <div class="legend"><span class="api">api</span><span data-i18n="trial.activation.legend">Las cifras marcadas así se pintan desde <code>GET /api/v1/plans</code>; el front no las escribe.</span></div>
+      </div>
+
+      <div class="cols">
+        <div class="stack">
+          <!-- ===== recomendación + periodo ===== -->
+          <section class="card" aria-labelledby="rec-h">
+            <div class="rec">
+              <div class="rec__who">
+                <span class="rec__badge" data-i18n="trial.rec.badge">Recomendado para tu cuenta</span>
+                <span><b>Premium</b> · <span class="muted" data-i18n="trial.rec.basis">según tu uso de la semana</span></span>
+              </div>
+              <button class="btn btn-ghost btn-sm" type="button" data-i18n="trial.rec.why">Por qué este plan</button>
+            </div>
+
+            <div class="price">
+              <span class="amount">$51.990</span>
+              <span class="api">api</span>
+              <span class="interval" data-i18n="trial.price.perMonth">por mes</span>
+              <span class="chip chip--ok"><span class="dot" style="background:var(--bw-payment-paid)"></span><span data-i18n="trial.price.vatIncluded">IVA incluido</span></span>
+            </div>
+            <p class="taxline" data-i18n="trial.price.taxSplit">Neto $43.689 + IVA 19% $8.301</p>
+
+            <div class="why">
+              <div class="why__row">
+                <div>
+                  <div data-i18n="trial.use.locations">Sucursales creadas</div>
+                  <div class="why__bar"><span style="width:100%"></span></div>
+                </div>
+                <div class="why__num">2 de 2 <span class="api">api</span></div>
+              </div>
+              <div class="why__row">
+                <div>
+                  <div data-i18n="trial.use.professionals">Profesionales activos</div>
+                  <div class="why__bar"><span style="width:100%"></span></div>
+                </div>
+                <div class="why__num">3 de 3 <span class="api">api</span></div>
+              </div>
+              <div class="why__row">
+                <div>
+                  <div data-i18n="trial.use.bookings">Reservas en 7 días</div>
+                  <div class="why__bar"><span style="width:64%"></span></div>
+                </div>
+                <div class="why__num">78 <span class="api">api</span></div>
+              </div>
+              <p class="annot" data-i18n="trial.rec.reason">La prueba ya está en el tope de 2 sucursales y 3 profesionales, así que el próximo escalón no es «crecer»: es no perder cupo. Premium es el plan más barato que permite sumar una segunda sucursal y un cuarto profesional. Si se necesita más, el techo del catálogo es Pro (5 sucursales, 12 profesionales).</p>
+            </div>
+
+            <div class="rule"></div>
+
+            <div class="card__head">
+              <h2 id="rec-h" data-i18n="trial.period.h">Periodo</h2>
+              <span class="chip chip--muted" data-i18n="trial.period.fromOnboarding">Se eligió anual al crear la cuenta</span>
+            </div>
+
+            <div class="seg" role="radiogroup" aria-label="Periodo de cobro">
+              <label class="seg-opt">
+                <input type="radio" name="period" value="monthly" checked />
+                <span class="seg-body">
+                  <span class="seg-title" data-i18n="trial.period.monthly">Mensual</span>
+                  <span class="seg-price">$51.990</span>
+                  <span class="seg-note" data-i18n="trial.period.monthlyNote">por mes · IVA incluido · se cobra hoy</span>
+                </span>
+              </label>
+              <label class="seg-opt">
+                <input type="radio" name="period" value="yearly" />
+                <span class="seg-body">
+                  <span class="seg-title"><span data-i18n="trial.period.yearly">Anual</span> <span class="chip chip--ok"><span class="dot" style="background:var(--bw-payment-paid)"></span><span data-i18n="trial.period.free2">2 meses gratis</span></span></span>
+                  <span class="seg-price">$519.900</span>
+                  <span class="seg-note" data-i18n="trial.period.yearlyNote">por año · equivale a $43.325 al mes · IVA incluido</span>
+                </span>
+              </label>
+            </div>
+
+            <div class="cta">
+              <button class="btn btn-primary" type="button" id="activate">
+                <span data-i18n="trial.activation.cta">Inscribir tarjeta y activar</span>
+              </button>
+              <button class="btn btn-ghost" type="button" data-i18n="trial.activation.compare">Comparar los 4 planes</button>
+              <span class="hint" data-i18n="trial.activation.ctaHint">Un clic, un cobro: el botón se desactiva al enviar.</span>
+            </div>
+
+            <div class="consent">
+              <input type="checkbox" id="consent" checked />
+              <label for="consent">
+                <span data-i18n="trial.consent.text">Se autoriza el cobro automático de <b>$51.990 al mes</b> hasta que la suscripción se cancele, y el cargo inicial hoy. La renovación es automática y la baja se puede pedir en cualquier momento, igual de fácil que la activación.</span>
+                <br />
+                <span class="muted" data-i18n="trial.consent.record">Acepto T&amp;C</span> <span class="ver">v2026-12-01</span>
+                <span class="muted" data-i18n="trial.consent.stored">· la versión aceptada queda registrada con fecha, hora y usuario</span>
+              </label>
+            </div>
+          </section>
+
+          <!-- ===== desglose del primer cobro ===== -->
+          <section class="card card--flat" aria-labelledby="sum-h">
+            <div class="card__head">
+              <h2 id="sum-h" data-i18n="trial.summary.h">El primer cobro, en detalle</h2>
+              <span class="chip chip--muted" data-i18n="trial.summary.today">hoy</span>
+            </div>
+            <table class="kv">
+              <tbody>
+                <tr><th data-i18n="trial.summary.plan">Plan</th><td>Premium</td></tr>
+                <tr><th data-i18n="trial.summary.period">Periodo</th><td data-i18n="trial.summary.periodValue">1 mes (17 dic – 16 ene)</td></tr>
+                <tr><th data-i18n="trial.summary.net">Neto</th><td>$43.689</td></tr>
+                <tr><th data-i18n="trial.summary.vat">IVA 19%</th><td>$8.301</td></tr>
+                <tr class="total"><th data-i18n="trial.summary.total">Total a cobrar hoy</th><td>$51.990</td></tr>
+                <tr><th data-i18n="trial.summary.next">Próximo cobro</th><td>17 ene 2027</td></tr>
+              </tbody>
+            </table>
+            <p class="annot" style="margin-top:12px" data-i18n="trial.summary.note">El primer periodo corre desde hoy, no desde que empezó la prueba: los 7 días no se descuentan ni se suman.</p>
+          </section>
+        </div>
+
+        <!-- ===== columna derecha ===== -->
+        <div class="stack">
+          <section class="card" aria-labelledby="no-h">
+            <div class="card__head"><h2 id="no-h" data-i18n="trial.ifnot.h">Si la cuenta no se activa hoy</h2></div>
+            <p class="small muted" style="margin-bottom:12px" data-i18n="trial.ifnot.lead">Mañana el acceso no se pierde: la cuenta pasa al plan Gratis.</p>
+            <ul class="list list--keep">
+              <li data-i18n="trial.ifnot.keep1">Se conservan las sucursales, los profesionales, los servicios y las reservas ya agendadas.</li>
+              <li data-i18n="trial.ifnot.keep2">Se conservan las fichas clínicas, el historial de pagos y los datos fiscales.</li>
+            </ul>
+            <div class="rule"></div>
+            <ul class="list list--lose">
+              <li data-i18n="trial.ifnot.lose1">Máximo 10 reservas vivas por semana; al llegar al tope no se pueden crear más</li>
+              <li data-i18n="trial.ifnot.lose2">Reportes: los ya generados se abren, no se generan nuevos</li>
+              <li data-i18n="trial.ifnot.lose3">Recordatorios automáticos por correo y WhatsApp quedan en pausa.</li>
+            </ul>
+            <p class="annot" style="margin-top:12px" data-i18n="trial.ifnot.noBlock">No es una suspensión: la agenda sigue funcionando y los cupos de sucursales y profesionales no cambian. Lo que se termina es la prueba como permiso con fecha.</p>
+            <button class="btn btn-outline btn-sm" type="button" style="margin-top:14px" data-i18n="trial.ifnot.cta">Seguir en el plan Gratis</button>
+          </section>
+
+          <section class="card card--flat" aria-labelledby="data-h">
+            <div class="card__head"><h2 id="data-h" data-i18n="trial.data.h">Qué pasa con tus datos</h2></div>
+            <p class="small" data-i18n="trial.data.body">Activar no reinicia nada: se mantiene la misma base, la misma dirección y los mismos usuarios. Solo cambia el plan asignado y el estado de cobro.</p>
+            <p class="annot" style="margin-top:10px" data-i18n="trial.data.export">La agenda, las fichas y los comprobantes se pueden exportar desde Facturación en cualquier momento.</p>
+          </section>
+
+          <section class="card card--flat" aria-labelledby="how-h">
+            <div class="card__head"><h2 id="how-h" data-i18n="trial.how.h">Cómo se cobra</h2></div>
+            <ul class="list" style="gap:8px">
+              <li data-i18n="trial.how.card">La tarjeta se inscribe en Webpay y se vuelve a esta pantalla; la tarjeta no pasa por Bookwise.</li>
+              <li data-i18n="trial.how.recurring">El cobro se repite el día 17 de cada mes (o cada año) hasta que la suscripción se cancele.</li>
+              <li data-i18n="trial.how.fail">Si el cobro falla, avisamos y reintentamos a los días 1, 3 y 7 antes de suspender.</li>
+            </ul>
+            <div class="alert alert--info" style="margin-top:12px">
+              <span class="alert__icon">i</span>
+              <div>
+                <b data-i18n="trial.how.tzTitle">Cobro a las 09:00 de Santiago</b>
+                <span data-i18n="trial.how.tzBody">La fecha de cobro usa la zona America/Santiago. Si el día cae feriado, se reintenta el siguiente día hábil.</span>
+              </div>
+            </div>
+          </section>
+
+          <p class="annot" data-i18n="trial.rec.disclosure">La recomendación usa lo que se creó esta semana (sucursales, profesionales, reservas). No se usa para otra cosa y no se comparte. <a href="#">Privacidad</a></p>
+        </div>
+      </div>
+
+      <!-- ===== estados ===== -->
+      <h3 class="overline" style="margin-top:8px" data-i18n="trial.states.h">Estados de esta pantalla</h3>
+      <div class="frames">
+        <div class="frame">
+          <h4 data-i18n="trial.state.loading">Loading</h4>
+          <div class="skel w60 h18"></div>
+          <div class="skel w80"></div>
+          <div class="skel"></div>
+          <div class="skel w60"></div>
+          <button class="btn btn-primary btn-sm" type="button" disabled data-i18n="trial.state.loadingCta">Inscribir tarjeta y activar</button>
+          <p class="annot" data-i18n="trial.state.loadingNote">El CTA no se habilita hasta tener el catálogo: sin precios no se puede consentir.</p>
+        </div>
+        <div class="frame">
+          <h4 data-i18n="trial.state.error">Error de red</h4>
+          <div class="alert alert--bad">
+            <span class="alert__icon">!</span>
+            <div><b data-i18n="trial.state.errorTitle">No pudimos leer los precios</b><span data-i18n="trial.state.errorBody">No se muestra ningún monto: un precio inventado es peor que un error.</span></div>
+          </div>
+          <button class="btn btn-outline btn-sm" type="button" data-i18n="trial.state.retry">Reintentar</button>
+        </div>
+        <div class="frame">
+          <h4 data-i18n="trial.state.role">Sin permiso (rol)</h4>
+          <div class="alert alert--info">
+            <span class="alert__icon">i</span>
+            <div><b data-i18n="trial.state.roleTitle">Solo owner y billing pueden activar</b><span data-i18n="trial.state.roleBody">Se ve el estado de la prueba, sin precios ni acciones de cobro. Hay que avisarle a Camila (owner).</span></div>
+          </div>
+          <button class="btn btn-outline btn-sm" type="button" disabled data-i18n="trial.state.roleCta">Inscribir tarjeta y activar</button>
+        </div>
+        <div class="frame">
+          <h4 data-i18n="trial.state.overflow">Cupo sobre el plan más alto</h4>
+          <div class="alert alert--warn">
+            <span class="alert__icon">!</span>
+            <div><b data-i18n="trial.state.overflowTitle">Se declararon 7 sucursales</b><span data-i18n="trial.state.overflowBody">La prueba cubre 2 sucursales y el plan más alto 5. Lo declarado no habilita cupo: se guarda como dato del negocio, no como permiso. La activación se hace con el plan que se necesite; el resto se pide por correo a soporte.</span></div>
+          </div>
+          <a class="btn btn-outline btn-sm" href="mailto:soporte@bookwise.cl">soporte@bookwise.cl</a>
+        </div>
+      </div>
+
+      <div class="frames" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+        <div class="frame">
+          <h4 data-i18n="trial.state.submitting">Enviando (idempotente)</h4>
+          <button class="btn btn-primary btn-sm" type="button" disabled aria-busy="true"><span class="spin" style="width:14px;height:14px;border-width:2px;display:inline-block;border-radius:50%;border:2px solid var(--bw-100);border-top-color:var(--bw-300)"></span><span data-i18n="trial.state.submittingCta">Creando el cobro…</span></button>
+          <p class="annot" data-i18n="trial.state.submittingNote">Doble clic = segundo intento con el mismo <code>Idempotency-Key</code>. La pantalla no vuelve atrás.</p>
+        </div>
+        <div class="frame">
+          <h4 data-i18n="trial.state.conflict">409 · cobro ya en curso</h4>
+          <div class="alert alert--warn">
+            <span class="alert__icon">!</span>
+            <div><b data-i18n="trial.state.conflictTitle">Ya hay un cobro en proceso</b><span data-i18n="trial.state.conflictBody">Se inició hace 40 s. Hay que esperar el resultado antes de reintentar.</span></div>
+          </div>
+        </div>
+        <div class="frame">
+          <h4 data-i18n="trial.state.used">Prueba ya usada</h4>
+          <div class="alert alert--info">
+            <span class="alert__icon">i</span>
+            <div><b data-i18n="trial.state.usedTitle">Esta cuenta ya usó su prueba</b><span data-i18n="trial.state.usedBody">No hay 7 días nuevos (<code>trial_used_at</code>). Se activa pagando el primer periodo hoy.</span></div>
+          </div>
+        </div>
+      </div>
+
+      <p class="annot" style="max-width:80ch" data-i18n="trial.nav">Navegación: Facturación no está en el sidebar — se entra desde el menú de cuenta de la barra superior (<code>Cuenta ▾ · Facturación</code>). Por eso el sidebar sólo lista Agenda, Reservas, Servicios, Reportes y Configuraciones, y el marcado de la sección actual viaja en el menú de arriba.</p>
+
+      <p class="annot" style="max-width:80ch" data-i18n="trial.footnote">Contrato real (Bookwise-API): <code>GET /api/v1/subscription</code> devuelve <code>plan{slug,name,billing_interval,price_clp,net_clp,tax_clp,tax_rate,max_locations,max_profesionales}</code>, <code>next_billing_at</code>, <code>total_net_clp</code>/<code>total_tax_clp</code>/<code>total_price_clp</code> y <code>last_payment</code>. <code>trialing</code>, <code>trial_ends_at</code> y <code>trial_used_at</code> están en <code>develop</code> desde <code>56b2176</code>. La activación usa <code>POST /api/v1/subscription/checkout</code>. Los montos de esta pantalla son del catálogo real (13.990 / 31.990 / 51.990 / 228.990).</p>
+    </div>
+  </main>
+</div>
+<script>
+document.getElementById('keys').addEventListener('change', function (e) {
+  document.documentElement.classList.toggle('show-keys', e.target.checked);
+});
+document.getElementById('activate').addEventListener('click', function () {
+  this.disabled = true;
+  this.setAttribute('aria-busy', 'true');
+  this.innerHTML = '<span data-i18n="trial.state.submittingCta">Creando el cobro…</span>';
+  document.documentElement.classList.add('show-keys');
+});
+</script>
+</body>
+</html>
