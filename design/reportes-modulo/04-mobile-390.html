@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reportes · Mobile 390 · Ventas</title>
+<style>
+  :root{
+    --bw-900:#012663; --bw-700:#0a2862; --bw-600:#083d96; --bw-500:#0b3d95; --bw-300:#046af4;
+    --bw-200:#60a7f0; --bw-100:#dbeafe; --bw-50:#f0f6ff;
+    --bw-success:#22c55e;
+    --surface-ground:#f0f5ff; --surface-card:#ffffff; --surface-border:#e5e7eb; --bw-surface-muted:#f3f4f6;
+    --text-color:#1a2744; --text-color-secondary:#6b7280; --text-heading:#111827; --text-label:#374151;
+    --bw-tab-color:var(--bw-500);
+    --bw-chip-text-success:#166534; --bw-chip-text-danger:#991b1b;
+    --bw-text-2xs:0.6875rem; --bw-text-xs:0.75rem; --bw-text-sm:0.875rem; --bw-text-base:1rem;
+    --bw-text-lg:1.125rem; --bw-text-xl:1.25rem; --bw-text-2xl:1.5rem; --bw-text-3xl:1.875rem;
+    --bw-space-sm:.5rem; --bw-space-md:1rem; --bw-space-lg:1.5rem;
+    --bw-radius-md:6px; --bw-radius-lg:8px; --bw-radius-pill:999px;
+    --bw-control-height:2.5rem;
+    --bw-shadow-card:0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+    --sidebar-bg-from:var(--bw-900); --sidebar-bg-to:var(--bw-600);
+  }
+  *{box-sizing:border-box;margin:0}
+  body{font-family:'Roboto',-apple-system,'Segoe UI',sans-serif;font-size:var(--bw-text-base);line-height:1.5;color:var(--text-color);background:var(--surface-ground);width:390px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+  a{color:inherit;text-decoration:none} button{font:inherit;cursor:pointer}
+  .top{height:3.5rem;background:var(--bw-900);color:#fff;display:flex;align-items:center;gap:.75rem;padding:0 1rem;font-size:var(--bw-text-sm)}
+  .top .burger{width:2rem;height:2rem;display:grid;place-items:center;background:rgba(255,255,255,.08);border-radius:var(--bw-radius-md)}
+  .top .biz{font-weight:600}
+  .page{padding:var(--bw-space-md);display:flex;flex-direction:column;gap:var(--bw-space-md)}
+  h1{font-size:var(--bw-text-xl);font-weight:500;color:var(--text-heading)}
+  .ov{font-size:var(--bw-text-2xs);letter-spacing:.06em;text-transform:uppercase;color:var(--text-color-secondary)}
+  .tabs{display:flex;gap:var(--bw-space-md);overflow-x:auto;border-bottom:1px solid var(--surface-border);-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs a{padding:.55rem 0 .65rem;color:var(--text-color-secondary);border-bottom:2px solid transparent;white-space:nowrap;font-size:var(--bw-text-sm)}
+  .tabs a.on{color:var(--bw-tab-color);font-weight:600;border-bottom-color:var(--bw-tab-color)}
+  .filters{display:flex;flex-direction:column;gap:var(--bw-space-sm);background:var(--surface-card);border:1px solid var(--surface-border);border-radius:var(--bw-radius-lg);box-shadow:var(--bw-shadow-card);padding:var(--bw-space-md)}
+  .filters label{display:block;font-size:var(--bw-text-xs);color:var(--text-label);margin-bottom:.25rem}
+  .filters select{width:100%;height:var(--bw-control-height);border:1px solid var(--surface-border);border-radius:var(--bw-radius-md);background:var(--surface-card);padding:0 .6rem}
+  .kpis{display:grid;grid-template-columns:1fr 1fr;gap:var(--bw-space-sm)}
+  .kpi{background:var(--surface-card);border:1px solid var(--surface-border);border-radius:var(--bw-radius-lg);box-shadow:var(--bw-shadow-card);padding:var(--bw-space-sm) var(--bw-space-md) var(--bw-space-md)}
+  .kpi .num{font-size:var(--bw-text-2xl);font-weight:700;color:var(--text-heading);letter-spacing:-0.01em}
+  .kpi .vs{display:flex;align-items:center;gap:.3rem;font-size:var(--bw-text-xs);margin-top:.15rem;flex-wrap:wrap}
+  .delta{display:inline-flex;align-items:center;font-weight:600;padding:.08rem .45rem;border-radius:var(--bw-radius-pill);font-size:var(--bw-text-xs)}
+  .delta.up{color:var(--bw-chip-text-success);background:color-mix(in srgb,var(--bw-success) 14%,transparent)}
+  .delta.down{color:var(--bw-chip-text-danger);background:color-mix(in srgb,#ef4444 14%,transparent)}
+  .prev{color:var(--text-color-secondary)}
+  .card{background:var(--surface-card);border:1px solid var(--surface-border);border-radius:var(--bw-radius-lg);box-shadow:var(--bw-shadow-card);padding:var(--bw-space-md)}
+  .card h2{font-size:var(--bw-text-lg);font-weight:500;color:var(--text-heading);margin-bottom:var(--bw-space-sm)}
+  .legend{display:flex;gap:var(--bw-space-md);font-size:var(--bw-text-xs);color:var(--text-label);margin-top:var(--bw-space-sm)}
+  .legend i{display:inline-block;width:.7rem;height:.7rem;border-radius:2px;margin-right:.3rem;vertical-align:-1px}
+  .rows{display:flex;flex-direction:column}
+  .row{padding:.55rem 0;border-bottom:1px solid var(--bw-surface-muted)}
+  .row:last-child{border-bottom:0}
+  .row .l1{display:flex;justify-content:space-between;font-size:var(--bw-text-sm);gap:var(--bw-space-sm)}
+  .row .amt{font-weight:600;color:var(--text-heading);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .row .l2{display:flex;justify-content:space-between;align-items:center;margin-top:.3rem;font-size:var(--bw-text-xs)}
+  .row .track{flex:1;height:.3rem;border-radius:var(--bw-radius-pill);background:var(--bw-surface-muted);overflow:hidden;margin-right:var(--bw-space-sm)}
+  .row .track i{display:block;height:100%;background:var(--bw-200);border-radius:var(--bw-radius-pill)}
+  .note{font-size:var(--bw-text-xs);color:var(--text-color-secondary)}
+  .fab{position:sticky;bottom:1rem;align-self:flex-end}
+  .fab button{border:0;border-radius:var(--bw-radius-pill);background:var(--bw-300);color:#fff;font-weight:600;padding:.7rem 1.2rem;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+  @media (prefers-reduced-motion: reduce){ *{transition:none!important;animation:none!important} }
+</style>
+</head>
+<body>
+  <header class="top">
+    <span class="burger" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M2 4h12M2 8h12M2 12h12" stroke="#fff" stroke-width="1.6"/></svg></span>
+    <span class="biz">Kinesilk</span>
+    <span style="margin-left:auto" class="avatar" aria-hidden="true">SK</span>
+  </header>
+
+  <main class="page">
+    <h1>Reportes</h1>
+
+    <nav class="tabs" aria-label="Secciones de reportes">
+      <a href="#">Resumen</a>
+      <a href="#">Reservas</a>
+      <a href="#" class="on" aria-current="page">Ventas</a>
+    </nav>
+
+    <section class="filters" aria-label="Período y comparación">
+      <div><label for="p">Período</label><select id="p"><option>Últimos 30 días</option><option>Últimas 4 semanas</option><option>Este mes</option></select></div>
+      <div><label for="c">Comparar contra</label><select id="c"><option>Período anterior</option><option>Año anterior</option><option>Sin comparación</option></select></div>
+    </section>
+    <p class="note">30 nov – 29 dic 2026 · vs 31 oct – 29 nov 2026</p>
+
+    <section class="kpis" aria-label="Indicadores de ventas">
+      <div class="kpi">
+        <div class="ov">Total vendido</div>
+        <div class="num">$2.464.819</div>
+        <div class="vs"><span class="delta down">↘ −24,9%</span><span class="prev">vs anterior</span></div>
+      </div>
+      <div class="kpi">
+        <div class="ov">Ventas</div>
+        <div class="num">58</div>
+        <div class="vs"><span class="delta down">↘ −30,1%</span><span class="prev">vs anterior</span></div>
+      </div>
+      <div class="kpi">
+        <div class="ov">Ticket promedio</div>
+        <div class="num">$42.497</div>
+        <div class="vs"><span class="delta up">↗ +7,4%</span><span class="prev">vs anterior</span></div>
+      </div>
+      <div class="kpi">
+        <div class="ov">Inasistencias</div>
+        <div class="num">1,8%</div>
+        <div class="vs"><span class="delta up">↗ +0,6 pts</span><span class="prev">vs anterior</span></div>
+      </div>
+    </section>
+
+    <section class="card" aria-label="Ventas por período">
+      <h2>Ventas por período</h2>
+      <svg viewBox="0 0 330 120" width="100%" height="120" role="img" aria-label="Ventas diarias, período actual vs comparativo">
+        <g stroke="#e5e7eb"><line x1="30" y1="15" x2="330" y2="15"/><line x1="30" y1="50" x2="330" y2="50"/><line x1="30" y1="85" x2="330" y2="85"/><line x1="30" y1="120" x2="330" y2="120"/></g>
+        <path d="M30 114 L55 80 L80 105 L105 65 L130 95 L155 115 L180 45 L205 88 L230 110 L255 60 L280 95 L305 75 L330 30" fill="none" stroke="var(--bw-300)" stroke-width="2"/>
+        <path d="M30 118 L55 100 L80 118 L105 90 L130 108 L155 100 L180 118 L205 72 L230 105 L255 115 L280 85 L305 100 L330 82" fill="none" stroke="#c7d7ee" stroke-width="1.8"/>
+      </svg>
+      <div class="legend"><span><i style="background:var(--bw-300)"></i>Actual</span><span><i style="background:#c7d7ee"></i>Comparativo</span></div>
+    </section>
+
+    <section class="card" aria-label="Ventas por servicio">
+      <h2>Ventas por servicio</h2>
+      <div class="rows">
+        <div class="row">
+          <div class="l1"><span>Despigmentación láser facial</span><span class="amt">$372.630</span></div>
+          <div class="l2"><span class="track"><i style="width:86%"></i></span><span class="delta up">↗ +142%</span></div>
+        </div>
+        <div class="row">
+          <div class="l1"><span>Eliminación de tatuajes</span><span class="amt">$293.990</span></div>
+          <div class="l2"><span class="track"><i style="width:68%"></i></span><span class="delta down">↘ −56%</span></div>
+        </div>
+        <div class="row">
+          <div class="l1"><span>Retoque axilas</span><span class="amt">$226.950</span></div>
+          <div class="l2"><span class="track"><i style="width:52%"></i></span><span class="delta up">↗ +15%</span></div>
+        </div>
+        <div class="row">
+          <div class="l1"><span>Otros servicios</span><span class="amt">$851.602</span></div>
+          <div class="l2"><span class="track"><i style="width:100%"></i></span><span class="delta down">↘ −63%</span></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="fab"><button type="button">Aplicar período</button></div>
+  </main>
+</body>
+</html>

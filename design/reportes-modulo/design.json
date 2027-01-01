@@ -1,0 +1,11 @@
+{
+  "title": "Módulo Reportes: pestañas Resumen / Reservas / Ventas",
+  "brief": "Rediseño del ex-dashboard como vista de Reportes con tres pestañas. Resumen conserva el dashboard actual tal como está. Reservas y Ventas son reportes nuevos con período seleccionable, comparación contra período anterior y variación % en cada indicador, modelados sobre las capturas reales de AgendaPro (pruebas-front/capturas/reportes-ref/). Tokens y reglas de design/system.md; chrome del admin (sidebar oscuro, cabecera).",
+  "feature": "odd/tasks/reportes-modulo.md",
+  "artboards": [
+    { "file": "01-tabs-kpis-hero.html", "title": "A · Ventas con KPIs héroe", "tradeoff": "Densa y comparativa: los tres KPIs con variación % encabezan y los desgloses por servicio/categoría llevan barras + % por fila. Tradeoff: más contenido por pantalla; en pantallas chicas hay que priorizar.", "width": 1440, "height": 900 },
+    { "file": "02-tabs-reservas-comparacion.html", "title": "B · Reservas: comparación sin cajas", "tradeoff": "Menos contenedores: KPIs con riel de acento y dos donuts agrupados, más aire para escanear. Tradeoff: la comparación por ítem queda en la lista de destacados, no en cada tarjeta.", "width": 1440, "height": 900 },
+    { "file": "03-periodo-cabecera-resumen.html", "title": "C · Resumen: el período es la cabecera", "tradeoff": "Una sola decisión (período + comparación como chips) gobierna toda la página; pestaña Resumen conservando el dashboard actual. Tradeoff: KPIs 4-up más compactos y charts sencillos; el detalle profundo vive en Reservas/Ventas.", "width": 1440, "height": 900 },
+    { "file": "04-mobile-390.html", "title": "Mobile 390 · Ventas", "tradeoff": "Tabs con scroll horizontal, KPIs 2-up y desgloses a dos líneas; botón flotante para aplicar período. Tradeoff: el gráfico de evolución pierde el detalle día a día.", "width": 390, "height": 844 }
+  ]
+}

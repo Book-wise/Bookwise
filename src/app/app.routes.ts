@@ -59,7 +59,7 @@ export const routes: Routes = [
     children: [
       {
         path: '',
-        loadComponent: () => import('./features/admin/dashboard/admin-dashboard.component').then(m => m.AdminDashboardComponent)
+        loadComponent: () => import('./features/admin/reports/reports-tabs.component').then(m => m.ReportsTabsComponent)
       },
       {
         path: 'locations',

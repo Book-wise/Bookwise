@@ -7,6 +7,7 @@ export * from './requests/sales';
 // Re-export responses
 export * from './responses/bookings';
 export * from './responses/sales';
+export * from './responses/reports';
 
 // Dominio clínico (ficha médica)
 export * from './clinical-record';

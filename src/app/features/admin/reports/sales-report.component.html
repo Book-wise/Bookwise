@@ -1,0 +1,69 @@
+<bw-report-filters />
+
+@if (report.isLoading()) {
+  <div class="kpis" aria-busy="true">
+    @for (i of [1, 2, 3]; track i) {
+      <p-skeleton height="7.5rem" />
+    }
+  </div>
+  <p-skeleton height="20rem" />
+} @else if (report.error()) {
+  <section class="card state" role="alert" data-testid="sales-error">
+    <p>{{ lang.t('reports.sales.error') }}</p>
+    <p-button [label]="lang.t('reports.retry')" [outlined]="true" (onClick)="report.reload()" />
+  </section>
+} @else if (isEmpty()) {
+  <section class="card state" data-testid="sales-empty">
+    <h2>{{ lang.t('reports.sales.empty.title') }}</h2>
+    <p>{{ lang.t('reports.empty.text') }}</p>
+  </section>
+} @else if (chartData(); as chart) {
+  <div class="kpis">
+    @for (kpi of kpis(); track kpi.id) {
+      <section class="card kpi" [attr.data-testid]="'kpi-' + kpi.id">
+        <h2 class="kpi__label">{{ kpi.label }}</h2>
+        <p class="kpi__value">{{ kpi.value }}</p>
+        @if (kpi.previous !== null) {
+          <p class="kpi__versus">
+            <bw-report-delta [delta]="kpi.delta" />
+            <span>{{ lang.t('reports.previous') }} {{ kpi.previous }}</span>
+          </p>
+        }
+      </section>
+    }
+  </div>
+
+  @if (filters.locationId() !== null) {
+    <p class="note" data-testid="packs-excluded">{{ lang.t('reports.sales.packs_excluded') }}</p>
+  }
+
+  <div class="panels">
+    <section class="card">
+      <h2>{{ lang.t('reports.sales.series') }}</h2>
+      <p-chart
+        type="line"
+        class="chart"
+        [data]="chart"
+        [options]="chartOptions()"
+        [ariaLabel]="lang.t('reports.sales.series')"
+      />
+    </section>
+    <section class="card" data-testid="by-type">
+      <h2>{{ lang.t('reports.sales.by_type') }}</h2>
+      <bw-report-rows [rows]="typeRows()" />
+    </section>
+  </div>
+
+  <div [class.panels]="categoryRows().length > 0">
+    <section class="card" data-testid="by-service">
+      <h2>{{ lang.t('reports.sales.by_service') }}</h2>
+      <bw-report-rows [rows]="serviceRows()" />
+    </section>
+    @if (categoryRows().length > 0) {
+      <section class="card" data-testid="by-category">
+        <h2>{{ lang.t('reports.sales.by_category') }}</h2>
+        <bw-report-rows [rows]="categoryRows()" />
+      </section>
+    }
+  </div>
+}

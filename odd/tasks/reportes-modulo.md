@@ -1,0 +1,58 @@
+# Módulo Reportes: pestañas Resumen / Reservas / Ventas con períodos comparables
+
+Feature: rediseñar el ex-dashboard (`/admin`) como vista de Reportes con pestañas, agregando reportes de Ventas y Reservas con períodos seleccionables y variación % contra período anterior; el dashboard actual se conserva íntegro como pestaña Resumen. Después del diseño, implementación con datos reales.
+
+## Specs
+
+S1 — «queremos tener reporte de ventas con periodos seleccionables» — pestaña Ventas con selector de período.
+
+S2 — «reportes utiles como cantidad de atenciones, con porcentaje de aumento o disminucion» — KPIs de atenciones/reservas con variación % contra período anterior.
+
+S3 — «yo las pondria en pestañas dentro de la vista que ya tenemos como reportes (ex dashboard), la vista actual la dejaria en resumen diria» — estructura: Resumen | Reservas | Ventas como pestañas de una misma vista.
+
+S4 — «lo que era dashboard, ya es bastante util asi como esta» — nada del dashboard actual se pierde ni se reescribe; vive en la pestaña Resumen.
+
+S5 — Modelado sobre la plataforma real (referencias capturadas en `pruebas-front/capturas/reportes-ref/`): Reporte de reservas (KPIs + comparación, reservas por hora, origen, por estado, evolución reservas+ingresos, top 3 servicios con % variación, clientes nuevos vs recurrentes) y Reporte de ventas (total, cantidad, venta promedio con % variación, ventas por tipo de ítem, por período con línea comparativa, por categoría y por servicio con % variación).
+
+S6 — Diseño con nuestro system (`design/system.md`, tokens `_tokens.scss` + `_primeng-bridge.scss`) vía gentle-design; implementación posterior cableando datos reales (T posterior).
+
+S7 — El humano monitorea riesgos: la vista se prueba contra datos reales del cliente; nada de toques de datos en la plataforma externa.
+
+S8 — «no cambies el estilo de los cards de los productos que ya existe, solo adiciona lo que es nuevo, donde veas que corresponda. ten cuidado con la usabilidad y user experience» (2026-12-30).
+
+## Tasks
+
+- T1 (S5, S6) — Referencias capturadas: `agendapro-reportes-resumen.png`, `agendapro-reporte-reservas.png`, `agendapro-reporte-ventas.png` (+ resumen de ventas de caja). Commit: docs.
+- T2 (S1-S6) — Direcciones de diseño en `design/reportes-modulo/` (3 direcciones desktop + mobile), canvas abierto para revisión del humano. Commit: docs(design).
+- T3 (S6) — Handoff del artboard elegido e implementación en el worktree `feat/dashboard-reportes` (:4201), con datos reales de la API local. Commit(s): feat(reports).
+- T4 (S1, S2, S6) — **HECHA** (`d47edba`, `4ebc64c`): implementar artboard `01-tabs-kpis-hero.html` (Ventas con KPIs héroe) en el stack real (Angular + PrimeNG + tokens system.md), con pestañas Resumen|Reservas|Ventas, Resumen conservando el dashboard actual (S4). Cableado de datos real queda para el contrato de BE REPORTES (`reports/sales`, `reports/bookings` — contrato enviado a 01a2bfd7 el 2026-12-27).
+- T5 (S1, S2, S5) — Pestaña Ventas contra el endpoint real `reports/sales` (BE REPORTES, `2c717ea`): **HECHA**, ver L11.
+- T6 (S2, S5) — Pestaña Reservas con `reports/bookings`: implementada en `feat/reports-bookings-tab` (`22ac5aa`, `1b2235e`); falta la prueba contra el endpoint real.
+
+## Log
+
+L1 — Pedido original (verbatim): «ok, dime si estas en un worktree aparte del principal porque quiero que retomes t tarea original que era trabajar en el modulo de reportes, queremos tener reporte de ventas con periodos seleccionables, reportes utiles como cantidad de atenciones, con porcentaje de aumento o disminucion, quiero que rediseñes, lo que ya existe puede quedarse en un tab dedicado dentro de la misma vista, porque lo que era dashboard, ya es bastante util asi como esta, de cualquier manera, te deje en ego-browser un space que se llama Reportes, ahi quiero que revises como esta estructurada la pagina de reportes que copies el diseño y que lanzes un gentle-design para hacerlo con nuestro system design y luego le cablees los datos de nuestra plataforma, alla en el space tendras mucho cuidado de no clickear ni modificar ningun dato porque estas logeado con los datos reales del cliente Kinesilk en esa plataforma.»
+
+L2 — Aclaración del humano (verbatim): «tienes en el nav superior un link que dice reservas, ahi habra : resumen, reporte de reservas, reporte de ventas, quiero que analices esas secciones todas, yo las pondria en pestañas dentro de la vista que ya tenemos como reportes (ex dashboard), la vista actual la dejaria en resumen diria, pero aun asi revisa lo que ya te deje en el space Reportes en ego-browser».
+
+L3 — Referencias capturadas de AgendaPro (Kinesilk real, sin clickear nada): Reportes › Resumen (`/`), Reportes › Reserva de reservas (`/bookings-reports?from/to/compareFrom/compareTo` — la comparación es nativa del selector), Reportes › Reporte de ventas (`/sales_report`), y Ventas › Resumen de ventas (`/sales/summary`). Archivos en `pruebas-front/capturas/reportes-ref/`.
+
+L4 — Contexto técnico: la vista vive en el worktree `feat/dashboard-reportes` (:4201); el dashboard actual es `features/admin/dashboard/admin-dashboard.component.*` y ya expone stats (Locations, Profesionales, Citas Hoy, Citas Pendientes) y charts (Citas por Día, Por sucursal, Suma, Total). La ruta `/admin` ya se llama Reportes en el nav tras el renombre.
+
+L5 — Diseño creado: `design/reportes-modulo/` con 4 artboards: 01-tabs-kpis-hero.html (Ventas: KPIs héroe + desgloses con % por fila), 02-tabs-reservas-comparacion.html (Reservas: comparación sin cajas, donuts, destacados), 03-periodo-cabecera-resumen.html (Resumen: el período es la cabecera + dashboard actual conservado), 04-mobile-390.html (Ventas mobile). Contenido realista inspirado en las capturas de AgendaPro (Kinesilk: depilación láser, tatuajes, packs). Enlazado a este doc vía design.json `feature`.
+
+L6 — Handoff del dueño (2026-12-27): elegir artboard `01-tabs-kpis-hero.html` (A · Ventas con KPIs héroe) para implementación en el stack real. Progreso reportado con gentle_design handoff (in_progress). Cableado de datos real queda para el contrato de BE REPORTES (reports/sales, reports/bookings — contrato completo enviado a 01a2bfd7: dos rangos, agregados + series diarias de ambos períodos, deltas calculados en front, ocupación por capacidad horaria).
+
+L7 — (2026-12-29) El worker del artboard 01 murió por cuota (402) sin escribir código; T4 sigue abierta y se retoma. Woo-sync PR2 quedó en manos del consolidador (`5153d13`).
+
+L8 — (2026-12-30) T4 implementada: `features/admin/reports/` (pestañas en `?tab=`, `AdminDashboardComponent` sin cambios como Resumen), `ReportsApiService`, textos `reports.*`. Decisiones: la pestaña Ventas exige el permiso `sales.view`; «Por categoría» queda oculta mientras el backend devuelva `[]` (el modelo no tiene categorías); no hay productos; al filtrar por sucursal se avisa que los packs no se cuentan; con período anterior en 0 se muestra «Sin ventas previas» en vez de un porcentaje; se omiten «Ver detalle de ventas» y «Ver todos» del artboard porque esas vistas no existen. El menú lateral ignora los parámetros de la URL para seguir marcando Reportes.
+
+L9 — (2026-12-30) Verificado en pantalla con respuesta simulada de `reports/sales`: 456 px y 1280 px, URL directa, recarga, filtro por sucursal. Hallazgos previos a este cambio, sin tocar: (a) si `/auth/me` falla, `onboardingGuard` manda a «Configura tu negocio» a quien ya tiene negocio; (b) si falla la carga de citas, Resumen queda a medio dibujar.
+
+L10 — (2026-12-30) Suite completa: 1451/1453, build OK. Los 2 fallos son de `booking-detail-dialog.component.spec.ts` (30 s agotados), también aislados y también en develop `f57f95a` sin estos cambios: previos, causa sin investigar. La suite mostró además un error sin capturar en `/onboarding` cuando falla `/auth/me`, introducido en `3962609`: corregido. API real `reports/sales` (`2c717ea`) comparada con `GET /sales` en 30 días, 30 anteriores y un año: mismos totales.
+
+L11 — (2026-12-30) T5 verificada en pantalla contra el servidor real de BE REPORTES (copia de `2c717ea`), cuenta demo, solo lectura: totales, variaciones, gráfico, filtro por sucursal, mismo período del año anterior y rango personalizado; todas las consultas respondieron 200 y los montos coinciden con `GET /sales`. No se probó en pantalla el tema oscuro ni el skin Kinesilk. Orden de entrega: el backend debe llegar a develop antes o junto con el front; sin el endpoint, Ventas muestra «No pudimos cargar el reporte».
+
+L12 — (2026-12-30) Entrega para el consolidador (01a25277), cuya sesión estaba cerrada y no recibió el mensaje. Front: `feat/dashboard-reportes`, sin conflictos con develop `f57f95a`, sin push. Backend: `feat/reports-sales-bookings` @ `2c717ea`, que entra antes o junto con el front y trae una migración tenant (índice en `sales.created_at`). La suite completa se corrió antes del fix `567bd34`; después solo el spec de onboarding (11/11). Código compartido tocado: `AdminLayoutComponent.isActive` ignora los parámetros de la URL.
+
+L13 — (2026-12-30) BE REPORTES entregó `reports/bookings` (`feat/reports-sales-bookings` @ `8911b25`) e informó que asumió la consolidación; Ventas (`574a28a`) quedó entregada a esa sesión. Reservas va en `feat/reports-bookings-tab`, que sale de `574a28a`. Decisiones: filtros compartidos entre Ventas y Reservas (`ReportFiltersStore`); el color de la variación indica si es bueno o malo para el negocio, no el signo; ocupación nula se muestra «Sin datos»; barras en vez de los gráficos circulares del artboard 02, porque los colores de estado claros no se distinguen; sin «top profesional», que el backend no entrega. Suite 1467/1469 (los mismos 2 fallos de L10), build OK. Corregido en `22ac5aa`: al cambiar de negocio quedaba filtrada la sucursal del anterior.

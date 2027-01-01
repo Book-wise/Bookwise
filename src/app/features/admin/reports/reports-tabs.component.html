@@ -1,0 +1,40 @@
+<header class="reports-head">
+  <h1>{{ lang.t('reports.title') }}</h1>
+  <p>{{ lang.t('reports.subtitle') }}</p>
+</header>
+
+<p-tabs [value]="activeTab()" (valueChange)="goTo($event)">
+  <p-tablist>
+    <p-tab value="resumen">{{ lang.t('reports.tab.resumen') }}</p-tab>
+    @if (canSeeBookings()) {
+      <p-tab value="reservas">{{ lang.t('reports.tab.reservas') }}</p-tab>
+    }
+    @if (canSeeSales()) {
+      <p-tab value="ventas">{{ lang.t('reports.tab.ventas') }}</p-tab>
+    }
+  </p-tablist>
+
+  <p-tabpanels>
+    <p-tabpanel value="resumen">
+      @if (summaryVisited()) {
+        <bw-admin-dashboard />
+      }
+    </p-tabpanel>
+
+    @if (canSeeBookings()) {
+      <p-tabpanel value="reservas">
+        @if (activeTab() === 'reservas') {
+          <bw-bookings-report />
+        }
+      </p-tabpanel>
+    }
+
+    @if (canSeeSales()) {
+      <p-tabpanel value="ventas">
+        @if (activeTab() === 'ventas') {
+          <bw-sales-report />
+        }
+      </p-tabpanel>
+    }
+  </p-tabpanels>
+</p-tabs>

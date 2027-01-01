@@ -115,6 +115,7 @@ export class AdminLayoutComponent {
   }
 
   isActive(link: string): boolean {
-    return this.router.url === link;
+    // Ignore query params and fragment: Reportes keeps its tab in `?tab=`.
+    return this.router.url.split(/[?#]/)[0] === link;
   }
 }
