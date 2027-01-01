@@ -81,6 +81,14 @@ describe('OnboardingComponent', () => {
     expect(router.navigate).toHaveBeenCalledWith(['/admin']);
   });
 
+  it('se queda en el formulario si /auth/me confirma que falta completar el negocio', () => {
+    fixture.detectChanges();
+
+    expect(auth.needsOnboarding).toHaveBeenCalled();
+    expect(router.navigate).not.toHaveBeenCalled();
+    expect(fixture.nativeElement.querySelector('form')).toBeTruthy();
+  });
+
   it('monta el contenedor de toasts global (sin layout, los errores del alta deben verse)', () => {
     fixture.detectChanges();
 

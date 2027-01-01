@@ -25,15 +25,19 @@ class BookingsStubComponent {}
 
 describe('ReportsTabsComponent', () => {
   const hasPermission = vi.fn();
+  const isAdminGeneral = vi.fn();
+  const isAdminLocal = vi.fn();
 
   beforeEach(() => {
     localStorage.setItem('bw_language', 'es');
     hasPermission.mockReset().mockReturnValue(true);
+    isAdminGeneral.mockReset().mockReturnValue(true);
+    isAdminLocal.mockReset().mockReturnValue(false);
     TestBed.configureTestingModule({
       providers: [
         provideNoopAnimations(),
         provideRouter([{ path: 'admin', component: ReportsTabsComponent }]),
-        { provide: AuthService, useValue: { hasPermission } },
+        { provide: AuthService, useValue: { hasPermission, isAdminGeneral, isAdminLocal } },
       ],
     });
     TestBed.overrideComponent(ReportsTabsComponent, {
@@ -99,5 +103,19 @@ describe('ReportsTabsComponent', () => {
     expect(tab(el, 'Ventas')).toBeUndefined();
     expect(tab(el, 'Resumen').getAttribute('aria-selected')).toBe('true');
     expect(el.textContent).not.toContain('SALES');
+  });
+
+  it.each(['ventas', 'reservas'])('shows only Resumen on ?tab=%s below the authority the API requires', async (name) => {
+    isAdminGeneral.mockReturnValue(false);
+    const el = (await open(`/admin?tab=${name}`)).routeNativeElement!;
+    expect(Array.from(el.querySelectorAll('[role="tab"]')).map((t) => t.textContent!.trim())).toEqual(['Resumen']);
+    expect(el.textContent).toContain('DASHBOARD');
+    expect(el.textContent).not.toMatch(/SALES|BOOKINGS/);
+  });
+
+  it('shows the reports to a local admin', async () => {
+    isAdminGeneral.mockReturnValue(false);
+    isAdminLocal.mockReturnValue(true);
+    expect(tab((await open('/admin?tab=ventas')).routeNativeElement!, 'Ventas').getAttribute('aria-selected')).toBe('true');
   });
 });
