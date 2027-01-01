@@ -237,8 +237,7 @@ export class BookingsReportComponent {
     return {
       labels: days.map((day): string | string[] => {
         if (!labelled) return shortDate(day.date);
-        const weekday = DateTime.fromISO(day.date).setLocale(this.lang.lang()).toFormat('ccc');
-        const label = [weekday, shortDate(day.date)];
+        const label = [this.weekday(day.date), shortDate(day.date)];
         return day.occupancy_pct === null ? [...label, this.lang.t('reports.bookings.no_data')] : label;
       }),
       datasets: [
@@ -252,6 +251,10 @@ export class BookingsReportComponent {
     };
   });
 
+  private weekday(date: string): string {
+    return DateTime.fromISO(date).setLocale(this.lang.lang()).toFormat('ccc');
+  }
+
   /** Closed days have no bar: say why, so that a gap is not read as 0%. */
   readonly closedDaysText = computed(() => {
     const closed = this.data()?.current.occupancy_by_day?.filter((day) => day.occupancy_pct === null).length ?? 0;
@@ -264,12 +267,19 @@ export class BookingsReportComponent {
   readonly occupancyOptions = computed<ChartOptions<'bar'>>(() => {
     void this.theme.appearance;
     const { text, grid, options } = chartBase();
-    const labelled = (this.data()?.current.occupancy_by_day?.length ?? 0) <= MAX_LABELLED_DAYS;
+    const days = this.data()?.current.occupancy_by_day ?? [];
+    const labelled = days.length <= MAX_LABELLED_DAYS;
+    const peak = Math.max(0, ...days.map((day) => day.occupancy_pct ?? 0));
     return {
       ...options,
       plugins: {
         legend: { display: false },
-        tooltip: { callbacks: { label: (item) => formatPercent(item.parsed.y ?? 0) } },
+        tooltip: {
+          callbacks: {
+            title: ([item]) => (item ? `${this.weekday(days[item.dataIndex].date)} ${shortDate(days[item.dataIndex].date)}` : ''),
+            label: ({ parsed }) => (parsed.y === null ? this.lang.t('reports.bookings.no_data') : formatPercent(parsed.y)),
+          },
+        },
         datalabels: {
           display: labelled,
           anchor: 'end',
@@ -281,11 +291,11 @@ export class BookingsReportComponent {
       },
       scales: {
         x: { grid: { display: false }, ticks: { color: text, autoSkip: !labelled, maxTicksLimit: 14, maxRotation: 0 } },
-        // Overbooked days go past 100, so the axis grows with them.
+        // The axis ends at 100% and grows only for busy or overbooked days, to leave room for their value.
         y: {
           beginAtZero: true,
           suggestedMax: 100,
-          grace: '10%',
+          grace: peak > 90 ? '10%' : 0,
           grid: { color: grid },
           ticks: { color: text, maxTicksLimit: 6, callback: (value) => `${value}%` },
         },
