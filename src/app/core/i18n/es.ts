@@ -1070,6 +1070,7 @@ export const ES: Record<string, string> = {
   'reports.kpi.count': 'Cantidad de ventas',
   'reports.kpi.avg_ticket': 'Ticket promedio',
   'reports.previous': 'Anterior:',
+  'reports.points_unit': 'pts',
   'reports.sales.delta_new': 'Sin ventas previas',
   'reports.sales.series': 'Ventas por período',
   'reports.series.current': 'Período seleccionado',

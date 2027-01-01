@@ -12,11 +12,11 @@ describe('report-view.util', () => {
   });
 
   it('compares percentages in points and needs both of them', () => {
-    expect(pointsView(61.5, 61.6)).toEqual({ label: '−0,1 pts', tone: 'bad' });
-    expect(pointsView(1.8, 1.2, 'lower')).toEqual({ label: '+0,6 pts', tone: 'bad' });
-    expect(pointsView(5, 5)).toEqual({ label: '0 pts', tone: 'neutral' });
-    expect(pointsView(null, 5)).toBeNull();
-    expect(pointsView(5, null)).toBeNull();
-    expect(pointsView(5, undefined)).toBeNull();
+    expect(pointsView(61.5, 61.6, 'pts')).toEqual({ label: '−0,1 pts', tone: 'bad' });
+    expect(pointsView(1.8, 1.2, 'pp', 'lower')).toEqual({ label: '+0,6 pp', tone: 'bad' });
+    expect(pointsView(5, 5, 'pts')).toEqual({ label: '0 pts', tone: 'neutral' });
+    expect(pointsView(null, 5, 'pts')).toBeNull();
+    expect(pointsView(5, null, 'pts')).toBeNull();
+    expect(pointsView(5, undefined, 'pts')).toBeNull();
   });
 });
