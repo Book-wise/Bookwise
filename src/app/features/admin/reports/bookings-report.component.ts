@@ -37,8 +37,8 @@ const STATUS_POLARITY: Partial<Record<BookingsReportStatus, Polarity>> = {
   cancelado: 'lower',
 };
 
-/** Longest range where every bar has room for its value and weekday. */
-const MAX_LABELLED_DAYS = 14;
+/** Longest range where every bar has room for its value and weekday, also on a phone. */
+const MAX_LABELLED_DAYS = 7;
 
 @Component({
   selector: 'bw-bookings-report',

@@ -221,7 +221,7 @@ describe('BookingsReportComponent', () => {
   });
 
   it('keeps the labels short when the range is too long to print a value per bar', async () => {
-    const occupancy_by_day = Array.from({ length: 15 }, (_, i) => ({
+    const occupancy_by_day = Array.from({ length: 8 }, (_, i) => ({
       date: `2026-12-${String(i + 1).padStart(2, '0')}`, occupancy_pct: 50, booked_minutes: 30, capacity_minutes: 60,
     }));
     getBookingsReport.mockReturnValue(of(response(period({ occupancy_by_day }))));
