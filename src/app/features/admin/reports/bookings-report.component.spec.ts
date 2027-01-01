@@ -17,6 +17,7 @@ class ChartStubComponent {
   readonly type = input<string>();
   readonly data = input<unknown>();
   readonly options = input<unknown>();
+  readonly plugins = input<unknown[]>();
   readonly ariaLabel = input<string>();
 }
 
@@ -177,6 +178,56 @@ describe('BookingsReportComponent', () => {
     const chart = fixture.componentInstance.hourChart()!;
     expect(chart.labels).toEqual(['08:00', '09:00', '10:00', '11:00', '12:00']);
     expect(chart.datasets.map((d) => d.data)).toEqual([[0, 100, 0, 0, 83], [181, 0, 0, 0, 0]]);
+  });
+
+  it('hides the occupancy by day while the backend does not send it', async () => {
+    await render();
+    expect(find('occupancy-by-day')).toBeNull();
+  });
+
+  it('charts the occupancy of each day and never shows a closed day as 0%', async () => {
+    const day = (date: string, occupancy_pct: number | null) => ({ date, occupancy_pct, booked_minutes: 60, capacity_minutes: 0 });
+    const occupancy_by_day = [day('2026-12-26', 110.4), day('2026-12-27', null), day('2026-12-28', 60)];
+    getBookingsReport.mockReturnValue(of(response(period({ occupancy_by_day }))));
+    await render();
+    const chart = fixture.componentInstance.occupancyChart()!;
+    expect(chart.datasets[0].data).toEqual([110.4, null, 60]);
+    expect(chart.labels).toEqual([['sáb', '26/12'], ['dom', '27/12', 'Sin datos'], ['lun', '28/12']]);
+    expect(text('occupancy-by-day')).toMatch(/Ocupación por día.*1 día sin horas disponibles/);
+  });
+
+  it('keeps the axis at 100% and only adds room when a bar gets close to it', async () => {
+    const day = (occupancy_pct: number | null) => ({ date: '2026-12-26', occupancy_pct, booked_minutes: 60, capacity_minutes: 60 });
+    const axis = async (...values: (number | null)[]) => {
+      getBookingsReport.mockReturnValue(of(response(period({ occupancy_by_day: values.map(day) }))));
+      await render();
+      return fixture.componentInstance.occupancyOptions().scales!['y'] as { suggestedMax: number; grace: string | number };
+    };
+    expect(await axis(17, null, 90)).toMatchObject({ suggestedMax: 100, grace: 0 });
+    fixture.destroy();
+    expect(await axis(110.4)).toMatchObject({ suggestedMax: 100, grace: '10%' });
+  });
+
+  it('names the day in the tooltip and says when there is no data', async () => {
+    const occupancy_by_day = [{ date: '2026-12-27', occupancy_pct: null, booked_minutes: 0, capacity_minutes: 0 }];
+    getBookingsReport.mockReturnValue(of(response(period({ occupancy_by_day }))));
+    await render();
+    const callbacks = fixture.componentInstance.occupancyOptions().plugins!.tooltip!.callbacks!;
+    const title = callbacks.title as (items: unknown[]) => string;
+    const label = callbacks.label as (item: unknown) => string;
+    expect(title?.([{ dataIndex: 0 }])).toBe('dom 27/12');
+    expect(label({ parsed: { y: null } })).toBe('Sin datos');
+    expect(label({ parsed: { y: 0 } })).toBe('0%');
+  });
+
+  it('keeps the labels short when the range is too long to print a value per bar', async () => {
+    const occupancy_by_day = Array.from({ length: 8 }, (_, i) => ({
+      date: `2026-12-${String(i + 1).padStart(2, '0')}`, occupancy_pct: 50, booked_minutes: 30, capacity_minutes: 60,
+    }));
+    getBookingsReport.mockReturnValue(of(response(period({ occupancy_by_day }))));
+    await render();
+    expect(fixture.componentInstance.occupancyChart()!.labels[0]).toBe('01/12');
+    expect(text('occupancy-by-day')).not.toContain('sin horas disponibles');
   });
 
   it('shows an empty state when neither period has bookings', async () => {

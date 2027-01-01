@@ -15,7 +15,7 @@ import {
   periodRange,
 } from './report-period.util';
 
-const PRESETS: PeriodPreset[] = ['last30', 'last4weeks', 'thisMonth', 'lastMonth', 'custom'];
+const PRESETS: PeriodPreset[] = ['last7', 'last30', 'last4weeks', 'thisMonth', 'lastMonth', 'custom'];
 const COMPARISONS: ComparisonMode[] = ['previous', 'lastYear', 'none'];
 
 /** Period, comparison and location. Provided by the tabs shell, so every report shares the same choice. */

@@ -5,6 +5,7 @@ describe('report-period.util', () => {
   const today = DateTime.fromISO('2026-12-29', { zone: 'America/Santiago' });
 
   it('resolves each preset, today included', () => {
+    expect(periodRange('last7', today)).toEqual({ from: '2026-12-23', to: '2026-12-29' });
     expect(periodRange('last30', today)).toEqual({ from: '2026-11-30', to: '2026-12-29' });
     expect(periodRange('last4weeks', today)).toEqual({ from: '2026-12-02', to: '2026-12-29' });
     expect(periodRange('thisMonth', today)).toEqual({ from: '2026-12-01', to: '2026-12-29' });

@@ -1,6 +1,6 @@
 import { DateTime } from 'luxon';
 
-export type PeriodPreset = 'last30' | 'last4weeks' | 'thisMonth' | 'lastMonth' | 'custom';
+export type PeriodPreset = 'last7' | 'last30' | 'last4weeks' | 'thisMonth' | 'lastMonth' | 'custom';
 export type ComparisonMode = 'previous' | 'lastYear' | 'none';
 
 /** Inclusive range of `YYYY-MM-DD` dates. */
@@ -26,6 +26,8 @@ const daysIn = (range: DateRange): number => parse(range.to).diff(parse(range.fr
 
 export function periodRange(preset: Exclude<PeriodPreset, 'custom'>, today: DateTime): DateRange {
   switch (preset) {
+    case 'last7':
+      return toRange(today.minus({ days: 6 }), today);
     case 'last30':
       return toRange(today.minus({ days: 29 }), today);
     case 'last4weeks':

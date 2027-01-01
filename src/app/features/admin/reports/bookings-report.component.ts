@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import type { ChartOptions } from 'chart.js';
+import ChartDataLabels from 'chartjs-plugin-datalabels';
+import { DateTime } from 'luxon';
 import { ButtonModule } from 'primeng/button';
 import { ChartModule } from 'primeng/chart';
 import { SkeletonModule } from 'primeng/skeleton';
@@ -34,6 +36,9 @@ const STATUS_POLARITY: Partial<Record<BookingsReportStatus, Polarity>> = {
   no_asistio: 'lower',
   cancelado: 'lower',
 };
+
+/** Longest range where every bar has room for its value and weekday, also on a phone. */
+const MAX_LABELLED_DAYS = 7;
 
 @Component({
   selector: 'bw-bookings-report',
@@ -216,6 +221,83 @@ export class BookingsReportComponent {
           beginAtZero: true,
           grid: { display: false },
           ticks: { color: text, maxTicksLimit: 6, callback: (value) => formatCompact(Number(value)) },
+        },
+      },
+    };
+  });
+
+  readonly occupancyPlugins = [ChartDataLabels];
+
+  /** Null until the backend sends the daily occupancy. */
+  readonly occupancyChart = computed(() => {
+    const days = this.data()?.current.occupancy_by_day;
+    if (!days?.length) return null;
+    void this.theme.appearance;
+    const labelled = days.length <= MAX_LABELLED_DAYS;
+    return {
+      labels: days.map((day): string | string[] => {
+        if (!labelled) return shortDate(day.date);
+        const label = [this.weekday(day.date), shortDate(day.date)];
+        return day.occupancy_pct === null ? [...label, this.lang.t('reports.bookings.no_data')] : label;
+      }),
+      datasets: [
+        {
+          label: this.lang.t('reports.bookings.kpi.occupancy_pct'),
+          data: days.map((day) => day.occupancy_pct),
+          backgroundColor: cssColor('--bw-300'),
+          maxBarThickness: 48,
+        },
+      ],
+    };
+  });
+
+  private weekday(date: string): string {
+    return DateTime.fromISO(date).setLocale(this.lang.lang()).toFormat('ccc');
+  }
+
+  /** Days without bookable time (closed, fully blocked, no active staff) have no bar: say why, so a gap is not read as 0%. */
+  readonly closedDaysText = computed(() => {
+    const closed = this.data()?.current.occupancy_by_day?.filter((day) => day.occupancy_pct === null).length ?? 0;
+    if (closed === 0) return null;
+    return this.lang.t(closed === 1 ? 'reports.bookings.closed_one' : 'reports.bookings.closed_many', {
+      n: formatInteger(closed),
+    });
+  });
+
+  readonly occupancyOptions = computed<ChartOptions<'bar'>>(() => {
+    void this.theme.appearance;
+    const { text, grid, options } = chartBase();
+    const days = this.data()?.current.occupancy_by_day ?? [];
+    const labelled = days.length <= MAX_LABELLED_DAYS;
+    const peak = Math.max(0, ...days.map((day) => day.occupancy_pct ?? 0));
+    return {
+      ...options,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            title: ([item]) => (item ? `${this.weekday(days[item.dataIndex].date)} ${shortDate(days[item.dataIndex].date)}` : ''),
+            label: ({ parsed }) => (parsed.y === null ? this.lang.t('reports.bookings.no_data') : formatPercent(parsed.y)),
+          },
+        },
+        datalabels: {
+          display: labelled,
+          anchor: 'end',
+          align: 'end',
+          offset: 0,
+          color: text,
+          formatter: (value: number | null) => (value === null ? '' : `${formatInteger(value)}%`),
+        },
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: text, autoSkip: !labelled, maxTicksLimit: 14, maxRotation: 0 } },
+        // The axis ends at 100% and grows only for busy or overbooked days, to leave room for their value.
+        y: {
+          beginAtZero: true,
+          suggestedMax: 100,
+          grace: peak > 90 ? '10%' : 0,
+          grid: { color: grid },
+          ticks: { color: text, maxTicksLimit: 6, callback: (value) => `${value}%` },
         },
       },
     };
