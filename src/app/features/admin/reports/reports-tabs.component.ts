@@ -29,8 +29,10 @@ export class ReportsTabsComponent {
 
   private readonly queryParams = toSignal(this.route.queryParamMap, { requireSync: true });
 
-  readonly canSeeBookings = computed(() => this.auth.hasPermission(ABILITIES.bookingsView));
-  readonly canSeeSales = computed(() => this.auth.hasPermission(ABILITIES.salesView));
+  /** The API also requires authority level 80 (general or local admin); below it, reports answer 403. */
+  private readonly canSeeReports = computed(() => this.auth.isAdminGeneral() || this.auth.isAdminLocal());
+  readonly canSeeBookings = computed(() => this.canSeeReports() && this.auth.hasPermission(ABILITIES.bookingsView));
+  readonly canSeeSales = computed(() => this.canSeeReports() && this.auth.hasPermission(ABILITIES.salesView));
 
   readonly activeTab = computed<ReportTab>(() => {
     const tab = this.queryParams().get('tab');
