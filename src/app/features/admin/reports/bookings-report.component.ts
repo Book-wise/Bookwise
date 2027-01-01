@@ -255,7 +255,7 @@ export class BookingsReportComponent {
     return DateTime.fromISO(date).setLocale(this.lang.lang()).toFormat('ccc');
   }
 
-  /** Closed days have no bar: say why, so that a gap is not read as 0%. */
+  /** Days without bookable time (closed, fully blocked, no active staff) have no bar: say why, so a gap is not read as 0%. */
   readonly closedDaysText = computed(() => {
     const closed = this.data()?.current.occupancy_by_day?.filter((day) => day.occupancy_pct === null).length ?? 0;
     if (closed === 0) return null;

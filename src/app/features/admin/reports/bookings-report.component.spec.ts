@@ -193,7 +193,7 @@ describe('BookingsReportComponent', () => {
     const chart = fixture.componentInstance.occupancyChart()!;
     expect(chart.datasets[0].data).toEqual([110.4, null, 60]);
     expect(chart.labels).toEqual([['sáb', '26/12'], ['dom', '27/12', 'Sin datos'], ['lun', '28/12']]);
-    expect(text('occupancy-by-day')).toMatch(/Ocupación por día.*1 día sin horario de atención/);
+    expect(text('occupancy-by-day')).toMatch(/Ocupación por día.*1 día sin horas disponibles/);
   });
 
   it('keeps the axis at 100% and only adds room when a bar gets close to it', async () => {
@@ -227,7 +227,7 @@ describe('BookingsReportComponent', () => {
     getBookingsReport.mockReturnValue(of(response(period({ occupancy_by_day }))));
     await render();
     expect(fixture.componentInstance.occupancyChart()!.labels[0]).toBe('01/12');
-    expect(text('occupancy-by-day')).not.toContain('sin horario');
+    expect(text('occupancy-by-day')).not.toContain('sin horas disponibles');
   });
 
   it('shows an empty state when neither period has bookings', async () => {
